@@ -94,6 +94,12 @@ main{padding:26px 48px 18px;max-width:1800px;margin:0 auto}
 .fleg i{display:inline-block;width:16px;height:9px;margin-right:6px;vertical-align:middle}
 .fleg .more{margin-left:auto}
 .fempty{padding:22px 12px;color:var(--soft);font-weight:700;font-style:italic}
+.hidpop{margin-top:12px;border:2px solid var(--ink);box-shadow:6px 6px 0 var(--popl);padding:14px 16px;background:var(--card)}
+.hp-h{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+.hp-h b{font-size:18px}
+.hp-h .lk{margin-left:auto;font-size:13px}
+.hp-l{display:flex;flex-wrap:wrap;gap:6px}
+.hp-l .chip{min-height:36px;padding:0 10px}
 .rooml{columns:3;column-gap:18px;font-size:14px;font-weight:600;margin:8px 0}
 .rooml label{display:block;padding:2px 0;break-inside:avoid}
 .tabs{display:none}
@@ -624,6 +630,7 @@ function buildMain(){
   const [cp,ct,cr]=COLS;
   $('#app').innerHTML=`<div class="pg people" id="pg-people"><nav class="tabs">${[cp,ct].map(c=>`<button class="fr" data-tab="${c.k}">${c.title}</button>`).join('')}</nav>${colHtml(cp,listOf('p').length+' on file')}${colHtml(ct,listOf('t').length+' on file')}</div>
     <div class="pg rooms" id="pg-rooms" hidden>${colHtml(cr,listOf('r').length+' rooms')}<section class="freep" id="free"></section></div>`;
+  wireFree();
   document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{ setTab(b.dataset.tab); $('#q-'+b.dataset.tab).focus(); });
   $('#pages').hidden=false; document.querySelectorAll('#pages button').forEach(b=>b.onclick=()=>setPage(b.dataset.page));
   for(const c of COLS){ wireSearch(c.k); if(SEL[c.k]&&IDX.byId.has(SEL[c.k])) choose(c.k,SEL[c.k]); else SEL[c.k]=null; }
@@ -631,7 +638,7 @@ function buildMain(){
 }
 
 /* ========================== free rooms ========================== */
-const FR={mode:'now',day:null,sel:null,from:'',to:'',showBusy:false};
+const FR={mode:'now',day:null,sel:null,from:'',to:'',showBusy:false,showHidden:false};
 const periodIds=()=>BELL_IDS.filter(id=>PACK.settings.bells[id]?.[0]&&PACK.settings.bells[id]?.[1]);
 const pLabel=id=>id==='REG'?'Reg':id;
 function dayBounds(){ const B=PACK.settings.bells; let end=T(B.P20?.[1]||'16:20');
@@ -645,13 +652,14 @@ function untilLabel(m){ const B=PACK.settings.bells, ids=periodIds();
 // the window being asked about: [day, start, end]; end===start means "at this moment"
 function freeWindow(){
   if(FR.mode==='now'){ const at=nowAt(); return {d:at.d,a:at.m,b:at.m,label:PRETEND?`at ${fmt(at.m)} on ${DAYNAME[at.d]}`:'right now'}; }
-  const d=FR.day||(DAYS.includes(nowAt().d)?nowAt().d:'Mon'), B=PACK.settings.bells, ids=periodIds();
+  const at=nowAt(), late=!DAYS.includes(at.d)||at.m>=dayBounds()[1];
+  const d=FR.day||(late?nextDays(at.d)[0]:at.d), B=PACK.settings.bells, ids=periodIds();
   if(FR.from&&FR.to&&T(FR.to)>T(FR.from)) return {d,a:T(FR.from),b:T(FR.to),label:`${fmt(T(FR.from))}–${fmt(T(FR.to))} on ${DAYNAME[d]}`};
   const [i,j]=FR.sel||[ids.indexOf('P1'),ids.indexOf('P1')], p1=ids[i], p2=ids[j];
   return {d,a:T(B[p1][0]),b:T(B[p2][1]),label:`${p1===p2?'all of '+pLabel(p1):'all of '+pLabel(p1)+'–'+pLabel(p2)} on ${DAYNAME[d]}`};
 }
 function freeRooms(){
-  const w=freeWindow(), [D0,D1]=dayBounds(), hide=new Set((PACK.settings.notFree||[]).map(x=>x.toLowerCase())), out=[];
+  const w=freeWindow(), [D0,D1]=dayBounds(), un=unhidden(), hide=new Set((PACK.settings.notFree||[]).map(x=>x.toLowerCase()).filter(x=>!un.has(x))), out=[];
   for(const r of IDX.rooms){ if(hide.has((r.code||r.name).toLowerCase())) continue;
     const bl=DAYS.includes(w.d)?dayBlocks(r,w.d):[];
     const clash=bl.find(x=>w.b>w.a?(x.a<w.b&&x.b>w.a):(x.a<=w.a&&w.a<x.b));
@@ -688,17 +696,36 @@ function renderFree(){
   h+=free.length?free.map(row).join(''):`<div class="fempty">No rooms are free ${esc(w.label)}.</div>`;
   if(FR.showBusy) h+=busy.map(row).join('');
   h+=`</div><div class="fleg"><span><i style="background:var(--pop)"></i>Free</span><span><i style="background:#B8C3CC"></i>Lesson</span><span><i style="background:var(--red);width:2px;height:12px"></i>${FR.mode==='now'?'Now':'Start'}</span>
-    <span class="more">${busy.length?`<button class="lk" id="fbusy">${FR.showBusy?'Hide':'Show'} ${busy.length} room${busy.length>1?'s':''} in use</button>`:''}</span></div></div>`;
+    <span class="more">${hidHtml().btn}${busy.length?`<button class="lk" id="fbusy" style="margin-left:16px">${FR.showBusy?'Hide':'Show'} ${busy.length} room${busy.length>1?'s':''} in use</button>`:''}</span></div>${hidHtml().pop}</div>`;
   el.innerHTML=h;
-  el.querySelectorAll('[data-fm]').forEach(b=>b.onclick=()=>{ FR.mode=b.dataset.fm; renderFree(); });
-  el.querySelectorAll('[data-fday]').forEach(b=>b.onclick=()=>{ FR.day=b.dataset.fday; renderFree(); });
-  el.querySelectorAll('[data-fp]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.fp; FR.from=FR.to='';
-    FR.sel=FR.sel&&FR.sel[0]===FR.sel[1]&&FR.sel[0]!==i?[Math.min(FR.sel[0],i),Math.max(FR.sel[0],i)]:[i,i]; renderFree(); });
-  const tin=(id,k)=>{ const i=$('#'+id); if(i) i.onchange=()=>{ let v=i.value.trim().replace('.',':'); if(/^\d{3,4}$/.test(v)) v=v.slice(0,-2)+':'+v.slice(-2); FR[k]=/^\d{1,2}:\d{2}$/.test(v)?fmt(T(v)):''; FR._focus=k==='from'&&!FR.to?'fto':null; renderFree(); }; };
-  tin('ffrom','from'); tin('fto','to');
-  const fb=$('#fbusy'); if(fb) fb.onclick=()=>{ FR.showBusy=!FR.showBusy; renderFree(); };
   if(FR._focus){ const f=$('#'+FR._focus); FR._focus=null; if(f) f.focus(); }
 }
+function hidHtml(){ const hid=hiddenRooms(); if(!hid.length) return {btn:'',pop:''}; const u=unhidden(), n=hid.filter(r=>!u.has(code(r).toLowerCase())).length;
+  const btn=`<button class="lk" id="fhid">${n?`${n} room${n>1?'s':''} hidden`:'Hidden rooms'} ${FR.showHidden?'▴':'▾'}</button>`;
+  if(!FR.showHidden) return {btn,pop:''};
+  const allOn=hid.every(r=>u.has(code(r).toLowerCase()));
+  const pop=`<div class="hidpop"><div class="hp-h"><b class="fr">Hidden from free rooms</b><span class="note">Click a room to include it. This only changes your view, on this device.</span><button class="lk" id="fhidall">${allOn?'Hide them all again':'Show them all'}</button></div>
+    <div class="hp-l">${hid.map(r=>{ const c=code(r), on=u.has(c.toLowerCase()); return `<button class="chip${on?' on':''}" data-unhide="${esc(c)}" title="${on?'Showing':'Hidden'}">${on?'✓ ':''}${esc(c)}${r.name&&r.name!==c?` <span style="font-weight:600">· ${esc(r.name)}</span>`:''}</button>`; }).join('')}</div></div>`;
+  return {btn,pop}; }
+function wireFree(){ const el=$('#free'); if(!el) return;
+  el.addEventListener('click',e=>{ const t=e.target.closest('button'); if(!t||!el.contains(t)) return;
+    if(t.dataset.fm){ FR.mode=t.dataset.fm; renderFree(); }
+    else if(t.dataset.fday){ FR.day=t.dataset.fday; renderFree(); }
+    else if(t.dataset.fp!=null){ const i=+t.dataset.fp; FR.from=FR.to='';
+      FR.sel=FR.sel&&FR.sel[0]===FR.sel[1]&&FR.sel[0]!==i?[Math.min(FR.sel[0],i),Math.max(FR.sel[0],i)]:[i,i]; renderFree(); }
+    else if(t.id==='fbusy'){ FR.showBusy=!FR.showBusy; renderFree(); }
+    else if(t.id==='fhid'){ FR.showHidden=!FR.showHidden; renderFree(); }
+    else if(t.dataset.unhide!=null){ const c=t.dataset.unhide.toLowerCase(), u=unhidden(); u.has(c)?u.delete(c):u.add(c); ls.set('unhide',JSON.stringify([...u])); renderFree(); }
+    else if(t.id==='fhidall'){ const u=unhidden(), hid=hiddenRooms(), allOn=hid.every(r=>u.has(code(r).toLowerCase())); hid.forEach(r=>allOn?u.delete(code(r).toLowerCase()):u.add(code(r).toLowerCase())); ls.set('unhide',JSON.stringify([...u])); renderFree(); }
+  });
+  el.addEventListener('change',e=>{ const i=e.target; if(i.id!=='ffrom'&&i.id!=='fto') return; const k=i.id==='ffrom'?'from':'to';
+    let v=i.value.trim().replace('.',':'); if(/^\d{3,4}$/.test(v)) v=v.slice(0,-2)+':'+v.slice(-2);
+    FR[k]=/^\d{1,2}:\d{2}$/.test(v)?fmt(T(v)):''; FR._focus=k==='from'&&!FR.to?'fto':null; renderFree(); });
+}
+// rooms hidden from "Free rooms" by the timetable file, and the ones this person has chosen to show anyway (kept on this device)
+const code=r=>r.code||r.name;
+function unhidden(){ try{ return new Set(JSON.parse(ls.get('unhide')||'[]')); }catch(e){ return new Set(); } }
+function hiddenRooms(){ const h=new Set((PACK.settings.notFree||[]).map(x=>x.toLowerCase())); return IDX.rooms.filter(r=>h.has(code(r).toLowerCase())); }
 // plain one-line description of a block for the "Then:" line (no links: the whole row is a button)
 const shortPlain=(rec,b)=>b.ents.map(e=>{ const i=entParts(rec,e); return esc(i.title)+(i.line.length?' · '+i.line.map(x=>x.replace(/<[^>]+>/g,'')).join(' · '):''); }).join(' / ');
 
@@ -820,7 +847,7 @@ let STORED=null;
 
 /* ========================== admin ========================== */
 let ASEC='MS';
-$('#gateAdmin').onclick=()=>{ if(!PACK) PACK=emptyPack(); openAdmin(); };
+$('#gateAdmin').onclick=()=>{ if(!PACK){ PACK=emptyPack(); try{ const pr=JSON.parse(ls.get('nfpreset')||'[]'); if(pr.length) PACK.settings.notFree=pr; }catch(e){} } openAdmin(); };
 $('#adminbtn').onclick=()=>openAdmin();
 function openAdmin(){ $('#admin').hidden=false; renderAdmin(); }
 function closeAdmin(){ $('#admin').hidden=true; if(PACK&&(PACK.pupils.length||PACK.teachers.length||PACK.rooms.length)){ enterApp(); } else { PACK=null; showGate('load'); } }
@@ -852,7 +879,8 @@ function renderAdmin(){
     ${ch.length?`<details class="checks" open><summary>Checks</summary><ul>${ch.map(x=>`<li>${x}</li>`).join('')}</ul></details>`:''}
   </div>
   <div class="asec"><h4><span class="num">2</span>Rooms for “Free rooms”</h4>
-    <p>Tick rooms that should never be offered as free (e.g. Sports Hall, Chapel, offices). Rooms that are never timetabled have no export, so add them below if they should count as always free.</p>
+    <p>Tick rooms to hide from “Free rooms” (e.g. Sports Hall, Chapel, offices). Staff can still show a hidden room for themselves. Your ticks are saved in the timetable file and remembered on this computer, so every new file you build starts with the same hidden rooms. Rooms that are never timetabled have no export, so add them below if they should count as always free.</p>
+    <div class="flex" style="margin-bottom:4px"><span class="note" id="nfcount">${(S.notFree||[]).length} hidden</span><button class="btn ghost" id="nfpaste" style="padding:4px 10px;font-size:13px">Type or paste a list</button>${(S.notFree||[]).length?'<button class="btn ghost" id="nfclear" style="padding:4px 10px;font-size:13px">Unhide all</button>':''}</div>
     ${IDX&&IDX.rooms.length?`<div class="rooml">${IDX.rooms.filter(r=>!r.extra).map(r=>{ const c=r.code||r.name; return `<label><input type="checkbox" data-nf="${esc(c)}"${(S.notFree||[]).some(x=>x.toLowerCase()===c.toLowerCase())?' checked':''}> ${esc(c)}${r.name&&r.name!==c?` <span class="note">${esc(r.name)}</span>`:''}</label>`; }).join('')}</div>`:'<p class="note">Add room timetables first.</p>'}
     <label class="note" for="xrooms" style="display:block;margin-top:10px">Extra rooms, one per line: code, then name (e.g. <b>LIB Library</b>)</label>
     <textarea id="xrooms" class="in" rows="3" style="width:100%;margin-top:4px;font:inherit">${esc(S.extraRooms||'')}</textarea>
@@ -887,7 +915,10 @@ function renderAdmin(){
     if(i.dataset.bell){ const [id,n]=i.dataset.bell.split('|'); (S.bells[id]??=['',''])[+n]=v; }
     else if(i.dataset.lunch){ const [d,n]=i.dataset.lunch.split('|'); (sec.lunch[d]??=['',''])[+n]=v; }
     else (sec.prep??=['',''])[+i.dataset.prep]=v; }));
-  ap.querySelectorAll('[data-nf]').forEach(c=>c.onchange=()=>{ const set=new Set(S.notFree||[]); c.checked?set.add(c.dataset.nf):set.delete(c.dataset.nf); S.notFree=[...set]; });
+  ap.querySelectorAll('[data-nf]').forEach(c=>c.onchange=()=>{ const set=new Set(S.notFree||[]); c.checked?set.add(c.dataset.nf):set.delete(c.dataset.nf); S.notFree=[...set]; savePreset(); renderAdminNfCount(); });
+  const pa=$('#nfpaste'); if(pa) pa.onclick=()=>{ const t=prompt('Room codes to hide, separated by commas or new lines:',(S.notFree||[]).join(', ')); if(t==null) return;
+    S.notFree=[...new Set(t.split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean))]; savePreset(); renderAdmin(); };
+  const nc=$('#nfclear'); if(nc) nc.onclick=()=>{ if(!confirm('Unhide every room?')) return; S.notFree=[]; savePreset(); renderAdmin(); };
   $('#xrooms').onchange=()=>{ S.extraRooms=$('#xrooms').value; buildIndex(); };
   $('#ttm').onsubmit=async e=>{ e.preventDefault(); await pullTTM($('#ttmpw').value); };
   $('#asave').onsubmit=async e=>{ e.preventDefault(); const a=$('#apw1').value, b=$('#apw2').value;
@@ -899,6 +930,8 @@ function renderAdmin(){
     if(a){ await kv('put','file',text); STORED=text; }
     toast('Saved'); };
 }
+function savePreset(){ ls.set('nfpreset',JSON.stringify(PACK.settings.notFree||[])); }
+function renderAdminNfCount(){ const e=$('#nfcount'); if(e) e.textContent=(PACK.settings.notFree||[]).length+' hidden'; }
 // Admin-only clearing is reversible by re-adding files, so a light confirm is enough
 function confirmClear(k){ return confirm(`Remove all ${k==='teachers'?'staff':k} timetables?`); }
 $('#ttfiles').onchange=e=>{ const f=[...e.target.files]; e.target.value=''; addFiles(f); };
