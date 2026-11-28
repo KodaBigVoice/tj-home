@@ -45,8 +45,59 @@ header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;
 .btn.ghost:hover{background:var(--popl)}
 
 /* main grid */
-main{padding:26px 48px 18px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;max-width:1800px;margin:0 auto;align-items:start}
+main{padding:26px 48px 18px;max-width:1800px;margin:0 auto}
+.pg{display:grid;gap:24px;align-items:start}
+.pg.people{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pg.rooms{grid-template-columns:minmax(360px,440px) minmax(0,1fr)}
+.pages{display:flex;gap:6px;align-self:center}
+.pages button{font-size:19px;font-weight:600;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:6px 16px;min-height:42px}
+.pages button.on{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:700}
+/* free rooms */
+.freep{background:var(--card);border:2px solid var(--ink);padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.fhead{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.fhead h2{margin:0;background:var(--ink);color:var(--bg);padding:6px 16px 8px;font-weight:700;font-size:24px;line-height:1.1}
+.seg{display:flex;border:2px solid var(--ink)}
+.seg button{border:0;min-height:38px;padding:0 16px;font-weight:800;font-size:14px;background:var(--card);color:var(--ink)}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.fsum{margin-left:auto;font-size:14px;font-weight:700;color:var(--soft)}
+.fctl{display:flex;flex-direction:column;gap:10px;background:#F1F5F5;padding:12px 14px}
+.fctl .r{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.fctl .lab{font-size:12px;font-weight:800;letter-spacing:1.6px;color:var(--mute);width:74px}
+.chip{min-width:38px;min-height:34px;padding:0 7px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;font-size:13px}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chip:hover{border-color:var(--ink)}
+.fctl input{width:66px;border:2px solid var(--line);padding:5px 6px;font-weight:700;color:var(--ink)}
+.fctl input:focus{outline:none;border-color:var(--ink)}
+.fctl .or{font-size:13px;font-weight:700;color:var(--mute);margin:0 4px 0 12px}
+.fgrid{display:grid;grid-template-columns:96px minmax(110px,170px) minmax(0,1fr) 190px;gap:18px;align-items:center}
+.fcols{padding:0 12px 6px;font-size:11px;font-weight:800;letter-spacing:1.6px;color:var(--faint);align-items:end}
+.ticks{position:relative;height:14px}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.flist{border-top:2px solid var(--ink)}
+.frow{width:100%;text-align:left;color:var(--ink);border:0;border-bottom:1px solid var(--line);padding:9px 12px;background:var(--card)}
+.frow:nth-child(even){background:var(--bg)}
+.frow:hover,.frow.sel{background:var(--popl)}
+.frow.short{opacity:.55}
+.frow.busy .fcode{background:#E3E9EB}
+.fcode{justify-self:start;background:var(--pop);color:var(--ink);padding:4px 10px 6px;line-height:1;font-weight:800;font-size:22px;max-width:100%;overflow-wrap:normal}
+.fname{display:flex;flex-direction:column;gap:2px;min-width:0}
+.fname b{font-size:15px;font-weight:800}
+.fname span{font-size:12px;font-weight:600;color:var(--mute)}
+.fbar{position:relative;display:block;height:24px;background:#F1F5F5}
+.fbar .l{position:absolute;top:5px;bottom:5px;background:#B8C3CC}
+.fbar .f{position:absolute;top:0;bottom:0;background:var(--pop)}
+.fbar .n{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--red)}
+.funtil{text-align:right;line-height:1.1}
+.funtil b{display:block;font-size:22px;font-weight:700}
+.funtil span{font-size:12px;font-weight:700;color:var(--mute)}
+.fleg{display:flex;gap:18px;align-items:center;padding:10px 12px 0;font-size:12px;font-weight:700;color:var(--mute);flex-wrap:wrap}
+.fleg i{display:inline-block;width:16px;height:9px;margin-right:6px;vertical-align:middle}
+.fleg .more{margin-left:auto}
+.fempty{padding:22px 12px;color:var(--soft);font-weight:700;font-style:italic}
+.rooml{columns:3;column-gap:18px;font-size:14px;font-weight:600;margin:8px 0}
+.rooml label{display:block;padding:2px 0;break-inside:avoid}
 .tabs{display:none}
+.pg[hidden]{display:none!important}
 .col{background:var(--card);border:2px solid var(--ink);padding:20px;display:flex;flex-direction:column;gap:16px;min-width:0}
 .colhead{display:flex;align-items:center;justify-content:space-between}
 .colhead h2{margin:0;background:var(--ink);color:var(--bg);padding:6px 16px 8px;font-weight:700;font-size:24px;line-height:1.1}
@@ -178,8 +229,18 @@ table.tt input:focus{outline:none;border-color:var(--ink)}
   .cday,.hbtn,.obtn .lab{display:none}
   .obtn{padding:8px 10px}
   .pop{right:12px;left:12px;top:70px;width:auto}
-  main{grid-template-columns:1fr;padding:12px 16px 16px;gap:12px}
-  .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  main{padding:12px 16px 16px}
+  .pg.people,.pg.rooms{grid-template-columns:1fr;gap:12px}
+  .pages button{font-size:16px;padding:4px 10px;min-height:40px}
+  .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .rooms .col{display:flex}
+  .freep{padding:14px 12px}
+  .fgrid{grid-template-columns:72px minmax(0,1fr) 112px;gap:10px}
+  .fgrid .fbar,.fcols .ticks{grid-column:1/-1;order:5}
+  .fcols{display:none}
+  .fcode{font-size:18px}
+  .funtil b{font-size:18px}
+  .rooml{columns:1}
   .tabs button{font-size:18px;font-weight:600;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:8px 0;min-height:44px}
   .tabs button.on{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:700}
   .col{display:none;border:0;padding:4px 0;background:none}
@@ -193,7 +254,7 @@ table.tt input:focus{outline:none;border-color:var(--ink)}
 </head>
 <body>
 <header>
-  <div class="brand"><h1 class="fr">Where <i>is</i>…?</h1><span class="tag">Live timetable</span></div>
+  <div class="brand"><h1 class="fr">Where <i>is</i>…?</h1><nav class="pages" id="pages" hidden><button class="fr" data-page="people">People</button><button class="fr" data-page="rooms">Rooms</button></nav></div>
   <div class="clock">
     <span class="ctime fr" id="clocktime">–</span><span class="cday" id="clockday"></span>
     <button class="obtn" id="clockbtn" title="Look at a different day or time"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="lab" id="clocklab">See another time</span></button>
@@ -393,7 +454,10 @@ function buildIndex(){
   const P=PACK, S=P.settings, ix={byId:new Map(),teacherByName:new Map(),teacherByCode:new Map(),roomByKey:new Map(),staffName:new Map()};
   const add=(m,k,v)=>{ k=String(k||'').trim().toLowerCase(); if(k&&!m.has(k)) m.set(k,v); };
   for(const t of P.teachers){ ix.byId.set(t.id,t); add(ix.teacherByName,t.name,t); add(ix.teacherByCode,t.code,t); }
-  for(const r of P.rooms){ ix.byId.set(r.id,r); add(ix.roomByKey,r.code,r); add(ix.roomByKey,r.name,r); }
+  // extra rooms typed in Admin (never timetabled, so no export) count as rooms with nothing on
+  const extra=String(S.extraRooms||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{ const m=/^(\S+)\s*(.*)$/.exec(l); return {id:'r:'+m[1].toLowerCase(),code:m[1],name:m[2]||m[1],grid:{},extra:true}; }).filter(x=>!P.rooms.some(r=>r.id===x.id));
+  ix.rooms=[...P.rooms,...extra].sort((a,b)=>recLabel(a).localeCompare(recLabel(b)));
+  for(const r of ix.rooms){ ix.byId.set(r.id,r); add(ix.roomByKey,r.code,r); add(ix.roomByKey,r.name,r); }
   for(const [n,c] of Object.entries(S.staff||{})) add(ix.staffName,c,n); // initials -> name (from Timetable Maker)
   // tutor -> form: Timetable Maker forms first, then the Reg classes in staff timetables
   const tutorForm=new Map();
@@ -477,9 +541,9 @@ function status(rec){
 /* ========================== rendering ========================== */
 const COLS=[{k:'p',title:'Pupils',ph:'Type a pupil’s name',eh:'Who are you looking for?',es:'Type a name and press Enter'},
   {k:'t',title:'Staff',ph:'Name or initials',eh:'Which teacher?',es:'Search by name or initials, e.g. MDA'},
-  {k:'r',title:'Rooms',ph:'Type a room',eh:'Which room?',es:'Type a room code, e.g. LH2'}];
+  {k:'r',title:'What’s on in…',ph:'Type a room',eh:'Which room?',es:'Type a room code, or click a free room'}];
 const SEL={p:null,t:null,r:null}; let TAB='p';
-const listOf=k=>k==='p'?PACK.pupils:k==='t'?PACK.teachers:PACK.rooms;
+const listOf=k=>k==='p'?PACK.pupils:k==='t'?PACK.teachers:IDX.rooms;
 function recSub(rec){ const k=rec.id[0];
   if(k==='p') return [rec._form||(rec.year?'Year '+rec.year:''),rec._form&&rec.year?'Year '+rec.year:''].filter(Boolean).join(' · ');
   if(k==='t') return [rec.full&&rec.full.toLowerCase()!==rec.name.toLowerCase()?rec.full:'',rec.code].filter(Boolean).join(' · ');
@@ -548,17 +612,95 @@ function renderCol(k){
   const el=document.getElementById('res-'+k); if(!el) return; const rec=SEL[k]&&IDX.byId.get(SEL[k]), c=COLS.find(x=>x.k===k);
   el.innerHTML=rec?card(rec):`<div class="empty"><span class="q fr">?</span><span class="h fr">${c.eh}</span><span class="s">${c.es}</span></div>`;
 }
-function renderAll(){ for(const c of COLS) renderCol(c.k); }
+function renderAll(){ for(const c of COLS) renderCol(c.k); renderFree(); }
+let PAGE='people';
+function setPage(pg){ PAGE=pg; $('#pg-people').hidden=pg!=='people'; $('#pg-rooms').hidden=pg!=='rooms'; document.querySelectorAll('#pages button').forEach(b=>b.classList.toggle('on',b.dataset.page===pg)); }
 function setTab(k){ TAB=k; document.querySelectorAll('.col').forEach(el=>el.classList.toggle('on',el.dataset.k===k)); document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===k)); }
-function buildMain(){
-  $('#app').innerHTML=`<nav class="tabs">${COLS.map(c=>`<button class="fr" data-tab="${c.k}">${c.title}</button>`).join('')}</nav>`+COLS.map(c=>`<section class="col" data-k="${c.k}"><div class="colhead"><h2 class="fr">${c.title}</h2><span class="n">${listOf(c.k).length} on file</span></div>
+function colHtml(c,count){ return `<section class="col" data-k="${c.k}"><div class="colhead"><h2 class="fr">${c.title}</h2><span class="n">${count}</span></div>
     <div class="search"><label><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    <input class="fr" id="q-${c.k}" data-k="${c.k}" placeholder="${c.ph}" aria-label="${c.title}" autocomplete="off" spellcheck="false"><button class="clr" data-clr="${c.k}" hidden aria-label="Clear">×</button></label>
-    <div class="sugs" id="s-${c.k}" hidden></div></div><div id="res-${c.k}"></div></section>`).join('');
+    <input class="fr" id="q-${c.k}" data-k="${c.k}" placeholder="${c.ph}" aria-label="${c.k==='r'?'Room':c.title}" autocomplete="off" spellcheck="false"><button class="clr" data-clr="${c.k}" hidden aria-label="Clear">×</button></label>
+    <div class="sugs" id="s-${c.k}" hidden></div></div><div id="res-${c.k}"></div></section>`; }
+function buildMain(){
+  const [cp,ct,cr]=COLS;
+  $('#app').innerHTML=`<div class="pg people" id="pg-people"><nav class="tabs">${[cp,ct].map(c=>`<button class="fr" data-tab="${c.k}">${c.title}</button>`).join('')}</nav>${colHtml(cp,listOf('p').length+' on file')}${colHtml(ct,listOf('t').length+' on file')}</div>
+    <div class="pg rooms" id="pg-rooms" hidden>${colHtml(cr,listOf('r').length+' rooms')}<section class="freep" id="free"></section></div>`;
   document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{ setTab(b.dataset.tab); $('#q-'+b.dataset.tab).focus(); });
+  $('#pages').hidden=false; document.querySelectorAll('#pages button').forEach(b=>b.onclick=()=>setPage(b.dataset.page));
   for(const c of COLS){ wireSearch(c.k); if(SEL[c.k]&&IDX.byId.has(SEL[c.k])) choose(c.k,SEL[c.k]); else SEL[c.k]=null; }
-  setTab(TAB); renderAll();
+  if(TAB==='r') TAB='p'; setTab(TAB); setPage(PAGE); renderAll();
 }
+
+/* ========================== free rooms ========================== */
+const FR={mode:'now',day:null,sel:null,from:'',to:'',showBusy:false};
+const periodIds=()=>BELL_IDS.filter(id=>PACK.settings.bells[id]?.[0]&&PACK.settings.bells[id]?.[1]);
+const pLabel=id=>id==='REG'?'Reg':id;
+function dayBounds(){ const B=PACK.settings.bells; let end=T(B.P20?.[1]||'16:20');
+  for(const s of SECTIONS){ const pr=PACK.settings.sections[s]?.prep; if(pr&&pr[1]) end=Math.max(end,T(pr[1])); }
+  return [T(B.REG?.[0]||B.P0?.[0]||'8:30'),end]; }
+function untilLabel(m){ const B=PACK.settings.bells, ids=periodIds();
+  const e=ids.find(id=>T(B[id][1])===m); if(e) return 'end of '+pLabel(e);
+  const st=ids.find(id=>T(B[id][0])===m); if(st) return 'before '+pLabel(st);
+  for(const s of SECTIONS){ const pr=PACK.settings.sections[s]?.prep; if(pr&&T(pr[0])===m) return 'before prep'; }
+  return ''; }
+// the window being asked about: [day, start, end]; end===start means "at this moment"
+function freeWindow(){
+  if(FR.mode==='now'){ const at=nowAt(); return {d:at.d,a:at.m,b:at.m,label:PRETEND?`at ${fmt(at.m)} on ${DAYNAME[at.d]}`:'right now'}; }
+  const d=FR.day||(DAYS.includes(nowAt().d)?nowAt().d:'Mon'), B=PACK.settings.bells, ids=periodIds();
+  if(FR.from&&FR.to&&T(FR.to)>T(FR.from)) return {d,a:T(FR.from),b:T(FR.to),label:`${fmt(T(FR.from))}–${fmt(T(FR.to))} on ${DAYNAME[d]}`};
+  const [i,j]=FR.sel||[ids.indexOf('P1'),ids.indexOf('P1')], p1=ids[i], p2=ids[j];
+  return {d,a:T(B[p1][0]),b:T(B[p2][1]),label:`${p1===p2?'all of '+pLabel(p1):'all of '+pLabel(p1)+'–'+pLabel(p2)} on ${DAYNAME[d]}`};
+}
+function freeRooms(){
+  const w=freeWindow(), [D0,D1]=dayBounds(), hide=new Set((PACK.settings.notFree||[]).map(x=>x.toLowerCase())), out=[];
+  for(const r of IDX.rooms){ if(hide.has((r.code||r.name).toLowerCase())) continue;
+    const bl=DAYS.includes(w.d)?dayBlocks(r,w.d):[];
+    const clash=bl.find(x=>w.b>w.a?(x.a<w.b&&x.b>w.a):(x.a<=w.a&&w.a<x.b));
+    const nx=bl.find(x=>x.a>=(clash?clash.b:w.a));
+    out.push({r,bl,busy:!!clash,clash,next:nx||null,until:clash?clash.b:(nx?nx.a:D1)}); }
+  const free=out.filter(x=>!x.busy).sort((x,y)=>y.until-x.until||recLabel(x.r).localeCompare(recLabel(y.r)));
+  const busy=out.filter(x=>x.busy).sort((x,y)=>x.until-y.until);
+  return {w,D0,D1,free,busy};
+}
+function renderFree(){
+  const el=$('#free'); if(!el||!PACK) return;
+  const {w,D0,D1,free,busy}=freeRooms(), B=PACK.settings.bells, ids=periodIds();
+  const pct=m=>(Math.max(0,Math.min(1,(m-D0)/(D1-D0)))*100).toFixed(2)+'%', span=(a,b)=>`left:${pct(a)};width:calc(${pct(b)} - ${pct(a)})`;
+  const outside=FR.mode==='now'&&(!DAYS.includes(w.d)||w.a<D0||w.a>=D1);
+  let h=`<div class="fhead"><h2 class="fr">Free rooms</h2><div class="seg"><button data-fm="now" class="${FR.mode==='now'?'on':''}">Right now</button><button data-fm="other" class="${FR.mode==='other'?'on':''}">Another time</button></div>
+    <span class="fsum">${outside?'':`${free.length} free ${esc(w.label)} · longest first`}</span></div>`;
+  if(FR.mode==='other'){ const d=w.d, [si,sj]=FR.from&&FR.to?[-1,-1]:(FR.sel||[ids.indexOf('P1'),ids.indexOf('P1')]);
+    h+=`<div class="fctl"><div class="r"><span class="lab">DAY</span>${DAYS.map(x=>`<button class="chip${x===d?' on':''}" data-fday="${x}">${x}</button>`).join('')}
+      <span class="or">or time</span><input id="ffrom" placeholder="10:00" value="${esc(FR.from)}" aria-label="From time"><span class="or" style="margin:0 2px">to</span><input id="fto" placeholder="11:00" value="${esc(FR.to)}" aria-label="To time"></div>
+      <div class="r"><span class="lab">PERIODS</span>${ids.map((id,i)=>`<button class="chip${i>=si&&i<=sj&&si>=0?' on':''}" data-fp="${i}" title="${B[id][0]}–${B[id][1]}">${pLabel(id)}</button>`).join('')}</div>
+      <div class="note">Click a period, or click two to choose everything in between.</div></div>`; }
+  if(outside){ h+=`<div class="fempty">${DAYS.includes(w.d)?'Outside school hours.':'No school today.'} Choose “Another time” to look ahead.</div>`; el.innerHTML=h; return; }
+  const hrs=[]; for(let m=Math.ceil(D0/60)*60;m<=D1;m+=60) hrs.push(m);
+  h+=`<div><div class="fgrid fcols"><span>ROOM</span><span></span><div class="ticks">${hrs.map(m=>`<span style="left:${pct(m)}">${m/60}</span>`).join('')}</div><span style="text-align:right">FREE UNTIL</span></div><div class="flist">`;
+  const row=(x)=>{ const r=x.r, len=x.until-w.a, code=r.code||r.name;
+    const then=x.busy?`In use: ${shortPlain(r,x.clash)}`:x.next?`Then: ${shortPlain(r,x.next)}`:'Nothing else today';
+    const big=x.busy?fmt(x.until):(x.until>=D1?'Rest of day':fmt(x.until));
+    const small=x.busy?'in use until then':[x.until<D1?untilLabel(x.until):'',dur(len)+' free'].filter(Boolean).join(' · ');
+    return `<button class="frow fgrid${x.busy?' busy':''}${!x.busy&&len<20?' short':''}${SEL.r===r.id?' sel':''}" data-go="${esc(r.id)}">
+      <span class="fcode fr" style="font-size:${code.length<=3?22:code.length<=5?19:16}px">${esc(code)}</span>
+      <span class="fname">${r.name&&r.name.toLowerCase()!==code.toLowerCase()?`<b>${esc(r.name)}</b>`:''}<span>${then}</span></span>
+      <span class="fbar">${x.bl.map(b=>`<span class="l" style="${span(b.a,b.b)}"></span>`).join('')}${x.busy?'':`<span class="f" style="${span(w.a,x.until)}"></span>`}<span class="n" style="left:${pct(w.a)}"></span></span>
+      <span class="funtil"><b class="fr">${big}</b><span>${small}</span></span></button>`; };
+  h+=free.length?free.map(row).join(''):`<div class="fempty">No rooms are free ${esc(w.label)}.</div>`;
+  if(FR.showBusy) h+=busy.map(row).join('');
+  h+=`</div><div class="fleg"><span><i style="background:var(--pop)"></i>Free</span><span><i style="background:#B8C3CC"></i>Lesson</span><span><i style="background:var(--red);width:2px;height:12px"></i>${FR.mode==='now'?'Now':'Start'}</span>
+    <span class="more">${busy.length?`<button class="lk" id="fbusy">${FR.showBusy?'Hide':'Show'} ${busy.length} room${busy.length>1?'s':''} in use</button>`:''}</span></div></div>`;
+  el.innerHTML=h;
+  el.querySelectorAll('[data-fm]').forEach(b=>b.onclick=()=>{ FR.mode=b.dataset.fm; renderFree(); });
+  el.querySelectorAll('[data-fday]').forEach(b=>b.onclick=()=>{ FR.day=b.dataset.fday; renderFree(); });
+  el.querySelectorAll('[data-fp]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.fp; FR.from=FR.to='';
+    FR.sel=FR.sel&&FR.sel[0]===FR.sel[1]&&FR.sel[0]!==i?[Math.min(FR.sel[0],i),Math.max(FR.sel[0],i)]:[i,i]; renderFree(); });
+  const tin=(id,k)=>{ const i=$('#'+id); if(i) i.onchange=()=>{ let v=i.value.trim().replace('.',':'); if(/^\d{3,4}$/.test(v)) v=v.slice(0,-2)+':'+v.slice(-2); FR[k]=/^\d{1,2}:\d{2}$/.test(v)?fmt(T(v)):''; FR._focus=k==='from'&&!FR.to?'fto':null; renderFree(); }; };
+  tin('ffrom','from'); tin('fto','to');
+  const fb=$('#fbusy'); if(fb) fb.onclick=()=>{ FR.showBusy=!FR.showBusy; renderFree(); };
+  if(FR._focus){ const f=$('#'+FR._focus); FR._focus=null; if(f) f.focus(); }
+}
+// plain one-line description of a block for the "Then:" line (no links: the whole row is a button)
+const shortPlain=(rec,b)=>b.ents.map(e=>{ const i=entParts(rec,e); return esc(i.title)+(i.line.length?' · '+i.line.map(x=>x.replace(/<[^>]+>/g,'')).join(' · '):''); }).join(' / ');
 
 /* ========================== search ========================== */
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,'');
@@ -591,7 +733,7 @@ function wireSearch(k){
   clr.addEventListener('click',()=>{ inp.value=''; SEL[k]=null; clr.hidden=true; renderCol(k); inp.focus(); });
 }
 function choose(k,id){ SEL[k]=id; const rec=IDX.byId.get(id), inp=$('#q-'+k); inp.value=recLabel(rec); $('#s-'+k).hidden=true; document.querySelector(`[data-clr="${k}"]`).hidden=false; renderCol(k); }
-document.addEventListener('click',e=>{ const g=e.target.closest('[data-go]'); if(g){ const id=g.dataset.go; choose(id[0],id); setTab(id[0]);
+document.addEventListener('click',e=>{ const g=e.target.closest('[data-go]'); if(g){ const id=g.dataset.go; choose(id[0],id); if(id[0]==='r') setPage('rooms'); else { setPage('people'); setTab(id[0]); } renderFree();
   if(innerWidth<1000) scrollTo({top:0,behavior:'smooth'}); } });
 document.addEventListener('toggle',e=>{ const d=e.target; if(d.matches&&d.matches('details.today')){ d.open?OPEN.add(d.dataset.id):OPEN.delete(d.dataset.id); } },true);
 
@@ -645,7 +787,7 @@ async function kv(op,key,val){ try{ const db=await idb(); return await new Promi
 /* ========================== gate ========================== */
 let PENDING=null; // file text waiting for a password
 function showGate(mode,msg){
-  $('#gate').hidden=false; $('#app').hidden=true; $('#foot').hidden=true; $('#adminbtn').hidden=true;
+  $('#gate').hidden=false; $('#app').hidden=true; $('#foot').hidden=true; $('#adminbtn').hidden=true; $('#pages').hidden=true;
   $('#gateBusy').hidden=true; $('#gateMs').hidden=mode!=='ms';
   $('#gateLoad').hidden=mode!=='load'; $('#gatePw').hidden=mode!=='pw'; $('#gateOther').hidden=mode!=='pw'&&!(mode==='load'&&MS_ON());
   $('#gateOther').textContent=mode==='load'&&MS_ON()?'Sign in with your school account instead':'Use a different file';
@@ -709,7 +851,13 @@ function renderAdmin(){
     <div id="aprog" class="note"></div>
     ${ch.length?`<details class="checks" open><summary>Checks</summary><ul>${ch.map(x=>`<li>${x}</li>`).join('')}</ul></details>`:''}
   </div>
-  <div class="asec"><h4><span class="num">2</span>School day</h4>
+  <div class="asec"><h4><span class="num">2</span>Rooms for “Free rooms”</h4>
+    <p>Tick rooms that should never be offered as free (e.g. Sports Hall, Chapel, offices). Rooms that are never timetabled have no export, so add them below if they should count as always free.</p>
+    ${IDX&&IDX.rooms.length?`<div class="rooml">${IDX.rooms.filter(r=>!r.extra).map(r=>{ const c=r.code||r.name; return `<label><input type="checkbox" data-nf="${esc(c)}"${(S.notFree||[]).some(x=>x.toLowerCase()===c.toLowerCase())?' checked':''}> ${esc(c)}${r.name&&r.name!==c?` <span class="note">${esc(r.name)}</span>`:''}</label>`; }).join('')}</div>`:'<p class="note">Add room timetables first.</p>'}
+    <label class="note" for="xrooms" style="display:block;margin-top:10px">Extra rooms, one per line: code, then name (e.g. <b>LIB Library</b>)</label>
+    <textarea id="xrooms" class="in" rows="3" style="width:100%;margin-top:4px;font:inherit">${esc(S.extraRooms||'')}</textarea>
+  </div>
+  <div class="asec"><h4><span class="num">3</span>School day</h4>
     <p>Bell times, lunch and evening prep. These decide the times shown. You can pull them from the Timetable Maker’s settings, which also brings in forms and staff initials (no pupil data involved).</p>
     <form class="flex" id="ttm"><input class="in" type="password" id="ttmpw" placeholder="Timetable Maker staff password" style="flex:1;min-width:220px"><button class="btn ghost">Pull settings</button></form>
     <div class="note" id="ttmmsg" style="margin:6px 0 4px">${S.forms?.length?`Forms known: ${S.forms.length} · staff initials known: ${Object.keys(S.staff||{}).length}`:''}</div>
@@ -720,7 +868,7 @@ function renderAdmin(){
     <table class="tt"><tr><th>Day</th><th>Lunch from</th><th>to</th></tr>${DAYS.map(d=>`<tr><td><b>${DAYNAME[d]}</b></td><td>${timeIn(sec.lunch[d]?.[0],`data-lunch="${d}|0"`)}</td><td>${timeIn(sec.lunch[d]?.[1],`data-lunch="${d}|1"`)}</td></tr>`).join('')}
     <tr><td><b>Evening prep</b></td><td>${timeIn(sec.prep?.[0],'data-prep="0"')}</td><td>${timeIn(sec.prep?.[1],'data-prep="1"')}</td></tr></table>
   </div>
-  <div class="asec"><h4><span class="num">3</span>Save the timetable file</h4>
+  <div class="asec"><h4><span class="num">4</span>Save the timetable file</h4>
     <p>This makes the single file staff open. Give it a password and share the password separately from the file (e.g. tell people, rather than putting it in the same email). Without the password the file can’t be read.</p>
     <form class="flex" id="asave"><input class="in" type="password" id="apw1" placeholder="Password" autocomplete="new-password" style="flex:1;min-width:150px"><input class="in" type="password" id="apw2" placeholder="Same again" autocomplete="new-password" style="flex:1;min-width:150px"><button class="btn">Save file</button></form>
     <div class="note" style="margin-top:8px">To change the timetable later, open the current file, come back here, add or replace exports, and save again.</div>
@@ -739,6 +887,8 @@ function renderAdmin(){
     if(i.dataset.bell){ const [id,n]=i.dataset.bell.split('|'); (S.bells[id]??=['',''])[+n]=v; }
     else if(i.dataset.lunch){ const [d,n]=i.dataset.lunch.split('|'); (sec.lunch[d]??=['',''])[+n]=v; }
     else (sec.prep??=['',''])[+i.dataset.prep]=v; }));
+  ap.querySelectorAll('[data-nf]').forEach(c=>c.onchange=()=>{ const set=new Set(S.notFree||[]); c.checked?set.add(c.dataset.nf):set.delete(c.dataset.nf); S.notFree=[...set]; });
+  $('#xrooms').onchange=()=>{ S.extraRooms=$('#xrooms').value; buildIndex(); };
   $('#ttm').onsubmit=async e=>{ e.preventDefault(); await pullTTM($('#ttmpw').value); };
   $('#asave').onsubmit=async e=>{ e.preventDefault(); const a=$('#apw1').value, b=$('#apw2').value;
     if(!P.pupils.length&&!P.teachers.length&&!P.rooms.length){ toast('Add some timetables first'); return; }
