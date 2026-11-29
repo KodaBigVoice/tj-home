@@ -180,6 +180,8 @@ details.today summary:hover{color:var(--ink)}
 
 footer{max-width:1800px;margin:0 auto;padding:10px 48px 22px;color:var(--mute);font-size:12px;font-weight:600}
 footer button{color:var(--mute)}
+.build{display:block;margin-top:6px;font-size:11px;font-weight:700;color:var(--faint);letter-spacing:.3px}
+.gatebox .build{order:9}
 
 /* load screen */
 .gate{min-height:calc(100vh - 100px);display:grid;place-items:center;padding:30px}
@@ -300,6 +302,7 @@ table.tt input:focus{outline:none;border-color:var(--ink)}
       <label class="remember"><input type="checkbox" id="remember" checked> Keep the file on this device (still needs the password)</label>
     </div>
     <div class="err" id="gateErr" hidden></div>
+    <div class="build" id="build2" style="margin-top:18px"></div>
     <div class="smalllinks">
       <button class="lk" id="gateOther" hidden>Use a different file</button>
       <button class="lk" id="gateAdmin">Admin: build a new file</button>
@@ -308,7 +311,7 @@ table.tt input:focus{outline:none;border-color:var(--ink)}
 </section>
 
 <main id="app" hidden></main>
-<footer id="foot" hidden>Shows <b>timetabled</b> lessons only — not cover, trips, matches or room changes.<span id="srcnote"> The timetable stays on this device; nothing is uploaded. </span><button class="lk" id="forget">Close &amp; forget this file</button></footer>
+<footer id="foot" hidden>Shows <b>timetabled</b> lessons only — not cover, trips, matches or room changes.<span id="srcnote"> The timetable stays on this device; nothing is uploaded. </span><button class="lk" id="forget">Close &amp; forget this file</button><span class="build" id="build"></span></footer>
 
 <div class="admin" id="admin" hidden><div class="apanel" id="apanel"></div></div>
 <input type="file" id="ttfiles" accept=".zip,.xlsx" multiple hidden>
@@ -316,6 +319,7 @@ table.tt input:focus{outline:none;border-color:var(--ink)}
 
 <script>
 'use strict';
+const BUILD='29 Nov 2026, 14:11';
 /* ============================ basics ============================ */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1052,6 +1056,7 @@ $('#msgo').onclick=()=>msLogin(false);
 $('#msfile').onclick=()=>showGate('load');
 
 /* ========================== start ========================== */
+$('#build').textContent=$('#build2').textContent='Last build: '+BUILD;
 (async()=>{ tick();
   if(MS_ON()){
     const ret=await msHandleReturn();
