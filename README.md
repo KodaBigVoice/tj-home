@@ -18,7 +18,8 @@ Small pages without their own site live here in their own folders:
 | `timetable-maker/` | Timetable Maker |
 | `mysams/` | mySAMS (prototype; `reportbook/` redirects here) |
 | `prep-generator/` | Prep Generator (weekly retrieval preps + answer copy) |
-| `where-is/` | Find… (live pupil/staff/room lookup and free rooms; holds no data itself — staff sign in or open a timetable file) |
+| `find/` | Find… (live pupil/staff/room lookup and free rooms; holds no data itself — staff sign in or open a timetable file) |
+| `where-is/` | Forwards old links to `find/` |
 
 Apps with their own site (PMU, Morning Slide, Crooket, MusicLAMDA, Simple Track Builder, Vobiscum Configurator) are only linked.
 
