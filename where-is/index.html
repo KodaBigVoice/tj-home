@@ -268,7 +268,7 @@ table.tt input:focus{outline:none;border-color:var(--ink)}
 <header>
   <div class="brand"><h1 class="fr"><span class="logo" aria-hidden="true">?</span>Find…</h1><nav class="pages" id="pages" hidden><button class="fr" data-page="people">People</button><button class="fr" data-page="rooms">Rooms</button></nav></div>
   <div class="clock">
-    <span class="ctime fr" id="clocktime">–</span><span class="cday" id="clockday"></span>
+    <span class="cday" id="clockday"></span><span class="ctime fr" id="clocktime">–</span>
     <button class="obtn" id="clockbtn" title="Look at a different day or time"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="lab" id="clocklab">See another time</span></button>
     <button class="hbtn" id="adminbtn" hidden>Admin</button>
   </div>
@@ -704,7 +704,7 @@ function renderFree(){
   if(FR.showBusy) h+=busy.map(row).join('');
   h+=`</div><div class="fleg"><span class="more" style="margin-left:auto">${hidHtml().btn}${busy.length?`<button class="lk" id="fbusy" style="margin-left:16px">${FR.showBusy?'Hide':'Show'} ${busy.length} room${busy.length>1?'s':''} in use</button>`:''}</span></div>${hidHtml().pop}</div>`;
   el.innerHTML=h;
-  if(FR._focus){ const f=$('#'+FR._focus); FR._focus=null; if(f) f.focus(); }
+  if(FR._focus){ const id=FR._focus; FR._focus=null; setTimeout(()=>{ const f=$('#'+id); if(f){ f.focus(); f.select(); } },0); }
 }
 function hidHtml(){ const hid=hiddenRooms(); if(!hid.length) return {btn:'',pop:''}; const u=unhidden(), n=hid.filter(r=>!u.has(code(r).toLowerCase())).length;
   const btn=`<button class="lk" id="fhid">${n?`${n} room${n>1?'s':''} hidden`:'Hidden rooms'} ${FR.showHidden?'▴':'▾'}</button>`;
@@ -724,6 +724,7 @@ function wireFree(){ const el=$('#free'); if(!el) return;
     else if(t.dataset.unhide!=null){ const c=t.dataset.unhide.toLowerCase(), u=unhidden(); u.has(c)?u.delete(c):u.add(c); ls.set('unhide',JSON.stringify([...u])); renderFree(); }
     else if(t.id==='fhidall'){ const u=unhidden(), hid=hiddenRooms(), allOn=hid.every(r=>u.has(code(r).toLowerCase())); hid.forEach(r=>allOn?u.delete(code(r).toLowerCase()):u.add(code(r).toLowerCase())); ls.set('unhide',JSON.stringify([...u])); renderFree(); }
   });
+  el.addEventListener('keydown',e=>{ const i=e.target; if((i.id==='ffrom'||i.id==='fto')&&e.key==='Enter'){ e.preventDefault(); i.dispatchEvent(new Event('change',{bubbles:true})); } });
   el.addEventListener('change',e=>{ const i=e.target; if(i.id!=='ffrom'&&i.id!=='fto') return; const k=i.id==='ffrom'?'from':'to';
     let v=i.value.trim().replace('.',':'); if(/^\d{3,4}$/.test(v)) v=v.slice(0,-2)+':'+v.slice(-2);
     FR[k]=/^\d{1,2}:\d{2}$/.test(v)?fmt(T(v)):''; FR._focus=k==='from'&&!FR.to?'fto':null; renderFree(); });
@@ -779,6 +780,7 @@ setInterval(()=>{ const at=nowAt(); if(at.m!==lastMin){ lastMin=at.m; tick(); if
 $('#tpday').innerHTML=DAYS.map(d=>`<option value="${d}">${DAYNAME[d]}</option>`).join('');
 $('#clockbtn').onclick=()=>{ const p=$('#timepop'), at=nowAt(); if(p.hidden){ $('#tpday').value=DAYS.includes(at.d)?at.d:'Mon'; $('#tptime').value=fmt(at.m).padStart(5,'0'); } p.hidden=!p.hidden; };
 $('#tpgo').onclick=()=>{ const m=T($('#tptime').value); if(m==null) return; PRETEND={d:$('#tpday').value,m}; $('#timepop').hidden=true; tick(); if(PACK) renderAll(); };
+['#tptime','#tpday'].forEach(q=>$(q).addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); $('#tpgo').click(); } }));
 $('#tpnow').onclick=()=>{ PRETEND=null; $('#timepop').hidden=true; tick(); if(PACK) renderAll(); };
 document.addEventListener('mousedown',e=>{ if(!e.target.closest('#timepop,#clockbtn')) $('#timepop').hidden=true; });
 
