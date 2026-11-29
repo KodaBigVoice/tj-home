@@ -29,7 +29,7 @@ h3{font-size:16px;margin:0 0 6px}
 .top{background:#041E42;color:#fff}
 .top .in{max-width:1240px;margin:0 auto;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
 .mark{font-family:Fraunces,Georgia,serif;font-size:24px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
-.mark i{width:26px;height:26px;border-radius:6px;background:var(--pop);display:inline-grid;place-items:center;font-style:normal;color:#041E42;font:700 15px "DM Sans"}
+.mark i{width:26px;height:26px;border-radius:6px;background:var(--pop);display:inline-grid;place-items:center;font-style:normal;color:#041E42;font:600 18px/1 Fraunces,Georgia,serif;padding-bottom:2px}
 .nav{display:flex;background:#ffffff14;border-radius:999px;padding:3px;margin-right:auto;overflow-x:auto;max-width:100%}
 .nav button{border:0;background:none;color:#A9B8C8;border-radius:999px;padding:8px 14px;cursor:pointer;min-height:38px;white-space:nowrap;flex:none}
 .nav button:hover:not(.on){color:#fff}
@@ -328,7 +328,7 @@ textarea:focus{border-color:var(--pop);outline:2px solid var(--pop);outline-offs
     <button id="r-admin" data-act="role" data-v="admin">Admin</button>
   </div>
 </div></header>
-<div class="proto"><div class="in"><span>Prototype: every pupil, member of staff and comment here is made up. Nothing is connected to iSAMS or My School Portal.</span><span class="row" style="gap:14px"><span id="build">Last build: 29 Nov 2026, 14:13</span><button data-act="reset">Reset sample data</button></span></div></div>
+<div class="proto"><div class="in"><span>Prototype: every pupil, member of staff and comment here is made up. Nothing is connected to iSAMS or My School Portal.</span><span class="row" style="gap:14px"><span id="build">Last build: 29 Nov 2026, 14:22</span><button data-act="reset">Reset sample data</button></span></div></div>
 <main id="main"></main>
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="mbox" id="mbox"></div></div>
 <div class="toast" id="toast" role="status"></div>
@@ -339,7 +339,7 @@ textarea:focus{border-color:var(--pop);outline:2px solid var(--pop);outline-offs
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 {
-const BUILD='29 Nov 2026, 14:13';
+const BUILD='29 Nov 2026, 14:22';
 const SCORE_LABEL='School score';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
