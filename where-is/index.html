@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Where is…?</title>
+<title>Find…</title>
+<link rel="icon" href="data:image/svg+xml,<svg viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'><rect width='64' height='64' fill='%23041E42'/><text x='32' y='50' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-weight='700' font-size='50' fill='%2394B7BB'>?</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,0..100,0..1;1,9..144,300..900,0..100,0..1&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
@@ -23,7 +24,8 @@ a.lk:hover,button.lk:hover{color:var(--popd)}
 header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:26px 48px 16px;border-bottom:2px solid var(--ink);flex-wrap:wrap}
 .brand{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
 .brand h1{margin:0;font-size:50px;font-weight:800;letter-spacing:-1.3px;line-height:1}
-.brand h1 i{font-weight:400;color:var(--popd)}
+.brand h1{display:flex;align-items:center;gap:14px}
+.logo{display:inline-grid;place-items:center;width:52px;height:52px;background:var(--ink);color:var(--pop);font-style:italic;font-weight:700;font-size:40px;line-height:1;letter-spacing:0;padding-bottom:4px;box-sizing:border-box}
 .brand .tag{font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--soft)}
 .clock{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .ctime{font-size:38px;font-weight:600;font-variant-numeric:lining-nums tabular-nums;line-height:1}
@@ -84,9 +86,9 @@ main{padding:26px 48px 18px;max-width:1800px;margin:0 auto}
 .fname b{font-size:15px;font-weight:800}
 .fname span{font-size:12px;font-weight:600;color:var(--mute)}
 .fbar{position:relative;display:block;height:22px;background:var(--pop)}
-.fbar .l{position:absolute;top:0;bottom:0;background:#36527A}
+.fbar .l{position:absolute;top:0;bottom:0;background:var(--red)}
 .fbar .f{position:absolute;top:-4px;bottom:-4px;background:var(--pop);box-shadow:inset 0 0 0 2.5px var(--ink)}
-.fbar .n{position:absolute;top:-6px;bottom:-6px;width:3px;margin-left:-1px;background:var(--red)}
+.fbar .n{position:absolute;top:-6px;bottom:-6px;width:3px;margin-left:-1px;background:var(--ink)}
 .frow.busy .fbar{opacity:.7}
 .funtil{text-align:right;line-height:1.1}
 .funtil b{display:block;font-size:22px;font-weight:700}
@@ -94,6 +96,7 @@ main{padding:26px 48px 18px;max-width:1800px;margin:0 auto}
 .fleg{display:flex;gap:18px;align-items:center;padding:10px 12px 0;font-size:12px;font-weight:700;color:var(--mute);flex-wrap:wrap}
 .fleg i{display:inline-block;width:16px;height:9px;margin-right:6px;vertical-align:middle}
 .fleg .more{margin-left:auto}
+.fkey{padding:0 12px 2px}
 .fempty{padding:22px 12px;color:var(--soft);font-weight:700;font-style:italic}
 .hidpop{margin-top:12px;border:2px solid var(--ink);box-shadow:6px 6px 0 var(--popl);padding:14px 16px;background:var(--card)}
 .hp-h{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:10px}
@@ -230,7 +233,8 @@ table.tt input:focus{outline:none;border-color:var(--ink)}
 
 @media (max-width:1000px){
   header{padding:16px 16px 12px;align-items:center}
-  .brand h1{font-size:34px}
+  .brand h1{font-size:34px;gap:10px}
+  .logo{width:38px;height:38px;font-size:28px;padding-bottom:3px}
   .brand .tag{display:none}
   .ctime{font-size:26px}
   .cday,.hbtn,.obtn .lab{display:none}
@@ -261,7 +265,7 @@ table.tt input:focus{outline:none;border-color:var(--ink)}
 </head>
 <body>
 <header>
-  <div class="brand"><h1 class="fr">Where <i>is</i>…?</h1><nav class="pages" id="pages" hidden><button class="fr" data-page="people">People</button><button class="fr" data-page="rooms">Rooms</button></nav></div>
+  <div class="brand"><h1 class="fr"><span class="logo" aria-hidden="true">?</span>Find…</h1><nav class="pages" id="pages" hidden><button class="fr" data-page="people">People</button><button class="fr" data-page="rooms">Rooms</button></nav></div>
   <div class="clock">
     <span class="ctime fr" id="clocktime">–</span><span class="cday" id="clockday"></span>
     <button class="obtn" id="clockbtn" title="Look at a different day or time"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="lab" id="clocklab">See another time</span></button>
@@ -276,7 +280,7 @@ table.tt input:focus{outline:none;border-color:var(--ink)}
 
 <section class="gate" id="gate" hidden>
   <div class="gatebox">
-    <h1 class="fr">Where <i style="font-weight:400;color:var(--popd)">is</i>…?</h1>
+    <h1 class="fr" style="display:flex;align-items:center;justify-content:center;gap:12px"><span class="logo" aria-hidden="true">?</span>Find…</h1>
     <div id="gateMs" hidden>
       <p>Find where any pupil, teacher or room is right now.</p>
       <button class="btn msbtn" id="msgo"><svg width="18" height="18" viewBox="0 0 23 23" aria-hidden="true"><path fill="#f35325" d="M1 1h10v10H1z"/><path fill="#81bc06" d="M12 1h10v10H12z"/><path fill="#05a6f0" d="M1 12h10v10H1z"/><path fill="#ffba08" d="M12 12h10v10H12z"/></svg>Sign in with your school account</button>
@@ -684,7 +688,8 @@ function renderFree(){
       <div class="note">Click a period, or click two to choose everything in between.</div></div>`; }
   if(outside){ h+=`<div class="fempty">${DAYS.includes(w.d)?'Outside school hours.':'No school today.'} Choose “Another time” to look ahead.</div>`; el.innerHTML=h; return; }
   const hrs=[]; for(let m=Math.ceil(D0/60)*60;m<=D1;m+=60) hrs.push(m);
-  h+=`<div><div class="fgrid fcols"><span>ROOM</span><span></span><div class="ticks">${hrs.map(m=>`<span style="left:${pct(m)}">${m/60}</span>`).join('')}</div><span style="text-align:right">FREE UNTIL</span></div><div class="flist">`;
+  h+=`<div class="fleg fkey"><span><i style="background:var(--pop)"></i>Free</span><span><i style="background:var(--red)"></i>In use</span><span><i style="background:var(--pop);box-shadow:inset 0 0 0 2px var(--ink);height:13px"></i>Free stretch ${FR.mode==='now'?'from now':'from the start'}</span><span><i style="background:var(--ink);width:3px;height:13px"></i>${FR.mode==='now'?'Now':'Start'}</span></div>
+  <div><div class="fgrid fcols"><span>ROOM</span><span></span><div class="ticks">${hrs.map(m=>`<span style="left:${pct(m)}">${m/60}</span>`).join('')}</div><span style="text-align:right">FREE UNTIL</span></div><div class="flist">`;
   const row=(x)=>{ const r=x.r, len=x.until-w.a, code=r.code||r.name;
     const then=x.busy?`In use: ${shortPlain(r,x.clash)}`:x.next?`Then: ${shortPlain(r,x.next)}`:'Nothing else today';
     const big=x.busy?fmt(x.until):(x.until>=D1?'Rest of day':fmt(x.until));
@@ -696,8 +701,7 @@ function renderFree(){
       <span class="funtil"><b class="fr">${big}</b><span>${small}</span></span></button>`; };
   h+=free.length?free.map(row).join(''):`<div class="fempty">No rooms are free ${esc(w.label)}.</div>`;
   if(FR.showBusy) h+=busy.map(row).join('');
-  h+=`</div><div class="fleg"><span><i style="background:var(--pop)"></i>Free</span><span><i style="background:#36527A"></i>In use</span><span><i style="background:var(--pop);box-shadow:inset 0 0 0 2px var(--ink);height:13px"></i>Free stretch ${FR.mode==='now'?'from now':'from the start'}</span><span><i style="background:var(--red);width:3px;height:13px"></i>${FR.mode==='now'?'Now':'Start'}</span>
-    <span class="more">${hidHtml().btn}${busy.length?`<button class="lk" id="fbusy" style="margin-left:16px">${FR.showBusy?'Hide':'Show'} ${busy.length} room${busy.length>1?'s':''} in use</button>`:''}</span></div>${hidHtml().pop}</div>`;
+  h+=`</div><div class="fleg"><span class="more" style="margin-left:auto">${hidHtml().btn}${busy.length?`<button class="lk" id="fbusy" style="margin-left:16px">${FR.showBusy?'Hide':'Show'} ${busy.length} room${busy.length>1?'s':''} in use</button>`:''}</span></div>${hidHtml().pop}</div>`;
   el.innerHTML=h;
   if(FR._focus){ const f=$('#'+FR._focus); FR._focus=null; if(f) f.focus(); }
 }
@@ -793,8 +797,8 @@ async function makeFile(pw){
   return JSON.stringify({app:'where-is',v:1,enc:true,salt:b64(salt),iv:b64(iv),data:b64(ct)});
 }
 async function openFile(text,pw){
-  let f; try{ f=JSON.parse(text); }catch(e){ throw new Error('That isn’t a Where Is? timetable file.'); }
-  if(!f||f.app!=='where-is') throw new Error('That isn’t a Where Is? timetable file.');
+  let f; try{ f=JSON.parse(text); }catch(e){ throw new Error('That isn’t a Find… timetable file.'); }
+  if(!f||f.app!=='where-is') throw new Error('That isn’t a Find… timetable file.');
   let z;
   if(f.enc){ if(!pw) { const e=new Error('needpw'); e.needpw=true; throw e; }
     try{ z=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(f.iv)},await keyFrom(pw,unb64(f.salt)),unb64(f.data))); }
@@ -843,7 +847,7 @@ $('#pwform').onsubmit=async e=>{ e.preventDefault(); const pw=$('#pw').value; if
 $('#gateOther').onclick=()=>{ PENDING=null; showGate(MS_ON()&&$('#gateLoad').hidden===false?'ms':'load'); };
 $('#forget').onclick=async()=>{ await kv('del','file'); STORED=null; PACK=null; IDX=null; for(const k in SEL) SEL[k]=null;
   const wasMs=!!FROM_MS; FROM_MS=null; ss.set('tok',null); ls.set('ms',null);
-  showGate(MS_ON()?'ms':'load'); toast(wasMs?'Signed out of Where is…? on this device.':'Closed. The file has been removed from this device.'); };
+  showGate(MS_ON()?'ms':'load'); toast(wasMs?'Signed out of Find… on this device.':'Closed. The file has been removed from this device.'); };
 let STORED=null;
 
 /* ========================== admin ========================== */
