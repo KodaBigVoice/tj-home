@@ -692,14 +692,16 @@ function renderFree(){
   h+=`<div class="fleg fkey"><span><i style="background:var(--pop)"></i>Free</span><span><i style="background:var(--red)"></i>In use</span><span><i style="background:var(--pop);box-shadow:inset 0 0 0 2px var(--ink);height:13px"></i>Free stretch ${FR.mode==='now'?'from now':'from the start'}</span><span><i style="background:var(--ink);width:3px;height:13px"></i>${FR.mode==='now'?'Now':'Start'}</span></div>
   <div><div class="fgrid fcols"><span>ROOM</span><span>FREE UNTIL</span><div class="ticks">${hrs.map(m=>`<span style="left:${pct(m)}">${m/60}</span>`).join('')}</div><span>NEXT</span></div><div class="flist">`;
   const row=(x)=>{ const r=x.r, len=x.until-w.a, code=r.code||r.name;
-    const then=x.busy?`<b>Now</b> · ${shortPlain(r,x.clash)}`:x.next?`<b>At ${fmt(x.next.a)}</b> · ${shortPlain(r,x.next)}`:'Nothing else today';
+    const two=(pre,b)=>{ const ps=b.ents.map(e=>entParts(r,e)); return `<span><b>${pre}</b> · ${ps.map(p=>esc(p.title)).join(' / ')}</span>`+
+      (ps.some(p=>p.line.length)?`<span>${ps.map(p=>p.line.map(x=>x.replace(/<[^>]+>/g,'')).join(' · ')).filter(Boolean).join(' / ')}</span>`:''); };
+    const then=x.busy?two('Now',x.clash):x.next?two('At '+fmt(x.next.a),x.next):'<span>Nothing else today</span>';
     const big=x.busy?'In use':(x.until>=D1?'Rest of day':fmt(x.until));
     const small=x.busy?`free from ${fmt(x.until)}`:[x.until<D1?untilLabel(x.until):'',dur(len)+' free'].filter(Boolean).join(' · ');
     return `<button class="frow fgrid${x.busy?' busy':''}${!x.busy&&len<20?' short':''}${SEL.r===r.id?' sel':''}" data-go="${esc(r.id)}">
       <span class="fcode fr" style="font-size:${code.length<=3?22:code.length<=5?19:16}px" title="${esc(r.name||code)}">${esc(code)}</span>
       <span class="funtil"><b class="fr">${big}</b><span>${small}</span></span>
       <span class="fbar">${x.bl.map(b=>`<span class="l" style="${span(b.a,b.b)}"></span>`).join('')}${x.busy?'':`<span class="f" style="${span(w.a,x.until)}"></span>`}<span class="n" style="left:${pct(w.a)}"></span></span>
-      <span class="fname">${r.name&&r.name.toLowerCase()!==code.toLowerCase()?`<b>${esc(r.name)}</b>`:''}<span>${then}</span></span></button>`; };
+      <span class="fname">${r.name&&r.name.toLowerCase()!==code.toLowerCase()?`<b>${esc(r.name)}</b>`:''}${then}</span></button>`; };
   h+=free.length?free.map(row).join(''):`<div class="fempty">No rooms are free ${esc(w.label)}.</div>`;
   if(FR.showBusy) h+=busy.map(row).join('');
   h+=`</div><div class="fleg"><span class="more" style="margin-left:auto">${hidHtml().btn}${busy.length?`<button class="lk" id="fbusy" style="margin-left:16px">${FR.showBusy?'Hide':'Show'} ${busy.length} room${busy.length>1?'s':''} in use</button>`:''}</span></div>${hidHtml().pop}</div>`;
