@@ -7,7 +7,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23000237'/%3E%3Crect x='12' y='34' width='10' height='18' rx='3' fill='%2300bdff'/%3E%3Crect x='27' y='24' width='10' height='28' rx='3' fill='%2300bdff'/%3E%3Crect x='42' y='12' width='10' height='40' rx='3' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Comfortaa:wght@700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#FBFAF6; --surface:#FFFFFF; --ink:#000237; --muted:#5B6185; --faint:#8C91AE;
@@ -15,7 +15,7 @@
   --pop:#00BDFF; --pop-d:#0099D1; --crim:#DC143C;
   --lo:#FCE0E6; --lo-i:#A10F30; --mid:#FFF0CC; --mid-i:#7A5200; --hi:#DCF4E8; --hi-i:#0E6B42;
   --lo-h:#F49BAE; --mid-h:#FFD36E; --hi-h:#86D9AF;
-  --font:"Nunito", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font:"Nunito", "Comfortaa", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --r:14px;
 }
 *,*::before,*::after{box-sizing:border-box}
@@ -430,7 +430,7 @@ textarea.paste{width:100%;min-height:110px;border:1.5px solid var(--line2);borde
    (File System Access API where available), with a browser backup.
    Storage keys are prefixed "prepscores-" (shared origin with tj-home).
    ===================================================================== */
-const BUILD = '1 Dec 2026, 23:08';
+const BUILD = '1 Dec 2026, 23:26';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -503,6 +503,7 @@ function termMapFor(preps) {
 const GRADES = [['a+', 100], ['a', 90], ['a-', 80], ['ab', 70], ['b+', 60], ['b', 50], ['b-', 40], ['y', 30]];
 const GVAL = Object.fromEntries(GRADES);
 const isGrade = k => k && k.scale === 'grade';
+const gl = g => String(g ?? '').replace(/a/g, 'α').replace(/b/g, 'β').replace(/^y$/, 'γ').replace(/-/g, '−'); // display only; typing and files use a, b, y (Nunito has no Greek, so these fall through to Comfortaa)
 const gradeFor = pc => pc == null ? '' : GRADES.reduce((b, g) => Math.abs(g[1] - pc) < Math.abs(b[1] - pc) ? g : b)[0];
 const normGrade = s => String(s).trim().toLowerCase().replace(/α/g, 'a').replace(/β/g, 'b').replace(/\s+/g, '').replace(/[−–]/g, '-');
 function codeCmp(a, b) {
@@ -835,7 +836,7 @@ function applyZoom() {
 function currentZoom() { const t = $('table.grid'); return t ? +t.style.zoom || 1 : 1; }
 function setZoom(z) { ui.zoom = z == null ? null : Math.round(Math.max(0.7, Math.min(1.4, z)) * 100) / 100; saveUI(); applyZoom(); }
 window.addEventListener('resize', () => { if (D && ui.tab === 'scores') applyZoom(); });
-function caText(k) { const a = S.prepStats[k.id].avg; return isGrade(k) && a != null ? `<span class="cag">${gradeFor(a)}</span>${r0(a)}` : r0(a); }
+function caText(k) { const a = S.prepStats[k.id].avg; return isGrade(k) && a != null ? `<span class="cag">${gl(gradeFor(a))}</span>${r0(a)}` : r0(a); }
 function enteredText(k) { const ps = S.prepStats[k.id]; return `${ps.entered + ps.abs + ps.nhi}/${D.pupils.length}`; }
 function cellState(k, v) {
   const pc = pctOf(k, v);
@@ -843,7 +844,7 @@ function cellState(k, v) {
   let pctText = '';
   if (v === 'abs') { cls.push('abs'); pctText = 'absent'; }
   else if (v === 'nhi') { if (D.settings.countX) { cls.push('nhi', rag(0)); pctText = '0%'; } else { cls.push('abs', 'nhi'); pctText = 'not in'; } }
-  else if (isGrade(k) && GVAL[v] != null) { cls.push(rag(pc), 'gr'); pctText = ui.view === 'pct' ? Math.round(pc) + '%' : v; }
+  else if (isGrade(k) && GVAL[v] != null) { cls.push(rag(pc), 'gr'); pctText = ui.view === 'pct' ? Math.round(pc) + '%' : gl(v); }
   else if (typeof v === 'number') {
     if (!(k.outOf > 0)) { cls.push('noout'); pctText = 'no total'; }
     else { cls.push(rag(pc)); pctText = Math.round(pc) + '%'; if (v > k.outOf) cls.push('over'); }
@@ -976,7 +977,7 @@ function renderReadout(td) {
   if (!td) {
     const k = prepById(ui.activePrep) || S?.preps[S.preps.length - 1];
     const ps = k && S.prepStats[k.id];
-    el.innerHTML = k ? `<div class="who">${esc(k.code)}<small>${esc(dayDate(k.date))} · ${isGrade(k) ? 'grades' : 'out of ' + (k.outOf ?? '?')} · ${enteredText(k)} entered</small></div><div class="big"><span class="idle">class average</span><span class="pc ${rag(ps.avg)}">${isGrade(k) && ps.avg != null ? gradeFor(ps.avg) + ' · ' : ''}${r0(ps.avg)}</span></div>` : `<span class="idle">Add a prep to start typing scores.</span>`;
+    el.innerHTML = k ? `<div class="who">${esc(k.code)}<small>${esc(dayDate(k.date))} · ${isGrade(k) ? 'grades' : 'out of ' + (k.outOf ?? '?')} · ${enteredText(k)} entered</small></div><div class="big"><span class="idle">class average</span><span class="pc ${rag(ps.avg)}">${isGrade(k) && ps.avg != null ? gl(gradeFor(ps.avg)) + ' · ' : ''}${r0(ps.avg)}</span></div>` : `<span class="idle">Add a prep to start typing scores.</span>`;
     return;
   }
   const p = pupilById(td.dataset.p), k = prepById(td.dataset.k), inp = $('input', td);
@@ -985,7 +986,7 @@ function renderReadout(td) {
   if (v === 'abs') right = `<span class="pc">absent</span>`;
   else if (v === 'nhi') right = D.settings.countX ? `<span class="raw" style="font-size:18px">not handed in</span><span class="arrow">→</span><span class="pc ${rag(0)}">0%</span>` : `<span class="pc" style="font-size:20px">not handed in</span>`;
   else if (v === undefined) right = `<span class="pc lo">?</span>`;
-  else if (isGrade(k)) right = v == null ? `<span class="idle">grades: a+ a a- ab b+ b b- y</span>` : `<span class="raw">${esc(v)}</span><span class="arrow">→</span><span class="pc ${rag(pc)}">${Math.round(pc)}%</span>`;
+  else if (isGrade(k)) right = v == null ? `<span class="idle">type a+ a a- ab b+ b b- y</span>` : `<span class="raw">${esc(gl(v))}</span><span class="arrow">→</span><span class="pc ${rag(pc)}">${Math.round(pc)}%</span>`;
   else right = `<span class="raw">${v == null ? '–' : esc(fmtRaw(v))}<small> / ${k.outOf ?? '?'}</small></span><span class="arrow">→</span><span class="pc ${rag(pc)}">${pc == null ? (v != null && !(k.outOf > 0) ? '<small style="font-size:14px">set total</small>' : '–') : Math.round(pc) + '%'}</span>`;
   el.innerHTML = `<div class="who">${esc(fullName(p))}<small>${esc(k.code)} · ${esc(dayDate(k.date))}${p.form ? ' · ' + esc(p.form) : ''}</small></div><div class="big">${right}</div>`;
 }
@@ -1079,7 +1080,7 @@ function helpDialog() {
   <div class="dlg-b"><ul class="help-list">
     <li><b>Type a score</b><span>Click a cell (or Tab into one) and type the raw mark. The percentage appears when you leave the cell.</span></li>
     <li><b><span class="kbd">Enter</span> / <span class="kbd">Tab</span></b><span>Enter moves down, Tab moves right. Arrow keys work too, and Shift+Enter moves up.</span></li>
-    <li><b>Grades</b><span>In a grades prep, type <b>a+ a a- ab b+ b b- y</b> (worth 100% down to 30%, in steps of 10%).</span></li>
+    <li><b>Grades</b><span>In a grades prep, type <b>a+ a a- ab b+ b b- y</b>. They show as <b>α+ α α− αβ β+ β β− γ</b>, worth 100% down to 30% in steps of 10%.</span></li>
     <li><b>abs</b><span>Absent (or type c). Left out of averages.</span></li>
     <li><b>X</b><span>Not handed in. Left out of averages unless “Count X as 0%” is on in Settings.</span></li>
     <li><b><span class="kbd">/</span></b><span>Jump to a pupil by name. “Papers out of order” brings you back to the search after each score.</span></li>
@@ -1126,7 +1127,7 @@ function prepDialog(id) {
       <button type="button" data-kind="prep">Prep<small>Numbered M1, M2…</small></button>
       <button type="button" data-kind="test">Test<small>Has a title, not numbered</small></button></div></div>
     <div class="field">Marked as<div class="typepick" id="scalePick">
-      <button type="button" data-scale="grade" ${lockScale ? 'disabled' : ''}>Grades<small>a+ a a- ab b+ b b- y</small></button>
+      <button type="button" data-scale="grade" ${lockScale ? 'disabled' : ''}>Grades<small>α+ α α− αβ β+ β β− γ</small></button>
       <button type="button" data-scale="pct" ${lockScale ? 'disabled' : ''}>Percentage<small>Raw mark out of a total</small></button></div>
       ${lockScale ? `<span class="hint">Scores are already typed in, so this can’t change. Delete them first to switch.</span>` : ''}</div>
     <label class="field"><span id="codeLbl">Prep code</span><input name="code" value="${esc(k ? k.code : codes[0])}" required autocomplete="off" ${k ? '' : 'autofocus'}>
@@ -1202,7 +1203,7 @@ function settingsDialog() {
     <label class="field">Class name<input name="className" value="${esc(D.className)}" placeholder="e.g. 6 Maths set 1" autofocus></label>
     <label class="field">Default prep day<select name="defaultDay">${DAYS.map((d, i) => `<option value="${i}" ${+s.defaultDay === i ? 'selected' : ''}>${d}</option>`).join('')}</select>
       <span class="hint">Only used to suggest the date for new preps. Existing preps keep their dates.</span></label>
-    <label class="field">New preps are usually<select name="defaultScale"><option value="grade" ${s.defaultScale === 'grade' ? 'selected' : ''}>Grades (a+ to y)</option><option value="pct" ${s.defaultScale === 'pct' ? 'selected' : ''}>Percentages</option></select>
+    <label class="field">New preps are usually<select name="defaultScale"><option value="grade" ${s.defaultScale === 'grade' ? 'selected' : ''}>Grades (α+ to γ)</option><option value="pct" ${s.defaultScale === 'pct' ? 'selected' : ''}>Percentages</option></select>
       <span class="hint">Only the starting choice in Add prep. You can still pick either for any prep.</span></label>
     <label class="field">Colour scale starts at (%)<input name="scaleStart" value="${s.scaleStart}" inputmode="numeric">
       <span class="hint" id="scaleHint"></span></label>
@@ -1246,7 +1247,7 @@ function classDialog(first = false) {
   openDialog(`${dlgHead(first ? 'Set up your class' : 'Class list')}
   <div class="dlg-b">
     ${first ? `<div class="row2"><label class="field">Class name<input id="clsName" value="${esc(D.className)}" placeholder="e.g. 7 Maths set 1" autofocus></label>
-      <div class="field">Preps are usually marked as<div class="typepick" id="clsScale"><button type="button" data-scale="grade">Grades<small>a+ to y</small></button><button type="button" data-scale="pct" class="on">Percentages<small>mark out of a total</small></button></div></div></div>` : ''}
+      <div class="field">Preps are usually marked as<div class="typepick" id="clsScale"><button type="button" data-scale="grade">Grades<small>α+ to γ</small></button><button type="button" data-scale="pct" class="on">Percentages<small>mark out of a total</small></button></div></div></div>` : ''}
     <table class="edit"><thead><tr><th>First name</th><th>School name</th><th>Surname</th><th>Form</th><th></th></tr></thead><tbody id="clsBody"></tbody></table>
     <div style="display:flex;gap:8px;align-items:center"><button class="btn sm" id="clsAdd" type="button">＋ Add pupil</button><button class="btn sm" id="clsSort" type="button">Sort A–Z by surname</button><span class="hint" id="clsCount" style="margin-left:auto"></span></div>
     <label class="field">Paste names <span class="hint">One pupil per line: “First Surname”, or copy columns straight from Excel (First name, Surname, Form).</span>
@@ -1367,7 +1368,7 @@ function renderPupils() {
       <div class="tiles">${TERM_ORDER.map(t => { const v = st.term[t], r = S.termRank[t][p.id], n = Object.keys(S.termRank[t]).length; return `<div class="tile ${rag(v)}"><div class="k"><span class="termtag t-${t}">${t}</span>${TERMS[t]}</div><div class="v">${r0(v)}</div><div class="s">${r ? `Rank ${r} of ${n}` : 'No scores yet'}</div></div>`; }).join('')}</div>
       <div class="panel"><h3>Every prep</h3><table class="list"><thead><tr><th>Prep</th><th>Date</th><th class="n">Score</th><th class="n">%</th><th class="n">Class avg</th><th class="n">vs class</th><th class="n">Rank in prep</th></tr></thead><tbody>
       ${preps.map(k => { const v = getScore(k.id, p.id), pc = pctOf(k, v), ca = S.prepStats[k.id].avg, rr = S.prepStats[k.id].named.findIndex(e => e[0].id === p.id); const diff = pc != null && ca != null ? pc - ca : null;
-        return `<tr class="click" data-goprep="${k.id}"><td><span class="termtag t-${termOf(k)}">${esc(k.code)}</span></td><td>${esc(dayDate(k.date))}</td><td class="n">${v === undefined ? '–' : v === 'abs' ? 'absent' : v === 'nhi' ? 'not handed in' : isGrade(k) ? '<b>' + esc(v) + '</b>' : esc(fmtRaw(v)) + ' / ' + (k.outOf ?? '?')}</td><td class="n"><span class="chip ${rag(pc)}">${r0(pc)}</span></td><td class="n">${r0(ca)}</td><td class="n ${diff == null ? '' : diff >= 0 ? 'up' : 'down'}">${diff == null ? '' : (diff >= 0 ? '+' : '') + Math.round(diff)}</td><td class="n">${rr >= 0 ? (1 + S.prepStats[k.id].named.filter(e => e[1] > pc + 1e-9).length) + ' / ' + S.prepStats[k.id].named.length : ''}</td></tr>`; }).join('')}
+        return `<tr class="click" data-goprep="${k.id}"><td><span class="termtag t-${termOf(k)}">${esc(k.code)}</span></td><td>${esc(dayDate(k.date))}</td><td class="n">${v === undefined ? '–' : v === 'abs' ? 'absent' : v === 'nhi' ? 'not handed in' : isGrade(k) ? '<b>' + esc(gl(v)) + '</b>' : esc(fmtRaw(v)) + ' / ' + (k.outOf ?? '?')}</td><td class="n"><span class="chip ${rag(pc)}">${r0(pc)}</span></td><td class="n">${r0(ca)}</td><td class="n ${diff == null ? '' : diff >= 0 ? 'up' : 'down'}">${diff == null ? '' : (diff >= 0 ? '+' : '') + Math.round(diff)}</td><td class="n">${rr >= 0 ? (1 + S.prepStats[k.id].named.filter(e => e[1] > pc + 1e-9).length) + ' / ' + S.prepStats[k.id].named.length : ''}</td></tr>`; }).join('')}
       </tbody></table></div>
     </div></div>`;
   el.innerHTML = h;
@@ -1402,8 +1403,8 @@ function renderPreps() {
     <div class="vhead"><h2><span class="termtag t-${termOf(k)}" style="font-size:14px;vertical-align:6px">${esc(TERMS[termOf(k)] || 'Other')}</span>${esc(k.code)}</h2><span class="meta">${k.test ? 'Test · ' : ''}${esc(longDate(k.date))} · ${isGrade(k) ? 'grades' : 'out of ' + (k.outOf ?? '?')}</span>
       <span class="right"><button class="btn sm" data-pknav="-1">← Prev</button><button class="btn sm" data-pknav="1">Next →</button><button class="btn sm" data-editprep="${k.id}">Edit</button><button class="btn sm pop" data-markprep="${k.id}">Type scores</button></span></div>
     <div class="tiles">
-      <div class="tile feature"><div class="k">Class average</div><div class="v">${r0(ps.avg)}${isGrade(k) && ps.avg != null ? ` <small>${gradeFor(ps.avg)}</small>` : ''}</div><div class="s">${delta == null ? '' : `<span class="${delta >= 0 ? 'up' : 'down'}">${delta >= 0 ? '▲ +' : '▼ '}${Math.round(delta)}</span> vs ${esc(prev.code)}`}</div></div>
-      <div class="tile"><div class="k">Median</div><div class="v">${r0(ps.med)}</div><div class="s">${ps.med == null ? '' : isGrade(k) ? '≈ ' + gradeFor(ps.med) : k.outOf ? `≈ ${+(ps.med * k.outOf / 100).toFixed(1)} / ${k.outOf}` : ''}</div></div>
+      <div class="tile feature"><div class="k">Class average</div><div class="v">${r0(ps.avg)}${isGrade(k) && ps.avg != null ? ` <small>${gl(gradeFor(ps.avg))}</small>` : ''}</div><div class="s">${delta == null ? '' : `<span class="${delta >= 0 ? 'up' : 'down'}">${delta >= 0 ? '▲ +' : '▼ '}${Math.round(delta)}</span> vs ${esc(prev.code)}`}</div></div>
+      <div class="tile"><div class="k">Median</div><div class="v">${r0(ps.med)}</div><div class="s">${ps.med == null ? '' : isGrade(k) ? '≈ ' + gl(gradeFor(ps.med)) : k.outOf ? `≈ ${+(ps.med * k.outOf / 100).toFixed(1)} / ${k.outOf}` : ''}</div></div>
       <div class="tile ${rag(ps.hi?.[1])}"><div class="k">Highest</div><div class="v">${ps.hi ? Math.round(ps.hi[1]) + '%' : '–'}</div><div class="s">${ps.hi ? esc(fullName(ps.hi[0])) : ''}</div></div>
       <div class="tile ${rag(ps.lo?.[1])}"><div class="k">Lowest</div><div class="v">${ps.lo ? Math.round(ps.lo[1]) + '%' : '–'}</div><div class="s">${ps.lo ? esc(fullName(ps.lo[0])) : ''}</div></div>
       <div class="tile"><div class="k">Marked</div><div class="v">${ps.entered}<small> / ${D.pupils.length}</small></div><div class="s">${[absent.length && absent.length + ' absent', ps.nhi && ps.nhi + ' not in', missing.length && missing.length + ' to do'].filter(Boolean).join(' · ')}</div></div>
@@ -1411,7 +1412,7 @@ function renderPreps() {
     <div class="cols2">
       <div class="panel"><h3>Spread of scores</h3>${barChart(bins.map(b => ({ label: b.label, value: b.n, color: ragCol(b.mid), text: b.n || '', ink: COL.ink, tip: `${b.label}%: ${b.n} pupil${b.n === 1 ? '' : 's'}` })), { H: 260, max: maxN, pctAxis: false })}</div>
       <div class="panel"><h3>Ranked</h3><table class="list"><tbody>
-        ${ps.named.map(([p, pc]) => `<tr class="click" data-gopupil="${p.id}"><td class="n" style="width:34px;color:var(--faint)">${1 + ps.named.filter(e => e[1] > pc + 1e-9).length}</td><td>${esc(fullName(p))}</td><td class="n" style="width:70px">${getScore(k.id, p.id) === 'nhi' ? 'X' : isGrade(k) ? '<b>' + esc(getScore(k.id, p.id)) + '</b>' : esc(fmtRaw(getScore(k.id, p.id))) + ' / ' + k.outOf}</td><td style="width:34%"><div class="meter"><i class="${rag(pc)}" style="width:${Math.min(100, pc)}%"></i></div></td><td class="n" style="width:52px"><b>${Math.round(pc)}%</b></td></tr>`).join('')}
+        ${ps.named.map(([p, pc]) => `<tr class="click" data-gopupil="${p.id}"><td class="n" style="width:34px;color:var(--faint)">${1 + ps.named.filter(e => e[1] > pc + 1e-9).length}</td><td>${esc(fullName(p))}</td><td class="n" style="width:70px">${getScore(k.id, p.id) === 'nhi' ? 'X' : isGrade(k) ? '<b>' + esc(gl(getScore(k.id, p.id))) + '</b>' : esc(fmtRaw(getScore(k.id, p.id))) + ' / ' + k.outOf}</td><td style="width:34%"><div class="meter"><i class="${rag(pc)}" style="width:${Math.min(100, pc)}%"></i></div></td><td class="n" style="width:52px"><b>${Math.round(pc)}%</b></td></tr>`).join('')}
         ${notIn.map(p => `<tr class="click" data-gopupil="${p.id}"><td></td><td style="color:var(--faint)">${esc(fullName(p))}</td><td colspan="3" class="hint">not handed in</td></tr>`).join('')}
         ${absent.map(p => `<tr class="click" data-gopupil="${p.id}"><td></td><td style="color:var(--faint)">${esc(fullName(p))}</td><td colspan="3" class="hint">absent</td></tr>`).join('')}
         ${missing.map(p => `<tr class="click" data-gopupil="${p.id}"><td></td><td style="color:var(--faint)">${esc(fullName(p))}</td><td colspan="3" class="hint">not marked yet</td></tr>`).join('')}
