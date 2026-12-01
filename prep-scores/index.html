@@ -98,9 +98,22 @@ main{padding:16px 20px 30px}
 .jump-list button.on,.jump-list button:hover{background:var(--tint2)}
 .jump-list button span{color:var(--faint);font-weight:700;font-size:13px}
 .spacer{flex:1}
+.zoom{display:inline-flex;align-items:center;border:1px solid var(--line2);border-radius:10px;background:#fff;overflow:hidden}
+.zoom button{border:0;background:none;font-weight:900;padding:5px 10px;font-size:15px;line-height:1}
+.zoom button:hover{background:var(--tint)}
+.zoom span{min-width:46px;text-align:center;font-size:13px;font-weight:800;color:var(--muted)}
+.zoom button.fit{font-size:12.5px;border-left:1px solid var(--line);padding:7px 10px}
+.zoom button.fit.on{background:var(--pop);color:#fff}
+.selwrap{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:13.5px;color:var(--muted)}
+.selwrap select{border:1px solid var(--line2);border-radius:10px;padding:6px 8px;font-weight:800;background:#fff;color:var(--ink)}
+.help-list{margin:0;padding:0;list-style:none;display:grid;gap:9px;font-weight:700}
+.help-list li{display:flex;gap:10px;align-items:baseline}
+.help-list li b:first-child{min-width:130px;color:var(--ink)}
+.scalebar{display:flex;border-radius:10px;overflow:hidden;margin-top:-6px}
+.scalebar span{flex:1;text-align:center;font-size:12px;font-weight:900;padding:5px 0}
 .kbd{font-size:11px;font-weight:900;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;color:var(--muted);background:#fff}
 
-.readout{display:flex;align-items:center;gap:16px;min-height:62px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:8px 10px 8px 18px;margin-bottom:12px}
+.readout{display:flex;align-items:center;gap:16px;min-height:54px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:8px 10px 8px 18px;margin-bottom:12px}
 .readout .who{font-weight:900;font-size:18px;line-height:1.15}
 .readout .who small{display:block;font-size:12.5px;font-weight:700;color:var(--muted)}
 .readout .big{margin-left:auto;display:flex;align-items:center;gap:12px}
@@ -136,9 +149,7 @@ table.grid{border-collapse:separate;border-spacing:0}
 .grid .lbl{font-size:12px;font-weight:900;color:var(--muted);text-align:right;padding:0 10px;white-space:nowrap}
 .grid th.colh{font-size:11.5px;font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;vertical-align:bottom;padding:0 8px 8px;text-align:left}
 .grid th.colh.c{text-align:center}
-.grid th.colh button{border:0;background:none;padding:0;font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit}
-.grid th.colh button:hover{color:var(--ink)}
-.grid th.colh button.on{color:var(--pop-d)}
+.grid th.colh.on{color:var(--pop-d)}
 .grid .addcol{min-width:120px;background:var(--surface);vertical-align:middle;text-align:center;padding:0 10px;border-right:0}
 .grid thead tr.band th.addcol,.grid thead th.addcol{background:var(--surface)}
 .grid .stick{position:sticky;z-index:3}
@@ -165,12 +176,17 @@ td.sc .pct{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-si
 td.sc.lo{background:var(--lo)} td.sc.lo .pct{color:var(--lo-i)}
 td.sc.mid{background:var(--mid)} td.sc.mid .pct{color:var(--mid-i)}
 td.sc.hi{background:var(--hi)} td.sc.hi .pct{color:var(--hi-i)}
-td.sc.abs input{color:var(--faint);font-size:14px;font-weight:800}
+
 td.sc.over{box-shadow:inset 0 0 0 2px var(--crim)}
 td.sc.over .pct{color:var(--crim)}
 td.sc.noout .pct{color:var(--crim)}
 td.sc:focus-within{background:#fff!important;box-shadow:inset 0 0 0 3px var(--pop);z-index:2}
 td.sc:focus-within .pct{display:none}
+.v-both td.sc .pct{bottom:auto;top:7px;font-size:19px;letter-spacing:-.01em}
+.v-both td.sc input:not(:focus){padding:27px 0 0;font-size:11.5px;font-weight:800;color:var(--faint)}
+.v-both td.sc.abs input:not(:focus),.v-pct td.sc.abs input:not(:focus){color:transparent}
+.v-both td.sc.abs .pct,.v-pct td.sc.abs .pct{top:50%;bottom:auto;transform:translateY(-50%);font-size:13px;color:var(--faint)}
+.v-raw td.sc.abs input:not(:focus){font-size:14px}
 .v-pct td.sc input:not(:focus){color:transparent}
 .v-pct td.sc .pct{bottom:auto;top:50%;transform:translateY(-50%);font-size:18px}
 .v-raw td.sc .pct{display:none}
@@ -298,6 +314,7 @@ textarea.paste{width:100%;min-height:110px;border:1.5px solid var(--line2);borde
   <div class="filebar" id="filebar" hidden>
     <span class="status" id="status"><span class="dot"></span><span id="statusText"></span></span>
     <button class="tbtn primary" id="saveBtn" title="Save (Ctrl+S)">Save</button>
+    <button class="tbtn" id="helpBtn" title="How it works" aria-label="Help">?</button>
     <div class="menu">
       <button class="tbtn" id="menuBtn" aria-haspopup="true">File ▾</button>
       <div class="menu-list" id="menuList" hidden>
@@ -337,6 +354,8 @@ textarea.paste{width:100%;min-height:110px;border:1.5px solid var(--line2);borde
       </div>
       <label class="check" title="After each score, go back to the name search, for papers that aren't in register order"><input type="checkbox" id="oooToggle"> Papers out of order</label>
       <span class="spacer"></span>
+      <label class="selwrap">Sort <select id="sortSel"><option value="rank">Rank</option><option value="first">First name</option><option value="surname">Surname</option><option value="form">Form</option></select></label>
+      <div class="zoom" title="Zoom"><button id="zoomOut" aria-label="Zoom out">−</button><span id="zoomVal"></span><button id="zoomIn" aria-label="Zoom in">+</button><button class="fit" id="zoomFit" title="Fit the whole class on screen">Fit class</button></div>
       <div class="seg" id="viewSeg">
         <button data-v="both">Score + %</button><button data-v="pct">%</button><button data-v="raw">Score</button>
       </div>
@@ -356,6 +375,7 @@ textarea.paste{width:100%;min-height:110px;border:1.5px solid var(--line2);borde
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 
+<style id="bandCss"></style>
 <script>
 'use strict';
 /* =====================================================================
@@ -378,10 +398,11 @@ let D = null;             // the data
 let S = null;             // cached stats
 let fileHandle = null, fileName = '', dirty = false, saving = false, saveTimer = null, backupTimer = null;
 let undoStack = [];
-const ui = Object.assign({ tab: 'scores', view: 'both', heat: false, sort: 'custom', ooo: false, activePrep: null, pupil: null, prep: null },
+const ui = Object.assign({ tab: 'scores', view: 'both', heat: false, sort: 'rank', ooo: false, zoom: null, activePrep: null, pupil: null, prep: null },
   safeJSON(localStorage.getItem(UI_KEY)) || {});
 ui.tab = 'scores';
-function saveUI() { try { localStorage.setItem(UI_KEY, JSON.stringify({ view: ui.view, heat: ui.heat, sort: ui.sort, ooo: ui.ooo })); } catch {} }
+if (!['rank', 'first', 'surname', 'form'].includes(ui.sort)) ui.sort = 'rank';
+function saveUI() { try { localStorage.setItem(UI_KEY, JSON.stringify({ view: ui.view, heat: ui.heat, sort: ui.sort, ooo: ui.ooo, zoom: ui.zoom })); } catch {} }
 function safeJSON(s) { try { return JSON.parse(s); } catch { return null; } }
 
 /* ---------- dates ---------- */
@@ -395,16 +416,17 @@ const longDate = s => { const d = dateOf(s); return d ? `${DAYS[d.getDay()]} ${d
 
 /* ---------- data model ---------- */
 function blank() {
-  return { app: 'prep-scores', version: 1, className: '', settings: { defaultDay: 2, red: 50, green: 70, showForm: true, showSni: false },
+  return { app: 'prep-scores', version: 1, className: '', settings: { defaultDay: 2, red: 50, green: 70, showForm: true, scaleStart: 50, countX: false },
     pupils: [], preps: [], scores: {} };
 }
 function normalise(d) {
   if (!d || typeof d !== 'object' || !Array.isArray(d.pupils) || !Array.isArray(d.preps)) throw new Error('This doesn’t look like a Prep Scores file.');
   const b = blank();
   d.settings = Object.assign(b.settings, d.settings || {});
+  for (const k of ['red', 'green', 'showSni']) delete d.settings[k]; // from the first version
   d.scores = d.scores || {};
   d.className = d.className || '';
-  d.pupils = d.pupils.map(p => ({ id: p.id || uid(), first: p.first || '', known: p.known || '', surname: p.surname || '', form: p.form || '', sni: p.sni || '' }));
+  d.pupils = d.pupils.map(p => ({ id: p.id || uid(), first: p.first || '', known: p.known || '', surname: p.surname || '', form: p.form || '' }));
   d.preps = d.preps.map(p => ({ id: p.id || uid(), code: p.code || '?', date: p.date || '', outOf: +p.outOf > 0 ? +p.outOf : null }));
   d.app = 'prep-scores'; d.version = 1;
   return d;
@@ -433,10 +455,26 @@ function prepsSorted() {
 const getScore = (k, p) => D.scores[k]?.[p];
 const prepById = k => D.preps.find(p => p.id === k);
 const pupilById = id => D.pupils.find(p => p.id === id);
-const pctOf = (prep, v) => (typeof v === 'number' && prep && prep.outOf > 0) ? v / prep.outOf * 100 : null;
-const rag = p => p == null ? '' : p < D.settings.red ? 'lo' : p < D.settings.green ? 'mid' : 'hi';
+const pctOf = (prep, v) => (v === 'nhi' && D.settings.countX) ? 0 : (typeof v === 'number' && prep && prep.outOf > 0) ? v / prep.outOf * 100 : null;
+/* six-colour scale: below scaleStart, then five equal bands up to 100% */
+const BANDS = [
+  { tint: '#FCE0E6', ink: '#A10F30', heat: '#F49BAE' },
+  { tint: '#FFE7D6', ink: '#9A4100', heat: '#FFB27A' },
+  { tint: '#FFF3C9', ink: '#765600', heat: '#FFDD6E' },
+  { tint: '#EEF6D2', ink: '#4A6600', heat: '#C9E57C' },
+  { tint: '#D8F2E3', ink: '#0E6B42', heat: '#80D6A9' },
+  { tint: '#CDEEEC', ink: '#005F5B', heat: '#47C2B9' },
+];
+const bandEdges = (st = D.settings.scaleStart) => [0, 1, 2, 3, 4].map(i => Math.round(st + i * (100 - st) / 5));
+function band(p) { if (p == null) return -1; const e = bandEdges(); let b = 0; while (b < 5 && p >= e[b]) b++; return b; }
+const rag = p => p == null ? '' : 'b' + band(p);
+(function bandCSS() {
+  const css = BANDS.map((b, i) => `.b${i}{} td.sc.b${i}{background:${b.tint}} td.sc.b${i} .pct{color:${b.ink}} .heat td.sc.b${i}{background:${b.heat}}
+.grid td.avg.b${i},.grid tfoot .ca.b${i},.tile.b${i} .v{color:${b.ink}} .readout .pc.b${i},.chip.b${i}{background:${b.tint};color:${b.ink}} .meter i.b${i}{background:${b.heat}}`).join('\n');
+  document.getElementById('bandCss').textContent = css;
+})();
 const r0 = p => p == null ? '–' : Math.round(p) + '%';
-const fmtRaw = v => v === 'abs' ? 'abs' : (typeof v === 'number' ? String(+v.toFixed(2)) : '');
+const fmtRaw = v => v === 'abs' ? 'abs' : v === 'nhi' ? 'X' : (typeof v === 'number' ? String(+v.toFixed(2)) : '');
 const mean = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : null;
 const median = a => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 const sd = a => { if (a.length < 2) return null; const m = mean(a); return Math.sqrt(mean(a.map(x => (x - m) ** 2))); };
@@ -452,25 +490,27 @@ function calc() {
   const per = {}, prepStats = {};
   for (const p of D.pupils) {
     const pts = [], terms = { M: [], L: [], S: [] };
-    let done = 0, abs = 0;
+    let done = 0, abs = 0, nhi = 0;
     for (const k of preps) {
       const v = getScore(k.id, p.id);
       if (v === 'abs') abs++;
+      if (v === 'nhi') nhi++;
       const pc = pctOf(k, v);
       if (pc != null) { pts.push(pc); done++; const t = termOf(k); if (terms[t]) terms[t].push(pc); }
     }
-    per[p.id] = { avg: mean(pts), pts, done, abs, term: { M: mean(terms.M), L: mean(terms.L), S: mean(terms.S) }, sd: sd(pts) };
+    per[p.id] = { avg: mean(pts), pts, done, abs, nhi, term: { M: mean(terms.M), L: mean(terms.L), S: mean(terms.S) }, sd: sd(pts) };
   }
   for (const k of preps) {
     const pcs = [], named = [];
-    let entered = 0, abs = 0;
+    let entered = 0, abs = 0, nhi = 0;
     for (const p of D.pupils) {
       const v = getScore(k.id, p.id);
       if (v === 'abs') { abs++; continue; }
+      if (v === 'nhi') { nhi++; if (D.settings.countX) { pcs.push(0); named.push([p, 0]); } continue; }
       if (typeof v === 'number') { entered++; const pc = pctOf(k, v); if (pc != null) { pcs.push(pc); named.push([p, pc]); } }
     }
     named.sort((a, b) => b[1] - a[1]);
-    prepStats[k.id] = { avg: mean(pcs), med: median(pcs), pcs, named, entered, abs, hi: named[0], lo: named[named.length - 1] };
+    prepStats[k.id] = { avg: mean(pcs), med: median(pcs), pcs, named, entered, abs, nhi, hi: named[0], lo: named[named.length - 1] };
   }
   const rank = rankMap(D.pupils.map(p => [p.id, per[p.id].avg]));
   const termRank = {};
@@ -629,14 +669,13 @@ function sortedPupils() {
   if (ui.sort === 'surname') list.sort((a, b) => by(p => p.surname)(a, b) || by(pupilName)(a, b));
   if (ui.sort === 'first') list.sort((a, b) => by(pupilName)(a, b) || by(p => p.surname)(a, b));
   if (ui.sort === 'form') list.sort((a, b) => by(p => p.form)(a, b) || by(p => p.surname)(a, b));
-  if (ui.sort === 'avg') list.sort((a, b) => (S.per[b.id].avg ?? -1) - (S.per[a.id].avg ?? -1));
+  if (ui.sort === 'rank') list.sort((a, b) => (S.per[b.id].avg ?? -1) - (S.per[a.id].avg ?? -1) || by(p => p.surname)(a, b));
   return list;
 }
 function stickyCols() {
-  const cols = [{ key: 'name', w: 200, label: 'Pupil', sort: 'surname' }];
-  if (D.settings.showForm) cols.push({ key: 'form', w: 60, label: 'Form', sort: 'form', c: true });
-  if (D.settings.showSni) cols.push({ key: 'sni', w: 54, label: 'SNI', c: true });
-  cols.push({ key: 'avg', w: 70, label: 'Avg', sort: 'avg', c: true }, { key: 'rank', w: 58, label: 'Rank', sort: 'avg', c: true });
+  const cols = [{ key: 'name', w: 200, label: 'Pupil', sort: ['first', 'surname'] }];
+  if (D.settings.showForm) cols.push({ key: 'form', w: 60, label: 'Form', sort: ['form'], c: true });
+  cols.push({ key: 'avg', w: 70, label: 'Avg', c: true }, { key: 'rank', w: 58, label: 'Rank', sort: ['rank'], c: true });
   let left = 0; for (const c of cols) { c.left = left; left += c.w; }
   return cols;
 }
@@ -644,7 +683,7 @@ function renderScores() {
   const wrap = $('#gridwrap');
   wrap.className = 'gridwrap v-' + ui.view + (ui.heat ? ' heat' : '');
   $$('#viewSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === ui.view));
-  $('#heatToggle').checked = ui.heat; $('#oooToggle').checked = ui.ooo;
+  $('#heatToggle').checked = ui.heat; $('#oooToggle').checked = ui.ooo; $('#sortSel').value = ui.sort;
   if (!D.pupils.length) {
     wrap.innerHTML = `<div class="empty"><h3>No pupils yet</h3>Add your class list to get started.<br><button class="btn pop" onclick="classDialog()">Add class list</button><button class="btn" onclick="importDialog()">Import from a spreadsheet</button></div>`;
     renderReadout(); return;
@@ -660,7 +699,7 @@ function renderScores() {
   const stickTh = (i, inner, cls = '') => `<th class="stick s${i} ${i === last ? 'lastcol' : ''} ${cls}">${inner}</th>`;
   let h = `<style>${css}</style><table class="grid"><thead>`;
   h += `<tr class="band">${cols.map((c, i) => stickTh(i, '', 'blank')).join('')}${groups.map(g => `<th colspan="${g.n}" class="t-${g.t === '?' ? 'X' : g.t}">${esc(TERMS[g.t] || 'Other')}</th>`).join('')}<th class="addcol" rowspan="3"><button class="btn pop sm" data-add>＋ Add prep</button></th></tr>`;
-  h += `<tr class="codes">${cols.map((c, i) => stickTh(i, c.sort ? `<button data-sort="${c.sort}" class="${ui.sort === c.sort ? 'on' : ''}">${c.label}${ui.sort === c.sort ? ' ▾' : ''}</button>` : c.label, 'colh' + (c.c ? ' c' : ''))).join('')}${preps.map(k => `<th class="ph"><button data-prep="${k.id}" title="Edit ${esc(k.code)}"><b>${esc(k.code)}</b><span>${esc(k.date ? shortDate(k.date) : 'no date')}</span></button></th>`).join('')}</tr>`;
+  h += `<tr class="codes">${cols.map((c, i) => stickTh(i, c.label, 'colh' + (c.c ? ' c' : '') + (c.sort && c.sort.includes(ui.sort) ? ' on' : ''))).join('')}${preps.map(k => `<th class="ph"><button data-prep="${k.id}" title="Edit ${esc(k.code)}"><b>${esc(k.code)}</b><span>${esc(k.date ? shortDate(k.date) : 'no date')}</span></button></th>`).join('')}</tr>`;
   h += `<tr class="oos">${cols.map((c, i) => stickTh(i, i === 0 ? '<div class="lbl">Out of</div>' : '')).join('')}${preps.map(k => `<th><input class="oo" data-oo="${k.id}" value="${k.outOf ?? ''}" placeholder="total?" inputmode="decimal" aria-label="${esc(k.code)} out of"></th>`).join('')}</tr>`;
   h += `</thead><tbody>`;
   for (const p of sortedPupils()) {
@@ -670,7 +709,6 @@ function renderScores() {
       const lc = i === last ? ' lastcol' : '';
       if (c.key === 'name') h += `<td class="stick s${i} name${lc}"><button data-pupil="${p.id}" title="Open ${esc(fullName(p))}">${esc(pupilName(p))} <span class="sur">${esc(p.surname)}</span></button></td>`;
       if (c.key === 'form') h += `<td class="stick s${i} small${lc}">${esc(p.form)}</td>`;
-      if (c.key === 'sni') h += `<td class="stick s${i} small${lc}">${p.sni ? `<span class="sni" style="margin:0">${esc(p.sni)}</span>` : ''}</td>`;
       if (c.key === 'avg') h += `<td class="stick s${i} avg ${rag(st.avg)}${lc}" data-avg="${p.id}">${r0(st.avg)}</td>`;
       if (c.key === 'rank') h += `<td class="stick s${i} rank${lc}" data-rank="${p.id}">${rk ? `<span class="r ${rk <= 3 ? 'r1' : ''}">${rk}</span>` : ''}</td>`;
     });
@@ -681,16 +719,32 @@ function renderScores() {
   h += `<tr>${cols.map((c, i) => `<td class="stick s${i} ${i === last ? 'lastcol' : ''}">${i === 0 ? '<div class="lbl">Entered</div>' : ''}</td>`).join('')}${preps.map(k => `<td data-en="${k.id}">${enteredText(k)}</td>`).join('')}<td class="addcol"></td></tr></tfoot></table>`;
   if (!preps.length) h += `<div class="empty"><h3>No preps yet</h3>Add the first prep column and start typing scores.<br><button class="btn pop" data-add>＋ Add prep</button></div>`;
   wrap.innerHTML = h;
+  applyZoom();
   restoreFocus(keep);
   renderReadout();
   updateJumpInto();
 }
-function enteredText(k) { const ps = S.prepStats[k.id]; return `${ps.entered + ps.abs}/${D.pupils.length}`; }
+function applyZoom() {
+  const wrap = $('#gridwrap'), t = $('table.grid', wrap);
+  const avail = Math.max(260, window.innerHeight - wrap.getBoundingClientRect().top - 14);
+  wrap.style.maxHeight = avail + 'px';
+  if (!t) return;
+  let z = ui.zoom;
+  if (z == null) { t.style.zoom = 1; z = Math.max(0.5, Math.min(1, Math.floor((avail - 4) / t.offsetHeight * 100) / 100)); }
+  t.style.zoom = z;
+  $('#zoomVal').textContent = Math.round(z * 100) + '%';
+  $('#zoomFit').classList.toggle('on', ui.zoom == null);
+}
+function currentZoom() { const t = $('table.grid'); return t ? +t.style.zoom || 1 : 1; }
+function setZoom(z) { ui.zoom = z == null ? null : Math.round(Math.max(0.5, Math.min(1.4, z)) * 100) / 100; saveUI(); applyZoom(); }
+window.addEventListener('resize', () => { if (D && ui.tab === 'scores') applyZoom(); });
+function enteredText(k) { const ps = S.prepStats[k.id]; return `${ps.entered + ps.abs + ps.nhi}/${D.pupils.length}`; }
 function cellState(k, v) {
   const pc = pctOf(k, v);
   const cls = ['sc'];
   let pctText = '';
   if (v === 'abs') { cls.push('abs'); pctText = 'absent'; }
+  else if (v === 'nhi') { if (D.settings.countX) { cls.push('nhi', rag(0)); pctText = '0%'; } else { cls.push('abs', 'nhi'); pctText = 'not in'; } }
   else if (typeof v === 'number') {
     if (!(k.outOf > 0)) { cls.push('noout'); pctText = 'no total'; }
     else { cls.push(rag(pc)); pctText = Math.round(pc) + '%'; if (v > k.outOf) cls.push('over'); }
@@ -734,7 +788,8 @@ function restoreFocus(f) {
 function parseEntry(s) {
   s = String(s).trim();
   if (s === '') return null;
-  if (/^(a|ab|abs|absent|x)$/i.test(s)) return 'abs';
+  if (/^(a|ab|abs|absent)$/i.test(s)) return 'abs';
+  if (/^(x|nhi|not in)$/i.test(s)) return 'nhi';
   if (/^\d+(\.\d+)?$/.test(s)) return +s;
   return undefined;
 }
@@ -808,7 +863,6 @@ gw.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.prep) prepDialog(b.dataset.prep);
   else if (b.dataset.pupil) { ui.pupil = b.dataset.pupil; showTab('pupils'); renderAll(); }
-  else if (b.dataset.sort) { ui.sort = ui.sort === b.dataset.sort ? 'custom' : b.dataset.sort; saveUI(); renderScores(); }
   else if ('add' in b.dataset) prepDialog();
 });
 
@@ -816,16 +870,18 @@ function renderReadout(td) {
   const el = $('#readout');
   if (!td) {
     const k = prepById(ui.activePrep) || S?.preps[S.preps.length - 1];
-    el.innerHTML = `<span class="idle">Click a cell (or Tab into one) and type the raw score. Press <span class="kbd">Enter</span> to move down, <span class="kbd">Tab</span> to move right. Type <b>abs</b> for absent. <span class="kbd">/</span> jumps to a pupil, <span class="kbd">Ctrl</span>+<span class="kbd">Z</span> undoes.</span>${k ? `<span class="big"><span class="idle">${esc(k.code)} · ${esc(dayDate(k.date))}</span></span>` : ''}`;
+    const ps = k && S.prepStats[k.id];
+    el.innerHTML = k ? `<div class="who">${esc(k.code)}<small>${esc(dayDate(k.date))} · out of ${k.outOf ?? '?'} · ${enteredText(k)} entered</small></div><div class="big"><span class="idle">class average</span><span class="pc ${rag(ps.avg)}">${r0(ps.avg)}</span></div>` : `<span class="idle">Add a prep to start typing scores.</span>`;
     return;
   }
   const p = pupilById(td.dataset.p), k = prepById(td.dataset.k), inp = $('input', td);
   const v = parseEntry(inp.value), pc = pctOf(k, typeof v === 'number' ? v : null);
   let right;
   if (v === 'abs') right = `<span class="pc">absent</span>`;
+  else if (v === 'nhi') right = D.settings.countX ? `<span class="raw" style="font-size:18px">not handed in</span><span class="arrow">→</span><span class="pc ${rag(0)}">0%</span>` : `<span class="pc" style="font-size:20px">not handed in</span>`;
   else if (v === undefined) right = `<span class="pc lo">?</span>`;
   else right = `<span class="raw">${v == null ? '–' : esc(fmtRaw(v))}<small> / ${k.outOf ?? '?'}</small></span><span class="arrow">→</span><span class="pc ${rag(pc)}">${pc == null ? (v != null && !(k.outOf > 0) ? '<small style="font-size:14px">set total</small>' : '–') : Math.round(pc) + '%'}</span>`;
-  el.innerHTML = `<div class="who">${esc(fullName(p))}${p.sni ? `<span class="sni">${esc(p.sni)}</span>` : ''}<small>${esc(k.code)} · ${esc(dayDate(k.date))}${p.form ? ' · ' + esc(p.form) : ''}</small></div><div class="big">${right}</div>`;
+  el.innerHTML = `<div class="who">${esc(fullName(p))}<small>${esc(k.code)} · ${esc(dayDate(k.date))}${p.form ? ' · ' + esc(p.form) : ''}</small></div><div class="big">${right}</div>`;
 }
 
 /* ---------- jump to pupil ---------- */
@@ -865,6 +921,11 @@ $('#jump').addEventListener('keydown', e => {
 $('#jumpList').addEventListener('mousedown', e => { const b = e.target.closest('[data-j]'); if (b) { e.preventDefault(); doJump(b.dataset.j); } });
 
 $('#viewSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; ui.view = b.dataset.v; saveUI(); renderScores(); });
+$('#sortSel').addEventListener('change', e => { ui.sort = e.target.value; saveUI(); renderScores(); });
+$('#zoomOut').addEventListener('click', () => setZoom(currentZoom() - 0.1));
+$('#zoomIn').addEventListener('click', () => setZoom(currentZoom() + 0.1));
+$('#zoomFit').addEventListener('click', () => setZoom(null));
+$('#helpBtn').addEventListener('click', helpDialog);
 $('#heatToggle').addEventListener('change', e => { ui.heat = e.target.checked; saveUI(); renderScores(); });
 $('#oooToggle').addEventListener('change', e => { ui.ooo = e.target.checked; saveUI(); if (ui.ooo) $('#jump').focus(); });
 $('#addPrepBtn').addEventListener('click', () => prepDialog());
@@ -905,6 +966,21 @@ function openDialog(html, { wide = false } = {}) {
   const f = $('[autofocus]', dlg); if (f) { f.focus(); if (f.select) f.select(); }
 }
 const dlgHead = t => `<div class="dlg-h"><h3>${t}</h3><button class="x" data-close aria-label="Close">×</button></div>`;
+
+function helpDialog() {
+  openDialog(`${dlgHead('How it works')}
+  <div class="dlg-b"><ul class="help-list">
+    <li><b>Type a score</b><span>Click a cell (or Tab into one) and type the raw mark. The percentage appears when you leave the cell.</span></li>
+    <li><b><span class="kbd">Enter</span> / <span class="kbd">Tab</span></b><span>Enter moves down, Tab moves right. Arrow keys work too, and Shift+Enter moves up.</span></li>
+    <li><b>abs</b><span>Absent. Left out of averages.</span></li>
+    <li><b>X</b><span>Not handed in. Left out of averages unless “Count X as 0%” is on in Settings.</span></li>
+    <li><b><span class="kbd">/</span></b><span>Jump to a pupil by name. “Papers out of order” brings you back to the search after each score.</span></li>
+    <li><b><span class="kbd">Ctrl</span>+<span class="kbd">Z</span></b><span>Undo the last score. <span class="kbd">Esc</span> cancels what you’re typing.</span></li>
+    <li><b><span class="kbd">Ctrl</span>+<span class="kbd">S</span></b><span>Save. Once linked to a file, it also saves by itself a moment after each change.</span></li>
+    <li><b>Out of</b><span>Type each prep’s total in the blue row under the prep names. Click a prep name to change its code or date, or delete it.</span></li>
+  </ul></div>
+  <div class="dlg-f"><span class="grow"></span><button class="btn pop" data-close>Got it</button></div>`);
+}
 
 /* ---------- add / edit prep ---------- */
 function termNow() { const m = new Date().getMonth(); return m >= 8 ? 'M' : m <= 3 ? 'L' : 'S'; }
@@ -984,19 +1060,28 @@ function settingsDialog() {
     <label class="field">Class name<input name="className" value="${esc(D.className)}" placeholder="e.g. 6 Maths set 1" autofocus></label>
     <label class="field">Default prep day<select name="defaultDay">${DAYS.map((d, i) => `<option value="${i}" ${+s.defaultDay === i ? 'selected' : ''}>${d}</option>`).join('')}</select>
       <span class="hint">Only used to suggest the date for new preps. Existing preps keep their dates.</span></label>
-    <div class="row2">
-      <label class="field">Red below (%)<input name="red" value="${s.red}" inputmode="numeric"></label>
-      <label class="field">Green from (%)<input name="green" value="${s.green}" inputmode="numeric"></label>
-    </div>
-    <span class="hint" style="margin-top:-6px">Amber is everything in between.</span>
-    <div style="display:flex;gap:18px;flex-wrap:wrap"><label class="check"><input type="checkbox" name="showForm" ${s.showForm ? 'checked' : ''}> Show Form column</label><label class="check"><input type="checkbox" name="showSni" ${s.showSni ? 'checked' : ''}> Show SNI column</label></div>
+    <label class="field">Colour scale starts at (%)<input name="scaleStart" value="${s.scaleStart}" inputmode="numeric">
+      <span class="hint" id="scaleHint"></span></label>
+    <div class="scalebar" id="scaleBar"></div>
+    <label class="check"><input type="checkbox" name="countX" ${s.countX ? 'checked' : ''}> Count X (not handed in) as 0%</label>
+    <span class="hint" style="margin-top:-8px">Off: an X is left out of averages, like an absence.</span>
+    <label class="check"><input type="checkbox" name="showForm" ${s.showForm ? 'checked' : ''}> Show Form column</label>
   </form>
   <div class="dlg-f"><span class="grow"></span><button class="btn ghost" data-close>Cancel</button><button class="btn pop" id="setOk">Save</button></div>`);
+  const f = $('#setForm');
+  const drawScale = () => {
+    const st = +f.scaleStart.value;
+    if (!(st >= 0 && st < 100)) { $('#scaleHint').textContent = 'Pick a number from 0 to 99.'; return; }
+    const e = bandEdges(st);
+    $('#scaleHint').textContent = 'Six colours: below ' + e[0] + '%, then bands of about ' + Math.round((100 - st) / 5) + '%.';
+    $('#scaleBar').innerHTML = BANDS.map((b, i) => `<span style="background:${b.heat};color:${b.ink}">${i === 0 ? '&lt;' + e[0] : i === 5 ? e[4] + '+' : e[i - 1] + '–' + e[i]}</span>`).join('');
+  };
+  f.scaleStart.addEventListener('input', drawScale); drawScale();
   $('#setOk').onclick = () => {
-    const f = $('#setForm'), red = +f.red.value, green = +f.green.value;
-    if (!(red >= 0 && green > red && green <= 100)) { toast('Green needs to be higher than red (and at most 100).'); return; }
+    const st = +f.scaleStart.value;
+    if (!(st >= 0 && st < 100)) { toast('The colour scale needs to start between 0 and 99.'); return; }
     D.className = f.className.value.trim();
-    Object.assign(s, { defaultDay: +f.defaultDay.value, red, green, showForm: f.showForm.checked, showSni: f.showSni.checked });
+    Object.assign(s, { defaultDay: +f.defaultDay.value, scaleStart: st, countX: f.countX.checked, showForm: f.showForm.checked });
     dlg.close(); changed(); renderAll();
   };
 }
@@ -1010,15 +1095,14 @@ function classDialog(first = false) {
       <td><input data-f="known" value="${esc(p.known)}" placeholder="(same)"></td>
       <td><input data-f="surname" value="${esc(p.surname)}" placeholder="Surname"></td>
       <td style="width:80px"><input data-f="form" value="${esc(p.form)}"></td>
-      <td style="width:70px"><input data-f="sni" value="${esc(p.sni)}"></td>
       <td style="width:36px"><button class="del" data-del="${i}" title="Remove" type="button">×</button></td></tr>`).join('') ||
-      `<tr><td colspan="6" class="hint" style="padding:14px 4px">No pupils yet. Paste a list below or add one at a time.</td></tr>`;
+      `<tr><td colspan="5" class="hint" style="padding:14px 4px">No pupils yet. Paste a list below or add one at a time.</td></tr>`;
     $('#clsCount').textContent = rows.length + ' pupil' + (rows.length === 1 ? '' : 's');
   };
   openDialog(`${dlgHead(first ? 'Set up your class' : 'Class list')}
   <div class="dlg-b">
     ${first ? `<label class="field">Class name<input id="clsName" value="${esc(D.className)}" placeholder="e.g. 6 Maths set 1" autofocus></label>` : ''}
-    <table class="edit"><thead><tr><th>First name</th><th>School name</th><th>Surname</th><th>Form</th><th>SNI</th><th></th></tr></thead><tbody id="clsBody"></tbody></table>
+    <table class="edit"><thead><tr><th>First name</th><th>School name</th><th>Surname</th><th>Form</th><th></th></tr></thead><tbody id="clsBody"></tbody></table>
     <div style="display:flex;gap:8px;align-items:center"><button class="btn sm" id="clsAdd" type="button">＋ Add pupil</button><button class="btn sm" id="clsSort" type="button">Sort A–Z by surname</button><span class="hint" id="clsCount" style="margin-left:auto"></span></div>
     <label class="field">Paste names <span class="hint">One pupil per line: “First Surname”, or copy columns straight from Excel (First name, Surname, Form).</span>
       <textarea class="paste" id="clsPaste" placeholder="Ava Patel&#10;Ben Hughes&#10;…"></textarea></label>
@@ -1029,7 +1113,7 @@ function classDialog(first = false) {
   const body = $('#clsBody');
   body.addEventListener('input', e => { const f = e.target.dataset.f; if (f) rows[+e.target.closest('tr').dataset.i][f] = e.target.value; });
   body.addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (b) { rows.splice(+b.dataset.del, 1); draw(); } });
-  $('#clsAdd').onclick = () => { rows.push({ id: uid(), first: '', known: '', surname: '', form: '', sni: '' }); draw(); $$('#clsBody tr:last-child input')[0]?.focus(); };
+  $('#clsAdd').onclick = () => { rows.push({ id: uid(), first: '', known: '', surname: '', form: '' }); draw(); $$('#clsBody tr:last-child input')[0]?.focus(); };
   $('#clsSort').onclick = () => { rows.sort((a, b) => (a.surname || '').localeCompare(b.surname || '') || (a.first || '').localeCompare(b.first || '')); draw(); };
   $('#clsPasteBtn').onclick = () => {
     const lines = $('#clsPaste').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
@@ -1038,7 +1122,7 @@ function classDialog(first = false) {
       if (l.includes('\t') || l.includes(',')) { const c = l.split(/\t|,/).map(x => x.trim()); [first, surname, form] = c; }
       else { const w = l.split(/\s+/); first = w.shift(); surname = w.join(' '); }
       if (/^first/i.test(first) && /^sur/i.test(surname || '')) continue; // header row
-      rows.push({ id: uid(), first: first || '', known: '', surname: surname || '', form: form || '', sni: '' });
+      rows.push({ id: uid(), first: first || '', known: '', surname: surname || '', form: form || '' });
     }
     $('#clsPaste').value = ''; draw();
   };
@@ -1049,7 +1133,7 @@ function classDialog(first = false) {
     const withScores = gone.filter(p => D.preps.some(k => getScore(k.id, p.id) !== undefined));
     if (withScores.length && !confirm(`Remove ${withScores.map(fullName).join(', ')} and their scores? This can’t be undone.`)) return;
     for (const p of gone) for (const k in D.scores) delete D.scores[k][p.id];
-    D.pupils = rows.map(r => ({ id: r.id, first: r.first.trim(), known: r.known.trim(), surname: r.surname.trim(), form: r.form.trim(), sni: r.sni.trim() }));
+    D.pupils = rows.map(r => ({ id: r.id, first: r.first.trim(), known: r.known.trim(), surname: r.surname.trim(), form: r.form.trim() }));
     if (first) D.className = $('#clsName').value.trim();
     dlg.close(); changed(); renderAll();
     if (first && D.pupils.length && !D.preps.length) prepDialog();
@@ -1058,14 +1142,12 @@ function classDialog(first = false) {
 
 /* ========================= CHARTS (SVG) ========================= */
 const COL = { ink: '#000237', pop: '#00BDFF', crim: '#DC143C', line: '#E4E6EF', faint: '#8C91AE', lo: '#F49BAE', mid: '#FFD36E', hi: '#86D9AF', loI: '#A10F30', midI: '#7A5200', hiI: '#0E6B42' };
-const ragCol = p => p == null ? COL.line : p < D.settings.red ? COL.lo : p < D.settings.green ? COL.mid : COL.hi;
-const ragInk = p => p == null ? COL.faint : p < D.settings.red ? COL.loI : p < D.settings.green ? COL.midI : COL.hiI;
+const ragCol = p => p == null ? COL.line : BANDS[band(p)].heat;
+const ragInk = p => p == null ? COL.faint : BANDS[band(p)].ink;
 function yAxis(W, L, R, y) {
   let g = '';
-  const red = D.settings.red, green = D.settings.green;
-  g += `<rect x="${L}" y="${y(green)}" width="${W - L - R}" height="${y(red) - y(green)}" fill="#FFF7E0" opacity=".55"/>`;
-  g += `<rect x="${L}" y="${y(100)}" width="${W - L - R}" height="${y(green) - y(100)}" fill="#E9F8F0" opacity=".55"/>`;
-  g += `<rect x="${L}" y="${y(red)}" width="${W - L - R}" height="${y(0) - y(red)}" fill="#FDECEF" opacity=".55"/>`;
+  const e = [0, ...bandEdges(), 100];
+  for (let i = 0; i < 6; i++) g += `<rect x="${L}" y="${y(e[i + 1])}" width="${W - L - R}" height="${y(e[i]) - y(e[i + 1])}" fill="${BANDS[i].tint}" opacity=".45"/>`;
   for (const v of [0, 25, 50, 75, 100]) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="${COL.line}" stroke-width="1"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="${COL.faint}">${v}%</text>`;
   return g;
 }
@@ -1121,7 +1203,7 @@ function renderPupils() {
   let h = `<div class="split"><div class="panel plist"><input id="pq" placeholder="Search pupils…" value="${esc(q)}" autocomplete="off">
     <div id="plistBody">${list.map(x => `<button data-pp="${x.id}" class="${x.id === p.id ? 'on' : ''}" data-name="${esc(fullName(x).toLowerCase())}">${esc(pupilName(x))} <span style="opacity:.6;font-weight:700">${esc(x.surname)}</span><span class="chip ${rag(S.per[x.id].avg)}">${r0(S.per[x.id].avg)}</span></button>`).join('')}</div></div>
     <div class="stack">
-      <div class="vhead"><h2>${esc(fullName(p))}${p.sni ? `<span class="sni">${esc(p.sni)}</span>` : ''}</h2><span class="meta">${esc(p.form ? p.form + ' · ' : '')}${st.done} of ${preps.length} preps marked${st.abs ? ` · ${st.abs} absent` : ''}</span>
+      <div class="vhead"><h2>${esc(fullName(p))}</h2><span class="meta">${esc(p.form ? p.form + ' · ' : '')}${st.done} of ${preps.length} preps marked${st.abs ? ` · ${st.abs} absent` : ''}${st.nhi ? ` · ${st.nhi} not handed in` : ''}</span>
         <span class="right"><button class="btn sm" data-pnav="-1">← Prev</button><button class="btn sm" data-pnav="1">Next →</button></span></div>
       <div class="tiles">
         <div class="tile feature"><div class="k">Average</div><div class="v">${r0(st.avg)}</div><div class="s">${vsClass == null ? '' : `<span class="${vsClass >= 0 ? 'up' : 'down'}">${vsClass >= 0 ? '+' : ''}${Math.round(vsClass)}</span> vs class, prep by prep`}</div></div>
@@ -1138,7 +1220,7 @@ function renderPupils() {
       <div class="tiles">${TERM_ORDER.map(t => { const v = st.term[t], r = S.termRank[t][p.id], n = Object.keys(S.termRank[t]).length; return `<div class="tile ${rag(v)}"><div class="k"><span class="termtag t-${t}">${t}</span>${TERMS[t]}</div><div class="v">${r0(v)}</div><div class="s">${r ? `Rank ${r} of ${n}` : 'No scores yet'}</div></div>`; }).join('')}</div>
       <div class="panel"><h3>Every prep</h3><table class="list"><thead><tr><th>Prep</th><th>Date</th><th class="n">Score</th><th class="n">%</th><th class="n">Class avg</th><th class="n">vs class</th><th class="n">Rank in prep</th></tr></thead><tbody>
       ${preps.map(k => { const v = getScore(k.id, p.id), pc = pctOf(k, v), ca = S.prepStats[k.id].avg, rr = S.prepStats[k.id].named.findIndex(e => e[0].id === p.id); const diff = pc != null && ca != null ? pc - ca : null;
-        return `<tr class="click" data-goprep="${k.id}"><td><span class="termtag t-${termOf(k)}">${esc(k.code)}</span></td><td>${esc(dayDate(k.date))}</td><td class="n">${v === undefined ? '–' : v === 'abs' ? 'absent' : esc(fmtRaw(v)) + ' / ' + (k.outOf ?? '?')}</td><td class="n"><span class="chip ${rag(pc)}">${r0(pc)}</span></td><td class="n">${r0(ca)}</td><td class="n ${diff == null ? '' : diff >= 0 ? 'up' : 'down'}">${diff == null ? '' : (diff >= 0 ? '+' : '') + Math.round(diff)}</td><td class="n">${rr >= 0 ? (1 + S.prepStats[k.id].named.filter(e => e[1] > pc + 1e-9).length) + ' / ' + S.prepStats[k.id].named.length : ''}</td></tr>`; }).join('')}
+        return `<tr class="click" data-goprep="${k.id}"><td><span class="termtag t-${termOf(k)}">${esc(k.code)}</span></td><td>${esc(dayDate(k.date))}</td><td class="n">${v === undefined ? '–' : v === 'abs' ? 'absent' : v === 'nhi' ? 'not handed in' : esc(fmtRaw(v)) + ' / ' + (k.outOf ?? '?')}</td><td class="n"><span class="chip ${rag(pc)}">${r0(pc)}</span></td><td class="n">${r0(ca)}</td><td class="n ${diff == null ? '' : diff >= 0 ? 'up' : 'down'}">${diff == null ? '' : (diff >= 0 ? '+' : '') + Math.round(diff)}</td><td class="n">${rr >= 0 ? (1 + S.prepStats[k.id].named.filter(e => e[1] > pc + 1e-9).length) + ' / ' + S.prepStats[k.id].named.length : ''}</td></tr>`; }).join('')}
       </tbody></table></div>
     </div></div>`;
   el.innerHTML = h;
@@ -1164,6 +1246,7 @@ function renderPreps() {
   const maxN = Math.max(1, ...bins.map(b => b.n));
   const missing = D.pupils.filter(p => getScore(k.id, p.id) === undefined);
   const absent = D.pupils.filter(p => getScore(k.id, p.id) === 'abs');
+  const notIn = D.settings.countX ? [] : D.pupils.filter(p => getScore(k.id, p.id) === 'nhi');
   const idx = preps.findIndex(x => x.id === k.id), prev = preps.slice(0, idx).reverse().find(x => S.prepStats[x.id].avg != null);
   const delta = prev && ps.avg != null ? ps.avg - S.prepStats[prev.id].avg : null;
   el.innerHTML = `<div class="stack">
@@ -1176,12 +1259,13 @@ function renderPreps() {
       <div class="tile"><div class="k">Median</div><div class="v">${r0(ps.med)}</div><div class="s">${ps.med != null && k.outOf ? `≈ ${+(ps.med * k.outOf / 100).toFixed(1)} / ${k.outOf}` : ''}</div></div>
       <div class="tile ${rag(ps.hi?.[1])}"><div class="k">Highest</div><div class="v">${ps.hi ? Math.round(ps.hi[1]) + '%' : '–'}</div><div class="s">${ps.hi ? esc(fullName(ps.hi[0])) : ''}</div></div>
       <div class="tile ${rag(ps.lo?.[1])}"><div class="k">Lowest</div><div class="v">${ps.lo ? Math.round(ps.lo[1]) + '%' : '–'}</div><div class="s">${ps.lo ? esc(fullName(ps.lo[0])) : ''}</div></div>
-      <div class="tile"><div class="k">Marked</div><div class="v">${ps.entered}<small> / ${D.pupils.length}</small></div><div class="s">${absent.length ? absent.length + ' absent' : ''}${absent.length && missing.length ? ' · ' : ''}${missing.length ? missing.length + ' to do' : ''}</div></div>
+      <div class="tile"><div class="k">Marked</div><div class="v">${ps.entered}<small> / ${D.pupils.length}</small></div><div class="s">${[absent.length && absent.length + ' absent', ps.nhi && ps.nhi + ' not in', missing.length && missing.length + ' to do'].filter(Boolean).join(' · ')}</div></div>
     </div>
     <div class="cols2">
       <div class="panel"><h3>Spread of scores</h3>${barChart(bins.map(b => ({ label: b.label, value: b.n, color: ragCol(b.mid), text: b.n || '', ink: COL.ink, tip: `${b.label}%: ${b.n} pupil${b.n === 1 ? '' : 's'}` })), { H: 260, max: maxN, pctAxis: false })}</div>
       <div class="panel"><h3>Ranked</h3><table class="list"><tbody>
-        ${ps.named.map(([p, pc]) => `<tr class="click" data-gopupil="${p.id}"><td class="n" style="width:34px;color:var(--faint)">${1 + ps.named.filter(e => e[1] > pc + 1e-9).length}</td><td>${esc(fullName(p))}</td><td class="n" style="width:70px">${esc(fmtRaw(getScore(k.id, p.id)))} / ${k.outOf}</td><td style="width:34%"><div class="meter"><i class="${rag(pc)}" style="width:${Math.min(100, pc)}%"></i></div></td><td class="n" style="width:52px"><b>${Math.round(pc)}%</b></td></tr>`).join('')}
+        ${ps.named.map(([p, pc]) => `<tr class="click" data-gopupil="${p.id}"><td class="n" style="width:34px;color:var(--faint)">${1 + ps.named.filter(e => e[1] > pc + 1e-9).length}</td><td>${esc(fullName(p))}</td><td class="n" style="width:70px">${getScore(k.id, p.id) === 'nhi' ? 'X' : esc(fmtRaw(getScore(k.id, p.id))) + ' / ' + k.outOf}</td><td style="width:34%"><div class="meter"><i class="${rag(pc)}" style="width:${Math.min(100, pc)}%"></i></div></td><td class="n" style="width:52px"><b>${Math.round(pc)}%</b></td></tr>`).join('')}
+        ${notIn.map(p => `<tr class="click" data-gopupil="${p.id}"><td></td><td style="color:var(--faint)">${esc(fullName(p))}</td><td colspan="3" class="hint">not handed in</td></tr>`).join('')}
         ${absent.map(p => `<tr class="click" data-gopupil="${p.id}"><td></td><td style="color:var(--faint)">${esc(fullName(p))}</td><td colspan="3" class="hint">absent</td></tr>`).join('')}
         ${missing.map(p => `<tr class="click" data-gopupil="${p.id}"><td></td><td style="color:var(--faint)">${esc(fullName(p))}</td><td colspan="3" class="hint">not marked yet</td></tr>`).join('')}
       </tbody></table></div>
@@ -1252,7 +1336,7 @@ function loadXLSX() {
 }
 function importDialog() {
   openDialog(`${dlgHead('Import from a spreadsheet')}
-  <div class="dlg-b"><p style="margin:0;font-weight:600;color:var(--muted)">Pick an .xlsx with a header row containing <b>First Name</b> / <b>Surname</b> (and optionally School Name, Form, SNI) and prep columns headed like <b>M1</b>, <b>L3</b>. Totals can be in an “Out of” row above, or a “Total(s)” row underneath. The Y6 Preps Tracker layout works as it is.</p>
+  <div class="dlg-b"><p style="margin:0;font-weight:600;color:var(--muted)">Pick an .xlsx with a header row containing <b>First Name</b> / <b>Surname</b> (and optionally School Name and Form) and prep columns headed like <b>M1</b>, <b>L3</b>. Totals can be in an “Out of” row above, or a “Total(s)” row underneath. The Y6 Preps Tracker layout works as it is.</p>
   ${D ? `<div class="warn">This replaces the class currently open. Save it first if you need it.</div>` : ''}</div>
   <div class="dlg-f"><span class="grow"></span><button class="btn ghost" data-close>Cancel</button><button class="btn pop" id="impPick">Choose spreadsheet…</button></div>`);
   $('#impPick').onclick = () => pickFile('.xlsx,.xls,.csv', async f => {
@@ -1268,7 +1352,7 @@ function parseWorkbook(wb) {
   if (hi < 0) throw new Error('Couldn’t find a header row with “First Name” or “Surname”.');
   const H = rows[hi];
   const col = re => H.findIndex(c => re.test(low(c)));
-  const cF = col(/^first ?name$/), cK = col(/^(school name|known as|preferred)/), cS = col(/^surname$/), cFo = col(/^form$/), cN = col(/^sni$/);
+  const cF = col(/^first ?name$/), cK = col(/^(school name|known as|preferred)/), cS = col(/^surname$/), cFo = col(/^form$/);
   const isCode = v => /^[mls]\s*\d{1,2}$/i.test(String(v ?? '').trim());
   const toISO = v => { if (v instanceof Date) return isoOf(new Date(v.getFullYear(), v.getMonth(), v.getDate() + (v.getHours() >= 12 ? 1 : 0))); if (typeof v === 'number' && v > 30000 && v < 80000) { const d = new Date(Date.UTC(1899, 11, 30) + v * 864e5); return isoOf(new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())); } return ''; };
   const preps = [];
@@ -1291,11 +1375,11 @@ function parseWorkbook(wb) {
     const label = row.map(low).find(x => /^(totals?|out of|class avg|class average)$/.test(x));
     if (label) { if (/^total/.test(label)) preps.forEach(k => { if (!k.outOf && +row[k.c] > 0) k.outOf = +row[k.c]; }); continue; }
     const first = cF >= 0 ? String(row[cF] ?? '').trim() : '', surname = cS >= 0 ? String(row[cS] ?? '').trim() : '';
-    const hasScore = preps.some(k => typeof row[k.c] === 'number' || /^abs/i.test(String(row[k.c] ?? '')));
+    const hasScore = preps.some(k => typeof row[k.c] === 'number' || /^(abs|x)$/i.test(String(row[k.c] ?? '').trim()));
     if (!first && !surname && !hasScore) continue;
-    const p = { id: uid(), first: first || (surname ? '' : 'Pupil ' + (++unnamed)), known: cK >= 0 ? String(row[cK] ?? '').trim() : '', surname, form: cFo >= 0 ? String(row[cFo] ?? '').trim() : '', sni: cN >= 0 ? String(row[cN] ?? '').trim() : '' };
+    const p = { id: uid(), first: first || (surname ? '' : 'Pupil ' + (++unnamed)), known: cK >= 0 ? String(row[cK] ?? '').trim() : '', surname, form: cFo >= 0 ? String(row[cFo] ?? '').trim() : '' };
     pupils.push(p);
-    preps.forEach(k => { const v = row[k.c]; if (typeof v === 'number') scores[k.id][p.id] = v; else if (/^(a|abs|absent)$/i.test(String(v ?? '').trim())) scores[k.id][p.id] = 'abs'; });
+    preps.forEach(k => { const v = row[k.c]; if (typeof v === 'number') scores[k.id][p.id] = v; else if (/^(a|abs|absent)$/i.test(String(v ?? '').trim())) scores[k.id][p.id] = 'abs'; else if (/^x$/i.test(String(v ?? '').trim())) scores[k.id][p.id] = 'nhi'; });
   }
   // drop empty columns (no total and no scores) so unused weeks don't clutter the grid
   const used = preps.filter(k => k.outOf || Object.keys(scores[k.id]).length);
@@ -1307,14 +1391,14 @@ function parseWorkbook(wb) {
 async function exportXLSX() {
   try { await loadXLSX(); } catch (e) { toast(e.message); return; }
   const preps = S.preps, pupils = sortedPupils();
-  const head = ['First Name', 'School Name', 'Surname', 'Form', 'SNI', 'Rank', 'Average (%)'];
-  const pad7 = (a, b) => ['', '', '', '', '', a, b];
+  const head = ['First Name', 'School Name', 'Surname', 'Form', 'Rank', 'Average (%)'];
+  const pad7 = (a, b) => ['', '', '', '', a, b];
   const raw = [pad7('', 'Date').concat(preps.map(k => k.date ? dateOf(k.date) : '')), pad7('', 'Out of').concat(preps.map(k => k.outOf ?? '')), head.concat(preps.map(k => k.code))];
   const pct = [pad7('', 'Date').concat(preps.map(k => k.date ? dateOf(k.date) : '')), pad7('', 'Out of').concat(preps.map(k => k.outOf ?? '')), head.concat(preps.map(k => k.code))];
   for (const p of pupils) {
-    const base = [p.first, p.known, p.surname, p.form, p.sni, S.rank[p.id] ?? '', S.per[p.id].avg == null ? '' : S.per[p.id].avg / 100];
-    raw.push(base.concat(preps.map(k => { const v = getScore(k.id, p.id); return v === undefined ? '' : v; })));
-    pct.push(base.concat(preps.map(k => { const v = pctOf(k, getScore(k.id, p.id)); return v == null ? (getScore(k.id, p.id) === 'abs' ? 'abs' : '') : v / 100; })));
+    const base = [p.first, p.known, p.surname, p.form, S.rank[p.id] ?? '', S.per[p.id].avg == null ? '' : S.per[p.id].avg / 100];
+    raw.push(base.concat(preps.map(k => { const v = getScore(k.id, p.id); return v === undefined ? '' : v === 'nhi' ? 'X' : v; })));
+    pct.push(base.concat(preps.map(k => { const v = pctOf(k, getScore(k.id, p.id)); const r = getScore(k.id, p.id); return v == null ? (r === 'abs' ? 'abs' : r === 'nhi' ? 'X' : '') : v / 100; })));
   }
   pct.push([], pad7('', 'Class avg').concat(preps.map(k => S.prepStats[k.id].avg == null ? '' : S.prepStats[k.id].avg / 100)));
   const terms = [['First Name', 'Surname', 'Michaelmas', 'Lent', 'Summer', 'Year', 'Rank']];
@@ -1328,11 +1412,11 @@ async function exportXLSX() {
       if (c.t === 'd') c.z = 'dd-mmm';
       else if (c.t === 'n' && pctCols(R, C)) c.z = '0%';
     }
-    ws['!cols'] = aoa[2] ? aoa[2].map((_, i) => ({ wch: i < 5 ? 13 : 8 })) : undefined;
+    ws['!cols'] = aoa[2] ? aoa[2].map((_, i) => ({ wch: i < 4 ? 13 : 8 })) : undefined;
     return ws;
   };
-  XLSX.utils.book_append_sheet(wb, mk(raw, (R, C) => R >= 3 && C === 6), 'Raw');
-  XLSX.utils.book_append_sheet(wb, mk(pct, (R, C) => R >= 3 && C >= 6), '%');
+  XLSX.utils.book_append_sheet(wb, mk(raw, (R, C) => R >= 3 && C === 5), 'Raw');
+  XLSX.utils.book_append_sheet(wb, mk(pct, (R, C) => R >= 3 && C >= 5), '%');
   XLSX.utils.book_append_sheet(wb, mk(terms, (R, C) => R >= 1 && C >= 2 && C <= 5), 'Terms');
   XLSX.writeFile(wb, (D.className || 'Prep scores') + '.xlsx');
 }
