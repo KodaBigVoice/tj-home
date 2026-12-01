@@ -29,6 +29,7 @@ button{cursor:pointer}
 /* ---------- top bar ---------- */
 .top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:18px;padding:7px 20px;background:var(--ink);color:#fff}
 .brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand .logo,.brand h1{cursor:pointer}
 .logo{width:36px;height:36px;flex:none}
 .brand h1{margin:0;font-size:19px;font-weight:900;letter-spacing:-.01em;line-height:1.1}
 .brand .sub{font-size:12.5px;font-weight:700;color:#9FDFFF;line-height:1.2;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
@@ -364,7 +365,7 @@ textarea.paste{width:100%;min-height:110px;border:1.5px solid var(--line2);borde
 </head>
 <body>
 <header class="top">
-  <div class="brand">
+  <div class="brand" id="brand" title="Back to the start page">
     <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#00BDFF"/><rect x="12" y="34" width="10" height="18" rx="3" fill="#fff" opacity=".65"/><rect x="27" y="24" width="10" height="28" rx="3" fill="#fff" opacity=".85"/><rect x="42" y="12" width="10" height="40" rx="3" fill="#fff"/></svg>
     <div><h1>Prep Scores</h1><div class="sub" id="classLabel" title="Settings"></div></div>
   </div>
@@ -450,7 +451,7 @@ textarea.paste{width:100%;min-height:110px;border:1.5px solid var(--line2);borde
    (File System Access API where available), with a browser backup.
    Storage keys are prefixed "prepscores-" (shared origin with tj-home).
    ===================================================================== */
-const BUILD = '1 Dec 2026, 23:33';
+const BUILD = '1 Dec 2026, 23:37';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -743,9 +744,9 @@ async function renderWelcome() {
   const backups = Object.values(readBackups()).sort((x, y) => y.at - x.at);
   const when = t => { const d = new Date(t); return `${d.getDate()} ${MON[d.getMonth()]}, ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
   const card = (x, i) => {
-    const m = x.meta || {}, g = m.scale === 'grade', nm = x.h.name.replace(/\.json$/i, '');
-    const chips = [m.pupils != null && `${m.pupils} pupils`, m.preps != null && `${m.preps} preps`, m.scale && (g ? 'α β grades' : 'percentages'), m.at && `opened ${when(m.at)}`].filter(Boolean);
-    return `<button class="rcard${g ? ' g' : ''}" data-w="reopen" data-i="${i}"><span class="ico">${g ? 'α' : '%'}</span><span class="t"><h3>${esc(m.cls || nm)}</h3><div class="f">${esc(x.h.name)}</div>${chips.length ? `<div class="m">${chips.map(c => `<span>${esc(c)}</span>`).join('')}</div>` : ''}</span><span class="go">${i === 0 ? 'Last used' : 'Open'} →</span></button>`;
+    const m = x.meta || {}, nm = x.h.name.replace(/\.json$/i, '');
+    const ico = (nm.match(/\d+/) || [(m.cls || nm).trim()[0] || '?'])[0]; // first number in the file name, e.g. "Year 6 …" → 6
+    return `<button class="rcard" data-w="reopen" data-i="${i}"><span class="ico">${esc(ico)}</span><span class="t"><h3>${esc(m.cls || nm)}</h3><div class="f">${esc(x.h.name)}</div></span><span class="go">Open →</span></button>`;
   };
   let h = '';
   if (HAS_FS) {
@@ -806,6 +807,14 @@ function renderAll() {
 }
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; showTab(b.dataset.tab); renderAll(); });
 $('#classLabel').addEventListener('click', () => D && settingsDialog());
+$('#brand').addEventListener('click', e => {
+  if (!D || e.target.closest('#classLabel')) return;
+  openDialog(`${dlgHead('Back to the start page?')}
+  <div class="dlg-b"><p style="margin:0;font-weight:600;color:var(--muted)">${fileHandle ? `This closes ${esc(D.className || 'this class')}. Any changes are saved to ${esc(fileName)} first.` : `This closes ${esc(D.className || 'this class')}. It isn’t saved to a file yet, so save it first if you want to keep it (a backup stays in this browser).`}</p></div>
+  <div class="dlg-f"><span class="grow"></span><button class="btn ghost" data-close>Stay here</button>${fileHandle ? '' : '<button class="btn" id="homeSave">Save first</button>'}<button class="btn pop" id="homeGo" autofocus>Go to start page</button></div>`);
+  $('#homeGo').onclick = async () => { dlg.close(); if (dirty && fileHandle) await save(true); dirty = false; closeFile(); };
+  if (!fileHandle) $('#homeSave').onclick = async () => { await save(true); if (!dirty) { dlg.close(); closeFile(); } };
+});
 
 /* ========================= SCORES GRID ========================= */
 function sortedPupils() {
