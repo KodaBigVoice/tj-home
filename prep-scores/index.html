@@ -193,6 +193,20 @@ td.sc:focus-within .pct{display:none}
 .v-both td.sc.abs input:not(:focus),.v-pct td.sc.abs input:not(:focus){color:transparent}
 .v-both td.sc.abs .pct,.v-pct td.sc.abs .pct{top:50%;bottom:auto;transform:translateY(-50%);font-size:13px;color:var(--faint)}
 .v-raw td.sc.abs input:not(:focus){font-size:14px}
+.v-both td.sc.gr input:not(:focus){color:transparent}
+.v-both td.sc.gr .pct,.v-pct td.sc.gr .pct{top:50%;bottom:auto;transform:translateY(-50%);left:0;right:0;width:auto;text-align:center}
+.dense.v-both td.sc.gr .pct{width:auto;right:0;text-align:center;font-size:15px}
+.grid .gscale{font-size:11px;font-weight:800;color:var(--muted);text-align:center;font-style:italic}
+.grid .ph.test button{background:var(--ink)}
+.grid .ph.test button:hover{background:#1A2A6C}
+.grid .ph b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.gridwrap .grid .ph.test b{font-size:12px}
+.grid tfoot .cag{font-size:.82em;opacity:.75;margin-right:4px}
+.typepick{display:flex;gap:8px}
+.typepick button{flex:1;border:1.5px solid var(--line2);background:#fff;border-radius:12px;padding:9px 10px;font-weight:900;text-align:left}
+.typepick button small{display:block;font-weight:700;color:var(--faint);font-size:12px}
+.typepick button.on{border-color:var(--pop);background:var(--tint2);box-shadow:0 0 0 3px rgba(0,189,255,.15)}
+.typepick button:disabled{opacity:.5;cursor:not-allowed}
 .v-pct td.sc input:not(:focus){color:transparent}
 .v-pct td.sc .pct{bottom:auto;top:50%;transform:translateY(-50%);font-size:18px}
 .v-raw td.sc .pct{display:none}
@@ -358,7 +372,7 @@ textarea.paste{width:100%;min-height:110px;border:1.5px solid var(--line2);borde
         <button data-act="pupils">Edit class list…</button>
         <button data-act="settings">Settings…</button>
         <hr>
-        <button data-act="close">Close file</button>
+        <button data-act="close">Switch class…</button>
       </div>
     </div>
   </div>
@@ -416,7 +430,7 @@ textarea.paste{width:100%;min-height:110px;border:1.5px solid var(--line2);borde
    (File System Access API where available), with a browser backup.
    Storage keys are prefixed "prepscores-" (shared origin with tj-home).
    ===================================================================== */
-const BUILD = '1 Dec 2026, 22:46';
+const BUILD = '1 Dec 2026, 23:08';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -450,7 +464,7 @@ const longDate = s => { const d = dateOf(s); return d ? `${DAYS[d.getDay()]} ${d
 
 /* ---------- data model ---------- */
 function blank() {
-  return { app: 'prep-scores', version: 1, className: '', settings: { defaultDay: 2, red: 50, green: 70, showForm: true, scaleStart: 50, countX: false },
+  return { app: 'prep-scores', version: 1, className: '', settings: { defaultDay: 2, red: 50, green: 70, showForm: true, scaleStart: 50, countX: false, defaultScale: 'pct' },
     pupils: [], preps: [], scores: {} };
 }
 function normalise(d) {
@@ -461,7 +475,7 @@ function normalise(d) {
   d.scores = d.scores || {};
   d.className = d.className || '';
   d.pupils = d.pupils.map(p => ({ id: p.id || uid(), first: p.first || '', known: p.known || '', surname: p.surname || '', form: p.form || '' }));
-  d.preps = d.preps.map(p => ({ id: p.id || uid(), code: p.code || '?', date: p.date || '', outOf: +p.outOf > 0 ? +p.outOf : null }));
+  d.preps = d.preps.map(p => ({ id: p.id || uid(), code: p.code || '?', date: p.date || '', outOf: +p.outOf > 0 ? +p.outOf : null, scale: p.scale === 'grade' ? 'grade' : 'pct', test: !!p.test }));
   d.app = 'prep-scores'; d.version = 1;
   return d;
 }
@@ -471,7 +485,26 @@ function parseCode(c) {
   const m = /^\s*([A-Za-z]+)\s*(\d+)\s*$/.exec(c || '');
   return m ? { t: m[1].toUpperCase(), n: +m[2] } : { t: String(c || '?').toUpperCase(), n: 0 };
 }
-const termOf = p => { const t = parseCode(p.code).t; return TERMS[t] ? t : '?'; };
+const monthTerm = iso => { const d = dateOf(iso); if (!d) return null; const m = d.getMonth(); return m >= 8 ? 'M' : m <= 2 ? 'L' : 'S'; };
+const codeTerm = p => { if (p.test) return null; const t = parseCode(p.code).t; return TERMS[t] ? t : null; };
+// tests (and anything without an M/L/S code) take the term of the prep before them, else of the one after, else the month
+const termOf = p => S?.termMap?.[p.id] || codeTerm(p) || monthTerm(p.date) || '?';
+function termMapFor(preps) {
+  const out = {};
+  preps.forEach((k, i) => {
+    let t = codeTerm(k);
+    if (!t) { for (let j = i - 1; j >= 0 && !t; j--) t = codeTerm(preps[j]); }
+    if (!t) { for (let j = i + 1; j < preps.length && !t; j++) t = codeTerm(preps[j]); }
+    out[k.id] = t || monthTerm(k.date) || '?';
+  });
+  return out;
+}
+/* grade scale (alpha/beta): a+ = 100%, then 10% lower each step */
+const GRADES = [['a+', 100], ['a', 90], ['a-', 80], ['ab', 70], ['b+', 60], ['b', 50], ['b-', 40], ['y', 30]];
+const GVAL = Object.fromEntries(GRADES);
+const isGrade = k => k && k.scale === 'grade';
+const gradeFor = pc => pc == null ? '' : GRADES.reduce((b, g) => Math.abs(g[1] - pc) < Math.abs(b[1] - pc) ? g : b)[0];
+const normGrade = s => String(s).trim().toLowerCase().replace(/α/g, 'a').replace(/β/g, 'b').replace(/\s+/g, '').replace(/[−–]/g, '-');
 function codeCmp(a, b) {
   const pa = parseCode(a), pb = parseCode(b);
   const ta = TERM_ORDER.indexOf(pa.t), tb = TERM_ORDER.indexOf(pb.t);
@@ -489,7 +522,7 @@ function prepsSorted() {
 const getScore = (k, p) => D.scores[k]?.[p];
 const prepById = k => D.preps.find(p => p.id === k);
 const pupilById = id => D.pupils.find(p => p.id === id);
-const pctOf = (prep, v) => (v === 'nhi' && D.settings.countX) ? 0 : (typeof v === 'number' && prep && prep.outOf > 0) ? v / prep.outOf * 100 : null;
+const pctOf = (prep, v) => (v === 'nhi' && D.settings.countX) ? 0 : isGrade(prep) ? (GVAL[v] ?? null) : (typeof v === 'number' && prep && prep.outOf > 0) ? v / prep.outOf * 100 : null;
 /* six-colour scale: below scaleStart, then five equal bands up to 100% */
 const BANDS = [
   { tint: '#FCE0E6', ink: '#A10F30', heat: '#F49BAE' },
@@ -508,7 +541,7 @@ const rag = p => p == null ? '' : 'b' + band(p);
   document.getElementById('bandCss').textContent = css;
 })();
 const r0 = p => p == null ? '–' : Math.round(p) + '%';
-const fmtRaw = v => v === 'abs' ? 'abs' : v === 'nhi' ? 'X' : (typeof v === 'number' ? String(+v.toFixed(2)) : '');
+const fmtRaw = v => v === 'abs' ? 'abs' : v === 'nhi' ? 'X' : typeof v === 'string' ? v : (typeof v === 'number' ? String(+v.toFixed(2)) : '');
 const mean = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : null;
 const median = a => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 const sd = a => { if (a.length < 2) return null; const m = mean(a); return Math.sqrt(mean(a.map(x => (x - m) ** 2))); };
@@ -521,6 +554,7 @@ function rankMap(entries) { // entries: [id, value|null]
 
 function calc() {
   const preps = prepsSorted();
+  S = Object.assign(S || {}, { termMap: termMapFor(preps) });
   const per = {}, prepStats = {};
   for (const p of D.pupils) {
     const pts = [], terms = { M: [], L: [], S: [] };
@@ -541,7 +575,7 @@ function calc() {
       const v = getScore(k.id, p.id);
       if (v === 'abs') { abs++; continue; }
       if (v === 'nhi') { nhi++; if (D.settings.countX) { pcs.push(0); named.push([p, 0]); } continue; }
-      if (typeof v === 'number') { entered++; const pc = pctOf(k, v); if (pc != null) { pcs.push(pc); named.push([p, pc]); } }
+      if (typeof v === 'number' || GVAL[v] != null) { entered++; const pc = pctOf(k, v); if (pc != null) { pcs.push(pc); named.push([p, pc]); } }
     }
     named.sort((a, b) => b[1] - a[1]);
     prepStats[k.id] = { avg: mean(pcs), med: median(pcs), pcs, named, entered, abs, nhi, hi: named[0], lo: named[named.length - 1] };
@@ -550,7 +584,7 @@ function calc() {
   const termRank = {};
   for (const t of TERM_ORDER) termRank[t] = rankMap(D.pupils.map(p => [p.id, per[p.id].term[t]]));
   const ranked = Object.keys(rank).length;
-  S = { preps, per, prepStats, rank, termRank, ranked };
+  S = { preps, per, prepStats, rank, termRank, ranked, termMap: S.termMap };
   return S;
 }
 
@@ -563,7 +597,21 @@ function changed() {
   backupTimer = setTimeout(writeBackup, 300);
   if (fileHandle) { clearTimeout(saveTimer); saveTimer = setTimeout(() => save(false), 900); }
 }
-function writeBackup() { try { localStorage.setItem(BACKUP_KEY, JSON.stringify({ at: Date.now(), name: fileName, data: D })); } catch {} }
+function readBackups() {
+  const raw = safeJSON(localStorage.getItem(BACKUP_KEY));
+  if (!raw) return {};
+  if (raw.data) return { [raw.name || 'unsaved']: raw }; // single backup from the first version
+  return raw;
+}
+function writeBackup() {
+  if (!D) return;
+  try {
+    const all = readBackups(), key = fileName || D.className || 'unsaved';
+    all[key] = { at: Date.now(), name: fileName, cls: D.className, data: D };
+    const keys = Object.keys(all).sort((a, b) => all[b].at - all[a].at).slice(0, 6);
+    localStorage.setItem(BACKUP_KEY, JSON.stringify(Object.fromEntries(keys.map(k => [k, all[k]]))));
+  } catch {}
+}
 function setStatus() {
   const st = $('#status'), tx = $('#statusText');
   st.className = 'status';
@@ -615,7 +663,21 @@ async function kv(k, v) {
     });
   } catch { return undefined; }
 }
-const rememberHandle = () => fileHandle && kv('lastHandle', fileHandle);
+async function recentHandles() {
+  let list = (await kv('recent')) || [];
+  const legacy = await kv('lastHandle');
+  if (legacy) { list = [legacy, ...list]; kv('lastHandle', null); }
+  const out = [];
+  for (const h of list) { let dup = false; for (const o of out) { try { if (await o.isSameEntry(h)) { dup = true; break; } } catch {} } if (!dup) out.push(h); }
+  return out.slice(0, 6);
+}
+async function rememberHandle() {
+  if (!fileHandle) return;
+  const list = (await recentHandles()).filter(Boolean);
+  const keep = [];
+  for (const h of list) { try { if (!(await h.isSameEntry(fileHandle))) keep.push(h); } catch { keep.push(h); } }
+  await kv('recent', [fileHandle, ...keep].slice(0, 6));
+}
 
 async function openWithPicker() {
   if (!HAS_FS) { pickFile('.json,application/json', async f => loadData(JSON.parse(await f.text()), null, f.name)); return; }
@@ -644,6 +706,7 @@ function newClass() {
   calc(); enterApp(); classDialog(true);
 }
 async function closeFile() {
+  if (dirty && fileHandle) await save(true);
   if (dirty && !confirm('You have unsaved changes. Close anyway? (A backup is kept in this browser.)')) return;
   D = null; fileHandle = null; dirty = false;
   $('#tabs').hidden = true; $('#filebar').hidden = true; $('#classLabel').textContent = '';
@@ -653,25 +716,23 @@ async function closeFile() {
 /* ---------- welcome ---------- */
 async function renderWelcome() {
   const acts = [];
-  const h = HAS_FS ? await kv('lastHandle') : null;
-  const bk = safeJSON(localStorage.getItem(BACKUP_KEY));
-  if (h) acts.push(`<button class="btn pop" data-w="reopen">↻ Reopen “${esc(h.name)}” <small>last used</small></button>`);
-  acts.push(`<button class="btn ${h ? '' : 'pop'}" data-w="open">📂 Open a file… <small>.json</small></button>`);
+  const recent = HAS_FS ? await recentHandles() : [];
+  const backups = Object.values(readBackups()).sort((x, y) => y.at - x.at);
+  const when = t => { const d = new Date(t); return `${d.getDate()} ${MON[d.getMonth()]} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+  recent.forEach((h, i) => acts.push(`<button class="btn ${i === 0 ? 'pop' : ''}" data-w="reopen" data-i="${i}">↻ ${esc(h.name.replace(/\.json$/i, ''))} <small>${i === 0 ? 'last used' : 'recent'}</small></button>`));
+  acts.push(`<button class="btn ${recent.length ? '' : 'pop'}" data-w="open">📂 Open a file… <small>.json</small></button>`);
   acts.push(`<button class="btn" data-w="new">＋ Start a new class</button>`);
   acts.push(`<button class="btn" data-w="import">⇪ Import from a spreadsheet… <small>.xlsx</small></button>`);
-  if (bk && bk.data) {
-    const d = new Date(bk.at);
-    acts.push(`<button class="btn" data-w="backup">⟲ Restore browser backup <small>${esc(bk.name || 'unsaved')} · ${d.getDate()} ${MON[d.getMonth()]} ${pad(d.getHours())}:${pad(d.getMinutes())}</small></button>`);
-  }
+  backups.slice(0, 3).forEach((bk, i) => acts.push(`<button class="btn" data-w="backup" data-i="${i}">⟲ Restore browser backup <small>${esc(bk.cls || bk.name || 'unsaved')} · ${when(bk.at)}</small></button>`));
   $('#welcomeActs').innerHTML = acts.join('');
   $('#welcomeActs').onclick = async e => {
     const b = e.target.closest('[data-w]'); if (!b) return;
     const w = b.dataset.w;
-    if (w === 'reopen') { try { await openHandle(h); } catch (er) { toast('Couldn’t reopen that file. It may have moved. Try Open a file.'); } }
+    if (w === 'reopen') { try { await openHandle(recent[+b.dataset.i]); } catch (er) { toast('Couldn’t reopen that file. It may have moved. Try Open a file.'); } }
     if (w === 'open') openWithPicker();
     if (w === 'new') newClass();
     if (w === 'import') importDialog();
-    if (w === 'backup') { loadData(bk.data, null, ''); dirty = true; setStatus(); toast('Backup restored. Save it to a file to keep it.'); }
+    if (w === 'backup') { const bk = backups[+b.dataset.i]; loadData(bk.data, null, ''); dirty = true; setStatus(); toast('Backup restored. Save it to a file to keep it.'); }
   };
 }
 
@@ -735,8 +796,8 @@ function renderScores() {
   const stickTh = (i, inner, cls = '') => `<th class="stick s${i} ${i === last ? 'lastcol' : ''} ${cls}">${inner}</th>`;
   let h = `<style>${css}</style><table class="grid"><thead>`;
   h += `<tr class="band">${cols.map((c, i) => stickTh(i, '', 'blank')).join('')}${groups.map(g => `<th colspan="${g.n}" class="t-${g.t === '?' ? 'X' : g.t}">${esc(TERMS[g.t] || 'Other')}</th>`).join('')}<th class="addcol" rowspan="3"><button class="btn pop sm" data-add>＋ Add prep</button></th></tr>`;
-  h += `<tr class="codes">${cols.map((c, i) => stickTh(i, c.label, 'colh' + (c.c ? ' c' : '') + (c.sort && c.sort.includes(ui.sort) ? ' on' : ''))).join('')}${preps.map(k => `<th class="ph"><button data-prep="${k.id}" title="Edit ${esc(k.code)}"><b>${esc(k.code)}</b><span>${esc(k.date ? shortDate(k.date) : 'no date')}</span></button></th>`).join('')}</tr>`;
-  h += `<tr class="oos">${cols.map((c, i) => stickTh(i, i === 0 ? '<div class="lbl">Out of</div>' : '')).join('')}${preps.map(k => `<th><input class="oo" data-oo="${k.id}" value="${k.outOf ?? ''}" placeholder="total?" inputmode="decimal" aria-label="${esc(k.code)} out of"></th>`).join('')}</tr>`;
+  h += `<tr class="codes">${cols.map((c, i) => stickTh(i, c.label, 'colh' + (c.c ? ' c' : '') + (c.sort && c.sort.includes(ui.sort) ? ' on' : ''))).join('')}${preps.map(k => `<th class="ph${k.test ? ' test' : ''}"><button data-prep="${k.id}" title="Edit ${esc(k.code)}${k.test ? ' (test)' : ''}"><b>${esc(k.code)}</b><span>${esc(k.date ? shortDate(k.date) : 'no date')}</span></button></th>`).join('')}</tr>`;
+  h += `<tr class="oos">${cols.map((c, i) => stickTh(i, i === 0 ? '<div class="lbl">Out of</div>' : '')).join('')}${preps.map(k => isGrade(k) ? `<th><div class="gscale">grades</div></th>` : `<th><input class="oo" data-oo="${k.id}" value="${k.outOf ?? ''}" placeholder="total?" inputmode="decimal" aria-label="${esc(k.code)} out of"></th>`).join('')}</tr>`;
   h += `</thead><tbody>`;
   for (const p of sortedPupils()) {
     const st = S.per[p.id], rk = S.rank[p.id];
@@ -751,7 +812,7 @@ function renderScores() {
     for (const k of preps) h += cellHTML(k, p);
     h += `<td class="addcol"></td></tr>`;
   }
-  h += `</tbody><tfoot><tr>${cols.map((c, i) => `<td class="stick s${i} ${i === last ? 'lastcol' : ''}">${i === 0 ? '<div class="lbl">Class average</div>' : ''}</td>`).join('')}${preps.map(k => `<td class="ca ${rag(S.prepStats[k.id].avg)}" data-ca="${k.id}">${r0(S.prepStats[k.id].avg)}</td>`).join('')}<td class="addcol"></td></tr>`;
+  h += `</tbody><tfoot><tr>${cols.map((c, i) => `<td class="stick s${i} ${i === last ? 'lastcol' : ''}">${i === 0 ? '<div class="lbl">Class average</div>' : ''}</td>`).join('')}${preps.map(k => `<td class="ca ${rag(S.prepStats[k.id].avg)}" data-ca="${k.id}">${caText(k)}</td>`).join('')}<td class="addcol"></td></tr>`;
   h += `<tr>${cols.map((c, i) => `<td class="stick s${i} ${i === last ? 'lastcol' : ''}">${i === 0 ? '<div class="lbl">Entered</div>' : ''}</td>`).join('')}${preps.map(k => `<td data-en="${k.id}">${enteredText(k)}</td>`).join('')}<td class="addcol"></td></tr></tfoot></table>`;
   if (!preps.length) h += `<div class="empty"><h3>No preps yet</h3>Add the first prep column and start typing scores.<br><button class="btn pop" data-add>＋ Add prep</button></div>`;
   wrap.innerHTML = h;
@@ -774,6 +835,7 @@ function applyZoom() {
 function currentZoom() { const t = $('table.grid'); return t ? +t.style.zoom || 1 : 1; }
 function setZoom(z) { ui.zoom = z == null ? null : Math.round(Math.max(0.7, Math.min(1.4, z)) * 100) / 100; saveUI(); applyZoom(); }
 window.addEventListener('resize', () => { if (D && ui.tab === 'scores') applyZoom(); });
+function caText(k) { const a = S.prepStats[k.id].avg; return isGrade(k) && a != null ? `<span class="cag">${gradeFor(a)}</span>${r0(a)}` : r0(a); }
 function enteredText(k) { const ps = S.prepStats[k.id]; return `${ps.entered + ps.abs + ps.nhi}/${D.pupils.length}`; }
 function cellState(k, v) {
   const pc = pctOf(k, v);
@@ -781,6 +843,7 @@ function cellState(k, v) {
   let pctText = '';
   if (v === 'abs') { cls.push('abs'); pctText = 'absent'; }
   else if (v === 'nhi') { if (D.settings.countX) { cls.push('nhi', rag(0)); pctText = '0%'; } else { cls.push('abs', 'nhi'); pctText = 'not in'; } }
+  else if (isGrade(k) && GVAL[v] != null) { cls.push(rag(pc), 'gr'); pctText = ui.view === 'pct' ? Math.round(pc) + '%' : v; }
   else if (typeof v === 'number') {
     if (!(k.outOf > 0)) { cls.push('noout'); pctText = 'no total'; }
     else { cls.push(rag(pc)); pctText = Math.round(pc) + '%'; if (v > k.outOf) cls.push('over'); }
@@ -789,7 +852,7 @@ function cellState(k, v) {
 }
 function cellHTML(k, p) {
   const v = getScore(k.id, p.id), st = cellState(k, v);
-  return `<td class="${st.cls}" data-p="${p.id}" data-k="${k.id}"><input value="${esc(fmtRaw(v))}" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="${esc(fullName(p))} ${esc(k.code)}"><span class="pct">${st.pctText}</span></td>`;
+  return `<td class="${st.cls}" data-p="${p.id}" data-k="${k.id}"><input value="${esc(fmtRaw(v))}" inputmode="${isGrade(k) ? 'text' : 'decimal'}" autocomplete="off" spellcheck="false" aria-label="${esc(fullName(p))} ${esc(k.code)}"><span class="pct">${st.pctText}</span></td>`;
 }
 function updateCell(td) {
   const k = prepById(td.dataset.k), v = getScore(td.dataset.k, td.dataset.p), st = cellState(k, v);
@@ -805,7 +868,7 @@ function refreshStatsDom() {
   }
   for (const k of D.preps) {
     const c = $(`[data-ca="${k.id}"]`), e = $(`[data-en="${k.id}"]`), ps = S.prepStats[k.id];
-    if (c) { c.textContent = r0(ps.avg); c.className = 'ca ' + rag(ps.avg); }
+    if (c) { c.innerHTML = caText(k); c.className = 'ca ' + rag(ps.avg); }
     if (e) e.textContent = enteredText(k);
   }
   $('#classLabel').textContent = (D.className || 'Untitled class') + ' · ' + D.pupils.length + ' pupils';
@@ -821,11 +884,13 @@ function restoreFocus(f) {
   const el = f.oo ? $(`[data-oo="${f.oo}"]`) : $(`td.sc[data-p="${f.p}"][data-k="${f.k}"] input`);
   if (el) el.focus({ preventScroll: true });
 }
-function parseEntry(s) {
+function parseEntry(s, k) {
   s = String(s).trim();
   if (s === '') return null;
-  if (/^(a|ab|abs|absent)$/i.test(s)) return 'abs';
+  if (/^(abs|absent|c)$/i.test(s)) return 'abs';
   if (/^(x|nhi|not in)$/i.test(s)) return 'nhi';
+  if (isGrade(k)) { const g = normGrade(s); return GVAL[g] != null ? g : undefined; }
+  if (/^(a|ab)$/i.test(s)) return 'abs';
   if (/^\d+(\.\d+)?$/.test(s)) return +s;
   return undefined;
 }
@@ -840,8 +905,8 @@ function setScore(k, p, v, undo = true) {
 }
 function commitCell(td) {
   const inp = $('input', td); if (!inp) return;
-  const v = parseEntry(inp.value);
-  if (v === undefined) { toast('Type a number, or “abs” for absent.'); inp.value = fmtRaw(getScore(td.dataset.k, td.dataset.p)); return; }
+  const v = parseEntry(inp.value, prepById(td.dataset.k));
+  if (v === undefined) { toast(isGrade(prepById(td.dataset.k)) ? 'Type a grade: a+, a, a-, ab, b+, b, b- or y (or abs / X).' : 'Type a number, or “abs” for absent.'); inp.value = fmtRaw(getScore(td.dataset.k, td.dataset.p)); return; }
   if (setScore(td.dataset.k, td.dataset.p, v)) {
     changed(); updateCell(td); refreshStatsDom();
     const k = prepById(td.dataset.k);
@@ -874,6 +939,10 @@ gw.addEventListener('keydown', e => {
   const td = e.target.closest('td.sc');
   if (td) {
     const inp = e.target;
+    // a typo keeps you in the cell instead of skipping on
+    if (['Enter', 'Tab', 'ArrowDown', 'ArrowUp'].includes(e.key) && parseEntry(inp.value, prepById(td.dataset.k)) === undefined) {
+      e.preventDefault(); toast(isGrade(prepById(td.dataset.k)) ? 'Type a grade: a+, a, a-, ab, b+, b, b- or y (or abs / X).' : 'Type a number, or “abs” for absent.'); inp.select(); return;
+    }
     if (e.key === 'Enter') {
       e.preventDefault();
       if (ui.ooo && !e.shiftKey) { commitCell(td); const j = $('#jump'); j.value = ''; j.focus(); renderJumpList(); return; }
@@ -907,15 +976,16 @@ function renderReadout(td) {
   if (!td) {
     const k = prepById(ui.activePrep) || S?.preps[S.preps.length - 1];
     const ps = k && S.prepStats[k.id];
-    el.innerHTML = k ? `<div class="who">${esc(k.code)}<small>${esc(dayDate(k.date))} · out of ${k.outOf ?? '?'} · ${enteredText(k)} entered</small></div><div class="big"><span class="idle">class average</span><span class="pc ${rag(ps.avg)}">${r0(ps.avg)}</span></div>` : `<span class="idle">Add a prep to start typing scores.</span>`;
+    el.innerHTML = k ? `<div class="who">${esc(k.code)}<small>${esc(dayDate(k.date))} · ${isGrade(k) ? 'grades' : 'out of ' + (k.outOf ?? '?')} · ${enteredText(k)} entered</small></div><div class="big"><span class="idle">class average</span><span class="pc ${rag(ps.avg)}">${isGrade(k) && ps.avg != null ? gradeFor(ps.avg) + ' · ' : ''}${r0(ps.avg)}</span></div>` : `<span class="idle">Add a prep to start typing scores.</span>`;
     return;
   }
   const p = pupilById(td.dataset.p), k = prepById(td.dataset.k), inp = $('input', td);
-  const v = parseEntry(inp.value), pc = pctOf(k, typeof v === 'number' ? v : null);
+  const v = parseEntry(inp.value, k), pc = (v === 'abs' || v === 'nhi' || v == null) ? null : pctOf(k, v);
   let right;
   if (v === 'abs') right = `<span class="pc">absent</span>`;
   else if (v === 'nhi') right = D.settings.countX ? `<span class="raw" style="font-size:18px">not handed in</span><span class="arrow">→</span><span class="pc ${rag(0)}">0%</span>` : `<span class="pc" style="font-size:20px">not handed in</span>`;
   else if (v === undefined) right = `<span class="pc lo">?</span>`;
+  else if (isGrade(k)) right = v == null ? `<span class="idle">grades: a+ a a- ab b+ b b- y</span>` : `<span class="raw">${esc(v)}</span><span class="arrow">→</span><span class="pc ${rag(pc)}">${Math.round(pc)}%</span>`;
   else right = `<span class="raw">${v == null ? '–' : esc(fmtRaw(v))}<small> / ${k.outOf ?? '?'}</small></span><span class="arrow">→</span><span class="pc ${rag(pc)}">${pc == null ? (v != null && !(k.outOf > 0) ? '<small style="font-size:14px">set total</small>' : '–') : Math.round(pc) + '%'}</span>`;
   el.innerHTML = `<div class="who">${esc(fullName(p))}<small>${esc(k.code)} · ${esc(dayDate(k.date))}${p.form ? ' · ' + esc(p.form) : ''}</small></div><div class="big">${right}</div>`;
 }
@@ -978,7 +1048,7 @@ document.addEventListener('keydown', e => {
   if (e.key === '/' && !typing && ui.tab === 'scores') { e.preventDefault(); $('#jump').focus(); return; }
   if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
     const td = t.closest && t.closest('td.sc');
-    if (typing && !(td && parseEntry(t.value) === getScore(td.dataset.k, td.dataset.p))) return; // let the browser undo typing
+    if (typing && !(td && parseEntry(t.value, prepById(td.dataset.k)) === getScore(td.dataset.k, td.dataset.p))) return; // let the browser undo typing
     e.preventDefault(); undo();
   }
 });
@@ -1009,12 +1079,14 @@ function helpDialog() {
   <div class="dlg-b"><ul class="help-list">
     <li><b>Type a score</b><span>Click a cell (or Tab into one) and type the raw mark. The percentage appears when you leave the cell.</span></li>
     <li><b><span class="kbd">Enter</span> / <span class="kbd">Tab</span></b><span>Enter moves down, Tab moves right. Arrow keys work too, and Shift+Enter moves up.</span></li>
-    <li><b>abs</b><span>Absent. Left out of averages.</span></li>
+    <li><b>Grades</b><span>In a grades prep, type <b>a+ a a- ab b+ b b- y</b> (worth 100% down to 30%, in steps of 10%).</span></li>
+    <li><b>abs</b><span>Absent (or type c). Left out of averages.</span></li>
     <li><b>X</b><span>Not handed in. Left out of averages unless “Count X as 0%” is on in Settings.</span></li>
     <li><b><span class="kbd">/</span></b><span>Jump to a pupil by name. “Papers out of order” brings you back to the search after each score.</span></li>
     <li><b><span class="kbd">Ctrl</span>+<span class="kbd">Z</span></b><span>Undo the last score. <span class="kbd">Esc</span> cancels what you’re typing.</span></li>
     <li><b><span class="kbd">Ctrl</span>+<span class="kbd">S</span></b><span>Save. Once linked to a file, it also saves by itself a moment after each change.</span></li>
-    <li><b>Out of</b><span>Type each prep’s total in the blue row under the prep names. Click a prep name to change its code or date, or delete it.</span></li>
+    <li><b>Out of</b><span>For percentage preps, type the total in the blue row under the prep names. Click a prep name to change its code, title, date or type, or delete it.</span></li>
+    <li><b>Tests</b><span>Add prep ▸ Test gives a column with a title instead of a number (shown in navy). It counts like any other prep.</span></li>
   </ul></div>
   <div class="dlg-f"><span class="grow"></span><button class="btn pop" data-close>Got it</button></div>`);
 }
@@ -1022,14 +1094,14 @@ function helpDialog() {
 /* ---------- add / edit prep ---------- */
 function termNow() { const m = new Date().getMonth(); return m >= 8 ? 'M' : m <= 3 ? 'L' : 'S'; }
 function suggestCodes() {
-  const ps = prepsSorted(), used = new Set(D.preps.map(p => p.code.toUpperCase()));
+  const ps = prepsSorted().filter(p => !p.test), used = new Set(D.preps.map(p => p.code.toUpperCase()));
   const next = (t, n) => { while (used.has(t + n)) n++; return t + n; };
-  if (!ps.length) { const t = termNow(); return [next(t, 1), ...TERM_ORDER.filter(x => x !== t).map(x => next(x, 1))]; }
-  const lp = parseCode(ps[ps.length - 1].code);
-  const t = TERMS[lp.t] ? lp.t : termNow();
-  const out = [next(t, (TERMS[lp.t] ? lp.n : 0) + 1)];
+  const coded = ps.filter(p => TERMS[parseCode(p.code).t]);
+  if (!coded.length) { const t = termNow(); return [next(t, 1), ...TERM_ORDER.filter(x => x !== t).map(x => next(x, 1))]; }
+  const lp = parseCode(coded[coded.length - 1].code), t = lp.t;
+  const out = [next(t, lp.n + 1)];
   const i = TERM_ORDER.indexOf(t);
-  if (i >= 0 && i < 2) out.push(next(TERM_ORDER[i + 1], 1));
+  if (i < 2) out.push(next(TERM_ORDER[i + 1], 1));
   return out;
 }
 function suggestDate() {
@@ -1043,38 +1115,71 @@ function suggestDate() {
 }
 function prepDialog(id) {
   const k = id ? prepById(id) : null;
-  const codes = k ? [] : suggestCodes();
-  const code = k ? k.code : codes[0], date = k ? k.date : suggestDate();
+  const codes = suggestCodes();
+  let isTest = k ? k.test : false, scale = k ? k.scale : D.settings.defaultScale;
+  const date = k ? k.date : suggestDate();
   const n = k ? Object.keys(D.scores[k.id] || {}).length : 0;
-  openDialog(`${dlgHead(k ? 'Edit ' + esc(k.code) : 'Add a prep')}
+  const lockScale = k && n > 0; // scores already typed in one format
+  openDialog(`${dlgHead(k ? 'Edit ' + esc(k.code) : 'Add a prep or test')}
   <form class="dlg-b" id="prepForm">
-    <label class="field">Prep code<input name="code" value="${esc(code)}" required autocomplete="off" ${k ? '' : 'autofocus'}>
-      ${codes.length ? `<div class="chips">${codes.map((c, i) => `<button type="button" data-code="${c}" class="${i === 0 ? 'on' : ''}">${c}</button>`).join('')}<span class="hint" style="align-self:center">suggested</span></div>` : ''}
+    <div class="field">What is it?<div class="typepick" id="kindPick">
+      <button type="button" data-kind="prep">Prep<small>Numbered M1, M2…</small></button>
+      <button type="button" data-kind="test">Test<small>Has a title, not numbered</small></button></div></div>
+    <div class="field">Marked as<div class="typepick" id="scalePick">
+      <button type="button" data-scale="grade" ${lockScale ? 'disabled' : ''}>Grades<small>a+ a a- ab b+ b b- y</small></button>
+      <button type="button" data-scale="pct" ${lockScale ? 'disabled' : ''}>Percentage<small>Raw mark out of a total</small></button></div>
+      ${lockScale ? `<span class="hint">Scores are already typed in, so this can’t change. Delete them first to switch.</span>` : ''}</div>
+    <label class="field"><span id="codeLbl">Prep code</span><input name="code" value="${esc(k ? k.code : codes[0])}" required autocomplete="off" ${k ? '' : 'autofocus'}>
+      <div class="chips" id="codeChips">${(k ? [] : codes).map((c, i) => `<button type="button" data-code="${c}" class="${i === 0 ? 'on' : ''}">${c}</button>`).join('')}${k ? '' : '<span class="hint" style="align-self:center">suggested</span>'}</div>
     </label>
     <div class="row2">
       <label class="field">Date<input type="date" name="date" value="${esc(date)}"><span class="hint" id="dayHint">${esc(date ? DAYS[dateOf(date).getDay()] : '')}${k ? '' : ` · defaults to ${DAYS[D.settings.defaultDay]}s`}</span></label>
-      <label class="field">Out of<input name="outOf" value="${k?.outOf ?? ''}" inputmode="decimal" placeholder="e.g. 45" ${k ? 'autofocus' : ''}><span class="hint">You can fill this in later</span></label>
+      <label class="field" id="outOfField">Out of<input name="outOf" value="${k?.outOf ?? ''}" inputmode="decimal" placeholder="e.g. 45"><span class="hint">You can fill this in later</span></label>
     </div>
     <div class="warn" id="prepWarn" hidden></div>
   </form>
-  <div class="dlg-f">${k ? `<button class="btn danger" id="delPrep">Delete prep</button>` : ''}<span class="grow"></span><button class="btn ghost" data-close>Cancel</button><button class="btn pop" id="prepOk">${k ? 'Save' : 'Add prep'}</button></div>`);
+  <div class="dlg-f">${k ? `<button class="btn danger" id="delPrep">Delete</button>` : ''}<span class="grow"></span><button class="btn ghost" data-close>Cancel</button><button class="btn pop" id="prepOk">${k ? 'Save' : 'Add'}</button></div>`);
   const f = $('#prepForm');
+  let lastPrepCode = k && !k.test ? k.code : codes[0];
+  const sync = () => {
+    $$('#kindPick button').forEach(b => b.classList.toggle('on', (b.dataset.kind === 'test') === isTest));
+    $$('#scalePick button').forEach(b => b.classList.toggle('on', b.dataset.scale === scale));
+    $('#codeLbl').textContent = isTest ? 'Test title' : 'Prep code';
+    f.code.placeholder = isTest ? 'e.g. Algebra' : 'e.g. M3';
+    $('#codeChips').hidden = isTest || !!k;
+    $('#outOfField').hidden = scale === 'grade';
+    $('#prepOk').textContent = k ? 'Save' : (isTest ? 'Add test' : 'Add prep');
+  };
+  $('#kindPick').addEventListener('click', e => {
+    const b = e.target.closest('[data-kind]'); if (!b) return;
+    const was = isTest; isTest = b.dataset.kind === 'test';
+    if (was === isTest) return;
+    if (isTest) { lastPrepCode = f.code.value; f.code.value = k && k.test ? k.code : ''; if (!lockScale && !k) scale = 'pct'; }
+    else { f.code.value = lastPrepCode; if (!lockScale && !k) scale = D.settings.defaultScale; }
+    sync(); f.code.focus(); check();
+  });
+  $('#scalePick').addEventListener('click', e => { const b = e.target.closest('[data-scale]'); if (!b || b.disabled) return; scale = b.dataset.scale; sync(); });
   f.addEventListener('click', e => { const b = e.target.closest('[data-code]'); if (!b) return; f.code.value = b.dataset.code; $$('[data-code]', f).forEach(x => x.classList.toggle('on', x === b)); check(); });
   f.date.addEventListener('input', () => { const d = dateOf(f.date.value); $('#dayHint').textContent = d ? DAYS[d.getDay()] : ''; });
   const check = () => {
     const c = f.code.value.trim().toUpperCase();
-    const dup = D.preps.some(p => p.id !== k?.id && p.code.toUpperCase() === c);
-    const w = $('#prepWarn'); w.hidden = !dup; w.textContent = dup ? `There’s already a prep called ${c}.` : '';
+    const dup = c && D.preps.some(p => p.id !== k?.id && p.code.toUpperCase() === c);
+    const w = $('#prepWarn'); w.hidden = !dup; w.textContent = dup ? `There’s already one called ${f.code.value.trim()}.` : '';
   };
   f.code.addEventListener('input', check);
+  sync();
   const ok = () => {
     const c = f.code.value.trim(); if (!c) { f.code.focus(); return; }
-    const o = f.outOf.value.trim(); const ov = o === '' ? null : +o;
-    if (o !== '' && !(ov > 0)) { $('#prepWarn').hidden = false; $('#prepWarn').textContent = 'Out of needs to be a number above 0.'; return; }
-    if (D.preps.some(p => p.id !== k?.id && p.code.toUpperCase() === c.toUpperCase()) && !confirm(`There’s already a prep called ${c}. Use it anyway?`)) return;
-    const pc = parseCode(c), code = pc.n ? pc.t + pc.n : c;
-    if (k) { Object.assign(k, { code, date: f.date.value, outOf: ov }); }
-    else { const nk = { id: uid(), code, date: f.date.value, outOf: ov }; D.preps.push(nk); ui.activePrep = nk.id; }
+    let ov = null;
+    if (scale === 'pct') {
+      const o = f.outOf.value.trim(); ov = o === '' ? null : +o;
+      if (o !== '' && !(ov > 0)) { $('#prepWarn').hidden = false; $('#prepWarn').textContent = 'Out of needs to be a number above 0.'; return; }
+    }
+    if (D.preps.some(p => p.id !== k?.id && p.code.toUpperCase() === c.toUpperCase()) && !confirm(`There’s already one called ${c}. Use it anyway?`)) return;
+    const pc = parseCode(c), code = isTest ? c : (pc.n ? pc.t + pc.n : c);
+    const fields = { code, date: f.date.value, outOf: ov, scale, test: isTest };
+    if (k) Object.assign(k, fields);
+    else { const nk = { id: uid(), ...fields }; D.preps.push(nk); ui.activePrep = nk.id; }
     dlg.close(); changed(); renderAll();
     if (!k && ui.tab === 'scores') { const rows = visibleRows(); if (rows[0]) focusCell(rows[0], ui.activePrep); }
   };
@@ -1097,6 +1202,8 @@ function settingsDialog() {
     <label class="field">Class name<input name="className" value="${esc(D.className)}" placeholder="e.g. 6 Maths set 1" autofocus></label>
     <label class="field">Default prep day<select name="defaultDay">${DAYS.map((d, i) => `<option value="${i}" ${+s.defaultDay === i ? 'selected' : ''}>${d}</option>`).join('')}</select>
       <span class="hint">Only used to suggest the date for new preps. Existing preps keep their dates.</span></label>
+    <label class="field">New preps are usually<select name="defaultScale"><option value="grade" ${s.defaultScale === 'grade' ? 'selected' : ''}>Grades (a+ to y)</option><option value="pct" ${s.defaultScale === 'pct' ? 'selected' : ''}>Percentages</option></select>
+      <span class="hint">Only the starting choice in Add prep. You can still pick either for any prep.</span></label>
     <label class="field">Colour scale starts at (%)<input name="scaleStart" value="${s.scaleStart}" inputmode="numeric">
       <span class="hint" id="scaleHint"></span></label>
     <div class="scalebar" id="scaleBar"></div>
@@ -1118,7 +1225,7 @@ function settingsDialog() {
     const st = +f.scaleStart.value;
     if (!(st >= 0 && st < 100)) { toast('The colour scale needs to start between 0 and 99.'); return; }
     D.className = f.className.value.trim();
-    Object.assign(s, { defaultDay: +f.defaultDay.value, scaleStart: st, countX: f.countX.checked, showForm: f.showForm.checked });
+    Object.assign(s, { defaultDay: +f.defaultDay.value, scaleStart: st, countX: f.countX.checked, showForm: f.showForm.checked, defaultScale: f.defaultScale.value });
     dlg.close(); changed(); renderAll();
   };
 }
@@ -1138,7 +1245,8 @@ function classDialog(first = false) {
   };
   openDialog(`${dlgHead(first ? 'Set up your class' : 'Class list')}
   <div class="dlg-b">
-    ${first ? `<label class="field">Class name<input id="clsName" value="${esc(D.className)}" placeholder="e.g. 6 Maths set 1" autofocus></label>` : ''}
+    ${first ? `<div class="row2"><label class="field">Class name<input id="clsName" value="${esc(D.className)}" placeholder="e.g. 7 Maths set 1" autofocus></label>
+      <div class="field">Preps are usually marked as<div class="typepick" id="clsScale"><button type="button" data-scale="grade">Grades<small>a+ to y</small></button><button type="button" data-scale="pct" class="on">Percentages<small>mark out of a total</small></button></div></div></div>` : ''}
     <table class="edit"><thead><tr><th>First name</th><th>School name</th><th>Surname</th><th>Form</th><th></th></tr></thead><tbody id="clsBody"></tbody></table>
     <div style="display:flex;gap:8px;align-items:center"><button class="btn sm" id="clsAdd" type="button">＋ Add pupil</button><button class="btn sm" id="clsSort" type="button">Sort A–Z by surname</button><span class="hint" id="clsCount" style="margin-left:auto"></span></div>
     <label class="field">Paste names <span class="hint">One pupil per line: “First Surname”, or copy columns straight from Excel (First name, Surname, Form).</span>
@@ -1147,6 +1255,7 @@ function classDialog(first = false) {
   </div>
   <div class="dlg-f"><span class="hint">“School name” is the name they go by, if it’s different.</span><span class="grow"></span><button class="btn ghost" data-close>Cancel</button><button class="btn pop" id="clsOk">Save class list</button></div>`, { wide: true });
   draw();
+  if (first) $('#clsScale').addEventListener('click', e => { const b = e.target.closest('[data-scale]'); if (!b) return; $$('#clsScale button').forEach(x => x.classList.toggle('on', x === b)); });
   const body = $('#clsBody');
   body.addEventListener('input', e => { const f = e.target.dataset.f; if (f) rows[+e.target.closest('tr').dataset.i][f] = e.target.value; });
   body.addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (b) { rows.splice(+b.dataset.del, 1); draw(); } });
@@ -1171,7 +1280,7 @@ function classDialog(first = false) {
     if (withScores.length && !confirm(`Remove ${withScores.map(fullName).join(', ')} and their scores? This can’t be undone.`)) return;
     for (const p of gone) for (const k in D.scores) delete D.scores[k][p.id];
     D.pupils = rows.map(r => ({ id: r.id, first: r.first.trim(), known: r.known.trim(), surname: r.surname.trim(), form: r.form.trim() }));
-    if (first) D.className = $('#clsName').value.trim();
+    if (first) { D.className = $('#clsName').value.trim(); D.settings.defaultScale = $('#clsScale .on')?.dataset.scale || 'pct'; }
     dlg.close(); changed(); renderAll();
     if (first && D.pupils.length && !D.preps.length) prepDialog();
   };
@@ -1181,6 +1290,7 @@ function classDialog(first = false) {
 const COL = { ink: '#000237', pop: '#00BDFF', crim: '#DC143C', line: '#E4E6EF', faint: '#8C91AE', lo: '#F49BAE', mid: '#FFD36E', hi: '#86D9AF', loI: '#A10F30', midI: '#7A5200', hiI: '#0E6B42' };
 const ragCol = p => p == null ? COL.line : BANDS[band(p)].heat;
 const ragInk = p => p == null ? COL.faint : BANDS[band(p)].ink;
+const shortLbl = l => { l = String(l); return l.length > 7 ? l.slice(0, 6) + '…' : l; };
 function yAxis(W, L, R, y) {
   let g = '';
   const e = [0, ...bandEdges(), 100];
@@ -1194,7 +1304,7 @@ function lineChart(labels, series, H = 270) {
   const y = v => T + (100 - Math.max(0, Math.min(100, v))) / 100 * (H - T - B);
   let g = yAxis(W, L, R, y);
   const every = n > 20 ? 3 : n > 12 ? 2 : 1;
-  labels.forEach((l, i) => { if (i % every === 0 || i === n - 1) g += `<text x="${x(i)}" y="${H - 9}" text-anchor="middle" font-size="11" fill="${COL.faint}">${esc(l)}</text>`; });
+  labels.forEach((l, i) => { if (i % every === 0 || i === n - 1) g += `<text x="${x(i)}" y="${H - 9}" text-anchor="middle" font-size="11" fill="${COL.faint}">${esc(shortLbl(l))}</text>`; });
   for (const s of series) {
     let d = '', pen = false;
     s.vals.forEach((v, i) => { if (v == null) { pen = false; return; } d += (pen ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); pen = true; });
@@ -1215,7 +1325,7 @@ function barChart(items, { H = 240, sel = null, max = 100, pctAxis = true, attr 
     g += `<g class="bar" ${it.id ? `${attr}="${it.id}"` : ''}><rect x="${cx - slot / 2}" y="${T}" width="${slot}" height="${H - T - B}" fill="transparent"/>`;
     g += `<rect x="${cx - bw / 2}" y="${top}" width="${bw}" height="${Math.max(hgt, 2)}" rx="5" fill="${it.color || ragCol(v)}" ${sel && it.id === sel ? `stroke="${COL.ink}" stroke-width="3"` : ''}/>`;
     if (v != null && it.show !== false) g += `<text x="${cx}" y="${top - 5}" text-anchor="middle" font-size="11" fill="${it.ink || ragInk(v)}">${it.text ?? Math.round(v) + '%'}</text>`;
-    g += `<text x="${cx}" y="${H - 9}" text-anchor="middle" font-size="11" fill="${sel && it.id === sel ? COL.ink : COL.faint}" ${sel && it.id === sel ? 'font-weight="900"' : ''}>${esc(it.label)}</text>`;
+    g += `<text x="${cx}" y="${H - 9}" text-anchor="middle" font-size="11" fill="${sel && it.id === sel ? COL.ink : COL.faint}" ${sel && it.id === sel ? 'font-weight="900"' : ''}>${esc(shortLbl(it.label))}</text>`;
     g += `<title>${esc(it.tip || it.label + ': ' + (v == null ? 'no scores' : Math.round(v) + '%'))}</title></g>`;
   });
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img">${g}</svg>`;
@@ -1257,7 +1367,7 @@ function renderPupils() {
       <div class="tiles">${TERM_ORDER.map(t => { const v = st.term[t], r = S.termRank[t][p.id], n = Object.keys(S.termRank[t]).length; return `<div class="tile ${rag(v)}"><div class="k"><span class="termtag t-${t}">${t}</span>${TERMS[t]}</div><div class="v">${r0(v)}</div><div class="s">${r ? `Rank ${r} of ${n}` : 'No scores yet'}</div></div>`; }).join('')}</div>
       <div class="panel"><h3>Every prep</h3><table class="list"><thead><tr><th>Prep</th><th>Date</th><th class="n">Score</th><th class="n">%</th><th class="n">Class avg</th><th class="n">vs class</th><th class="n">Rank in prep</th></tr></thead><tbody>
       ${preps.map(k => { const v = getScore(k.id, p.id), pc = pctOf(k, v), ca = S.prepStats[k.id].avg, rr = S.prepStats[k.id].named.findIndex(e => e[0].id === p.id); const diff = pc != null && ca != null ? pc - ca : null;
-        return `<tr class="click" data-goprep="${k.id}"><td><span class="termtag t-${termOf(k)}">${esc(k.code)}</span></td><td>${esc(dayDate(k.date))}</td><td class="n">${v === undefined ? '–' : v === 'abs' ? 'absent' : v === 'nhi' ? 'not handed in' : esc(fmtRaw(v)) + ' / ' + (k.outOf ?? '?')}</td><td class="n"><span class="chip ${rag(pc)}">${r0(pc)}</span></td><td class="n">${r0(ca)}</td><td class="n ${diff == null ? '' : diff >= 0 ? 'up' : 'down'}">${diff == null ? '' : (diff >= 0 ? '+' : '') + Math.round(diff)}</td><td class="n">${rr >= 0 ? (1 + S.prepStats[k.id].named.filter(e => e[1] > pc + 1e-9).length) + ' / ' + S.prepStats[k.id].named.length : ''}</td></tr>`; }).join('')}
+        return `<tr class="click" data-goprep="${k.id}"><td><span class="termtag t-${termOf(k)}">${esc(k.code)}</span></td><td>${esc(dayDate(k.date))}</td><td class="n">${v === undefined ? '–' : v === 'abs' ? 'absent' : v === 'nhi' ? 'not handed in' : isGrade(k) ? '<b>' + esc(v) + '</b>' : esc(fmtRaw(v)) + ' / ' + (k.outOf ?? '?')}</td><td class="n"><span class="chip ${rag(pc)}">${r0(pc)}</span></td><td class="n">${r0(ca)}</td><td class="n ${diff == null ? '' : diff >= 0 ? 'up' : 'down'}">${diff == null ? '' : (diff >= 0 ? '+' : '') + Math.round(diff)}</td><td class="n">${rr >= 0 ? (1 + S.prepStats[k.id].named.filter(e => e[1] > pc + 1e-9).length) + ' / ' + S.prepStats[k.id].named.length : ''}</td></tr>`; }).join('')}
       </tbody></table></div>
     </div></div>`;
   el.innerHTML = h;
@@ -1289,11 +1399,11 @@ function renderPreps() {
   el.innerHTML = `<div class="stack">
     <div class="panel"><h3>Class average, prep by prep <span class="hint" style="text-transform:none;letter-spacing:0">· click a bar</span></h3>
       ${barChart(preps.map(x => ({ id: x.id, label: x.code, value: S.prepStats[x.id].avg, tip: `${x.code} · ${dayDate(x.date)}: ${r0(S.prepStats[x.id].avg)}` })), { sel: k.id, attr: 'data-pick' })}</div>
-    <div class="vhead"><h2><span class="termtag t-${termOf(k)}" style="font-size:14px;vertical-align:6px">${esc(TERMS[termOf(k)] || 'Other')}</span>${esc(k.code)}</h2><span class="meta">${esc(longDate(k.date))} · out of ${k.outOf ?? '?'}</span>
+    <div class="vhead"><h2><span class="termtag t-${termOf(k)}" style="font-size:14px;vertical-align:6px">${esc(TERMS[termOf(k)] || 'Other')}</span>${esc(k.code)}</h2><span class="meta">${k.test ? 'Test · ' : ''}${esc(longDate(k.date))} · ${isGrade(k) ? 'grades' : 'out of ' + (k.outOf ?? '?')}</span>
       <span class="right"><button class="btn sm" data-pknav="-1">← Prev</button><button class="btn sm" data-pknav="1">Next →</button><button class="btn sm" data-editprep="${k.id}">Edit</button><button class="btn sm pop" data-markprep="${k.id}">Type scores</button></span></div>
     <div class="tiles">
-      <div class="tile feature"><div class="k">Class average</div><div class="v">${r0(ps.avg)}</div><div class="s">${delta == null ? '' : `<span class="${delta >= 0 ? 'up' : 'down'}">${delta >= 0 ? '▲ +' : '▼ '}${Math.round(delta)}</span> vs ${esc(prev.code)}`}</div></div>
-      <div class="tile"><div class="k">Median</div><div class="v">${r0(ps.med)}</div><div class="s">${ps.med != null && k.outOf ? `≈ ${+(ps.med * k.outOf / 100).toFixed(1)} / ${k.outOf}` : ''}</div></div>
+      <div class="tile feature"><div class="k">Class average</div><div class="v">${r0(ps.avg)}${isGrade(k) && ps.avg != null ? ` <small>${gradeFor(ps.avg)}</small>` : ''}</div><div class="s">${delta == null ? '' : `<span class="${delta >= 0 ? 'up' : 'down'}">${delta >= 0 ? '▲ +' : '▼ '}${Math.round(delta)}</span> vs ${esc(prev.code)}`}</div></div>
+      <div class="tile"><div class="k">Median</div><div class="v">${r0(ps.med)}</div><div class="s">${ps.med == null ? '' : isGrade(k) ? '≈ ' + gradeFor(ps.med) : k.outOf ? `≈ ${+(ps.med * k.outOf / 100).toFixed(1)} / ${k.outOf}` : ''}</div></div>
       <div class="tile ${rag(ps.hi?.[1])}"><div class="k">Highest</div><div class="v">${ps.hi ? Math.round(ps.hi[1]) + '%' : '–'}</div><div class="s">${ps.hi ? esc(fullName(ps.hi[0])) : ''}</div></div>
       <div class="tile ${rag(ps.lo?.[1])}"><div class="k">Lowest</div><div class="v">${ps.lo ? Math.round(ps.lo[1]) + '%' : '–'}</div><div class="s">${ps.lo ? esc(fullName(ps.lo[0])) : ''}</div></div>
       <div class="tile"><div class="k">Marked</div><div class="v">${ps.entered}<small> / ${D.pupils.length}</small></div><div class="s">${[absent.length && absent.length + ' absent', ps.nhi && ps.nhi + ' not in', missing.length && missing.length + ' to do'].filter(Boolean).join(' · ')}</div></div>
@@ -1301,7 +1411,7 @@ function renderPreps() {
     <div class="cols2">
       <div class="panel"><h3>Spread of scores</h3>${barChart(bins.map(b => ({ label: b.label, value: b.n, color: ragCol(b.mid), text: b.n || '', ink: COL.ink, tip: `${b.label}%: ${b.n} pupil${b.n === 1 ? '' : 's'}` })), { H: 260, max: maxN, pctAxis: false })}</div>
       <div class="panel"><h3>Ranked</h3><table class="list"><tbody>
-        ${ps.named.map(([p, pc]) => `<tr class="click" data-gopupil="${p.id}"><td class="n" style="width:34px;color:var(--faint)">${1 + ps.named.filter(e => e[1] > pc + 1e-9).length}</td><td>${esc(fullName(p))}</td><td class="n" style="width:70px">${getScore(k.id, p.id) === 'nhi' ? 'X' : esc(fmtRaw(getScore(k.id, p.id))) + ' / ' + k.outOf}</td><td style="width:34%"><div class="meter"><i class="${rag(pc)}" style="width:${Math.min(100, pc)}%"></i></div></td><td class="n" style="width:52px"><b>${Math.round(pc)}%</b></td></tr>`).join('')}
+        ${ps.named.map(([p, pc]) => `<tr class="click" data-gopupil="${p.id}"><td class="n" style="width:34px;color:var(--faint)">${1 + ps.named.filter(e => e[1] > pc + 1e-9).length}</td><td>${esc(fullName(p))}</td><td class="n" style="width:70px">${getScore(k.id, p.id) === 'nhi' ? 'X' : isGrade(k) ? '<b>' + esc(getScore(k.id, p.id)) + '</b>' : esc(fmtRaw(getScore(k.id, p.id))) + ' / ' + k.outOf}</td><td style="width:34%"><div class="meter"><i class="${rag(pc)}" style="width:${Math.min(100, pc)}%"></i></div></td><td class="n" style="width:52px"><b>${Math.round(pc)}%</b></td></tr>`).join('')}
         ${notIn.map(p => `<tr class="click" data-gopupil="${p.id}"><td></td><td style="color:var(--faint)">${esc(fullName(p))}</td><td colspan="3" class="hint">not handed in</td></tr>`).join('')}
         ${absent.map(p => `<tr class="click" data-gopupil="${p.id}"><td></td><td style="color:var(--faint)">${esc(fullName(p))}</td><td colspan="3" class="hint">absent</td></tr>`).join('')}
         ${missing.map(p => `<tr class="click" data-gopupil="${p.id}"><td></td><td style="color:var(--faint)">${esc(fullName(p))}</td><td colspan="3" class="hint">not marked yet</td></tr>`).join('')}
@@ -1373,7 +1483,7 @@ function loadXLSX() {
 }
 function importDialog() {
   openDialog(`${dlgHead('Import from a spreadsheet')}
-  <div class="dlg-b"><p style="margin:0;font-weight:600;color:var(--muted)">Pick an .xlsx with a header row containing <b>First Name</b> / <b>Surname</b> (and optionally School Name and Form) and prep columns headed like <b>M1</b>, <b>L3</b>. Totals can be in an “Out of” row above, or a “Total(s)” row underneath. The Y6 Preps Tracker layout works as it is.</p>
+  <div class="dlg-b"><p style="margin:0;font-weight:600;color:var(--muted)">Pick an .xlsx with a header row containing <b>First Name</b> / <b>Surname</b> (and optionally School Name and Form), then one column per prep. Columns can be headed with codes (M1, L3), dates, or a test title. Grades (a+ to y), raw marks and fractions like =56/60 are all read. Your Y6 tracker and old Y7 sheets work as they are.</p>
   ${D ? `<div class="warn">This replaces the class currently open. Save it first if you need it.</div>` : ''}</div>
   <div class="dlg-f"><span class="grow"></span><button class="btn ghost" data-close>Cancel</button><button class="btn pop" id="impPick">Choose spreadsheet…</button></div>`);
   $('#impPick').onclick = () => pickFile('.xlsx,.xls,.csv', async f => {
@@ -1383,46 +1493,93 @@ function importDialog() {
 }
 function parseWorkbook(wb) {
   const name = wb.SheetNames.find(n => /raw/i.test(n)) || wb.SheetNames[0];
-  const rows = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: true, defval: null });
+  const ws = wb.Sheets[name], rng = XLSX.utils.decode_range(ws['!ref']);
+  const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null });
+  const cellAt = (r, c) => ws[XLSX.utils.encode_cell({ r: r + rng.s.r, c: c + rng.s.c })];
   const low = v => String(v ?? '').trim().toLowerCase();
-  const hi = rows.findIndex(r => r.some(c => /^(first name|surname)$/.test(low(c))));
+  const hi = rows.findIndex(r => r && r.some(c => /^(first ?name|surname)/.test(low(c))));
   if (hi < 0) throw new Error('Couldn’t find a header row with “First Name” or “Surname”.');
   const H = rows[hi];
   const col = re => H.findIndex(c => re.test(low(c)));
-  const cF = col(/^first ?name$/), cK = col(/^(school name|known as|preferred)/), cS = col(/^surname$/), cFo = col(/^form$/);
+  const cF = col(/^first ?name/), cK = col(/^(school name|known as|preferred)/), cS = col(/^surname/), cFo = col(/^form$/);
+  const cMeta = Math.max(cF, cK, cS, cFo, col(/^rank/), col(/^average/));
   const isCode = v => /^[mls]\s*\d{1,2}$/i.test(String(v ?? '').trim());
-  const toISO = v => { if (v instanceof Date) return isoOf(new Date(v.getFullYear(), v.getMonth(), v.getDate() + (v.getHours() >= 12 ? 1 : 0))); if (typeof v === 'number' && v > 30000 && v < 80000) { const d = new Date(Date.UTC(1899, 11, 30) + v * 864e5); return isoOf(new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())); } return ''; };
+  const ay = (() => { const t = new Date(); return t.getMonth() >= 8 ? t.getFullYear() : t.getFullYear() - 1; })(); // academic year start
+  const dm = (d, m) => isoOf(new Date(m >= 8 ? ay : ay + 1, m, d));
+  const MONS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+  const dateText = t => { // "08-Sep", "17-10", "17/10"
+    let m = /^(\d{1,2})[-\/ ]([a-z]{3})/i.exec(t); if (m && MONS.includes(m[2].toLowerCase())) return dm(+m[1], MONS.indexOf(m[2].toLowerCase()));
+    m = /^(\d{1,2})[-\/.](\d{1,2})$/.exec(t); if (m && +m[2] >= 1 && +m[2] <= 12) return dm(+m[1], +m[2] - 1);
+    return '';
+  };
+  const toISO = v => { if (v instanceof Date) return isoOf(new Date(v.getFullYear(), v.getMonth(), v.getDate() + (v.getHours() >= 12 ? 1 : 0))); if (typeof v === 'number' && v > 30000 && v < 80000) { const d = new Date(Date.UTC(1899, 11, 30) + v * 864e5); return isoOf(new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())); } if (typeof v === 'string') return dateText(v.trim()); return ''; };
+  // where the pupil rows stop
+  let end = rows.length;
+  for (let r = hi + 1; r < rows.length; r++) if (rows[r] && rows[r].map(low).some(x => /^(totals?|class avg|class average)$/.test(x))) { end = r; break; }
   const preps = [];
-  for (let c = 0; c < H.length; c++) {
-    let code = isCode(H[c]) ? H[c] : null;
-    for (let r = hi - 1; !code && r >= 0 && r >= hi - 3; r--) if (isCode(rows[r][c])) code = rows[r][c];
-    if (!code) continue;
-    let date = '';
-    for (let r = hi; r >= 0 && r >= hi - 3 && !date; r--) date = toISO(rows[r][c]);
+  const width = Math.max(...rows.slice(0, end).map(r => (r || []).length));
+  for (let c = cMeta + 1; c < width; c++) {
+    const head = String(H[c] ?? '');
+    let code = null, date = toISO(H[c]), title = '';
+    if (isCode(head)) code = head;
+    for (const line of head.split(/\n/).map(x => x.trim()).filter(Boolean)) { if (isCode(line)) code = line; else if (dateText(line)) date = date || dateText(line); else if (!/^column\d+$/i.test(line)) title = title || line; }
+    for (let r = hi - 1; r >= 0 && r >= hi - 3; r--) { const v = rows[r]?.[c]; if (!code && isCode(v)) code = v; if (!date) date = toISO(v); }
     let outOf = null;
-    for (let r = hi - 1; r >= 0 && r >= hi - 3; r--) if (rows[r].slice(0, c).some(x => /^out of$/.test(low(x))) && +rows[r][c] > 0) outOf = +rows[r][c];
-    preps.push({ id: uid(), code: parseCode(code).t + parseCode(code).n, date, outOf, c });
+    for (let r = hi - 1; r >= 0 && r >= hi - 3; r--) if ((rows[r] || []).slice(0, c).some(x => /^out of$/.test(low(x))) && +rows[r][c] > 0) outOf = +rows[r][c];
+    // read the column
+    const vals = [];
+    let grades = 0, nums = 0;
+    for (let r = hi + 1; r < end; r++) {
+      const cell = cellAt(r, c), v = rows[r]?.[c];
+      if (v == null || v === '') { vals.push(null); continue; }
+      const f = cell && cell.f ? /^\s*(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)\s*$/.exec(cell.f) : null;
+      if (f) { vals.push({ n: +f[1], d: +f[2] }); nums++; continue; }
+      if (typeof v === 'number') { vals.push({ v }); nums++; continue; }
+      const t = String(v).trim();
+      if (/^(abs|absent|c)$/i.test(t)) { vals.push('abs'); continue; }
+      if (/^x$/i.test(t)) { vals.push('nhi'); continue; }
+      if (GVAL[normGrade(t)] != null) { vals.push(normGrade(t)); grades++; continue; }
+      vals.push(null);
+    }
+    if (!grades && !nums && !outOf) continue; // empty week
+    if (!code && !title && !date && !nums && !grades) continue;
+    const scale = grades >= nums && grades ? 'grade' : 'pct';
+    if (scale === 'pct') {
+      const ds = vals.filter(x => x && x.d).map(x => x.d);
+      if (!outOf && ds.length) { const cnt = {}; ds.forEach(d => cnt[d] = (cnt[d] || 0) + 1); outOf = +Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0]; }
+      const fr = vals.filter(x => x && x.v != null);
+      if (!outOf && fr.length && fr.every(x => x.v <= 1)) outOf = 100; // stored as fractions, e.g. 0.47
+    }
+    preps.push({ id: uid(), code: code ? parseCode(code).t + parseCode(code).n : title, test: !code && !!title, date, outOf, scale, c, vals });
   }
-  if (!preps.length) throw new Error('Couldn’t find any prep columns headed like M1, L2 or S3.');
+  if (!preps.length) throw new Error('Couldn’t find any prep columns with scores in them.');
+  // number preps that have no code by term and date (tests keep their title)
+  const byDate = [...preps].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+  const counters = { M: 0, L: 0, S: 0 }, usedCodes = new Set(preps.filter(k => !k.test && k.code).map(k => k.code));
+  for (const k of byDate) if (!k.code) { const t = monthTerm(k.date) || 'M'; do { counters[t]++; } while (usedCodes.has(t + counters[t])); k.code = t + counters[t]; usedCodes.add(k.code); }
+  for (const k of byDate) if (!k.test && TERMS[parseCode(k.code).t]) counters[parseCode(k.code).t] = Math.max(counters[parseCode(k.code).t], parseCode(k.code).n);
   const pupils = [], scores = {};
   preps.forEach(k => scores[k.id] = {});
   let unnamed = 0;
-  for (let r = hi + 1; r < rows.length; r++) {
-    const row = rows[r]; if (!row) continue;
-    const label = row.map(low).find(x => /^(totals?|out of|class avg|class average)$/.test(x));
-    if (label) { if (/^total/.test(label)) preps.forEach(k => { if (!k.outOf && +row[k.c] > 0) k.outOf = +row[k.c]; }); continue; }
+  for (let r = hi + 1, i = 0; r < end; r++, i++) {
+    const row = rows[r] || [];
+    if (row.map(low).some(x => /^out of$/.test(x))) continue;
     const first = cF >= 0 ? String(row[cF] ?? '').trim() : '', surname = cS >= 0 ? String(row[cS] ?? '').trim() : '';
-    const hasScore = preps.some(k => typeof row[k.c] === 'number' || /^(abs|x)$/i.test(String(row[k.c] ?? '').trim()));
+    const hasScore = preps.some(k => k.vals[i] != null);
     if (!first && !surname && !hasScore) continue;
     const p = { id: uid(), first: first || (surname ? '' : 'Pupil ' + (++unnamed)), known: cK >= 0 ? String(row[cK] ?? '').trim() : '', surname, form: cFo >= 0 ? String(row[cFo] ?? '').trim() : '' };
     pupils.push(p);
-    preps.forEach(k => { const v = row[k.c]; if (typeof v === 'number') scores[k.id][p.id] = v; else if (/^(a|abs|absent)$/i.test(String(v ?? '').trim())) scores[k.id][p.id] = 'abs'; else if (/^x$/i.test(String(v ?? '').trim())) scores[k.id][p.id] = 'nhi'; });
+    for (const k of preps) {
+      const x = k.vals[i]; if (x == null) continue;
+      if (typeof x === 'string') { if (x === 'abs' || x === 'nhi' || k.scale === 'grade') scores[k.id][p.id] = x; continue; }
+      if (k.scale !== 'pct') continue;
+      let raw = x.d ? (k.outOf && x.d !== k.outOf ? x.n / x.d * k.outOf : x.n) : (k.outOf === 100 && x.v <= 1 ? x.v * 100 : x.v);
+      scores[k.id][p.id] = Math.round(raw * 100) / 100;
+    }
   }
-  // drop empty columns (no total and no scores) so unused weeks don't clutter the grid
-  const used = preps.filter(k => k.outOf || Object.keys(scores[k.id]).length);
-  for (const k of preps) { delete k.c; if (!used.includes(k)) delete scores[k.id]; }
-  preps.length = 0; preps.push(...used);
+  for (const k of preps) { delete k.c; delete k.vals; if (k.scale === 'grade') k.outOf = null; }
   const d = blank(); d.pupils = pupils; d.preps = preps; d.scores = scores;
+  d.settings.defaultScale = preps.filter(k => k.scale === 'grade').length > preps.length / 2 ? 'grade' : 'pct';
   return d;
 }
 async function exportXLSX() {
@@ -1430,8 +1587,8 @@ async function exportXLSX() {
   const preps = S.preps, pupils = sortedPupils();
   const head = ['First Name', 'School Name', 'Surname', 'Form', 'Rank', 'Average (%)'];
   const pad7 = (a, b) => ['', '', '', '', a, b];
-  const raw = [pad7('', 'Date').concat(preps.map(k => k.date ? dateOf(k.date) : '')), pad7('', 'Out of').concat(preps.map(k => k.outOf ?? '')), head.concat(preps.map(k => k.code))];
-  const pct = [pad7('', 'Date').concat(preps.map(k => k.date ? dateOf(k.date) : '')), pad7('', 'Out of').concat(preps.map(k => k.outOf ?? '')), head.concat(preps.map(k => k.code))];
+  const raw = [pad7('', 'Date').concat(preps.map(k => k.date ? dateOf(k.date) : '')), pad7('', 'Out of').concat(preps.map(k => isGrade(k) ? 'grades' : k.outOf ?? '')), head.concat(preps.map(k => k.code))];
+  const pct = [pad7('', 'Date').concat(preps.map(k => k.date ? dateOf(k.date) : '')), pad7('', 'Out of').concat(preps.map(k => isGrade(k) ? 'grades' : k.outOf ?? '')), head.concat(preps.map(k => k.code))];
   for (const p of pupils) {
     const base = [p.first, p.known, p.surname, p.form, S.rank[p.id] ?? '', S.per[p.id].avg == null ? '' : S.per[p.id].avg / 100];
     raw.push(base.concat(preps.map(k => { const v = getScore(k.id, p.id); return v === undefined ? '' : v === 'nhi' ? 'X' : v; })));
@@ -1459,7 +1616,7 @@ async function exportXLSX() {
 }
 function exportCSV() {
   const preps = S.preps, q = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-  const lines = [['First Name', 'School Name', 'Surname', 'Form', ...preps.map(k => k.code)], ['', '', '', 'Date', ...preps.map(k => k.date)], ['', '', '', 'Out of', ...preps.map(k => k.outOf ?? '')]];
+  const lines = [['First Name', 'School Name', 'Surname', 'Form', ...preps.map(k => k.code)], ['', '', '', 'Date', ...preps.map(k => k.date)], ['', '', '', 'Out of', ...preps.map(k => isGrade(k) ? 'grades' : k.outOf ?? '')]];
   for (const p of sortedPupils()) lines.push([p.first, p.known, p.surname, p.form, ...preps.map(k => fmtRaw(getScore(k.id, p.id)))]);
   downloadBlob(new Blob([lines.map(l => l.map(q).join(',')).join('\r\n')], { type: 'text/csv' }), (D.className || 'prep scores') + ' raw.csv');
 }
