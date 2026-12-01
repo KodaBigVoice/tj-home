@@ -78,14 +78,34 @@ main{padding:12px 20px 20px}
 .check input{width:16px;height:16px;accent-color:var(--pop)}
 
 /* ---------- welcome ---------- */
-.welcome{max-width:620px;margin:6vh auto 0;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:34px 36px;box-shadow:0 24px 60px -36px rgba(0,2,55,.45)}
-.welcome h2{margin:0 0 6px;font-size:30px;font-weight:900;letter-spacing:-.02em}
-.welcome p{margin:0 0 20px;color:var(--muted);font-weight:600}
-.welcome .acts{display:grid;gap:10px}
-.welcome .acts .btn{justify-content:flex-start;padding:13px 16px;font-size:15px;border-radius:12px}
-.welcome .acts .btn small{margin-left:auto;font-weight:700;color:var(--faint);font-size:12.5px}
-.welcome .acts .btn.pop small{color:#E0F7FF}
-.lock{display:flex;gap:10px;align-items:flex-start;margin-top:20px;background:var(--tint2);border-radius:12px;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--muted)}
+.welcome{max-width:880px;margin:5vh auto 0;padding:0 4px}
+.welcome h2{margin:0 0 4px;font-size:34px;font-weight:900;letter-spacing:-.02em}
+.welcome>p{margin:0 0 22px;color:var(--muted);font-weight:600;font-size:16px}
+.wsec{font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px}
+.recents{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:26px}
+.rcard{position:relative;display:flex;gap:18px;align-items:center;text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:20px;padding:22px 24px;box-shadow:0 18px 44px -32px rgba(0,2,55,.5);transition:border-color .15s,box-shadow .15s,transform .15s}
+.rcard:hover{border-color:var(--pop);box-shadow:0 22px 50px -28px rgba(0,2,55,.55);transform:translateY(-2px)}
+.rcard .ico{flex:none;width:64px;height:64px;border-radius:18px;background:var(--pop);color:#fff;display:grid;place-items:center;font-size:28px;font-weight:900}
+.rcard.g .ico{background:var(--ink)}
+.rcard .t{min-width:0}
+.rcard h3{margin:0;font-size:22px;font-weight:900;letter-spacing:-.01em;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rcard .f{font-size:13px;font-weight:700;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rcard .m{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+.rcard .m span{font-size:12px;font-weight:800;color:var(--muted);background:var(--tint);border-radius:7px;padding:2px 8px}
+.rcard .go{position:absolute;top:14px;right:16px;font-size:12px;font-weight:900;color:var(--pop-d)}
+.rcard.empty{border-style:dashed;box-shadow:none;cursor:default;justify-content:center;color:var(--faint);font-weight:700;min-height:110px}
+.rcard.empty:hover{transform:none;border-color:var(--line)}
+.morerec{display:flex;gap:8px;flex-wrap:wrap;margin:-14px 0 24px}
+.morerec button{border:1px solid var(--line2);background:var(--surface);border-radius:999px;padding:4px 12px;font-weight:800;font-size:13px}
+.morerec button:hover{border-color:var(--pop)}
+.wtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.wtile{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:16px 16px 14px;transition:border-color .15s}
+.wtile:hover{border-color:var(--ink)}
+.wtile .ti{width:38px;height:38px;border-radius:11px;background:var(--tint2);display:grid;place-items:center;font-size:19px}
+.wtile b{font-size:15.5px;font-weight:900}
+.wtile small{font-size:12.5px;font-weight:700;color:var(--faint);line-height:1.3}
+.buildtop{font-size:12px;font-weight:700;color:#9FA4C8;margin-left:auto;white-space:nowrap}
+.lock{display:flex;gap:10px;align-items:flex-start;margin-top:22px;background:var(--tint2);border-radius:12px;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--muted)}
 .lock b{color:var(--ink)}
 
 /* ---------- scores toolbar ---------- */
@@ -354,6 +374,7 @@ textarea.paste{width:100%;min-height:110px;border:1.5px solid var(--line2);borde
     <button data-tab="preps">Preps</button>
     <button data-tab="terms">Terms</button>
   </nav>
+  <span class="buildtop" id="build2"></span>
   <div class="filebar" id="filebar" hidden>
     <span class="status" id="status"><span class="dot"></span><span id="statusText"></span></span>
     <button class="tbtn primary" id="saveBtn" title="Save (Ctrl+S)">Save</button>
@@ -382,10 +403,9 @@ textarea.paste{width:100%;min-height:110px;border:1.5px solid var(--line2);borde
   <section id="welcome" class="tab on">
     <div class="welcome">
       <h2>Prep Scores</h2>
-      <p>Type raw marks and see each percentage straight away, then dig into pupils, preps and terms.</p>
-      <div class="acts" id="welcomeActs"></div>
+      <p>Type marks or grades and see each percentage straight away, then dig into pupils, preps and terms.</p>
+      <div id="welcomeActs"></div>
       <div class="lock"><span>🔒</span><span><b>No pupil data is stored on this website.</b> Your scores live in a .json file on your computer or OneDrive, and this page saves straight back to it. A backup copy is also kept in this browser in case a tab closes.</span></div>
-      <div class="build" id="build2" style="text-align:left;margin-top:14px"></div>
     </div>
   </section>
 
@@ -430,7 +450,7 @@ textarea.paste{width:100%;min-height:110px;border:1.5px solid var(--line2);borde
    (File System Access API where available), with a browser backup.
    Storage keys are prefixed "prepscores-" (shared origin with tj-home).
    ===================================================================== */
-const BUILD = '1 Dec 2026, 23:26';
+const BUILD = '1 Dec 2026, 23:33';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -630,7 +650,7 @@ async function save(interactive = true) {
     if (!HAS_FS) { downloadJSON(); dirty = false; setStatus(); return; }
     try { fileHandle = await window.showSaveFilePicker({ suggestedName: suggestedName(), types: fileTypes }); }
     catch (e) { return; }
-    fileName = fileHandle.name; rememberHandle();
+    fileName = fileHandle.name;
   }
   try {
     if (await fileHandle.queryPermission({ mode: 'readwrite' }) !== 'granted') {
@@ -642,6 +662,7 @@ async function save(interactive = true) {
     await w.write(JSON.stringify(D, null, 1));
     await w.close();
     dirty = false;
+    rememberHandle();
   } catch (e) {
     toast('Couldn’t save to the file: ' + (e.message || e) + '. Use File ▸ Download a copy.');
   } finally { saving = false; setStatus(); }
@@ -664,20 +685,22 @@ async function kv(k, v) {
     });
   } catch { return undefined; }
 }
-async function recentHandles() {
+// recent files: [{ h: FileSystemFileHandle, meta: { cls, pupils, preps, scale, at } }]
+async function recentList() {
   let list = (await kv('recent')) || [];
   const legacy = await kv('lastHandle');
   if (legacy) { list = [legacy, ...list]; kv('lastHandle', null); }
+  list = list.map(x => x && x.kind === 'file' ? { h: x, meta: {} } : x).filter(x => x && x.h);
   const out = [];
-  for (const h of list) { let dup = false; for (const o of out) { try { if (await o.isSameEntry(h)) { dup = true; break; } } catch {} } if (!dup) out.push(h); }
-  return out.slice(0, 6);
+  for (const x of list) { let dup = false; for (const o of out) { try { if (await o.h.isSameEntry(x.h)) { dup = true; break; } } catch {} } if (!dup) out.push(x); }
+  return out.slice(0, 8);
 }
 async function rememberHandle() {
-  if (!fileHandle) return;
-  const list = (await recentHandles()).filter(Boolean);
+  if (!fileHandle || !D) return;
+  const meta = { cls: D.className, pupils: D.pupils.length, preps: D.preps.length, scale: D.settings.defaultScale, at: Date.now() };
   const keep = [];
-  for (const h of list) { try { if (!(await h.isSameEntry(fileHandle))) keep.push(h); } catch { keep.push(h); } }
-  await kv('recent', [fileHandle, ...keep].slice(0, 6));
+  for (const x of await recentList()) { try { if (!(await x.h.isSameEntry(fileHandle))) keep.push(x); } catch { keep.push(x); } }
+  await kv('recent', [{ h: fileHandle, meta }, ...keep].slice(0, 8));
 }
 
 async function openWithPicker() {
@@ -716,24 +739,49 @@ async function closeFile() {
 
 /* ---------- welcome ---------- */
 async function renderWelcome() {
-  const acts = [];
-  const recent = HAS_FS ? await recentHandles() : [];
+  const recent = HAS_FS ? await recentList() : [];
   const backups = Object.values(readBackups()).sort((x, y) => y.at - x.at);
-  const when = t => { const d = new Date(t); return `${d.getDate()} ${MON[d.getMonth()]} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
-  recent.forEach((h, i) => acts.push(`<button class="btn ${i === 0 ? 'pop' : ''}" data-w="reopen" data-i="${i}">↻ ${esc(h.name.replace(/\.json$/i, ''))} <small>${i === 0 ? 'last used' : 'recent'}</small></button>`));
-  acts.push(`<button class="btn ${recent.length ? '' : 'pop'}" data-w="open">📂 Open a file… <small>.json</small></button>`);
-  acts.push(`<button class="btn" data-w="new">＋ Start a new class</button>`);
-  acts.push(`<button class="btn" data-w="import">⇪ Import from a spreadsheet… <small>.xlsx</small></button>`);
-  backups.slice(0, 3).forEach((bk, i) => acts.push(`<button class="btn" data-w="backup" data-i="${i}">⟲ Restore browser backup <small>${esc(bk.cls || bk.name || 'unsaved')} · ${when(bk.at)}</small></button>`));
-  $('#welcomeActs').innerHTML = acts.join('');
+  const when = t => { const d = new Date(t); return `${d.getDate()} ${MON[d.getMonth()]}, ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+  const card = (x, i) => {
+    const m = x.meta || {}, g = m.scale === 'grade', nm = x.h.name.replace(/\.json$/i, '');
+    const chips = [m.pupils != null && `${m.pupils} pupils`, m.preps != null && `${m.preps} preps`, m.scale && (g ? 'α β grades' : 'percentages'), m.at && `opened ${when(m.at)}`].filter(Boolean);
+    return `<button class="rcard${g ? ' g' : ''}" data-w="reopen" data-i="${i}"><span class="ico">${g ? 'α' : '%'}</span><span class="t"><h3>${esc(m.cls || nm)}</h3><div class="f">${esc(x.h.name)}</div>${chips.length ? `<div class="m">${chips.map(c => `<span>${esc(c)}</span>`).join('')}</div>` : ''}</span><span class="go">${i === 0 ? 'Last used' : 'Open'} →</span></button>`;
+  };
+  let h = '';
+  if (HAS_FS) {
+    h += `<div class="wsec">Your classes</div><div class="recents">`;
+    h += recent.length ? recent.slice(0, 2).map(card).join('') : `<div class="rcard empty">Classes you open or save will appear here for one-click opening.</div>`;
+    h += `</div>`;
+    if (recent.length > 2) h += `<div class="morerec">${recent.slice(2).map((x, j) => `<button data-w="reopen" data-i="${j + 2}">↻ ${esc(x.meta?.cls || x.h.name.replace(/\.json$/i, ''))}</button>`).join('')}</div>`;
+  }
+  const tiles = [
+    ['open', '📂', 'Open a file', 'A Prep Scores .json from your computer or OneDrive'],
+    ['new', '＋', 'New class', 'Start from a class list, with grades or percentages'],
+    ['import', '⇪', 'Import a spreadsheet', 'Bring in an existing .xlsx tracker'],
+  ];
+  if (backups.length) tiles.push(['backup', '⟲', 'Restore a backup', backups.length === 1 ? `${backups[0].cls || backups[0].name || 'Unsaved class'} · ${when(backups[0].at)}` : `${backups.length} browser backups, latest ${when(backups[0].at)}`]);
+  h += `<div class="wsec">Start something</div><div class="wtiles">${tiles.map(([w, i, t, d]) => `<button class="wtile" data-w="${w}"><span class="ti">${i}</span><b>${t}</b><small>${esc(d)}</small></button>`).join('')}</div>`;
+  $('#welcomeActs').innerHTML = h;
   $('#welcomeActs').onclick = async e => {
     const b = e.target.closest('[data-w]'); if (!b) return;
     const w = b.dataset.w;
-    if (w === 'reopen') { try { await openHandle(recent[+b.dataset.i]); } catch (er) { toast('Couldn’t reopen that file. It may have moved. Try Open a file.'); } }
+    if (w === 'reopen') { try { await openHandle(recent[+b.dataset.i].h); } catch (er) { toast('Couldn’t reopen that file. It may have moved. Try Open a file.'); } }
     if (w === 'open') openWithPicker();
     if (w === 'new') newClass();
     if (w === 'import') importDialog();
-    if (w === 'backup') { const bk = backups[+b.dataset.i]; loadData(bk.data, null, ''); dirty = true; setStatus(); toast('Backup restored. Save it to a file to keep it.'); }
+    if (w === 'backup') backupDialog(backups);
+  };
+}
+function backupDialog(backups) {
+  const when = t => { const d = new Date(t); return `${d.getDate()} ${MON[d.getMonth()]} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+  openDialog(`${dlgHead('Restore a browser backup')}
+  <div class="dlg-b"><p style="margin:0;font-weight:600;color:var(--muted)">A copy of each class is kept in this browser every time it changes. Restoring opens it unsaved, so save it to a file afterwards.</p>
+  <div class="wtiles">${backups.map((bk, i) => `<button class="wtile" data-bk="${i}"><span class="ti">⟲</span><b>${esc(bk.cls || 'Untitled class')}</b><small>${esc(bk.name || 'not saved to a file')} · ${when(bk.at)}</small></button>`).join('')}</div></div>
+  <div class="dlg-f"><span class="grow"></span><button class="btn ghost" data-close>Cancel</button></div>`, { wide: true });
+  dlg.querySelector('.wtiles').onclick = e => {
+    const b = e.target.closest('[data-bk]'); if (!b) return;
+    const bk = backups[+b.dataset.bk]; dlg.close();
+    loadData(bk.data, null, ''); dirty = true; setStatus(); toast('Backup restored. Save it to a file to keep it.');
   };
 }
 
@@ -745,6 +793,7 @@ function enterApp() {
 }
 function showTab(t) {
   ui.tab = t;
+  $('#build2').hidden = t !== 'welcome';
   $$('main > .tab').forEach(s => s.classList.toggle('on', s.id === (t === 'welcome' ? 'welcome' : 'tab-' + t)));
   $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
 }
