@@ -27,7 +27,7 @@ button{cursor:pointer}
 [hidden]{display:none!important}
 
 /* ---------- top bar ---------- */
-.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:18px;padding:10px 20px;background:var(--ink);color:#fff}
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:18px;padding:7px 20px;background:var(--ink);color:#fff}
 .brand{display:flex;align-items:center;gap:11px;min-width:0}
 .logo{width:36px;height:36px;flex:none}
 .brand h1{margin:0;font-size:19px;font-weight:900;letter-spacing:-.01em;line-height:1.1}
@@ -51,7 +51,7 @@ button{cursor:pointer}
 .menu-list button:hover{background:var(--tint)}
 .menu-list hr{border:0;border-top:1px solid var(--line);margin:5px 4px}
 
-main{padding:16px 20px 30px}
+main{padding:12px 20px 20px}
 .tab{display:none}
 .tab.on{display:block}
 
@@ -88,7 +88,10 @@ main{padding:16px 20px 30px}
 .lock b{color:var(--ink)}
 
 /* ---------- scores toolbar ---------- */
-.toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.view-pop{padding:12px;display:grid;gap:10px;min-width:360px}
+.view-pop .seg button,.view-pop .zoom button{white-space:nowrap}
+.vp-row{display:flex;align-items:center;gap:10px;justify-content:space-between;font-weight:800;font-size:13.5px;color:var(--muted)}
 .jump{position:relative}
 .jump input{width:250px;border:1.5px solid var(--line2);border-radius:11px;padding:8px 12px 8px 34px;font-weight:700;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%235B6185' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='M11 11l3.5 3.5'/%3E%3C/svg%3E") 11px 50% no-repeat}
 .jump input:focus{outline:none;border-color:var(--pop);box-shadow:0 0 0 3px rgba(0,189,255,.18)}
@@ -113,31 +116,33 @@ main{padding:16px 20px 30px}
 .scalebar span{flex:1;text-align:center;font-size:12px;font-weight:900;padding:5px 0}
 .kbd{font-size:11px;font-weight:900;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;color:var(--muted);background:#fff}
 
-.readout{display:flex;align-items:center;gap:16px;min-height:54px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:8px 10px 8px 18px;margin-bottom:12px}
-.readout .who{font-weight:900;font-size:18px;line-height:1.15}
-.readout .who small{display:block;font-size:12.5px;font-weight:700;color:var(--muted)}
-.readout .big{margin-left:auto;display:flex;align-items:center;gap:12px}
-.readout .raw{font-size:28px;font-weight:900;letter-spacing:-.02em}
-.readout .raw small{font-size:16px;color:var(--faint);font-weight:800}
-.readout .arrow{color:var(--faint);font-weight:900;font-size:20px}
-.readout .pc{min-width:96px;text-align:center;font-size:30px;font-weight:900;border-radius:12px;padding:2px 14px;background:var(--tint);color:var(--faint)}
+.readout{flex:1;min-width:300px;display:flex;align-items:center;gap:12px;height:44px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:3px 4px 3px 14px;overflow:hidden}
+.readout .who{font-weight:900;font-size:15px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.readout .who small{display:block;font-size:11.5px;font-weight:700;color:var(--muted)}
+.readout .big{margin-left:auto;display:flex;align-items:center;gap:9px;flex:none}
+.readout .raw{font-size:20px;font-weight:900;letter-spacing:-.02em}
+.readout .raw small{font-size:13px;color:var(--faint);font-weight:800}
+.readout .arrow{color:var(--faint);font-weight:900;font-size:15px}
+.readout .pc{min-width:72px;text-align:center;font-size:22px;font-weight:900;border-radius:9px;padding:2px 10px;background:var(--tint);color:var(--faint);line-height:1.5}
 .readout .pc.lo{background:var(--lo);color:var(--lo-i)}
 .readout .pc.mid{background:var(--mid);color:var(--mid-i)}
 .readout .pc.hi{background:var(--hi);color:var(--hi-i)}
-.readout .idle{color:var(--faint);font-weight:700}
+.readout .idle{color:var(--faint);font-weight:700;font-size:13px}
 
 /* ---------- grid ---------- */
 .gridwrap{overflow:auto;max-height:calc(100vh - 240px);background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
 table.grid{border-collapse:separate;border-spacing:0}
 .grid th,.grid td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:0;background:var(--surface)}
 .grid thead th{position:sticky;z-index:5;background:var(--surface)}
-.grid thead tr.band th{top:0;height:28px;font-size:11.5px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;color:#fff;background:var(--ink)}
+.gridwrap{--bh:28px;--ch:52px;--oh:36px;--rh:54px}
+.gridwrap.dense{--bh:20px;--ch:38px;--oh:26px;--rh:30px}
+.grid thead tr.band th{top:0;height:var(--bh);font-size:11.5px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;color:#fff;background:var(--ink)}
 .grid thead tr.band th.blank{background:var(--surface)}
 .grid thead tr.band th.t-M{background:#000237}
 .grid thead tr.band th.t-L{background:#1A2A6C}
 .grid thead tr.band th.t-S{background:#2F4AA0}
-.grid thead tr.codes th{top:28px;height:52px}
-.grid thead tr.oos th{top:80px;height:36px;background:var(--tint2)}
+.grid thead tr.codes th{top:var(--bh);height:var(--ch)}
+.grid thead tr.oos th{top:calc(var(--bh) + var(--ch));height:var(--oh);background:var(--tint2)}
 .grid .ph{min-width:80px;width:80px}
 .grid .ph button{display:block;width:100%;height:100%;border:0;background:var(--pop);color:#fff;padding:5px 2px}
 .grid .ph button:hover{background:var(--pop-d)}
@@ -169,7 +174,7 @@ table.grid{border-collapse:separate;border-spacing:0}
 .grid .lastcol{border-right:2px solid var(--line2)}
 .sni{display:inline-block;font-size:10.5px;font-weight:900;background:var(--tint2);color:var(--pop-d);border-radius:5px;padding:0 5px;margin-left:6px;vertical-align:2px}
 
-td.sc{position:relative;height:54px;min-width:80px}
+td.sc{position:relative;height:var(--rh);min-width:80px}
 td.sc input{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;text-align:center;font-weight:900;font-size:20px;padding:0 0 15px;color:var(--ink);caret-color:var(--pop-d)}
 td.sc input:focus{outline:none;padding:0;font-size:22px}
 td.sc .pct{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:12.5px;font-weight:900;pointer-events:none;color:var(--muted)}
@@ -198,6 +203,29 @@ td.sc:focus-within .pct{display:none}
 .grid tfoot tr:first-child td{bottom:28px;height:36px}
 .grid tfoot tr:last-child td{height:28px;font-size:12px;color:var(--muted);font-weight:800;border-top:0}
 .grid tfoot td.stick{z-index:6}
+/* compact (default) density */
+.dense .grid thead tr.band th{font-size:10px;letter-spacing:.1em}
+.dense .grid .ph,.dense td.sc{min-width:74px;width:74px}
+.dense .grid .ph button{padding:2px}
+.dense .grid .ph b{font-size:14px;line-height:1.15}
+.dense .grid .ph span{font-size:10.5px;line-height:1.1}
+.dense .grid .oo{font-size:13.5px}
+.dense .grid .lbl{font-size:11px}
+.dense .grid th.colh{font-size:10.5px;padding-bottom:5px}
+.dense .grid td.name{font-size:14px;padding:0 10px}
+.dense .grid td.small{font-size:12.5px}
+.dense .grid td.avg{font-size:14px}
+.dense .grid td.rank .r{width:22px;height:22px;font-size:11.5px}
+.dense td.sc input,.dense td.sc input:focus{font-size:15px;padding:0}
+.dense td.sc .pct{font-size:11px;bottom:auto;top:50%;transform:translateY(-50%)}
+.dense.v-both td.sc .pct{left:0;right:auto;width:58%;text-align:right;font-size:15px}
+.dense.v-both td.sc input:not(:focus){padding:2px 0 0 62%;text-align:left;font-size:11px}
+.dense.v-both td.sc.abs .pct,.dense.v-pct td.sc.abs .pct{width:auto;right:0;text-align:center;font-size:11px}
+.dense.v-pct td.sc .pct{font-size:15px}
+.dense.v-raw td.sc .pct{display:none}
+.dense .grid tfoot tr:first-child td{bottom:22px;height:27px;font-size:13.5px}
+.dense .grid tfoot tr:last-child td{height:22px;font-size:11px}
+.dense .grid .addcol .btn{font-size:12px;padding:3px 8px}
 .grid tfoot .ca.lo{color:var(--lo-i)} .grid tfoot .ca.mid{color:var(--mid-i)} .grid tfoot .ca.hi{color:var(--hi-i)}
 
 .empty{padding:50px 20px;text-align:center;color:var(--muted);font-weight:700}
@@ -352,18 +380,20 @@ textarea.paste{width:100%;min-height:110px;border:1.5px solid var(--line2);borde
         <span class="into" id="jumpInto" hidden></span>
         <div class="jump-list" id="jumpList" hidden></div>
       </div>
-      <label class="check" title="After each score, go back to the name search, for papers that aren't in register order"><input type="checkbox" id="oooToggle"> Papers out of order</label>
-      <span class="spacer"></span>
+      <label class="check" title="After each score, go back to the name search, for papers that aren't in register order"><input type="checkbox" id="oooToggle"> Out of order</label>
+      <div class="readout" id="readout"></div>
       <label class="selwrap">Sort <select id="sortSel"><option value="rank">Rank</option><option value="first">First name</option><option value="surname">Surname</option><option value="form">Form</option></select></label>
-      <div class="zoom" title="Zoom"><button id="zoomOut" aria-label="Zoom out">−</button><span id="zoomVal"></span><button id="zoomIn" aria-label="Zoom in">+</button><button class="fit" id="zoomFit" title="Fit the whole class on screen">Fit class</button></div>
-      <div class="seg" id="viewSeg">
-        <button data-v="both">Score + %</button><button data-v="pct">%</button><button data-v="raw">Score</button>
+      <div class="menu">
+        <button class="btn" id="viewBtn" aria-haspopup="true">View ▾</button>
+        <div class="menu-list view-pop" id="viewPop" hidden>
+          <div class="vp-row"><span>Show</span><div class="seg" id="viewSeg"><button data-v="both">Score + %</button><button data-v="pct">%</button><button data-v="raw">Score</button></div></div>
+          <div class="vp-row"><span>Zoom</span><div class="zoom"><button id="zoomOut" aria-label="Zoom out">−</button><span id="zoomVal"></span><button id="zoomIn" aria-label="Zoom in">+</button><button class="fit" id="zoomFit" title="Fit the whole class on screen">Fit class</button></div></div>
+          <label class="check"><input type="checkbox" id="heatToggle"> Heatmap colours</label>
+          <label class="check"><input type="checkbox" id="comfyToggle"> Roomy rows</label>
+        </div>
       </div>
-      <label class="check"><input type="checkbox" id="heatToggle"> Heatmap</label>
-      <button class="btn" id="classBtn">Class list</button>
       <button class="btn pop" id="addPrepBtn">＋ Add prep</button>
     </div>
-    <div class="readout" id="readout"></div>
     <div class="gridwrap" id="gridwrap"></div>
   </section>
 
@@ -398,11 +428,11 @@ let D = null;             // the data
 let S = null;             // cached stats
 let fileHandle = null, fileName = '', dirty = false, saving = false, saveTimer = null, backupTimer = null;
 let undoStack = [];
-const ui = Object.assign({ tab: 'scores', view: 'both', heat: false, sort: 'rank', ooo: false, zoom: null, activePrep: null, pupil: null, prep: null },
+const ui = Object.assign({ tab: 'scores', view: 'both', heat: false, sort: 'rank', ooo: false, zoom: null, density: 'compact', activePrep: null, pupil: null, prep: null },
   safeJSON(localStorage.getItem(UI_KEY)) || {});
 ui.tab = 'scores';
 if (!['rank', 'first', 'surname', 'form'].includes(ui.sort)) ui.sort = 'rank';
-function saveUI() { try { localStorage.setItem(UI_KEY, JSON.stringify({ view: ui.view, heat: ui.heat, sort: ui.sort, ooo: ui.ooo, zoom: ui.zoom })); } catch {} }
+function saveUI() { try { localStorage.setItem(UI_KEY, JSON.stringify({ view: ui.view, heat: ui.heat, sort: ui.sort, ooo: ui.ooo, zoom: ui.zoom, density: ui.density })); } catch {} }
 function safeJSON(s) { try { return JSON.parse(s); } catch { return null; } }
 
 /* ---------- dates ---------- */
@@ -673,15 +703,17 @@ function sortedPupils() {
   return list;
 }
 function stickyCols() {
-  const cols = [{ key: 'name', w: 200, label: 'Pupil', sort: ['first', 'surname'] }];
-  if (D.settings.showForm) cols.push({ key: 'form', w: 60, label: 'Form', sort: ['form'], c: true });
-  cols.push({ key: 'avg', w: 70, label: 'Avg', c: true }, { key: 'rank', w: 58, label: 'Rank', sort: ['rank'], c: true });
+  const d = ui.density !== 'comfy';
+  const cols = [{ key: 'name', w: d ? 170 : 200, label: 'Pupil', sort: ['first', 'surname'] }];
+  if (D.settings.showForm) cols.push({ key: 'form', w: d ? 52 : 60, label: 'Form', sort: ['form'], c: true });
+  cols.push({ key: 'avg', w: d ? 58 : 70, label: 'Avg', c: true }, { key: 'rank', w: d ? 50 : 58, label: 'Rank', sort: ['rank'], c: true });
   let left = 0; for (const c of cols) { c.left = left; left += c.w; }
   return cols;
 }
 function renderScores() {
   const wrap = $('#gridwrap');
-  wrap.className = 'gridwrap v-' + ui.view + (ui.heat ? ' heat' : '');
+  wrap.className = 'gridwrap v-' + ui.view + (ui.heat ? ' heat' : '') + (ui.density === 'comfy' ? '' : ' dense');
+  $('#comfyToggle').checked = ui.density === 'comfy';
   $$('#viewSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === ui.view));
   $('#heatToggle').checked = ui.heat; $('#oooToggle').checked = ui.ooo; $('#sortSel').value = ui.sort;
   if (!D.pupils.length) {
@@ -730,13 +762,13 @@ function applyZoom() {
   wrap.style.maxHeight = avail + 'px';
   if (!t) return;
   let z = ui.zoom;
-  if (z == null) { t.style.zoom = 1; z = Math.max(0.5, Math.min(1, Math.floor((avail - 4) / t.offsetHeight * 100) / 100)); }
+  if (z == null) { t.style.zoom = 1; z = Math.max(0.85, Math.min(1, Math.floor((avail - 4) / t.offsetHeight * 100) / 100)); }
   t.style.zoom = z;
   $('#zoomVal').textContent = Math.round(z * 100) + '%';
   $('#zoomFit').classList.toggle('on', ui.zoom == null);
 }
 function currentZoom() { const t = $('table.grid'); return t ? +t.style.zoom || 1 : 1; }
-function setZoom(z) { ui.zoom = z == null ? null : Math.round(Math.max(0.5, Math.min(1.4, z)) * 100) / 100; saveUI(); applyZoom(); }
+function setZoom(z) { ui.zoom = z == null ? null : Math.round(Math.max(0.7, Math.min(1.4, z)) * 100) / 100; saveUI(); applyZoom(); }
 window.addEventListener('resize', () => { if (D && ui.tab === 'scores') applyZoom(); });
 function enteredText(k) { const ps = S.prepStats[k.id]; return `${ps.entered + ps.abs + ps.nhi}/${D.pupils.length}`; }
 function cellState(k, v) {
@@ -929,7 +961,8 @@ $('#helpBtn').addEventListener('click', helpDialog);
 $('#heatToggle').addEventListener('change', e => { ui.heat = e.target.checked; saveUI(); renderScores(); });
 $('#oooToggle').addEventListener('change', e => { ui.ooo = e.target.checked; saveUI(); if (ui.ooo) $('#jump').focus(); });
 $('#addPrepBtn').addEventListener('click', () => prepDialog());
-$('#classBtn').addEventListener('click', () => classDialog());
+$('#comfyToggle').addEventListener('change', e => { ui.density = e.target.checked ? 'comfy' : 'compact'; saveUI(); renderScores(); });
+$('#viewBtn').addEventListener('click', e => { e.stopPropagation(); $('#viewPop').hidden = !$('#viewPop').hidden; });
 
 /* ---------- global keys ---------- */
 document.addEventListener('keydown', e => {
@@ -1430,7 +1463,7 @@ function exportCSV() {
 /* ---------- file menu ---------- */
 $('#saveBtn').addEventListener('click', () => save(true));
 $('#menuBtn').addEventListener('click', e => { e.stopPropagation(); $('#menuList').hidden = !$('#menuList').hidden; });
-document.addEventListener('click', e => { if (!e.target.closest('.menu')) $('#menuList').hidden = true; });
+document.addEventListener('click', e => { const m = e.target.closest('.menu'); $$('.menu-list').forEach(l => { if (!m || !m.contains(l)) l.hidden = true; }); });
 $('#menuList').addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b) return; $('#menuList').hidden = true;
   const a = b.dataset.act;
