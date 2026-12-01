@@ -17,6 +17,7 @@ Small pages without their own site live here in their own folders:
 | `lunch-queue/` | Matchday Queues |
 | `timetable-maker/` | Timetable Maker |
 | `mysams/` | mySAMS (prototype; `reportbook/` redirects here) |
+| `prep-scores/` | Prep Scores (prep marks with live percentages and graphs; holds no data itself — opens and saves the user’s own .json file) |
 | `prep-generator/` | Prep Generator (weekly retrieval preps + answer copy) |
 | `find/` | Find… (live pupil/staff/room lookup and free rooms; holds no data itself — staff sign in or open a timetable file) |
 | `where-is/` | Forwards old links to `find/` |
