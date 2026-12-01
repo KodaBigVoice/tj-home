@@ -69,6 +69,7 @@ main{padding:12px 20px 20px}
 .field{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:800;color:var(--muted)}
 .field input,.field select,.field textarea{border:1.5px solid var(--line2);border-radius:10px;padding:8px 11px;background:#fff;font-weight:700;color:var(--ink);font-size:15px}
 .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--pop);box-shadow:0 0 0 3px rgba(0,189,255,.18)}
+.build{font-size:11.5px;font-weight:700;color:var(--faint);text-align:right;margin-top:5px}
 .hint{font-size:12.5px;color:var(--faint);font-weight:600}
 .seg{display:inline-flex;background:var(--tint);border:1px solid var(--line);border-radius:10px;padding:3px}
 .seg button{border:0;background:none;padding:5px 11px;border-radius:7px;font-weight:800;font-size:13px;color:var(--muted)}
@@ -370,6 +371,7 @@ textarea.paste{width:100%;min-height:110px;border:1.5px solid var(--line2);borde
       <p>Type raw marks and see each percentage straight away, then dig into pupils, preps and terms.</p>
       <div class="acts" id="welcomeActs"></div>
       <div class="lock"><span>🔒</span><span><b>No pupil data is stored on this website.</b> Your scores live in a .json file on your computer or OneDrive, and this page saves straight back to it. A backup copy is also kept in this browser in case a tab closes.</span></div>
+      <div class="build" id="build2" style="text-align:left;margin-top:14px"></div>
     </div>
   </section>
 
@@ -395,6 +397,7 @@ textarea.paste{width:100%;min-height:110px;border:1.5px solid var(--line2);borde
       <button class="btn pop" id="addPrepBtn">＋ Add prep</button>
     </div>
     <div class="gridwrap" id="gridwrap"></div>
+    <div class="build" id="build"></div>
   </section>
 
   <section id="tab-pupils" class="tab"></section>
@@ -413,6 +416,7 @@ textarea.paste{width:100%;min-height:110px;border:1.5px solid var(--line2);borde
    (File System Access API where available), with a browser backup.
    Storage keys are prefixed "prepscores-" (shared origin with tj-home).
    ===================================================================== */
+const BUILD = '1 Dec 2026, 22:46';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -758,7 +762,7 @@ function renderScores() {
 }
 function applyZoom() {
   const wrap = $('#gridwrap'), t = $('table.grid', wrap);
-  const avail = Math.max(260, window.innerHeight - wrap.getBoundingClientRect().top - 14);
+  const avail = Math.max(260, window.innerHeight - wrap.getBoundingClientRect().top - 34);
   wrap.style.maxHeight = avail + 'px';
   if (!t) return;
   let z = ui.zoom;
@@ -1481,6 +1485,7 @@ $('#menuList').addEventListener('click', async e => {
 let toastT;
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 3800); }
 
+$('#build').textContent = $('#build2').textContent = 'Last build: ' + BUILD;
 renderWelcome();
 </script>
 </body>
