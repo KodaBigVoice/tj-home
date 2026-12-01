@@ -93,6 +93,9 @@ main{padding:12px 20px 20px}
 .rcard .f{font-size:13px;font-weight:700;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rcard .m{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
 .rcard .m span{font-size:12px;font-weight:800;color:var(--muted);background:var(--tint);border-radius:7px;padding:2px 8px}
+.rcard .ren{position:absolute;bottom:12px;right:16px;font-size:12px;font-weight:800;color:var(--faint);padding:2px 8px;border-radius:7px;opacity:0;transition:opacity .15s}
+.rcard:hover .ren,.rcard .ren:focus{opacity:1}
+.rcard .ren:hover{color:var(--ink);background:var(--tint)}
 .rcard .go{position:absolute;top:14px;right:16px;font-size:12px;font-weight:900;color:var(--pop-d)}
 .rcard.empty{border-style:dashed;box-shadow:none;cursor:default;justify-content:center;color:var(--faint);font-weight:700;min-height:110px}
 .rcard.empty:hover{transform:none;border-color:var(--line)}
@@ -367,7 +370,7 @@ textarea.paste{width:100%;min-height:110px;border:1.5px solid var(--line2);borde
 <header class="top">
   <div class="brand" id="brand" title="Back to the start page">
     <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#00BDFF"/><rect x="12" y="34" width="10" height="18" rx="3" fill="#fff" opacity=".65"/><rect x="27" y="24" width="10" height="28" rx="3" fill="#fff" opacity=".85"/><rect x="42" y="12" width="10" height="40" rx="3" fill="#fff"/></svg>
-    <div><h1>Prep Scores</h1><div class="sub" id="classLabel" title="Settings"></div></div>
+    <div><h1>Prep Scores</h1><div class="sub" id="classLabel" title="Rename class and settings"></div></div>
   </div>
   <nav class="tabs" id="tabs" hidden>
     <button data-tab="scores" class="on">Scores</button>
@@ -451,7 +454,7 @@ textarea.paste{width:100%;min-height:110px;border:1.5px solid var(--line2);borde
    (File System Access API where available), with a browser backup.
    Storage keys are prefixed "prepscores-" (shared origin with tj-home).
    ===================================================================== */
-const BUILD = '1 Dec 2026, 23:39';
+const BUILD = '1 Dec 2026, 23:44';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -746,7 +749,7 @@ async function renderWelcome() {
   const card = (x, i) => {
     const m = x.meta || {}, nm = x.h.name.replace(/\.json$/i, '');
     const ico = (nm.match(/\d+/) || [(m.cls || nm).trim()[0] || '?'])[0]; // first number in the file name, e.g. "Year 6 …" → 6
-    return `<button class="rcard" data-w="reopen" data-i="${i}"><span class="ico">${esc(ico)}</span><span class="t"><h3>${esc(m.cls || nm)}</h3><div class="f">${esc(x.h.name)}</div></span><span class="go">Open →</span></button>`;
+    return `<button class="rcard" data-w="reopen" data-i="${i}"><span class="ico">${esc(ico)}</span><span class="t"><h3>${esc(m.cls || nm)}</h3><div class="f">${esc(x.h.name)}</div></span><span class="go">Open →</span><span class="ren" data-ren="${i}" title="Rename this class" role="button">✎ Rename</span></button>`;
   };
   let h = '';
   if (HAS_FS) {
@@ -763,6 +766,8 @@ async function renderWelcome() {
   h += `<div class="wsec">Start something</div><div class="wtiles">${tiles.map(([w, i, t, d]) => `<button class="wtile" data-w="${w}"><span class="ti">${i}</span><b>${t}</b><small>${esc(d)}</small></button>`).join('')}</div>`;
   $('#welcomeActs').innerHTML = h;
   $('#welcomeActs').onclick = async e => {
+    const rn = e.target.closest('[data-ren]');
+    if (rn) { e.stopPropagation(); renameDialog(recent[+rn.dataset.ren]); return; }
     const b = e.target.closest('[data-w]'); if (!b) return;
     const w = b.dataset.w;
     if (w === 'reopen') { try { await openHandle(recent[+b.dataset.i].h); } catch (er) { toast('Couldn’t reopen that file. It may have moved. Try Open a file.'); } }
@@ -771,6 +776,29 @@ async function renderWelcome() {
     if (w === 'import') importDialog();
     if (w === 'backup') backupDialog(backups);
   };
+}
+// rename a class from the start page: changes the name inside the file, not the file name
+function renameDialog(x) {
+  const cur = x.meta?.cls || x.h.name.replace(/\.json$/i, '');
+  openDialog(`${dlgHead('Rename class')}
+  <form class="dlg-b" id="renForm"><label class="field">Class name<input name="n" value="${esc(cur)}" autofocus autocomplete="off"><span class="hint">The file stays as ${esc(x.h.name)}. Only the name shown in Prep Scores changes.</span></label></form>
+  <div class="dlg-f"><span class="grow"></span><button class="btn ghost" data-close>Cancel</button><button class="btn pop" id="renOk">Rename</button></div>`);
+  const go = async () => {
+    const n = $('#renForm').n.value.trim(); if (!n) return;
+    try {
+      const h = x.h;
+      if (await h.queryPermission({ mode: 'readwrite' }) !== 'granted' && await h.requestPermission({ mode: 'readwrite' }) !== 'granted') return;
+      const data = normalise(JSON.parse(await (await h.getFile()).text()));
+      data.className = n;
+      const w = await h.createWritable(); await w.write(JSON.stringify(data, null, 1)); await w.close();
+      const list = await recentList();
+      for (const r of list) { try { if (await r.h.isSameEntry(h)) r.meta = Object.assign(r.meta || {}, { cls: n }); } catch {} }
+      await kv('recent', list);
+      dlg.close(); renderWelcome(); toast('Renamed to ' + n);
+    } catch (er) { toast('Couldn’t rename: ' + (er.message || er)); }
+  };
+  $('#renOk').onclick = go;
+  $('#renForm').addEventListener('submit', e => { e.preventDefault(); go(); });
 }
 function backupDialog(backups) {
   const when = t => { const d = new Date(t); return `${d.getDate()} ${MON[d.getMonth()]} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
