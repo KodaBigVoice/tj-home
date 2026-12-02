@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Register prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Atkinson+Hyperlegible+Next:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+Register prototype — morning register with pre-filled home-time plans, Home Time board,
+one-off changes, weekly patterns and data sources. Sample data only; saved in this browser (key tjreg-proto-v1).
+*/
+:root{--ink:#041E42;--mut:#4A5A70;--pop:#94B7BB;--bg:#F4F6F8;--line:#D5DCE3;--line2:#E6EAEE;
+--ok:#2E7D4F;--oks:#E4F2E8;--okd:#1E5B36;--bad:#B3261E;--bads:#FCF3F2;--late:#9A5B00;--lates:#FFF8EC;
+--warn:#6B4300;--warns:#FFF4E0;--info:#0B5E8A;--infos:#E3F0F8;--board:#6A3F9E;--boards:#ECE3F6;--bus:#1F6B66;--buss:#DDEFEC}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Atkinson Hyperlegible Next",system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #0B5E8A;outline-offset:2px}
+h1,h2{font-family:Fraunces,serif;font-weight:700;margin:0}
+h1{font-size:clamp(28px,3.2vw,38px);line-height:1.1}
+h2{font-size:22px}
+.top{background:var(--ink);color:#fff}
+.top .in{max-width:1400px;margin:0 auto;padding:12px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}
+.mark{display:flex;align-items:center;gap:10px;font:700 22px Fraunces,serif;color:#fff;text-decoration:none}
+.mark i{width:34px;height:34px;border-radius:9px;background:var(--pop);color:var(--ink);display:grid;place-items:center;font-style:normal}
+.nav{display:flex;flex-wrap:wrap;gap:4px}
+.nav button{border:0;background:none;color:#fff;padding:8px 14px;border-radius:8px;font-size:15px}
+.nav button.on{background:var(--pop);color:var(--ink);font-weight:700}
+.nav button:hover:not(.on){background:#ffffff1a}
+.who{margin-left:auto;font-size:14px;color:#C9D9DB;display:flex;gap:12px;align-items:center}
+.who a{color:#C9D9DB}
+.proto{background:#FFF4E0;color:var(--warn);font-size:13.5px;text-align:center;padding:6px 16px;border-bottom:1px solid #E9C27A}
+.wrap{max-width:1400px;margin:0 auto;padding:22px 24px 48px}
+.eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);font-weight:700}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px 20px;margin-bottom:16px}
+.grow{margin-left:auto}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:4px}
+.seg button{border:0;background:none;border-radius:7px;padding:8px 12px;font-weight:700;font-size:14.5px}
+.seg button.on{background:var(--ink);color:#fff}
+.seg button .md{font-size:11px;font-weight:700;color:var(--info);display:block;line-height:1}
+.seg button.on .md{color:var(--pop)}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:9px 14px;font-weight:700;font-size:15px}
+.btn.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.green{background:var(--ok);color:#fff;border-color:var(--ok)}
+.btn.red{color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:default}
+.pill{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:7px 13px;font-size:14px;font-weight:700}
+.p-ok{background:var(--oks);color:var(--okd)}.p-warn{background:var(--warns);color:var(--warn)}.p-info{background:var(--infos);color:var(--info)}.p-grey{background:#E6EAEE;color:var(--mut)}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 16px;margin-bottom:12px}
+.msg{border-radius:10px;padding:11px 16px;margin-bottom:12px;font-size:15px}
+.msg.ok{background:var(--oks);border:1px solid #9CCBAA;color:var(--okd)}
+.msg.warn{background:var(--warns);border:1px solid #E9C27A;color:var(--warn)}
+.hint{font-size:13px;color:var(--mut);margin:0 0 8px 4px}
+kbd{font:700 12px "Atkinson Hyperlegible Next",sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:#fff}
+
+/* register */
+.reg{overflow:visible}
+.rrow{display:grid;grid-template-columns:44px 190px 220px minmax(0,1fr);gap:4px 14px;align-items:start;padding:10px 16px;border-bottom:1px solid var(--line2)}
+.rrow.hd{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);border-bottom:1px solid var(--line);padding:10px 16px}
+.rrow:last-child{border-bottom:0}
+.rrow.P{background:#F5FAF6}.rrow.A{background:var(--bads)}.rrow.L{background:var(--lates)}
+.rrow.cur{box-shadow:inset 4px 0 0 var(--info)}
+.av{position:relative;width:40px;height:40px;border-radius:8px;display:grid;place-items:center;font-weight:700;font-size:14px;margin-top:2px}
+.av .big{display:none;position:absolute;left:50px;top:-34px;z-index:30;width:132px;height:160px;border-radius:12px;border:3px solid #fff;box-shadow:0 10px 30px rgba(4,30,66,.25);flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.av .big b{font-size:40px}.av .big small{font-size:12px;color:var(--mut);font-weight:400}
+.av:hover .big{display:flex}
+.nm{font-weight:700;font-size:16px;line-height:1.25;padding-top:2px}
+.nm small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+.att{display:flex;flex-direction:column;gap:6px}
+.att .b3{display:flex;gap:4px}
+.att .b3 button{flex:1;height:40px;border-radius:8px;font-weight:700;font-size:15px;background:#fff}
+.sP{color:var(--ok);border:1px solid #BFD8C7}.sP.on{background:var(--ok)!important;color:#fff;border-color:var(--ok)}
+.sA{color:var(--bad);border:1px solid #E8C3C0}.sA.on{background:var(--bad)!important;color:#fff;border-color:var(--bad)}
+.sL{color:var(--late);border:1px solid #EBD2A8}.sL.on{background:var(--late)!important;color:#fff;border-color:var(--late)}
+.att label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;color:var(--mut)}
+.att label.alert{color:var(--bad)}
+.att select{height:36px;border:1px solid var(--line);border-radius:8px;font-size:14px;padding:0 6px;background:#fff}
+.att label.alert select{border-color:var(--bad)}
+.att .mins{flex-direction:row;align-items:center;gap:8px;font-size:13px;color:var(--warn)}
+.att .mins input{width:70px;height:34px;border:1px solid #E9C27A;border-radius:8px;padding:0 8px;font-size:15px}
+.home{display:flex;flex-direction:column;gap:6px;min-width:0}
+.homeline{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.homein{flex:1 1 300px;min-width:0;height:40px;border:1px solid #C5CFD9;border-radius:8px;padding:0 12px;font-size:15px;font-weight:700;letter-spacing:.02em;background:#F8FAFB}
+.homein:focus{background:#fff;outline:2px solid var(--ink);outline-offset:0}
+.homein.empty{border-color:#E9C27A;background:#FFFBF2}
+.homein:disabled{background:var(--bg);border-color:var(--line2)}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{height:40px;border-radius:8px;padding:0 10px;font-size:13px;font-weight:700;background:#fff;border:1px solid #C5CFD9}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip:disabled{opacity:.4;cursor:default}
+.away{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fx{font-size:13px;font-weight:700;background:#E3EEF0;border-radius:6px;padding:5px 8px}
+.opt{height:34px;border-radius:999px;padding:0 14px;font-size:14px;font-weight:700;background:#fff;border:1px solid #C5CFD9}
+.opt.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.meta{display:flex;flex-wrap:wrap;gap:5px 12px;align-items:center;font-size:12.5px;color:var(--mut)}
+.src{display:inline-flex;align-items:center;gap:5px}
+.k{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:4px;font-size:11px;font-weight:700;padding:0 3px}
+.kS{background:#DCEBF5;color:var(--info)}.kB{background:var(--boards);color:var(--board)}.kT{background:var(--buss);color:var(--bus)}.kO{background:#FCE9D2;color:var(--late)}.kW,.kL{background:#E6EAEE;color:var(--mut)}
+.code{font-weight:700;color:var(--ink)}
+.edited{font-weight:700;color:var(--info)}
+.edited button{border:0;background:none;color:var(--info);text-decoration:underline;font-size:12.5px;font-weight:700;padding:0}
+.flag{font-size:13px;font-weight:700;border-radius:6px;padding:6px 10px;background:var(--warns);color:var(--warn)}
+.flag.info{background:var(--infos);color:var(--info)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px;font-size:12.5px;color:var(--mut)}
+
+/* board */
+.tabs{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;margin-bottom:16px}
+.tab{border:1px solid #C5CFD9;background:#fff;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700}
+.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tab span{opacity:.7}
+.search{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700}
+.search input{height:38px;width:220px;border:1px solid #C5CFD9;border-radius:8px;padding:0 10px;font-size:15px}
+.cols{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.groups{flex:999 1 760px;min-width:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.grp{overflow:hidden}
+.grp .gh{display:flex;align-items:center;gap:10px;padding:12px 14px;color:#fff;font-weight:700}
+.grp .gh b{font-size:17px}.grp .gh span{margin-left:auto;font-size:14px}
+.grp .gw{padding:4px 14px 2px;font-size:13px;color:var(--mut)}
+.grp ul{list-style:none;margin:0;padding:4px 6px 10px}
+.grp li{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px}
+.grp li b{font-size:15px}.grp li small{font-size:13px;color:var(--mut)}
+.grp li em{margin-left:auto;font-style:normal;font-size:13px;font-weight:700;color:var(--mut);text-align:right}
+.grp li.c{background:var(--infos)}.grp li.c em{color:var(--info)}
+.grp li.w{background:var(--warns)}.grp li.w em{color:var(--warn)}
+.grp li.u em{color:var(--late)}
+.side{flex:1 1 300px;min-width:0;padding:16px}
+.side .it{padding:10px 0;border-top:1px solid var(--line2)}
+.side .it small{color:var(--mut);font-size:13px}
+
+/* forms */
+.f{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:700}
+.f input[type=text],.f input[type=date],.f select{height:42px;border:1px solid #C5CFD9;border-radius:8px;font-size:15px;padding:0 10px;background:#fff}
+.usual{background:var(--bg);border-radius:8px;padding:10px 12px;font-size:15px;font-weight:700;color:var(--mut)}
+.list .li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-top:1px solid var(--line2)}
+.st{font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;text-align:center;align-self:center}
+
+/* patterns */
+.pt{overflow-x:auto}
+.pt table{border-collapse:collapse;min-width:1240px;width:100%;table-layout:fixed}
+.pt col.n{width:160px}.pt col.c{width:150px}
+.pt th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);text-align:left;padding:10px 6px;border-bottom:1px solid var(--line)}
+.pt th.md{color:var(--info)}
+.pt td{padding:6px;border-bottom:1px solid var(--line2);vertical-align:top}
+.pt td:first-child{font-weight:700;padding-left:14px;padding-top:13px;white-space:nowrap}
+.pt input,.pt select{width:100%;height:36px;border:1px solid var(--line);border-radius:7px;padding:0 8px;font-size:13.5px;font-weight:700;background:#F8FAFB}
+.pt input.empty,.pt select.empty{border-color:#E9C27A!important;background:#FFFBF2!important}
+.pt td.md input,.pt td.md select{background:#F2F7FA}
+.pt .auto{font-size:11.5px;font-weight:700;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+
+/* sources */
+.srcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-bottom:22px}
+.srcgrid .card{padding:16px;display:flex;flex-direction:column;gap:8px}
+.srcgrid h3{margin:0;font-size:18px}
+.tbl{width:100%;border-collapse:collapse;font-size:14.5px}
+.tbl th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+.tbl td{padding:8px 6px;border-bottom:1px solid var(--line2)}
+ol.prio{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+ol.prio li{display:flex;gap:10px;background:#F8FAFB;border:1px solid var(--line2);border-radius:8px;padding:10px 12px}
+.phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.phases div{border-radius:10px;padding:14px;font-size:14px}
+.phases b{display:block;font-size:16px;margin-bottom:4px}
+.hide{display:none!important}
+
+@media (max-width:900px){
+  .rrow{grid-template-columns:44px minmax(0,1fr)}
+  .rrow .att,.rrow .home{grid-column:1/-1}
+  .rrow.hd{display:none}
+}
+@media print{
+  .top,.proto,.tabs,.noprint{display:none!important}
+  body{background:#fff}
+  .groups{display:block}.grp{break-inside:avoid;margin-bottom:12px}
+  .side{display:none}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="mark" href="./"><i>R</i>Register</a>
+  <nav class="nav" id="nav">
+    <button data-v="register">My register</button>
+    <button data-v="board">Home Time board</button>
+    <button data-v="changes">Changes</button>
+    <button data-v="patterns">Weekly patterns</button>
+    <button data-v="sources">Sources</button>
+  </nav>
+  <div class="who">Signed in as TSJ <a href="../">TJ Home</a></div>
+</div></header>
+<div class="proto">Prototype · made-up pupils and sample data only · nothing is sent to iSAMS, SOCS or anywhere else · changes are saved in this browser</div>
+<main class="wrap" id="app"></main>
+
+<script>
+/* ================= SAMPLE DATA (all invented) ================= */
+const DAYS = ['mon','tue','wed','thu','fri','sat'];
+const DAYNAME = {mon:'Mon',tue:'Tue',wed:'Wed',thu:'Thu',fri:'Fri',sat:'Sat'};
+const MATCHDAYS = ['wed','sat'];
+const FORMS = [
+  {id:'5TJ', tutor:'TSJ', section:'Middle School', time:'08:20 (MS)', year:5},
+  {id:'6CW', tutor:'CW', section:'Middle School', time:'08:20 (MS)', year:6},
+  {id:'7HL', tutor:'HL', section:'Upper School', time:'08:20 (US)', year:7},
+];
+// [id, last, first, preferred, form, g]
+const PUPILS = [
+ ['zayn','Ahmed','Zayn','', '5TJ','b'],['isla','Barker','Isla','','5TJ','g'],['leo','Chen','Leo','','5TJ','b'],['freya','Davies','Freya','','5TJ','g'],
+ ['oscar','Evans','Oscar','','5TJ','b'],['amelia','Fletcher','Amelia','Millie','5TJ','g'],['hugo','Grant','Hugo','','5TJ','b'],['poppy','Hughes','Poppy','','5TJ','g'],
+ ['sami','Iqbal','Sami','','5TJ','b'],['matilda','Jones','Matilda','','5TJ','g'],['aria','Khan','Aria','','5TJ','g'],['archie','Lewis','Archie','','5TJ','b'],
+ ['ella','Morgan','Ella','','5TJ','g'],['toby','Nash','Toby','','5TJ','b'],['grace','Owen','Grace','','5TJ','g'],['rohan','Patel','Rohan','','5TJ','b'],['sophie','Quinn','Sophie','','5TJ','g'],
+ ['ben','Ford','Ben','','6CW','b'],['jack','Ryder','Jack','','6CW','b'],['tom','Hale','Thomas','Tom','6CW','b'],['kit','Moore','Kit','','6CW','b'],['ollie','Brook','Oliver','Ollie','6CW','b'],
+ ['ned','Fox','Ned','','6CW','b'],['daisy','Kerr','Daisy','','6CW','g'],['lucas','Hart','Lucas','','6CW','b'],['max','Doyle','Max','','6CW','b'],['hattie','Cole','Hattie','','6CW','g'],
+ ['lily','Moss','Lily','','7HL','g'],['zara','Bell','Zara','','7HL','g'],['anya','Roy','Anya','','7HL','g'],['mia','Stone','Mia','','7HL','g'],['alfie','Rowe','Alfie','','7HL','b'],
+ ['isaac','Lowe','Isaac','','7HL','b'],['noah','Pratt','Noah','','7HL','b'],['felix','Ward','Felix','','7HL','b'],['ivy','Cross','Ivy','','7HL','g'],['sam','Ellis','Sam','','7HL','b'],
+].map(([id,last,first,pref,form,g],i)=>({id,last,first,pref,form,g,i,
+  name:`${last}, ${first}${pref?` (${pref})`:''}`, short:`${pref||first} ${last}`, init:(pref||first)[0]+last[0]}));
+const P = Object.fromEntries(PUPILS.map(p=>[p.id,p]));
+
+// Weekly patterns: mon..sat way home, plus parents' usual choice for away fixtures on wed/sat
+const R='RED ZONE', D='DJC', LB='LONDON BUS', AB='ASCOT BUS', WB='WOKINGHAM BUS';
+const pat=(a,wa='',sa='')=>({days:Object.fromEntries(DAYS.map((d,i)=>[d,a[i]])),wedAway:wa,satAway:sa});
+const SEED_PATTERNS = {
+ zayn:pat([LB,LB,LB,LB,LB,LB]), isla:pat([D,D,D,R,D,D],'match','match'), leo:pat([D,D,D,D,D,D],'board','back'),
+ freya:pat([R,R,R,R,R,R],'back','match'), oscar:pat([R,R,R,R,R,R],'match','match'), amelia:pat([D,D,D,D,D,D],'match','match'),
+ hugo:pat([D,D,D,D,R,R],'board','board'), poppy:pat([AB,AB,AB,AB,AB,R],'back','match'), sami:pat([D,D,D,D,D,D],'match','match'),
+ matilda:pat([R,R,R,R,R,R],'match','match'), aria:pat([R,D,R,R,D,R],'back','back'), archie:pat([LB,LB,LB,LB,LB,LB]),
+ ella:pat([D,D,D,D,D,D],'match','match'), toby:pat([D,D,D,D,D,D],'match','match'), grace:pat([D,D,D,D,D,D],'match','match'),
+ rohan:pat([WB,WB,WB,WB,WB,WB],'back','back'), sophie:pat(['','','','','','']),
+ ben:pat([LB,LB,LB,LB,LB,R],'back','back'), jack:pat([D,D,D,D,D,D],'match','match'), tom:pat([D,D,D,D,D,D],'match','back'),
+ kit:pat([LB,LB,LB,LB,LB,LB],'back','back'), ollie:pat([R,R,R,R,R,R],'match','match'), ned:pat([D,D,D,D,R,R],'board','board'),
+ daisy:pat([R,R,R,R,R,R],'back','back'), lucas:pat([WB,WB,WB,WB,WB,WB],'back','back'), max:pat(['','','','','','']), hattie:pat([D,D,D,D,D,D],'match','match'),
+ lily:pat([D,D,D,D,D,D],'match','match'), zara:pat([R,R,R,R,R,R],'back','match'), anya:pat([LB,LB,LB,LB,LB,LB],'back','back'),
+ mia:pat([WB,WB,WB,WB,WB,WB],'back','back'), alfie:pat([R,R,R,R,R,R],'match','match'), isaac:pat([D,D,D,D,R,R],'board','board'),
+ noah:pat([D,D,D,D,D,D],'match','match'), felix:pat([LB,LB,LB,LB,LB,LB],'back','back'), ivy:pat([AB,AB,AB,AB,AB,R],'match','match'), sam:pat([AB,AB,AB,AB,AB,AB],'back','back'),
+};
+// SOCS clubs (sample)
+const CLUBS = [
+ ['leo','mon','Trampolining','16:30','17:30'],['amelia','mon','Art Club','16:30','17:30'],['sami','mon','Chess Club','16:30','17:15'],
+ ['matilda','mon','Chess Club','16:30','17:15'],['grace','mon','Coding Club','16:30','17:00'],['isla','thu','Drama Club','16:30','17:30'],
+ ['zayn','tue','Football Club','16:30','17:30'],['ollie','mon','Trampolining','16:30','17:30'],['daisy','tue','Art Club','16:30','17:30'],
+ ['lily','thu','Coding Club','16:30','17:00'],['alfie','tue','Chess Club','16:30','17:15'],['hattie','fri','Drama Club','16:30','17:30'],
+].map(([pupil,day,name,start,end])=>({pupil,day,name,start,end}));
+// Boarding list (sample): what each pupil does each night
+const BOARDING = {
+ mon:{leo:'BOARDING',hugo:'BOARDING',ella:'BOARDING',amelia:'SUPPER, LATE PICKUP',matilda:'SUPPER, LATE PICKUP',ned:'BOARDING',isaac:'BOARDING',alfie:'SUPPER, LATE PICKUP'},
+ tue:{hugo:'BOARDING',ned:'BOARDING',isaac:'BOARDING',daisy:'SUPPER, LATE PICKUP'},
+ wed:{leo:'BOARDING',hugo:'BOARDING',matilda:'SUPPER, LATE PICKUP',ned:'BOARDING',isaac:'BOARDING'},
+ thu:{leo:'BOARDING',hugo:'BOARDING',ned:'BOARDING',isaac:'BOARDING',ella:'BOARDING'},
+ fri:{}, sat:{hugo:'BOARDING'}
+};
+const LATE_PICKUP_TIME = {amelia:'18:30',matilda:'18:30',alfie:'18:30',daisy:'19:00'};
+// SOCS fixtures + team sheets (sample). Opposition left as a placeholder.
+const FIXTURES = {
+ wed:[
+  {team:'U10A RUGBY',venue:'AWAY',back:'17:15',pupils:['zayn','leo','sami','archie','rohan']},
+  {team:'U10B RUGBY',venue:'HOME',back:'',pupils:['oscar','hugo','toby']},
+  {team:'U10A NETBALL',venue:'HOME',back:'',pupils:['isla','amelia','matilda','ella','grace']},
+  {team:'U10B NETBALL',venue:'NEUTRAL',back:'17:00',pupils:['freya','poppy','aria','sophie']},
+  {team:'U11A RUGBY',venue:'HOME',back:'',pupils:['ben','jack','tom','kit']},
+  {team:'U11B RUGBY',venue:'AWAY',back:'17:30',pupils:['ollie','ned','lucas','max']},
+  {team:'U11A NETBALL',venue:'AWAY',back:'17:00',pupils:['daisy','hattie']},
+  {team:'U13A RUGBY',venue:'AWAY',back:'17:45',pupils:['alfie','isaac','noah','felix','sam']},
+  {team:'U13A NETBALL',venue:'HOME',back:'',pupils:['lily','zara','anya','mia','ivy']},
+ ],
+ sat:[
+  {team:'U10A RUGBY',venue:'HOME',back:'',pupils:['zayn','leo','sami','archie','rohan']},
+  {team:'U10B RUGBY',venue:'AWAY',back:'17:30',pupils:['oscar','hugo','toby']},
+  {team:'U10A NETBALL',venue:'AWAY',back:'17:00',pupils:['isla','amelia','matilda','ella','grace']},
+  {team:'U10B NETBALL',venue:'HOME',back:'',pupils:['freya','poppy','aria','sophie']},
+  {team:'U11A RUGBY',venue:'AWAY',back:'17:30',pupils:['ben','jack','tom','kit']},
+  {team:'U11B RUGBY',venue:'HOME',back:'',pupils:['ollie','ned','lucas','max']},
+  {team:'U11A NETBALL',venue:'HOME',back:'',pupils:['daisy','hattie']},
+  {team:'U13A RUGBY',venue:'HOME',back:'',pupils:['alfie','isaac','noah','felix','sam']},
+  {team:'U13A NETBALL',venue:'NEUTRAL',back:'17:15',pupils:['lily','zara','anya','mia','ivy']},
+ ]
+};
+const CODES = [['N','N – No reason yet provided'],['I','I – Illness'],['M','M – Medical / dental appointment'],['V','V – Educational visit or trip'],['P','P – Approved sporting activity'],['C','C – Other authorised circumstances'],['O','O – Unauthorised absence']];
+const AV = ['#DCE7E9','#E6E1F0','#F3E3D3','#DDEBDD','#F0DCDC','#E2E8F3'];
+const BUS_LEAVES = '16:40', DJC_CLOSES = '17:00';
+
+/* ================= DATES ================= */
+const pad = n => String(n).padStart(2,'0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const fromIso = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y,m-1,d); };
+const today = new Date(); today.setHours(0,0,0,0);
+const monday = (() => { const d = new Date(today); const wd = d.getDay(); d.setDate(d.getDate() + (wd===0 ? 1 : 1-wd)); return d; })();
+const WEEK = DAYS.map((k,i) => { const d = new Date(monday); d.setDate(d.getDate()+i); return {key:k, iso:iso(d), date:d}; });
+const dayKeyOf = s => DAYS[(fromIso(s).getDay()+6)%7] || null; // null for Sunday
+const fmtDate = s => fromIso(s).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+const fmtLong = s => fromIso(s).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+const TODAY = iso(today);
+const defaultDate = WEEK.find(w=>w.iso===TODAY) ? TODAY : WEEK[0].iso;
+const nowTime = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+
+/* ================= STATE (this browser only) ================= */
+const KEY = 'tjreg-proto-v1';
+function seed(){
+  const regs = {};
+  // other forms have already submitted today's/selected registers, so the board has something in it
+  return {
+    v:1, week:WEEK[0].iso, patterns:JSON.parse(JSON.stringify(SEED_PATTERNS)), regs,
+    changes:[
+      {id:'c1', pupil:'freya', date:WEEK[0].iso, repeat:false, until:'', plan:'GRANNY COLLECTING 15:30, RED ZONE', from:'Parent email to office', at:'07:52', by:'Office'},
+      {id:'c2', pupil:'poppy', date:WEEK[2].iso, repeat:false, until:'', plan:'U10B NETBALL NEUTRAL – PICKUP FROM MATCH (MUM)', from:'Parent email to office', at:'Tue 16:05', by:'Office'},
+      {id:'c3', pupil:'tom', date:defaultDate, repeat:false, until:'', plan:'RED ZONE', from:'Phone call', at:'14:10', by:'Office'},
+      {id:'c4', pupil:'mia', date:defaultDate, repeat:false, until:'', plan:'MUM COLLECTING 16:00, RED ZONE', from:'Parent email to tutor', at:'13:05', by:'Tutor 7HL'},
+      {id:'c5', pupil:'ben', date:WEEK[3].iso, repeat:true, until:'', plan:'DJC', from:'Parent email to office', at:'Mon 09:10', by:'Office'},
+    ]
+  };
+}
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)); } catch(e) { S = null; }
+if (!S || S.v !== 1 || S.week !== WEEK[0].iso) S = seed(); // new week → fresh sample data
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
+// sample: 6CW and 7HL have already done their registers for every day this week up to today
+function autoSubmitOthers(){
+  WEEK.filter(w => w.iso <= defaultDate).forEach(w => ['6CW','7HL'].forEach(f => {
+    const k = w.iso+'|'+f; if (S.regs[k]) return;
+    const rows = {};
+    PUPILS.filter(p=>p.form===f).forEach(p => { rows[p.id] = {status:'P'}; });
+    if (f==='6CW' && w.iso===defaultDate){ rows.max = {status:'A', code:'I'}; }
+    if (f==='7HL' && w.iso===defaultDate){ rows.noah = {status:'L', mins:'10'}; }
+    S.regs[k] = {submitted:true, at:'08:31', rows};
+  }));
+}
+autoSubmitOthers(); save();
+
+const UI = { view: (location.hash.slice(1) || 'register'), date: defaultDate, form: '5TJ', cur: 0, msg: null, tab:'all', q:'', pform:'5TJ', cpupil:'toby', cdate: defaultDate, cplan:'', cfrom:'Parent email to tutor', crepeat:false, cuntil:'' };
+if (!['register','board','changes','patterns','sources'].includes(UI.view)) UI.view = 'register';
+
+/* ================= PLAN RESOLUTION ================= */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const parse = h => String(h).split(',').map(x=>x.trim()).filter(Boolean);
+const isLeave = t => /^(DJC|RED ZONE|BOARDING|LATE PICKUP)$/.test(t) || /BUS$/.test(t);
+const cap = s => s.charAt(0) + s.slice(1).toLowerCase();
+const changeFor = (pid, date) => {
+  const dk = dayKeyOf(date);
+  const exact = S.changes.filter(c => c.pupil===pid && c.date===date);
+  if (exact.length) return exact[exact.length-1];
+  return S.changes.find(c => c.pupil===pid && c.repeat && dayKeyOf(c.date)===dk && c.date<=date && (!c.until || date<=c.until)) || null;
+};
+function fixtureFor(pid, dk){ return (FIXTURES[dk]||[]).find(f => f.pupils.includes(pid)) || null; }
+function awayText(fx, ch){
+  if (!ch) return '';
+  const t = `${fx.team} ${fx.venue}`;
+  if (ch==='match') return `${t} – PICKUP FROM MATCH`;
+  if (ch==='back') return `${t} – BACK TO LAMBROOK ~${fx.back}`;
+  return `${t} – BACK ~${fx.back}, BOARDING`;
+}
+// Works out the pre-filled plan for one pupil on one date, with where each part came from.
+function resolve(pid, date, opts={}){
+  const dk = dayKeyOf(date); const out = {text:'', srcs:[], flags:[], away:null, defChoice:null, club:null, bus:null, change:null};
+  if (!dk) return out;
+  const pt = S.patterns[pid] || pat(['','','','','','']);
+  const method = pt.days[dk] || '';
+  if (/BUS$/.test(method)) out.bus = method;
+  const ch = opts.noChanges ? null : changeFor(pid, date);
+  const fx = MATCHDAYS.includes(dk) ? fixtureFor(pid, dk) : null;
+  const brd = (BOARDING[dk]||{})[pid];
+  if (fx && fx.venue !== 'HOME'){
+    out.away = fx;
+    const usual = dk==='wed' ? pt.wedAway : pt.satAway;
+    let def = usual || (brd==='BOARDING' ? 'board' : '');
+    out.defChoice = def || null;
+    out.srcs.push(['S', `${fx.team.split(' ')[0]} ${cap(fx.team.split(' ')[1])} · ${fx.venue.toLowerCase()} · back ~${fx.back}`]);
+    if (usual) out.srcs.push(['W', `Usual ${dk==='wed'?'Wed':'Sat'} choice`]);
+    else if (brd==='BOARDING') out.srcs.push(['B','Boarding tonight']);
+    out.text = awayText(fx, def);
+    if (!def) out.flags.push({kind:'warn', text:`Parent choice needed for ${fx.venue.toLowerCase()} fixture`});
+  } else {
+    const parts = [];
+    if (fx){ parts.push(`${fx.team} HOME`); out.srcs.push(['S', `${fx.team.split(' ')[0]} ${cap(fx.team.split(' ')[1])} · home`]); }
+    const club = !MATCHDAYS.includes(dk) ? CLUBS.find(c => c.pupil===pid && c.day===dk) : null;
+    if (club){ out.club = `${club.name.toUpperCase()} ${club.start}–${club.end}`; parts.push(out.club); out.srcs.push(['S', `${club.name} ${club.start}–${club.end}`]); }
+    if (brd){ parts.push(brd); out.srcs.push(['B', brd==='BOARDING' ? 'Boarding tonight' : `Supper + late pickup${LATE_PICKUP_TIME[pid]?' '+LATE_PICKUP_TIME[pid]:''}`]); }
+    else if (method){ parts.push(method); out.srcs.push(/BUS$/.test(method) ? ['T', `Bus list · ${cap(method.replace(/ BUS$/,''))}`] : ['W', `Weekly pattern · ${DAYNAME[dk]}`]); }
+    out.text = parts.join(', ');
+    if (club && !brd && method==='DJC' && club.end > DJC_CLOSES) out.flags.push({kind:'warn', text:`Check: ${club.name} ends ${club.end}, but DJC pickup closes ${DJC_CLOSES} (sample times)`});
+    if (club && !brd && /BUS$/.test(method) && club.end > BUS_LEAVES) out.flags.push({kind:'warn', text:`Check: ${club.name} ends ${club.end}, after the bus leaves at ${BUS_LEAVES}`});
+    if (!out.text) out.flags.push({kind:'warn', text:'No plan found in any list – type one in or use the chips'});
+  }
+  if (ch){
+    out.change = ch; out.text = ch.plan;
+    out.srcs = [['O', `${ch.by} · ${ch.from.toLowerCase()}${ch.at?' '+ch.at:''}`]].concat(out.srcs.filter(s=>s[0]==='S'));
+    out.flags = [{kind:'info', text:`One-off change${ch.repeat?' (repeats weekly)':''}: logged by ${ch.by.toLowerCase()} from ${ch.from.toLowerCase()}`}];
+  }
+  return out;
+}
+function isamsCode(h){
+  const u = String(h).toUpperCase();
+  if (/AWAY|NEUTRAL/.test(u)) return 'F – Away Match';
+  if (/LATE PICKUP/.test(u)) return 'LP – Late Pickup';
+  if (/BOARDING|SUPPER/.test(u)) return 'Bo – Boarding';
+  if (/LONDON BUS/.test(u)) return 'T – London Bus';
+  if (/\bTEA\b/.test(u)) return 'Te – Tea';
+  if (/ART CLUB/.test(u)) return 'AC – Art Club';
+  return '';
+}
+const regKey = (date, form) => date+'|'+form;
+const getReg = (date, form) => S.regs[regKey(date,form)] || {submitted:false, rows:{}};
+function rowView(p, date){
+  const reg = getReg(date, p.form); const r = reg.rows[p.id] || {};
+  const pl = resolve(p.id, date);
+  const choice = r.choice !== undefined ? r.choice : pl.defChoice;
+  const base = pl.change ? pl.text : (pl.away ? awayText(pl.away, pl.defChoice) : pl.text);
+  let home;
+  if (r.home !== undefined) home = r.home;
+  else if (pl.away && r.choice !== undefined) home = awayText(pl.away, r.choice);
+  else if (pl.change) home = pl.text;
+  else if (pl.away) home = awayText(pl.away, choice);
+  else home = pl.text;
+  return {p, r, pl, choice, base, home, status:r.status||null, edited: r.home!==undefined || (r.choice!==undefined && (!!pl.change || r.choice!==pl.defChoice)), submitted:reg.submitted};
+}
+
+/* ================= RENDER ================= */
+const $app = document.getElementById('app');
+function setView(v){ UI.view = v; history.replaceState(null,'','#'+v); UI.msg=null; render(); window.scrollTo(0,0); }
+document.getElementById('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setView(b.dataset.v); });
+let renderSeq = 0;
+function render(){
+  renderSeq++;
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v===UI.view));
+  ({register:renderRegister, board:renderBoard, changes:renderChanges, patterns:renderPatterns, sources:renderSources})[UI.view]();
+}
+const daySeg = (sel, attr) => `<div class="seg" role="group" aria-label="Day">${WEEK.map(w=>`<button ${attr}="${w.iso}" class="${w.iso===sel?'on':''}" aria-pressed="${w.iso===sel}">${fmtDate(w.iso).replace(/ \w+$/,'')}${MATCHDAYS.includes(w.key)?'<span class="md">matchday</span>':''}</button>`).join('')}</div>`;
+const srcHtml = s => `<span class="src"><span class="k k${s[0]}">${s[0]}</span>${esc(s[1])}</span>`;
+
+/* ---------- REGISTER ---------- */
+function renderRegister(){
+  const form = FORMS.find(f=>f.id===UI.form);
+  const pupils = PUPILS.filter(p=>p.form===UI.form);
+  const rows = pupils.map(p => rowView(p, UI.date));
+  const reg = getReg(UI.date, UI.form);
+  const n = {reg:0, abs:0, late:0, edit:0, flag:0};
+  rows.forEach(v => { if (v.status) n.reg++; if (v.status==='A') n.abs++; if (v.status==='L') n.late++; if (v.edited) n.edit++; if (v.status!=='A' && !v.edited && v.pl.flags.some(f=>f.kind==='warn') && !(v.pl.away && v.choice)) n.flag++; });
+  const isToday = UI.date===TODAY;
+  const open = isToday && new Date().getHours()*60+new Date().getMinutes() >= 7*60 && new Date().getHours()*60+new Date().getMinutes() <= 8*60+35;
+  $app.innerHTML = `
+  <div class="head">
+    <div><div class="eyebrow">${esc(form.section)} · ${esc(form.time)} · ${esc(fmtLong(UI.date))}</div>
+    <h1>${esc(UI.form)} morning register</h1></div>
+    <label class="f" style="flex-direction:row;align-items:center;gap:8px">Form
+      <select id="formSel" style="height:40px;border:1px solid #C5CFD9;border-radius:8px;padding:0 8px;background:#fff">${FORMS.map(f=>`<option ${f.id===UI.form?'selected':''}>${f.id}</option>`).join('')}</select></label>
+    ${daySeg(UI.date,'data-date')}
+    <div class="grow">${reg.submitted ? `<span class="pill p-ok"><span class="dot"></span>Submitted ${esc(reg.at||'')}</span>` : open ? `<span class="pill p-ok"><span class="dot"></span>Registration open · closes 08:35</span>` : `<span class="pill p-grey"><span class="dot"></span>Outside registration time</span>`}</div>
+  </div>
+  <div class="card bar">
+    <div><b>${n.reg}</b> of ${pupils.length} registered · <b>${n.abs}</b> absent · <b>${n.late}</b> late · <b>${n.edit}</b> changed from plan · <b style="color:var(--late)">${n.flag}</b> to check</div>
+    <div class="grow" style="display:flex;flex-wrap:wrap;gap:8px">
+      <button class="btn green" data-act="allunreg">All unregistered present</button>
+      <button class="btn red" data-act="allaway">All away</button>
+      <button class="btn dark" data-act="submit">${reg.submitted?'Resubmit':'Submit register'}</button>
+    </div>
+  </div>
+  ${UI.msg ? `<div class="msg ${UI.msg[0]}">${UI.msg[1]}</div>` : ''}
+  <p class="hint">Home-time box is pre-filled from the sources under it: click in to type, or use the chips. Keyboard: <kbd>↑</kbd><kbd>↓</kbd> pupil · <kbd>P</kbd> present · <kbd>A</kbd> absent · <kbd>L</kbd> late · <kbd>Enter</kbd> edit plan · <kbd>Esc</kbd> back. Hover a photo to enlarge.</p>
+  <div class="card reg" id="reg">
+    <div class="rrow hd"><div></div><div>Pupil</div><div>Attendance</div><div>Getting home</div></div>
+    ${rows.map((v,i)=>rowHtml(v,i)).join('')}
+  </div>
+  <div class="legend">
+    <span><b style="color:var(--info)">S</b> SOCS clubs / fixtures</span><span><b style="color:var(--board)">B</b> Boarding list (boarding, supper, late pickup)</span><span><b style="color:var(--bus)">T</b> Office bus list</span><span><b style="color:var(--late)">O</b> One-off change</span><span><b>W</b> Weekly pattern</span>
+  </div>`;
+}
+function rowHtml(v, i){
+  const {p, r, pl, choice, home, status} = v;
+  const absent = status==='A';
+  const toks = parse(home);
+  const busTok = pl.bus || 'BUS', clubTok = pl.club || 'CLUB';
+  const chips = [['DJC','DJC'],['Red Zone','RED ZONE'],['Bus',busTok],['Club',clubTok],['Boarding','BOARDING'],['Late pickup','LATE PICKUP']].map(([label,tok]) => {
+    const on = tok===busTok ? toks.some(x=>/BUS$/.test(x)) : tok===clubTok ? toks.some(x=>/CLUB|TRAMPOLINING/.test(x)) : toks.includes(tok);
+    return `<button class="chip ${on?'on':''}" data-chip="${esc(tok)}" aria-pressed="${on}" ${absent?'disabled':''}>${label}</button>`;
+  }).join('');
+  const code = r.code || 'N';
+  const ic = absent ? '' : isamsCode(home);
+  const showFlags = !absent && !v.edited && !(pl.away && choice && !pl.change);
+  const flags = showFlags ? pl.flags.map(f=>`<div class="flag ${f.kind==='info'?'info':''}">${esc(f.text)}</div>`).join('') : '';
+  const sub = pl.away ? `${pl.away.team.split(' ')[0]} ${cap(pl.away.team.split(' ')[1])} · ${pl.away.venue.toLowerCase()}` : `Year ${FORMS.find(f=>f.id===p.form).year}`;
+  return `<div class="rrow ${status||''} ${i===UI.cur?'cur':''}" data-pid="${p.id}" data-i="${i}">
+    <div class="av" style="background:${AV[p.i%AV.length]}">${esc(p.init)}<div class="big" style="background:${AV[p.i%AV.length]}"><b>${esc(p.init)}</b><small>iSAMS photo</small></div></div>
+    <div class="nm">${esc(p.name)}<small>${esc(sub)}</small></div>
+    <div class="att">
+      <div class="b3">
+        <button class="sP ${status==='P'?'on':''}" data-st="P" aria-pressed="${status==='P'}" aria-label="${esc(p.short)} present">Yes</button>
+        <button class="sA ${status==='A'?'on':''}" data-st="A" aria-pressed="${status==='A'}" aria-label="${esc(p.short)} absent">No</button>
+        <button class="sL ${status==='L'?'on':''}" data-st="L" aria-pressed="${status==='L'}" aria-label="${esc(p.short)} late">Late</button>
+      </div>
+      ${absent ? `<label class="${code==='N'?'alert':''}">${code==='N'?'ALERT · no reason yet':'Absence reason'}<select data-code>${CODES.map(([c,t])=>`<option value="${c}" ${c===code?'selected':''}>${esc(t)}</option>`).join('')}</select></label>` : ''}
+      ${status==='L' ? `<label class="mins">Minutes late <input type="number" min="1" data-mins value="${esc(r.mins||'')}"></label>` : ''}
+    </div>
+    <div class="home">
+      ${pl.away && !absent ? `<div class="away"><span class="fx">${pl.away.venue==='AWAY'?'Away':'Neutral'} · back ~${esc(pl.away.back)}</span>${[['From match','match'],['Back to Lambrook','back'],['Back + boarding','board']].map(([l,c])=>`<button class="opt ${choice===c && r.home===undefined && (!pl.change || r.choice!==undefined)?'on':''}" data-choice="${c}">${l}</button>`).join('')}</div>` : ''}
+      <div class="homeline">
+        <input class="homein ${!absent && !home.trim()?'empty':''}" data-home type="text" value="${esc(absent?'':home)}" ${absent?'disabled':''} aria-label="How ${esc(p.short)} is getting home" placeholder="${absent?'Absent – no home-time plan needed': pl.away && !choice ? 'Pick an option above, or type…' : 'Type how they are getting home…'}">
+        <div class="chips">${chips}</div>
+      </div>
+      <div class="meta">${pl.srcs.map(srcHtml).join('')}${ic?`<span class="code">→ iSAMS reason: ${esc(ic)}</span>`:''}${v.edited && !absent?`<span class="edited">Edited · <button data-undo>undo</button></span>`:''}</div>
+      ${flags}
+    </div>
+  </div>`;
+}
+function setRow(pid, patch){
+  const p = P[pid]; const k = regKey(UI.date, p.form);
+  const reg = S.regs[k] || (S.regs[k] = {submitted:false, rows:{}});
+  const r = reg.rows[pid] = Object.assign({}, reg.rows[pid], patch);
+  Object.keys(r).forEach(x => r[x]===undefined && delete r[x]);
+  save();
+}
+function rerenderKeepFocus(sel){
+  const a = document.activeElement; const row = a && a.closest && a.closest('.rrow'); const pid = row && row.dataset.pid;
+  const isHome = a && a.matches && a.matches('[data-home]'); const pos = isHome ? a.selectionStart : null;
+  render();
+  if (pid){ const nr = $app.querySelector(`.rrow[data-pid="${pid}"]`); if (nr){ const el = nr.querySelector(sel || (isHome ? '[data-home]' : '[data-st="P"]')); if (el){ el.focus({preventScroll:true}); if (isHome && pos!=null) try{ el.setSelectionRange(pos,pos); }catch(e){} } } }
+}
+$app.addEventListener('click', e => {
+  if (UI.view==='register') regClick(e);
+  else if (UI.view==='board') boardClick(e);
+  else if (UI.view==='changes') changesClick(e);
+  else if (UI.view==='sources') sourcesClick(e);
+});
+function regClick(e){
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.date){ UI.date = b.dataset.date; UI.msg=null; UI.cur=0; return render(); }
+  const act = b.dataset.act;
+  const pupils = PUPILS.filter(p=>p.form===UI.form);
+  if (act){
+    const k = regKey(UI.date, UI.form);
+    const reg = S.regs[k] || (S.regs[k] = {submitted:false, rows:{}});
+    if (act==='allunreg'){ pupils.forEach(p => { const r = reg.rows[p.id] = reg.rows[p.id]||{}; if (!r.status) r.status='P'; }); UI.msg=null; }
+    if (act==='allaway'){ pupils.forEach(p => { (reg.rows[p.id] = reg.rows[p.id]||{}).status='A'; }); UI.msg=null; }
+    if (act==='submit'){
+      const rows = pupils.map(p=>rowView(p,UI.date));
+      const unreg = rows.filter(v=>!v.status).length;
+      const noplan = rows.filter(v=>v.status && v.status!=='A' && !v.home.trim()).length;
+      if (unreg){ UI.msg = ['warn', `<b>${unreg} still unregistered.</b> Mark them, or use “All unregistered present”, then submit.`]; }
+      else {
+        // freeze each pupil's plan into the register so the board shows exactly what was submitted
+        rows.forEach(v => { reg.rows[v.p.id].plan = v.status==='A' ? '' : v.home; });
+        reg.submitted = true; reg.at = nowTime();
+        UI.msg = ['ok', `<b>Saved at ${reg.at}.</b> ${rows.length} pupils. In the real system attendance would go to iSAMS (with presence reasons) and the plans to the Home Time board. ${noplan?`<b>${noplan} present pupil${noplan>1?'s have':' has'} no plan.</b> `:''}<a href="#board" data-goboard>Open the Home Time board</a>`];
+      }
+    }
+    save(); return render();
+  }
+  if (b.matches('[data-goboard]')) return;
+  const row = b.closest('.rrow'); if (!row) return;
+  const pid = row.dataset.pid; UI.cur = +row.dataset.i;
+  if (b.dataset.st){ setRow(pid, {status:b.dataset.st}); UI.msg=null; return rerenderKeepFocus(`[data-st="${b.dataset.st}"]`); }
+  if (b.dataset.choice){ setRow(pid, {choice:b.dataset.choice, home:undefined}); return rerenderKeepFocus(`[data-choice="${b.dataset.choice}"]`); }
+  if (b.hasAttribute('data-undo')){ setRow(pid, {home:undefined, choice:undefined}); return rerenderKeepFocus('[data-home]'); }
+  if (b.dataset.chip){
+    const v = rowView(P[pid], UI.date);
+    let t = parse(v.home); const tok = b.dataset.chip;
+    const isBus = /BUS$/.test(tok), isClub = /CLUB|TRAMPOLINING/.test(tok);
+    const existing = isBus ? t.find(x=>/BUS$/.test(x)) : isClub ? t.find(x=>/CLUB|TRAMPOLINING/.test(x)) : (t.includes(tok)?tok:null);
+    if (existing) t = t.filter(x=>x!==existing);
+    else if (isLeave(tok)) { t = t.filter(x=>!isLeave(x)); t.push(tok); }
+    else t.unshift(tok);
+    setRow(pid, {home:t.join(', ')});
+    return rerenderKeepFocus(`[data-chip="${CSS.escape(tok)}"]`);
+  }
+}
+$app.addEventListener('change', e => {
+  if (UI.view==='register'){
+    if (e.target.id==='formSel'){ UI.form = e.target.value; UI.cur=0; UI.msg=null; return render(); }
+    const row = e.target.closest('.rrow'); if (!row) return;
+    const pid = row.dataset.pid;
+    if (e.target.matches('[data-code]')){ setRow(pid,{code:e.target.value}); return rerenderKeepFocus('[data-code]'); }
+    if (e.target.matches('[data-mins]')){ setRow(pid,{mins:e.target.value}); return; }
+    if (e.target.matches('[data-home]')){
+      commitHome(e.target);
+      const seq = renderSeq; // wait a moment so a click on a chip or button still lands
+      setTimeout(() => { if (renderSeq===seq && UI.view==='register') rerenderKeepFocus(); }, 180);
+      return;
+    }
+  }
+  if (UI.view==='patterns') patternsChange(e);
+  if (UI.view==='changes') changesChange(e);
+});
+function commitHome(el){
+  const pid = el.closest('.rrow').dataset.pid; const v = rowView(P[pid], UI.date); const val = el.value;
+  setRow(pid, {home: val===v.base && v.r.choice===undefined ? undefined : val});
+}
+$app.addEventListener('input', e => {
+  if (UI.view==='register' && e.target.matches('[data-home]')) commitHome(e.target);
+  if (UI.view==='board' && e.target.id==='q'){ UI.q = e.target.value; renderBoardGroups(); }
+  if (UI.view==='changes' && e.target.id==='cplan') UI.cplan = e.target.value;
+});
+document.addEventListener('keydown', e => {
+  if (UI.view!=='register') return;
+  const t = e.target;
+  if (t.matches && t.matches('[data-home]')){
+    if (e.key==='Enter' || e.key==='Escape'){ e.preventDefault(); const row = t.closest('.rrow'); t.blur(); const btn = row && row.querySelector('[data-st="P"]'); // commit happens on change
+      setTimeout(()=>{ const nr = $app.querySelector(`.rrow[data-pid="${row.dataset.pid}"]`); if (!nr) return;
+        if (e.key==='Enter'){ const next = nr.nextElementSibling; if (next && next.dataset.pid){ UI.cur = +next.dataset.i; markCur(); next.querySelector('[data-st="P"]').focus(); } else nr.querySelector('[data-st="P"]').focus(); }
+        else nr.querySelector('[data-st="P"]').focus(); }, 0); }
+    return;
+  }
+  if (t.matches && t.matches('input,select,textarea')) return;
+  const rows = [...$app.querySelectorAll('.rrow[data-pid]')]; if (!rows.length) return;
+  const k = e.key.toLowerCase();
+  if (e.key==='ArrowDown' || e.key==='ArrowUp'){ e.preventDefault(); UI.cur = Math.max(0, Math.min(rows.length-1, UI.cur + (e.key==='ArrowDown'?1:-1))); markCur(); const r = $app.querySelectorAll('.rrow[data-pid]')[UI.cur]; r.querySelector('[data-st="P"]').focus(); r.scrollIntoView({block:'nearest'}); }
+  else if (['p','a','l'].includes(k) && !e.ctrlKey && !e.metaKey && !e.altKey){ e.preventDefault(); const r = rows[UI.cur]; setRow(r.dataset.pid, {status:k.toUpperCase()}); UI.msg=null; rerenderKeepFocus(`[data-st="${k.toUpperCase()}"]`); const nr = $app.querySelectorAll('.rrow[data-pid]')[UI.cur]; if (nr && !document.activeElement.closest('.rrow')) nr.querySelector(`[data-st="${k.toUpperCase()}"]`).focus(); }
+  else if (e.key==='Enter' && !(t.matches && t.matches('button'))){ e.preventDefault(); const inp = rows[UI.cur].querySelector('[data-home]:not(:disabled)'); if (inp) inp.focus(); }
+  else if (e.key==='Enter' && t.matches && t.matches('[data-st]')){ e.preventDefault(); const inp = rows[UI.cur].querySelector('[data-home]:not(:disabled)'); if (inp) inp.focus(); }
+});
+$app.addEventListener('focusin', e => { if (UI.view!=='register') return; const row = e.target.closest && e.target.closest('.rrow[data-pid]'); if (row && +row.dataset.i!==UI.cur){ UI.cur = +row.dataset.i; markCur(); } });
+function markCur(){ $app.querySelectorAll('.rrow[data-pid]').forEach((r,i)=>r.classList.toggle('cur', i===UI.cur)); }
+
+/* ---------- HOME TIME BOARD ---------- */
+const GROUPS = [
+  {k:'pick', id:'DJC', title:'DJC pickup', where:'From 16:30 · duty: [STAFF]', c:'#041E42'},
+  {k:'pick', id:'RED ZONE', title:'Red Zone pickup', where:'From 16:30 · duty: [STAFF]', c:'#B3261E'},
+  {k:'bus', id:'BUS', title:'Buses', where:`Leave ${BUS_LEAVES}`, c:'#1F6B66'},
+  {k:'club', id:'CLUB', title:'Clubs after school', where:'From SOCS · then their home-time plan', c:'#0B5E8A'},
+  {k:'board', id:'LATE', title:'Supper & late pickup', where:'From the boarding list · iSAMS reason LP', c:'#6A3F9E'},
+  {k:'board', id:'BOARDING', title:'Boarding tonight', where:'From the boarding list · iSAMS reason Bo', c:'#6A3F9E'},
+  {k:'match', id:'MATCH', title:'Away & neutral matches', where:'From SOCS team sheets', c:'#0B5E8A'},
+  {k:'other', id:'OTHER', title:'Other arrangements', where:'Free-text plans · check these', c:'#4A5A70'},
+];
+function boardData(){
+  const date = UI.date; const items = {}; GROUPS.forEach(g=>items[g.id]=[]);
+  const buses = {}; const noplan = []; const absent = []; const notIn = [];
+  FORMS.forEach(f => { if (!getReg(date,f.id).submitted) notIn.push(f.id); });
+  PUPILS.forEach(p => {
+    const reg = getReg(date, p.form); const r = reg.rows[p.id] || {};
+    if (r.status==='A'){ absent.push(p); return; }
+    const v = rowView(p, date);
+    const text = (reg.submitted && r.plan!==undefined) ? r.plan : v.home;
+    const ch = v.pl.change;
+    const kind = ch ? 'c' : (!reg.submitted ? 'u' : '');
+    const base = {p, kind, unreg: !reg.submitted};
+    const u = text.toUpperCase(); const toks = parse(u);
+    if (!u.trim()){ noplan.push(p); return; }
+    const add = (gid, note) => items[gid].push({...base, note});
+    const clubTok = toks.find(x=>/CLUB|TRAMPOLINING/.test(x));
+    if (clubTok) add('CLUB', `${cap(clubTok.replace(/\s*\d.*$/,''))} → ${(clubTok.match(/–(\d\d:\d\d)/)||[])[1]||'?'}`);
+    if (/AWAY|NEUTRAL/.test(u)){ add('MATCH', /PICKUP FROM MATCH/.test(u) ? 'pickup from match' : /BOARDING/.test(u) ? 'back, then boarding' : 'back to Lambrook'); if (/BOARDING/.test(u)) add('BOARDING','after match'); return; }
+    const busTok = toks.find(x=>/BUS$/.test(x));
+    const extra = cap(toks.filter(x=>!isLeave(x) && x!==clubTok && !/HOME$/.test(x)).join(', '));
+    const note = clubTok ? 'after club' : toks.some(x=>/HOME$/.test(x)) ? 'after home match' : extra;
+    if (/LATE PICKUP/.test(u)) add('LATE', LATE_PICKUP_TIME[p.id] ? 'pickup '+LATE_PICKUP_TIME[p.id] : '');
+    else if (toks.includes('BOARDING')) add('BOARDING', note);
+    else if (busTok) (buses[busTok] = buses[busTok]||[]).push({...base, note});
+    else if (toks.includes('DJC')) add('DJC', note);
+    else if (toks.includes('RED ZONE')) add('RED ZONE', note);
+    else add('OTHER', cap(text));
+  });
+  return {items, buses, noplan, absent, notIn};
+}
+function renderBoard(){
+  const d = boardData();
+  const total = PUPILS.length - d.absent.length;
+  const todays = S.changes.filter(c => c.date===UI.date || (c.repeat && dayKeyOf(c.date)===dayKeyOf(UI.date) && c.date<=UI.date && (!c.until||UI.date<=c.until)));
+  $app.innerHTML = `
+  <div class="head">
+    <div><div class="eyebrow">${esc(fmtLong(UI.date))} · built from the morning registers</div><h1>Home Time board</h1></div>
+    ${daySeg(UI.date,'data-date')}
+    <div class="grow noprint" style="display:flex;gap:8px"><button class="btn" data-act="print">Print lists</button></div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+    <span class="pill ${d.notIn.length?'p-warn':'p-ok'}">${FORMS.length-d.notIn.length} of ${FORMS.length} registers in${d.notIn.length?' · not yet: '+d.notIn.join(', '):''}</span>
+    <span class="pill p-grey">${total} pupils · ${d.absent.length} absent</span>
+    ${d.noplan.length?`<span class="pill p-warn">${d.noplan.length} with no plan</span>`:''}
+    ${todays.length?`<span class="pill p-info">${todays.length} one-off change${todays.length>1?'s':''}</span>`:''}
+  </div>
+  <div class="card tabs">
+    <span id="tabs"></span>
+    <label class="search">Find pupil <input type="search" id="q" value="${esc(UI.q)}" placeholder="Name or form…"></label>
+  </div>
+  <div class="cols">
+    <div class="groups" id="groups"></div>
+    <aside class="card side">
+      <h2>One-off changes today</h2>
+      <div style="font-size:13px;color:var(--mut);margin:2px 0 6px">Highlighted blue on the lists</div>
+      ${todays.length ? todays.map(c=>`<div class="it"><small><b style="color:var(--ink)">${esc(c.at||'')}</b> · ${esc(c.by)}</small><div style="font-weight:700">${esc(P[c.pupil].short)} · ${esc(P[c.pupil].form)}</div><div style="font-size:14px">${esc(c.plan)}</div></div>`).join('') : '<div class="it" style="color:var(--mut)">None</div>'}
+      <h2 style="margin-top:16px">No plan yet</h2>
+      <div style="font-size:14px;line-height:1.8;margin-top:4px">${d.noplan.length ? d.noplan.map(p=>`${esc(p.short)} <span style="color:var(--mut)">${p.form}</span>`).join('<br>') : '<span style="color:var(--mut)">Everyone has a plan</span>'}</div>
+      <h2 style="margin-top:16px">Absent</h2>
+      <div style="font-size:14px;line-height:1.8;margin-top:4px">${d.absent.length ? d.absent.map(p=>`${esc(p.short)} <span style="color:var(--mut)">${p.form}</span>`).join('<br>') : '<span style="color:var(--mut)">None</span>'}</div>
+    </aside>
+  </div>`;
+  renderBoardGroups(d);
+}
+function renderBoardGroups(d){
+  d = d || boardData();
+  const q = UI.q.trim().toLowerCase();
+  const match = it => !q || (it.p.short+' '+it.p.form).toLowerCase().includes(q);
+  const li = it => `<li class="${it.kind}"><b>${esc(it.p.short)}</b><small>${esc(it.p.form)}</small><em>${esc(it.note||'')}${it.unreg?`${it.note?' · ':''}not registered yet`:''}</em></li>`;
+  const cards = [];
+  const counts = {all:0,pick:0,bus:0,club:0,board:0,match:0,other:0};
+  GROUPS.forEach(g => {
+    if (g.id==='BUS'){
+      Object.keys(d.buses).sort().forEach(b => {
+        counts.bus += d.buses[b].length; counts.all += d.buses[b].length;
+        if (UI.tab!=='all' && UI.tab!=='bus') return;
+        const list = d.buses[b].filter(match); if (q && !list.length) return;
+        cards.push(`<section class="card grp"><div class="gh" style="background:${g.c}"><b>${esc(cap(b))}</b><span>${list.length}</span></div><div class="gw">${esc(g.where)}${b==='LONDON BUS'?' · iSAMS reason T':''}</div><ul>${list.map(li).join('')}</ul></section>`);
+      });
+      return;
+    }
+    const all = d.items[g.id]; counts[g.k] += all.length; counts.all += all.length;
+    if (UI.tab!=='all' && UI.tab!==g.k) return;
+    const list = all.filter(match);
+    if ((q || g.id==='OTHER' || (g.id==='MATCH' && !MATCHDAYS.includes(dayKeyOf(UI.date)))) && !list.length) return;
+    cards.push(`<section class="card grp"><div class="gh" style="background:${g.c}"><b>${esc(g.title)}</b><span>${list.length}</span></div><div class="gw">${esc(g.where)}</div><ul>${list.length?list.map(li).join(''):'<li style="color:var(--mut)">None</li>'}</ul></section>`);
+  });
+  document.getElementById('groups').innerHTML = cards.join('') || '<div class="card" style="padding:20px">No pupils match.</div>';
+  document.getElementById('tabs').innerHTML = [['all','All'],['pick','Pickups'],['bus','Buses'],['club','Clubs'],['board','Boarding & late'],['match','Matches'],['other','Other']].map(([k,l])=>`<button class="tab ${UI.tab===k?'on':''}" data-tab="${k}">${l} <span>${counts[k]}</span></button>`).join(' ');
+}
+function boardClick(e){
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.date){ UI.date = b.dataset.date; return render(); }
+  if (b.dataset.tab){ UI.tab = b.dataset.tab; return renderBoardGroups(); }
+  if (b.dataset.act==='print') window.print();
+}
+document.addEventListener('click', e => { const a = e.target.closest('[data-goboard]'); if (a){ e.preventDefault(); setView('board'); } });
+
+/* ---------- CHANGES ---------- */
+function renderChanges(){
+  const usual = resolve(UI.cpupil, UI.cdate, {noChanges:true});
+  const usualText = usual.away ? (usual.defChoice ? awayText(usual.away, usual.defChoice) : `${usual.away.team} ${usual.away.venue} – choice not set`) : (usual.text || '—');
+  const list = [...S.changes].sort((a,b)=> a.date<b.date?1:a.date>b.date?-1:0);
+  const pill = (on) => on ? 'on' : '';
+  $app.innerHTML = `
+  <div class="eyebrow">For the office and tutors</div>
+  <h1 style="margin:4px 0 6px">One-off changes</h1>
+  <p style="margin:0 0 18px;max-width:760px">A parent emails the office or the tutor. Whoever reads it logs it here once. It pre-fills that day’s register (flagged blue) and shows on the Home Time board straight away.</p>
+  <div class="cols">
+    <form class="card" id="cform" style="flex:1 1 440px;min-width:0;padding:20px;display:flex;flex-direction:column;gap:16px" onsubmit="return false">
+      <h2>Log a change</h2>
+      <label class="f">Pupil<select id="cpupil">${FORMS.map(f=>`<optgroup label="${f.id}">${PUPILS.filter(p=>p.form===f.id).map(p=>`<option value="${p.id}" ${p.id===UI.cpupil?'selected':''}>${esc(p.name)}</option>`).join('')}</optgroup>`).join('')}</select></label>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end">
+        <label class="f" style="flex:1 1 180px">Date<input type="date" id="cdate" value="${UI.cdate}"></label>
+        <label style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;height:42px"><input type="checkbox" id="crepeat" ${UI.crepeat?'checked':''} style="width:20px;height:20px"> Repeat every ${dayKeyOf(UI.cdate)?fmtLong(UI.cdate).replace(',','').split(' ')[0]:'week'}</label>
+        ${UI.crepeat?`<label class="f" style="flex:1 1 160px">Until (optional)<input type="date" id="cuntil" value="${UI.cuntil}"></label>`:''}
+      </div>
+      <div class="f">Usual plan that day <span style="font-weight:400;color:var(--mut)">(from the weekly pattern and lists)</span><div class="usual">${esc(usualText)}</div></div>
+      <label class="f">New plan<input type="text" id="cplan" value="${esc(UI.cplan)}" placeholder="e.g. GRANNY COLLECTING 15:30, RED ZONE"></label>
+      <div class="chips" style="margin-top:-8px">${['DJC','RED ZONE','BUS','BOARDING','LATE PICKUP','PICKUP FROM MATCH','COLLECTED BY …'].map(t=>`<button type="button" class="chip" data-add="${esc(t)}">+ ${esc(t)}</button>`).join('')}</div>
+      <div class="f">Came from<div class="chips">${['Parent email to office','Parent email to tutor','Phone call'].map(t=>`<button type="button" class="opt ${pill(UI.cfrom===t)}" data-from="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>
+      <button type="button" class="btn dark" data-act="csave" style="height:46px;font-size:16px">Save change</button>
+    </form>
+    <div class="card list" style="flex:1 1 520px;min-width:0;padding:20px">
+      <h2 style="margin-bottom:12px">Logged changes</h2>
+      ${list.length ? list.map(c => {
+        const u = resolve(c.pupil, c.date, {noChanges:true});
+        const ut = u.away ? (u.defChoice ? awayText(u.away,u.defChoice) : 'choice not set') : (u.text||'—');
+        const past = !c.repeat && c.date < TODAY; const st = past ? ['Past','#E6EAEE','#4A5A70'] : c.repeat ? ['Repeats weekly','#E3F0F8','#0B5E8A'] : c.date===TODAY ? ['Today · on register','#E4F2E8','#1E5B36'] : ['Scheduled','#E3F0F8','#0B5E8A'];
+        return `<div class="li"><div style="font-weight:700;font-size:16px">${esc(P[c.pupil].short)} · ${esc(P[c.pupil].form)}</div>
+          <div style="font-size:13px;font-weight:700;color:var(--mut);text-align:right">${esc(fmtDate(c.date))}${c.repeat?` → every ${fmtLong(c.date).replace(',','').split(' ')[0]}${c.until?' until '+fmtDate(c.until):''}`:''}</div>
+          <div style="font-size:14px"><span style="color:var(--mut);text-decoration:line-through">${esc(ut)}</span> → <b>${esc(c.plan)}</b></div>
+          <div class="st" style="background:${st[1]};color:${st[2]}">${st[0]}</div>
+          <div style="font-size:13px;color:var(--mut)">${esc(c.by)} · ${esc(c.from.toLowerCase())} ${esc(c.at||'')}</div>
+          <div style="text-align:right"><button class="btn" data-del="${c.id}" style="padding:4px 10px;font-size:13px">Remove</button></div></div>`;
+      }).join('') : '<p style="color:var(--mut)">Nothing logged.</p>'}
+    </div>
+  </div>`;
+}
+function changesClick(e){
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.add){ const t = b.dataset.add; UI.cplan = UI.cplan.trim() ? UI.cplan.replace(/,\s*$/,'') + ', ' + t : t; render(); const i = document.getElementById('cplan'); i.focus(); i.setSelectionRange(i.value.length,i.value.length); return; }
+  if (b.dataset.from){ UI.cfrom = b.dataset.from; return render(); }
+  if (b.dataset.del){ S.changes = S.changes.filter(c=>c.id!==b.dataset.del); save(); return render(); }
+  if (b.dataset.act==='csave'){
+    const plan = UI.cplan.trim().toUpperCase(); if (!plan){ document.getElementById('cplan').focus(); return; }
+    if (!dayKeyOf(UI.cdate)){ alertInline('That date is a Sunday.'); return; }
+    S.changes.push({id:'c'+Date.now(), pupil:UI.cpupil, date:UI.cdate, repeat:UI.crepeat, until:UI.crepeat?UI.cuntil:'', plan, from:UI.cfrom, at: fmtDate(TODAY).split(' ')[0]+' '+nowTime(), by: UI.cfrom==='Parent email to tutor' ? 'Tutor '+P[UI.cpupil].form : 'Office'});
+    UI.cplan=''; save(); render();
+  }
+}
+function alertInline(t){ const f = document.getElementById('cform'); const d = document.createElement('div'); d.className='msg warn'; d.textContent=t; f.prepend(d); }
+function changesChange(e){
+  const id = e.target.id;
+  if (id==='cpupil'){ UI.cpupil = e.target.value; render(); }
+  if (id==='cdate'){ UI.cdate = e.target.value || TODAY; render(); }
+  if (id==='crepeat'){ UI.crepeat = e.target.checked; render(); }
+  if (id==='cuntil'){ UI.cuntil = e.target.value; }
+}
+
+/* ---------- WEEKLY PATTERNS ---------- */
+function renderPatterns(){
+  const pupils = PUPILS.filter(p=>p.form===UI.pform);
+  const chOpts = [['','Not set'],['match','From match'],['back','Back to Lambrook'],['board','Back + boarding']];
+  const autoFor = (pid, dk) => {
+    const bits = []; const club = CLUBS.find(c=>c.pupil===pid && c.day===dk); if (club && !MATCHDAYS.includes(dk)) bits.push(['S', `+ ${club.name} → ${club.end}`]);
+    const fx = MATCHDAYS.includes(dk) && fixtureFor(pid, dk); if (fx) bits.push(['S', `${fx.team.split(' ')[0]} ${cap(fx.team.split(' ')[1])} · ${fx.venue.toLowerCase()}`]);
+    const brd = (BOARDING[dk]||{})[pid]; if (brd) bits.push(['B', brd==='BOARDING' ? '+ Boarding' : '+ Supper, late pickup']);
+    return bits.map(([k,t])=>`<div class="auto" style="color:${k==='B'?'var(--board)':'var(--info)'}">${esc(t)}</div>`).join('');
+  };
+  $app.innerHTML = `
+  <div class="head">
+    <div><div class="eyebrow">${UI.pform} · set once a term, edit rarely · saves as you type</div><h1>Weekly patterns</h1></div>
+    <label class="f" style="flex-direction:row;align-items:center;gap:8px">Form
+      <select id="pformSel" style="height:40px;border:1px solid #C5CFD9;border-radius:8px;padding:0 8px;background:#fff">${FORMS.map(f=>`<option ${f.id===UI.pform?'selected':''}>${f.id}</option>`).join('')}</select></label>
+    <span class="grow pill p-ok" id="psaved" style="visibility:hidden">Saved</span>
+  </div>
+  <p style="margin:0 0 16px;max-width:920px">The usual way home each day. Clubs (SOCS) and boarding, supper and late pickup (boarding list) are added on top automatically, and one-off changes override everything. For matchdays, set the parents’ usual choice for away and neutral fixtures.</p>
+  <div class="card pt"><table><colgroup><col class="n">${DAYS.map(()=>'<col>').join('')}<col class="c"><col class="c"></colgroup>
+    <thead><tr><th>Pupil</th>${DAYS.map(d=>`<th class="${MATCHDAYS.includes(d)?'md':''}">${DAYNAME[d]}${MATCHDAYS.includes(d)?' · matchday':''}</th>`).join('')}<th class="md">Wed away choice</th><th class="md">Sat away choice</th></tr></thead>
+    <tbody>${pupils.map(p => { const pt = S.patterns[p.id]; return `<tr><td>${esc(p.short)}</td>
+      ${DAYS.map(d=>`<td class="${MATCHDAYS.includes(d)?'md':''}"><input data-pp="${p.id}" data-d="${d}" class="${pt.days[d]?'':'empty'}" value="${esc(pt.days[d])}" list="methods" aria-label="${esc(p.short)} ${DAYNAME[d]}">${autoFor(p.id,d)}</td>`).join('')}
+      ${['wedAway','satAway'].map(k=>`<td class="md"><select data-pp="${p.id}" data-k="${k}" class="${pt[k]?'':'empty'}" aria-label="${esc(p.short)} ${k==='wedAway'?'Wednesday':'Saturday'} away choice">${chOpts.map(([v,l])=>`<option value="${v}" ${pt[k]===v?'selected':''}>${l}</option>`).join('')}</select></td>`).join('')}
+    </tr>`; }).join('')}</tbody>
+  </table></div>
+  <datalist id="methods"><option>DJC</option><option>RED ZONE</option><option>LONDON BUS</option><option>ASCOT BUS</option><option>WOKINGHAM BUS</option><option>BOARDING</option><option>LATE PICKUP</option></datalist>
+  <div class="legend"><span><b style="color:var(--info)">+ blue</b> from SOCS</span><span><b style="color:var(--board)">+ purple</b> from the boarding list</span><span>Amber = nothing set</span></div>`;
+}
+function patternsChange(e){
+  if (e.target.id==='pformSel'){ UI.pform = e.target.value; return render(); }
+  const el = e.target; if (!el.dataset.pp) return;
+  const pt = S.patterns[el.dataset.pp];
+  if (el.dataset.d) pt.days[el.dataset.d] = el.value.trim().toUpperCase();
+  if (el.dataset.k) pt[el.dataset.k] = el.value;
+  el.classList.toggle('empty', !el.value.trim());
+  if (el.dataset.d) el.value = pt.days[el.dataset.d];
+  save(); const s = document.getElementById('psaved'); s.style.visibility='visible'; clearTimeout(s._t); s._t = setTimeout(()=>s.style.visibility='hidden', 1200);
+}
+
+/* ---------- SOURCES ---------- */
+function renderSources(){
+  const pn = id => esc(P[id].short);
+  const k = (c,t) => `<span class="k k${c}">${t||c}</span>`;
+  $app.innerHTML = `
+  <div class="eyebrow">Admin · where the pre-fill comes from</div>
+  <h1 style="margin:4px 0 18px">Data sources</h1>
+  <div class="srcgrid">
+    <div class="card"><div style="display:flex;gap:8px;align-items:center">${k('S')}<h3>SOCS · clubs</h3><span class="grow pill p-ok" style="padding:3px 9px;font-size:12px">Sample data</span></div><div style="font-size:14px">Club, day, start and end time for each pupil.</div><div style="font-size:13px;color:var(--mut)">Real version: weekly CSV upload (like Matchday Queues), API later if SOCS and IT allow.</div><button class="btn" disabled>Upload CSV (not in prototype)</button></div>
+    <div class="card"><div style="display:flex;gap:8px;align-items:center">${k('S')}<h3>SOCS · fixtures &amp; teams</h3><span class="grow pill p-ok" style="padding:3px 9px;font-size:12px">Sample data</span></div><div style="font-size:14px">Team, home / away / neutral, expected return time.</div><div style="font-size:13px;color:var(--mut)">Same fixtures CSV as Matchday Queues, plus team sheets to match pupils to fixtures.</div><button class="btn" disabled>Upload CSV (not in prototype)</button></div>
+    <div class="card"><div style="display:flex;gap:8px;align-items:center">${k('B')}<h3>Boarding list</h3><span class="grow pill p-ok" style="padding:3px 9px;font-size:12px">Sample data</span></div><div style="font-size:14px">Boarding tonight, supper, late pickup time.</div><div style="font-size:13px;color:var(--mut)">Real version: read from the boarding team’s Excel on SharePoint via Microsoft sign-in.</div></div>
+    <div class="card"><div style="display:flex;gap:8px;align-items:center">${k('T')}<h3>Office bus list</h3><span class="grow pill p-warn" style="padding:3px 9px;font-size:12px">Format TBC</span></div><div style="font-size:14px">Bus route for each pupil, by day.</div><div style="font-size:13px;color:var(--mut)">For now the route sits in each pupil’s weekly pattern.</div></div>
+    <div class="card"><div style="display:flex;gap:8px;align-items:center">${k('W','i')}<h3>iSAMS</h3><span class="grow pill p-grey" style="padding:3px 9px;font-size:12px">Needs IT</span></div><div style="font-size:14px">Pupils, forms, photos in. Attendance and presence reasons back out.</div><div style="font-size:13px;color:var(--mut)">Write-back of the statutory register needs IT, the data manager and DSL sign-off.</div></div>
+    <div class="card"><div style="display:flex;gap:8px;align-items:center">${k('O')}<h3>Changes &amp; patterns</h3><span class="grow pill p-ok" style="padding:3px 9px;font-size:12px">In this app</span></div><div style="font-size:14px">One-off changes from parents; each pupil’s usual week.</div><div style="font-size:13px;color:var(--mut)">Entered on the Changes and Weekly patterns pages.</div></div>
+  </div>
+  <div class="cols" style="margin-bottom:20px">
+    <section class="card" style="flex:1 1 420px;min-width:0;padding:18px"><h2>Which source wins</h2><div style="font-size:14px;color:var(--mut);margin:4px 0 10px">Top beats bottom. Clashes are flagged amber on the register.</div>
+      <ol class="prio"><li><b>1</b>One-off change (office / tutor)</li><li><b>2</b>SOCS away / neutral fixture (with the parents’ usual choice)</li><li><b>3</b>Boarding list (boarding, supper, late pickup)</li><li><b>4</b>SOCS club or home fixture (added before the way home)</li><li><b>5</b>Weekly pattern / bus route</li></ol></section>
+    <section class="card" style="flex:1 1 420px;min-width:0;padding:18px"><h2>iSAMS presence reason mapping</h2><div style="font-size:14px;color:var(--mut);margin:4px 0 10px">Filled in automatically from the home-time text.</div>
+      <table class="tbl"><thead><tr><th>If the plan contains</th><th>iSAMS reason</th></tr></thead><tbody>
+      <tr><td><b>AWAY / NEUTRAL</b> match</td><td>F – Away Match</td></tr><tr><td><b>LATE PICKUP</b></td><td>LP – Late Pickup</td></tr><tr><td><b>BOARDING / SUPPER</b></td><td>Bo – Boarding</td></tr><tr><td><b>LONDON BUS</b></td><td>T – London Bus</td></tr><tr><td><b>TEA</b></td><td>Te – Tea</td></tr><tr><td><b>ART CLUB</b></td><td>AC – Art Club</td></tr></tbody></table></section>
+  </div>
+  <div class="cols" style="margin-bottom:20px">
+    <section class="card" style="flex:1 1 380px;min-width:0;padding:18px"><h2>Sample SOCS clubs</h2><table class="tbl" style="margin-top:8px"><thead><tr><th>Pupil</th><th>Day</th><th>Club</th><th>Time</th></tr></thead><tbody>${CLUBS.map(c=>`<tr><td>${pn(c.pupil)}</td><td>${DAYNAME[c.day]}</td><td>${esc(c.name)}</td><td>${c.start}–${c.end}</td></tr>`).join('')}</tbody></table></section>
+    <section class="card" style="flex:1 1 380px;min-width:0;padding:18px"><h2>Sample fixtures</h2><table class="tbl" style="margin-top:8px"><thead><tr><th>Day</th><th>Team</th><th>Venue</th><th>Back</th><th>Pupils</th></tr></thead><tbody>${['wed','sat'].map(d=>FIXTURES[d].map(f=>`<tr><td>${DAYNAME[d]}</td><td>${esc(f.team)}</td><td>${f.venue.toLowerCase()}</td><td>${f.back||'–'}</td><td>${f.pupils.length}</td></tr>`).join('')).join('')}</tbody></table></section>
+    <section class="card" style="flex:1 1 300px;min-width:0;padding:18px"><h2>Sample boarding list</h2><table class="tbl" style="margin-top:8px"><thead><tr><th>Night</th><th>Pupil</th><th>Type</th></tr></thead><tbody>${DAYS.map(d=>Object.entries(BOARDING[d]).map(([id,t])=>`<tr><td>${DAYNAME[d]}</td><td>${pn(id)}</td><td>${t==='BOARDING'?'Boarding':'Supper + LP'}</td></tr>`).join('')).join('')}</tbody></table></section>
+  </div>
+  <section class="card" style="padding:18px;margin-bottom:20px"><h2 style="margin-bottom:12px">Roll-out phases</h2><div class="phases">
+    <div style="background:var(--oks)"><b style="color:var(--okd)">Phase 1 · Home Time only</b>Attendance stays in iSAMS. Tutors fill plans here; office and duty staff use the board.</div>
+    <div style="background:var(--infos)"><b style="color:var(--info)">Phase 2 · Pre-fill</b>SOCS clubs and fixtures, boarding list, bus list, weekly patterns.</div>
+    <div style="background:#F1EAF8"><b style="color:var(--board)">Phase 3 · Full register</b>Attendance taken here and written back to iSAMS. Needs IT, data manager, DSL and a DPIA.</div>
+  </div></section>
+  <section class="card" style="padding:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center"><div><h2>Reset the prototype</h2><div style="font-size:14px;color:var(--mut)">Clears registers, changes and patterns in this browser and reloads the sample data.</div></div><button class="btn red grow" data-act="reset">Reset sample data</button></section>`;
+}
+function sourcesClick(e){
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.act==='reset' && confirm('Reset all prototype data in this browser?')){ S = seed(); autoSubmitOthers(); save(); UI.msg=null; render(); }
+}
+
+render();
+</script>
+</body>
+</html>
