@@ -371,7 +371,7 @@ table.tt input:focus{outline:none;border-color:var(--ink)}
 
 <script>
 'use strict';
-const BUILD='2 Dec 2026, 23:00';
+const BUILD='2 Dec 2026, 23:10';
 /* ============================ basics ============================ */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -710,9 +710,14 @@ const MEET={ids:[],when:'week',min:20,sort:'long',pick:null,all:false};
 const MCOL=['#041E42','#48777C','#B4580C','#6B4FA0','#2F6B4A','#3D7EA6','#8A5A00','#7A3E65'];
 const M0=480, M1=1040, MATCH_FROM=770; // the school day for meetings is 8:00–17:20; games staff are busy from 12:50 on match days
 const isGames=e=>/games|match|fixture/i.test(subjName(e.s));
+const isReg=e=>/^registration$/i.test(String(e.s).trim()), isPrep=e=>/^(evening\s+)?prep$/i.test(subjName(e.s));
 function teacherBusy(t,d){
-  const bl=DAYS.includes(d)?dayBlocks(t,d):[], out=bl.map(b=>[b.a,b.b,isHalfDay(b)?'half':'']);
+  const bl=DAYS.includes(d)?dayBlocks(t,d):[], regStart=T(PACK.settings.bells.REG?.[0]||'8:20');
+  // registration shows as 8:20 in iSAMS but tutors are needed from 8:00
+  const out=bl.map(b=>[b.ents.some(isReg)&&b.a<=regStart?Math.min(b.a,M0):b.a,b.b,isHalfDay(b)?'half':'']);
   if((d==='Wed'||d==='Sat')&&bl.some(b=>b.ents.some(isGames))) out.push([MATCH_FROM,M1,'match']);
+  // on prep duty: unavailable for the rest of the day, whenever their prep ends
+  const prep=bl.filter(b=>b.ents.some(isPrep)); if(prep.length){ const end=Math.max(...prep.map(b=>b.b)); if(end<M1) out.push([end,M1,'prep']); }
   return out; }
 function freeOf(busy){ const iv=busy.slice().sort((a,b)=>a[0]-b[0]), out=[]; let c=M0;
   for(const [a,b] of iv){ if(a>c) out.push([c,Math.min(a,M1)]); c=Math.max(c,b); if(c>=M1) break; }
@@ -728,7 +733,8 @@ function periodAt(x){ const B=PACK.settings.bells;
 function teacherNote(t){
   const half=DAYS.filter(d=>dayBlocks(t,d).some(isHalfDay)), games=['Wed','Sat'].filter(d=>dayBlocks(t,d).some(b=>b.ents.some(isGames)));
   const tutor=DAYS.filter(d=>['REG','P0'].some(id=>(t.grid[d]?.[id]||[]).some(e=>/^registration$/i.test(e.s)))).length>=3;
-  return [half.length?'Half day '+half.join(', '):'',games.length?'Games '+games.join(' & ')+' · busy from 12:50':'',tutor?'Tutor':''].filter(Boolean).join(' · ')||'Lessons only'; }
+  const prep=DAYS.filter(d=>dayBlocks(t,d).some(b=>b.ents.some(isPrep)));
+  return [half.length?'Half day '+half.join(', '):'',games.length?'Games '+games.join(' & ')+' · busy from 12:50':'',tutor?'Tutor · from 8:00':'',prep.length?'Prep '+prep.join(', ')+' · busy after':''].filter(Boolean).join(' · ')||'Lessons only'; }
 function meetAdd(id){ if(!MEET.ids.includes(id)&&IDX.byId.has(id)) MEET.ids.push(id); MEET.pick=null; renderMeet(); }
 function meetCompute(){
   const team=MEET.ids.map(id=>IDX.byId.get(id)).filter(Boolean), at=nowAt();
@@ -774,10 +780,10 @@ function renderMeet(){
     for(const [a,b] of fr){ let c=a; for(const w of bl){ if(w[1]<=c||w[0]>=b) continue; if(w[0]>c) parts.push([c,w[0],0]); parts.push([Math.max(c,w[0]),Math.min(b,w[1]),1]); c=Math.min(b,w[1]); } if(c<b) parts.push([c,b,0]); }
     const sel=MEET.pick&&MEET.pick.split(':')[0]===d?slots.find(x=>x.d+':'+x.a===MEET.pick):null;
     h+=`<div class="mrow"><span class="dn fr">${d}</span><div class="mstack"><span class="mbar">${parts.map(([a,b,f])=>`<span class="f${f?' bl':''}" style="${span(a,b)}"></span>`).join('')}${sel?`<span class="s" style="${span(sel.a,sel.b)}"></span>`:''}</span>`
-      +team.map((t,i)=>{ const c=MCOL[i%MCOL.length]; return `<span class="mline" title="${esc(t.name)}">${teacherBusy(t,d).map(([a,b,k])=>`<span style="${span(Math.max(a,M0),Math.min(b,M1))};background:${k==='match'?`repeating-linear-gradient(90deg,${c} 0 4px,transparent 4px 6px)`:c}"></span>`).join('')}</span>`; }).join('')+`</div></div>`; }
+      +team.map((t,i)=>{ const c=MCOL[i%MCOL.length]; return `<span class="mline" title="${esc(t.name)}">${teacherBusy(t,d).map(([a,b,k])=>`<span style="${span(Math.max(a,M0),Math.min(b,M1))};background:${k==='match'||k==='prep'?`repeating-linear-gradient(90deg,${c} 0 4px,transparent 4px 6px)`:c}"></span>`).join('')}</span>`; }).join('')+`</div></div>`; }
   h+=`</div><div class="mleg"><span><i style="background:var(--pop)"></i>Everyone free</span><span><i style="background:repeating-linear-gradient(135deg,var(--pop) 0 3px,#fff 3px 6px)"></i>Free, but break or lunch</span><span><i style="background:var(--red)"></i>Someone busy</span></div>
-    <div class="mleg">${team.map((t,i)=>`<span class="t"><i style="background:${MCOL[i%MCOL.length]}"></i><b>${esc(t.code||'')}</b> ${esc(t.name)}</span>`).join('')}<span>· dashed = match afternoon</span></div>
-    <div class="note">Uses the saved timetable, so live cover won’t show. Duties and meetings aren’t in iSAMS. On match days (Wed, Sat), anyone on games counts as busy from 12:50.</div>`;
+    <div class="mleg">${team.map((t,i)=>`<span class="t"><i style="background:${MCOL[i%MCOL.length]}"></i><b>${esc(t.code||'')}</b> ${esc(t.name)}</span>`).join('')}<span>· dashed = match afternoon or after prep</span></div>
+    <div class="note">Uses the saved timetable, so live cover won’t show. Duties and meetings aren’t in iSAMS. On match days (Wed, Sat), anyone on games counts as busy from 12:50. Registration counts from 8:00, and anyone on prep counts as busy for the rest of the day.</div>`;
   R.innerHTML=h;
 }
 function wireMeet(){
