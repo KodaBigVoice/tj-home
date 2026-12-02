@@ -51,6 +51,53 @@ main{padding:26px 48px 18px;max-width:1800px;margin:0 auto}
 .pg{display:grid;gap:24px;align-items:start}
 .pg.people{grid-template-columns:repeat(2,minmax(0,1fr))}
 .pg.rooms{grid-template-columns:minmax(360px,440px) minmax(0,1fr)}
+.pg.meet{grid-template-columns:minmax(340px,400px) minmax(0,1fr)}
+.mwho{background:var(--card);border:2px solid var(--ink);padding:20px;display:flex;flex-direction:column;gap:16px}
+.mwho h2,.mres h2{margin:0;align-self:flex-start;background:var(--ink);color:var(--bg);padding:6px 16px 8px;font-weight:700;font-size:24px;line-height:1.1}
+.mlist{display:flex;flex-direction:column;gap:8px}
+.mcard{display:flex;align-items:center;gap:12px;border:2px solid var(--ink);padding:8px 8px 8px 12px}
+.mcard .sw{width:12px;height:12px;flex:none}
+.mcard .nm{flex:1;min-width:0}
+.mcard .nm b{font-size:16px;font-weight:800}
+.mcard .nm small{font-size:13px;font-weight:700;color:var(--mute)}
+.mcard .nm span{display:block;font-size:12px;font-weight:600;color:var(--mute)}
+.mcard .x{width:34px;height:34px;border:0;background:#F1F5F5;color:var(--soft);font-size:20px;line-height:1}
+.mcard .x:hover{background:var(--popl);color:var(--ink)}
+.mopts{display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--line);padding-top:14px}
+.mopts .r{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.mopts .lab{width:80px;font-size:12px;font-weight:800;letter-spacing:1.6px;color:var(--mute)}
+.mres{background:var(--card);border:2px solid var(--ink);padding:20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.mhead{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.msum{font-size:14px;font-weight:700;color:var(--soft)}
+.mslots{border-top:2px solid var(--ink)}
+.mslot{width:100%;display:grid;grid-template-columns:220px minmax(0,1fr) auto;gap:16px;align-items:center;text-align:left;color:var(--ink);border:0;border-bottom:1px solid var(--line);padding:9px 12px;background:var(--card)}
+.mslot:nth-child(even){background:var(--bg)}
+.mslot:hover{background:var(--popl)}
+.mslot.on{background:var(--popl);box-shadow:inset 4px 0 0 var(--ink)}
+.mslot .w{font-size:22px;font-weight:700;white-space:nowrap}
+.mslot .l{font-size:14px;font-weight:800}
+.mslot .l span{font-weight:600;color:var(--mute)}
+.mflag{justify-self:end;font-size:12px;font-weight:800;color:#7A4E00;background:#FFF3D6;padding:3px 8px}
+.mnear{display:flex;flex-direction:column;gap:4px;background:#F1F5F5;padding:10px 14px;font-size:14px;font-weight:600;color:var(--soft)}
+.mnear .h{font-size:12px;font-weight:800;letter-spacing:1.6px;color:var(--mute)}
+.mnear b{color:var(--ink);font-weight:800}
+.mnear .who{color:var(--red)}
+.mweek{display:flex;flex-direction:column;gap:2px;margin-top:4px}
+.mrow{display:grid;grid-template-columns:54px minmax(0,1fr);gap:12px;align-items:center;padding:4px 0;border-bottom:1px solid #EEF2F3}
+.mrow .dn{font-weight:700;font-size:17px}
+.mrow.hd{border:0;padding:0}
+.mstack{display:flex;flex-direction:column;gap:3px}
+.mbar{position:relative;display:block;height:20px;background:var(--red)}
+.mbar .f{position:absolute;top:0;bottom:0;background:var(--pop)}
+.mbar .f.bl{background:repeating-linear-gradient(135deg,var(--pop) 0 3px,#fff 3px 6px)}
+.mbar .s{position:absolute;top:-4px;bottom:-4px;box-shadow:inset 0 0 0 2.5px var(--ink)}
+.mline{position:relative;display:block;height:5px;background:var(--popl)}
+.mline span{position:absolute;top:0;bottom:0}
+.mleg{display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:12px;font-weight:700;color:var(--mute)}
+.mleg i{display:inline-block;width:16px;height:9px;margin-right:6px;vertical-align:middle}
+.mleg .t i{width:18px;height:5px}
+.mleg b{color:var(--ink)}
+.meetbtn{align-self:flex-start;font-size:14px}
 .pages{display:flex;gap:6px;align-self:center}
 .pages button{font-size:19px;font-weight:600;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:6px 16px;min-height:42px}
 .pages button.on{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:700}
@@ -244,7 +291,12 @@ table.tt input:focus{outline:none;border-color:var(--ink)}
   .obtn{padding:8px 10px}
   .pop{right:12px;left:12px;top:70px;width:auto}
   main{padding:12px 16px 16px}
-  .pg.people,.pg.rooms{grid-template-columns:1fr;gap:12px}
+  .pg.people,.pg.rooms,.pg.meet{grid-template-columns:1fr;gap:12px}
+  .mres,.mwho{padding:14px 12px}
+  .mslot{grid-template-columns:1fr auto;gap:4px 10px}
+  .mslot .w{font-size:19px}
+  .mslot .mflag{grid-column:1/-1;justify-self:start}
+  .mrow{grid-template-columns:40px minmax(0,1fr);gap:8px}
   .pages button{font-size:16px;padding:4px 10px;min-height:40px}
   .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
   .rooms .col{display:flex}
@@ -268,7 +320,7 @@ table.tt input:focus{outline:none;border-color:var(--ink)}
 </head>
 <body>
 <header>
-  <div class="brand"><h1 class="fr"><span class="logo" aria-hidden="true">?</span>Find…</h1><nav class="pages" id="pages" hidden><button class="fr" data-page="people">People</button><button class="fr" data-page="rooms">Rooms</button></nav></div>
+  <div class="brand"><h1 class="fr"><span class="logo" aria-hidden="true">?</span>Find…</h1><nav class="pages" id="pages" hidden><button class="fr" data-page="people">People</button><button class="fr" data-page="rooms">Rooms</button><button class="fr" data-page="meet">Time to meet</button></nav></div>
   <div class="clock">
     <span class="cday" id="clockday"></span><span class="ctime fr" id="clocktime">–</span>
     <button class="obtn" id="clockbtn" title="Look at a different day or time"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="lab" id="clocklab">See another time</span></button>
@@ -319,7 +371,7 @@ table.tt input:focus{outline:none;border-color:var(--ink)}
 
 <script>
 'use strict';
-const BUILD='29 Nov 2026, 14:12';
+const BUILD='2 Dec 2026, 22:59';
 /* ============================ basics ============================ */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -621,6 +673,7 @@ function card(rec){
       const c=at.m>=b.a&&at.m<b.b?'cur':at.m>=b.b?'past':'';
       h+=`<li class="${c}"><span class="t">${fmt(b.a)}–${fmt(b.b)}</span><span class="w">${shortLine(rec,b)}</span></li>`; last=b.b; }
     h+=`</ul></details>`; }
+  if(rec.id[0]==='t') h+=`<button class="lk meetbtn" data-meet="${esc(rec.id)}">Find a time with ${esc(rec.name)}…</button>`;
   return h+'</div>';
 }
 const OPEN=new Set();
@@ -628,9 +681,9 @@ function renderCol(k){
   const el=document.getElementById('res-'+k); if(!el) return; const rec=SEL[k]&&IDX.byId.get(SEL[k]), c=COLS.find(x=>x.k===k);
   el.innerHTML=rec?card(rec):`<div class="empty"><span class="q fr">?</span><span class="h fr">${c.eh}</span><span class="s">${c.es}</span></div>`;
 }
-function renderAll(){ for(const c of COLS) renderCol(c.k); renderFree(); }
+function renderAll(){ for(const c of COLS) renderCol(c.k); renderFree(); renderMeet(); }
 let PAGE='people';
-function setPage(pg){ PAGE=pg; $('#pg-people').hidden=pg!=='people'; $('#pg-rooms').hidden=pg!=='rooms'; document.querySelectorAll('#pages button').forEach(b=>b.classList.toggle('on',b.dataset.page===pg)); }
+function setPage(pg){ PAGE=pg; $('#pg-people').hidden=pg!=='people'; $('#pg-rooms').hidden=pg!=='rooms'; $('#pg-meet').hidden=pg!=='meet'; document.querySelectorAll('#pages button').forEach(b=>b.classList.toggle('on',b.dataset.page===pg)); }
 function setTab(k){ TAB=k; document.querySelectorAll('.col').forEach(el=>el.classList.toggle('on',el.dataset.k===k)); document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===k)); }
 function colHtml(c,count){ return `<section class="col" data-k="${c.k}"><div class="colhead"><h2 class="fr">${c.title}</h2><span class="n">${count}</span></div>
     <div class="search"><label><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -639,12 +692,113 @@ function colHtml(c,count){ return `<section class="col" data-k="${c.k}"><div cla
 function buildMain(){
   const [cp,ct,cr]=COLS;
   $('#app').innerHTML=`<div class="pg people" id="pg-people"><nav class="tabs">${[cp,ct].map(c=>`<button class="fr" data-tab="${c.k}">${c.title}</button>`).join('')}</nav>${colHtml(cp,listOf('p').length+' on file')}${colHtml(ct,listOf('t').length+' on file')}</div>
-    <div class="pg rooms" id="pg-rooms" hidden>${colHtml(cr,listOf('r').length+' rooms')}<section class="freep" id="free"></section></div>`;
+    <div class="pg rooms" id="pg-rooms" hidden>${colHtml(cr,listOf('r').length+' rooms')}<section class="freep" id="free"></section></div>
+    <div class="pg meet" id="pg-meet" hidden><section class="mwho"><h2 class="fr">Who’s meeting?</h2>
+      <div class="search"><label><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input class="fr" id="q-m" placeholder="Add a teacher — name or initials" aria-label="Add a teacher" autocomplete="off" spellcheck="false"></label><div class="sugs" id="s-m" hidden></div></div>
+      <div class="mlist" id="mlist"></div><div class="mopts" id="mopts"></div></section><section class="mres" id="mres"></section></div>`;
+  wireMeet();
   wireFree();
   document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{ setTab(b.dataset.tab); $('#q-'+b.dataset.tab).focus(); });
   $('#pages').hidden=false; document.querySelectorAll('#pages button').forEach(b=>b.onclick=()=>setPage(b.dataset.page));
   for(const c of COLS){ wireSearch(c.k); if(SEL[c.k]&&IDX.byId.has(SEL[c.k])) choose(c.k,SEL[c.k]); else SEL[c.k]=null; }
   if(TAB==='r') TAB='p'; setTab(TAB); setPage(PAGE); renderAll();
+}
+
+/* ========================== time to meet ========================== */
+const MEET={ids:[],when:'week',min:20,sort:'long',pick:null,all:false};
+const MCOL=['#041E42','#48777C','#B4580C','#6B4FA0','#2F6B4A','#3D7EA6','#8A5A00','#7A3E65'];
+const M0=480, M1=1040, MATCH_FROM=770; // the school day for meetings is 8:00–17:20; games staff are busy from 12:50 on match days
+const isGames=e=>/games|match|fixture/i.test(subjName(e.s));
+function teacherBusy(t,d){
+  const bl=DAYS.includes(d)?dayBlocks(t,d):[], out=bl.map(b=>[b.a,b.b,isHalfDay(b)?'half':'']);
+  if((d==='Wed'||d==='Sat')&&bl.some(b=>b.ents.some(isGames))) out.push([MATCH_FROM,M1,'match']);
+  return out; }
+function freeOf(busy){ const iv=busy.slice().sort((a,b)=>a[0]-b[0]), out=[]; let c=M0;
+  for(const [a,b] of iv){ if(a>c) out.push([c,Math.min(a,M1)]); c=Math.max(c,b); if(c>=M1) break; }
+  if(c<M1) out.push([c,M1]); return out.filter(([a,b])=>b>a); }
+const commonFree=(ts,d)=>freeOf(ts.flatMap(t=>teacherBusy(t,d)));
+function breakLunch(d){ const B=PACK.settings.bells, w=[[T(B.P6[1]),T(B.P7[0]),'break']]; let a=null,b=null;
+  for(const s of SECTIONS){ const L=PACK.settings.sections[s]?.lunch?.[d]; if(L&&L[0]&&L[1]){ a=a==null?T(L[0]):Math.min(a,T(L[0])); b=b==null?T(L[1]):Math.max(b,T(L[1])); } }
+  if(a!=null) w.push([a,b,'lunch']); return w; }
+function periodAt(x){ const B=PACK.settings.bells;
+  for(const id of periodIds()){ if(x>=T(B[id][0])&&x<T(B[id][1])) return pLabel(id); }
+  if(x>=T(B.P6[1])&&x<T(B.P7[0])) return 'break';
+  if(x<T(B.REG?.[0]||'8:20')) return 'before Reg'; if(x>=T(B.P20[1])) return 'after P20'; return 'lunch'; }
+function teacherNote(t){
+  const half=DAYS.filter(d=>dayBlocks(t,d).some(isHalfDay)), games=['Wed','Sat'].filter(d=>dayBlocks(t,d).some(b=>b.ents.some(isGames)));
+  const tutor=DAYS.filter(d=>['REG','P0'].some(id=>(t.grid[d]?.[id]||[]).some(e=>/^registration$/i.test(e.s)))).length>=3;
+  return [half.length?'Half day '+half.join(', '):'',games.length?'Games '+games.join(' & ')+' · busy from 12:50':'',tutor?'Tutor':''].filter(Boolean).join(' · ')||'Lessons only'; }
+function meetAdd(id){ if(!MEET.ids.includes(id)&&IDX.byId.has(id)) MEET.ids.push(id); MEET.pick=null; renderMeet(); }
+function meetCompute(){
+  const team=MEET.ids.map(id=>IDX.byId.get(id)).filter(Boolean), at=nowAt();
+  const days=MEET.when==='today'?(DAYS.includes(at.d)?[at.d]:[]):DAYS;
+  const off=d=>(JSDAY.indexOf(d)-JSDAY.indexOf(at.d)+7)%7;
+  const slots=[];
+  if(team.length) for(const d of days) for(let [a,b] of commonFree(team,d)){
+    if(MEET.when==='today'){ if(b<=at.m) continue; a=Math.max(a,at.m); }
+    if(b-a>=MEET.min) slots.push({d,a,b}); }
+  const soon=x=>{ let o=off(x.d); if(o===0&&x.b<=at.m) o=7; return o*2000+x.a; };
+  slots.sort(MEET.sort==='long'?(x,y)=>(y.b-y.a)-(x.b-x.a)||soon(x)-soon(y):(x,y)=>soon(x)-soon(y));
+  const near=[];
+  if(team.length>=3) for(const x of team){ const rest=team.filter(t=>t!==x);
+    for(const d of days) for(const [a,b] of commonFree(rest,d)) if(b-a>=Math.max(30,MEET.min)&&!slots.some(s=>s.d===d&&s.a<b&&s.b>a)) near.push({d,a,b,who:x}); }
+  near.sort((p,q)=>(q.b-q.a)-(p.b-p.a));
+  return {team,days,slots,near:near.slice(0,3)};
+}
+const segBtns=(name,cur,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button data-mo="${name}" data-v="${v}" class="${String(cur)===String(v)?'on':''}">${l}</button>`).join('')}</div>`;
+function renderMeet(){
+  const L=$('#mlist'), O=$('#mopts'), R=$('#mres'); if(!L||!PACK) return;
+  const {team,days,slots,near}=meetCompute(), at=nowAt();
+  L.innerHTML=team.map((t,i)=>`<div class="mcard"><span class="sw" style="background:${MCOL[i%MCOL.length]}"></span><span class="nm"><b>${esc(t.name)}</b> <small>${esc(t.code||'')}</small><span>${esc(teacherNote(t))}</span></span><button class="x" data-mrm="${esc(t.id)}" aria-label="Remove ${esc(t.name)}">×</button></div>`).join('')
+    +(team.length>1?`<button class="lk" data-mclear="1" style="align-self:flex-start;font-size:13px;color:var(--mute)">Clear all</button>`:'')
+    +(team.length?'':`<div class="note">Type a name and press Enter. Add as many teachers as you like.</div>`);
+  O.innerHTML=`<div class="r"><span class="lab">WHEN</span>${segBtns('when',MEET.when,[['week','This week'],['today','Today']])}</div>
+    <div class="r"><span class="lab">AT LEAST</span>${[20,40,60].map(m=>`<button class="chip${MEET.min===m?' on':''}" data-mo="min" data-v="${m}">${m} min</button>`).join('')}</div>
+    <div class="r"><span class="lab">ORDER</span>${segBtns('sort',MEET.sort,[['long','Longest'],['soon','Soonest']])}</div>`;
+  if(!team.length){ R.innerHTML=`<div class="mhead"><h2 class="fr">Best times</h2></div><div class="empty"><span class="q fr">?</span><span class="h fr">Who needs to meet?</span><span class="s">Add one teacher to see when they’re free, or several to see when they’re all free.</span></div>`; return; }
+  const span=(a,b)=>`left:${((a-M0)/(M1-M0)*100).toFixed(2)}%;width:${((b-a)/(M1-M0)*100).toFixed(2)}%`;
+  const when=x=>`${x.d} ${fmt(x.a)}–${fmt(x.b)}`, per=x=>{ const p1=periodAt(x.a), p2=periodAt(x.b-1); return p1===p2?p1:`${p1} – ${p2}`; };
+  const flag=x=>{ const hit=breakLunch(x.d).filter(w=>x.a<w[1]&&x.b>w[0]).map(w=>w[2]); return hit.length?`Over ${hit.join(' & ')} · may be on duty`:''; };
+  const who=team.length===1?`${esc(team[0].name)} is free`:team.length===2?'both are free':`all ${team.length} are free`;
+  const scope=MEET.when==='today'?(DAYS.includes(at.d)?'today':'— no school today'):'this week';
+  const shown=MEET.all?slots:slots.slice(0,6);
+  let h=`<div class="mhead"><h2 class="fr">Best times</h2><span class="msum">${slots.length} time${slots.length===1?'':'s'} when ${who} ${scope}${MEET.min>20?` (at least ${MEET.min} min)`:''}</span></div>`;
+  h+=`<div class="mslots">${shown.map(x=>{ const k=x.d+':'+x.a, f=flag(x); return `<button class="mslot${MEET.pick===k?' on':''}" data-mpick="${k}"><span class="w fr">${when(x)}</span><span class="l">${dur(x.b-x.a)} <span>· ${per(x)}</span></span>${f?`<span class="mflag">${f}</span>`:'<span></span>'}</button>`; }).join('')||`<div class="fempty">No time when ${team.length===1?esc(team[0].name)+' is free':team.length===2?'both are free':'all '+team.length+' are free'} ${scope}${MEET.min>20?' for '+MEET.min+' minutes':''}.</div>`}</div>`;
+  if(slots.length>6) h+=`<button class="lk" data-mall="1" style="align-self:flex-start;font-size:13px">${MEET.all?'Show top 6':'Show all '+slots.length}</button>`;
+  if(near.length) h+=`<div class="mnear"><span class="h">NEARLY · ALL BUT ONE</span>${near.map(n=>`<span><b>${when(n)}</b> · ${dur(n.b-n.a)} · everyone except <b class="who">${esc(n.who.name)}</b></span>`).join('')}</div>`;
+  const hrs=[]; for(let m=M0;m<=M1-20;m+=60) hrs.push(m);
+  h+=`<div class="mweek"><div class="mrow hd"><span class="note" style="font-size:11px;letter-spacing:1.6px;font-weight:800">${MEET.when==='today'?'TODAY':'WEEK'}</span><div class="ticks">${hrs.map(m=>`<span style="left:${((m-M0)/(M1-M0)*100).toFixed(2)}%;font-size:11px;font-weight:800;color:var(--faint)">${m/60}</span>`).join('')}</div></div>`;
+  for(const d of days){
+    const fr=commonFree(team,d), bl=breakLunch(d), parts=[];
+    for(const [a,b] of fr){ let c=a; for(const w of bl){ if(w[1]<=c||w[0]>=b) continue; if(w[0]>c) parts.push([c,w[0],0]); parts.push([Math.max(c,w[0]),Math.min(b,w[1]),1]); c=Math.min(b,w[1]); } if(c<b) parts.push([c,b,0]); }
+    const sel=MEET.pick&&MEET.pick.split(':')[0]===d?slots.find(x=>x.d+':'+x.a===MEET.pick):null;
+    h+=`<div class="mrow"><span class="dn fr">${d}</span><div class="mstack"><span class="mbar">${parts.map(([a,b,f])=>`<span class="f${f?' bl':''}" style="${span(a,b)}"></span>`).join('')}${sel?`<span class="s" style="${span(sel.a,sel.b)}"></span>`:''}</span>`
+      +team.map((t,i)=>{ const c=MCOL[i%MCOL.length]; return `<span class="mline" title="${esc(t.name)}">${teacherBusy(t,d).map(([a,b,k])=>`<span style="${span(Math.max(a,M0),Math.min(b,M1))};background:${k==='match'?`repeating-linear-gradient(90deg,${c} 0 4px,transparent 4px 6px)`:c}"></span>`).join('')}</span>`; }).join('')+`</div></div>`; }
+  h+=`</div><div class="mleg"><span><i style="background:var(--pop)"></i>Everyone free</span><span><i style="background:repeating-linear-gradient(135deg,var(--pop) 0 3px,#fff 3px 6px)"></i>Free, but break or lunch</span><span><i style="background:var(--red)"></i>Someone busy</span></div>
+    <div class="mleg">${team.map((t,i)=>`<span class="t"><i style="background:${MCOL[i%MCOL.length]}"></i><b>${esc(t.code||'')}</b> ${esc(t.name)}</span>`).join('')}<span>· dashed = match afternoon</span></div>
+    <div class="note">Timetabled lessons only. Duties, meetings and cover aren’t in iSAMS. On match days (Wed, Sat), anyone on games counts as busy from 12:50.</div>`;
+  R.innerHTML=h;
+}
+function wireMeet(){
+  const inp=$('#q-m'), box=$('#s-m'); let hits=[], on=0;
+  const draw=()=>{ const q=inp.value.trim(); if(!q){ box.hidden=true; return; }
+    hits=search('t',q).filter(r=>!MEET.ids.includes(r.id)); on=Math.min(on,Math.max(0,hits.length-1));
+    box.innerHTML=hits.length?hits.map((r,i)=>`<div class="sug${i===on?' on':''}" data-i="${i}"><span>${hl(recLabel(r),q)}</span><small>${esc(recSub(r))}</small></div>`).join(''):`<div class="nores">No match</div>`; box.hidden=false; };
+  const pick=i=>{ const r=hits[i]; if(!r) return; meetAdd(r.id); inp.value=''; box.hidden=true; inp.focus(); };
+  inp.addEventListener('input',()=>{ on=0; draw(); });
+  inp.addEventListener('keydown',e=>{ if(e.key==='ArrowDown'){ e.preventDefault(); on=Math.min(on+1,hits.length-1); draw(); }
+    else if(e.key==='ArrowUp'){ e.preventDefault(); on=Math.max(on-1,0); draw(); }
+    else if(e.key==='Enter'){ e.preventDefault(); if(box.hidden) draw(); pick(on); }
+    else if(e.key==='Escape'){ inp.value=''; box.hidden=true; } });
+  inp.addEventListener('blur',()=>setTimeout(()=>box.hidden=true,150));
+  box.addEventListener('mousedown',e=>{ const s=e.target.closest('.sug'); if(s){ e.preventDefault(); pick(+s.dataset.i); } });
+  $('#pg-meet').addEventListener('click',e=>{ const t=e.target.closest('button'); if(!t) return;
+    if(t.dataset.mrm){ MEET.ids=MEET.ids.filter(x=>x!==t.dataset.mrm); MEET.pick=null; renderMeet(); }
+    else if(t.dataset.mclear){ MEET.ids=[]; MEET.pick=null; renderMeet(); inp.focus(); }
+    else if(t.dataset.mo){ const v=t.dataset.v; MEET[t.dataset.mo]=t.dataset.mo==='min'?+v:v; MEET.pick=null; renderMeet(); }
+    else if(t.dataset.mpick){ MEET.pick=MEET.pick===t.dataset.mpick?null:t.dataset.mpick; renderMeet(); }
+    else if(t.dataset.mall){ MEET.all=!MEET.all; renderMeet(); } });
 }
 
 /* ========================== free rooms ========================== */
@@ -773,6 +927,7 @@ function wireSearch(k){
   clr.addEventListener('click',()=>{ inp.value=''; SEL[k]=null; clr.hidden=true; renderCol(k); inp.focus(); });
 }
 function choose(k,id){ SEL[k]=id; const rec=IDX.byId.get(id), inp=$('#q-'+k); inp.value=recLabel(rec); $('#s-'+k).hidden=true; document.querySelector(`[data-clr="${k}"]`).hidden=false; renderCol(k); }
+document.addEventListener('click',e=>{ const mt=e.target.closest('[data-meet]'); if(mt){ meetAdd(mt.dataset.meet); setPage('meet'); if(innerWidth<1000) scrollTo({top:0,behavior:'smooth'}); return; } });
 document.addEventListener('click',e=>{ const g=e.target.closest('[data-go]'); if(g){ const id=g.dataset.go; choose(id[0],id); if(id[0]==='r') setPage('rooms'); else { setPage('people'); setTab(id[0]); } renderFree();
   if(innerWidth<1000) scrollTo({top:0,behavior:'smooth'}); } });
 document.addEventListener('toggle',e=>{ const d=e.target; if(d.matches&&d.matches('details.today')){ d.open?OPEN.add(d.dataset.id):OPEN.delete(d.dataset.id); } },true);
