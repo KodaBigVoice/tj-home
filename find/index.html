@@ -363,7 +363,7 @@ table.tt input:focus{outline:none;border-color:var(--ink)}
 </section>
 
 <main id="app" hidden></main>
-<footer id="foot" hidden>Shows <b>timetabled</b> lessons only — not cover, trips, matches or room changes.<span id="srcnote"> The timetable stays on this device; nothing is uploaded. </span><button class="lk" id="forget">Close &amp; forget this file</button><span class="build" id="build"></span></footer>
+<footer id="foot" hidden>Shows the <b>saved timetable</b> — live changes like cover, trips, matches and room swaps won’t appear.<span id="srcnote"> The timetable stays on this device; nothing is uploaded. </span><button class="lk" id="forget">Close &amp; forget this file</button><span class="build" id="build"></span></footer>
 
 <div class="admin" id="admin" hidden><div class="apanel" id="apanel"></div></div>
 <input type="file" id="ttfiles" accept=".zip,.xlsx" multiple hidden>
@@ -371,7 +371,7 @@ table.tt input:focus{outline:none;border-color:var(--ink)}
 
 <script>
 'use strict';
-const BUILD='2 Dec 2026, 22:59';
+const BUILD='2 Dec 2026, 23:00';
 /* ============================ basics ============================ */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -777,7 +777,7 @@ function renderMeet(){
       +team.map((t,i)=>{ const c=MCOL[i%MCOL.length]; return `<span class="mline" title="${esc(t.name)}">${teacherBusy(t,d).map(([a,b,k])=>`<span style="${span(Math.max(a,M0),Math.min(b,M1))};background:${k==='match'?`repeating-linear-gradient(90deg,${c} 0 4px,transparent 4px 6px)`:c}"></span>`).join('')}</span>`; }).join('')+`</div></div>`; }
   h+=`</div><div class="mleg"><span><i style="background:var(--pop)"></i>Everyone free</span><span><i style="background:repeating-linear-gradient(135deg,var(--pop) 0 3px,#fff 3px 6px)"></i>Free, but break or lunch</span><span><i style="background:var(--red)"></i>Someone busy</span></div>
     <div class="mleg">${team.map((t,i)=>`<span class="t"><i style="background:${MCOL[i%MCOL.length]}"></i><b>${esc(t.code||'')}</b> ${esc(t.name)}</span>`).join('')}<span>· dashed = match afternoon</span></div>
-    <div class="note">Timetabled lessons only. Duties, meetings and cover aren’t in iSAMS. On match days (Wed, Sat), anyone on games counts as busy from 12:50.</div>`;
+    <div class="note">Uses the saved timetable, so live cover won’t show. Duties and meetings aren’t in iSAMS. On match days (Wed, Sat), anyone on games counts as busy from 12:50.</div>`;
   R.innerHTML=h;
 }
 function wireMeet(){
