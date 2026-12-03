@@ -52,6 +52,60 @@ main{padding:26px 48px 18px;max-width:1800px;margin:0 auto}
 .pg.people{grid-template-columns:repeat(2,minmax(0,1fr))}
 .pg.rooms{grid-template-columns:minmax(360px,440px) minmax(0,1fr)}
 .pg.meet{grid-template-columns:minmax(340px,400px) minmax(0,1fr)}
+.pg.classes{grid-template-columns:minmax(340px,430px) minmax(0,1fr)}
+.csearch{grid-column:1/-1;background:var(--card);border:2px solid var(--ink);padding:14px 18px;display:flex;flex-direction:column;gap:10px}
+.crow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cq{flex:1;min-width:240px;display:flex;align-items:center;gap:12px;border-bottom:3px solid var(--ink);padding:4px 2px 8px}
+.cq input{border:0;background:none;width:100%;outline:none;font-size:24px;font-weight:600;color:var(--ink)}
+.cq input::placeholder{color:var(--faint);font-weight:400;font-style:italic}
+.csearch select{min-height:40px;border:2px solid var(--line);background:var(--card);font-weight:700;color:var(--ink);padding:0 8px;max-width:190px}
+.csearch select.on{border-color:var(--ink);background:var(--popl)}
+.cchip{display:flex;align-items:center;gap:6px;background:var(--ink);color:var(--bg);padding:4px 6px 4px 12px;font-weight:800;font-size:14px}
+.cchip.txt{background:var(--card);color:var(--ink);border:2px solid var(--ink)}
+.cchip button{border:0;background:none;color:var(--pop);font-size:18px;line-height:1;padding:0 4px}
+.cchip.txt button{color:var(--soft)}
+.chint{font-size:13px;font-weight:600;color:var(--mute)}
+.clist,.cdet{background:var(--card);border:2px solid var(--ink);padding:16px 18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.clab{font-size:12px;font-weight:800;letter-spacing:1.6px;color:var(--mute)}
+.cres{border-top:2px solid var(--ink)}
+.citem{width:100%;display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;text-align:left;color:var(--ink);border:0;border-bottom:1px solid var(--line);padding:9px 10px;background:var(--card)}
+.citem:hover{background:var(--popl)}
+.citem.on{background:var(--popl);box-shadow:inset 4px 0 0 var(--ink)}
+.ccode{justify-self:start;background:var(--pop);color:var(--ink);padding:4px 10px 6px;font-weight:800;font-size:18px;line-height:1;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.ccode.g{background:var(--card);border:2px solid var(--ink);padding:2px 8px 4px}
+.cinfo{display:flex;flex-direction:column;gap:1px;min-width:0}
+.cinfo b{font-size:15px;font-weight:800}
+.cinfo span{font-size:13px;font-weight:600;color:var(--mute)}
+.cless{display:grid;grid-template-columns:104px 96px minmax(0,1fr);gap:10px;align-items:baseline;padding:8px 6px;border-bottom:1px solid var(--line);font-size:14px}
+.cless b.fr{font-size:16px}
+.cless span{font-weight:600;color:var(--soft)}
+.dhead{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.dcode{background:var(--ink);color:var(--bg);padding:8px 16px 10px;font-weight:800;font-size:32px;line-height:1}
+.dcode.g{background:var(--card);color:var(--ink);border:2px solid var(--ink)}
+.dt{flex:1;display:flex;flex-direction:column;gap:2px;min-width:180px}
+.dt b{font-size:26px;font-weight:700;line-height:1.1}
+.dt span{font-size:15px;font-weight:700;color:var(--soft)}
+.dnow{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;background:#F1F5F5;padding:10px 14px;font-size:15px;font-weight:600;color:var(--soft)}
+.dnow .k{color:var(--popd);font-weight:900;font-size:13px;letter-spacing:2.4px}
+.dnow .nx{font-style:italic;font-size:17px;color:var(--popd);font-weight:600}
+.dnow b{color:var(--ink)}
+.dtabs{display:flex;border-bottom:2px solid var(--ink)}
+.dtabs button{border:0;border-bottom:4px solid transparent;margin-bottom:-2px;min-height:42px;padding:0 18px;font-weight:600;font-size:18px;color:var(--ink);background:none}
+.dtabs button.on{border-bottom-color:var(--ink);font-weight:700}
+.dlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
+.dlist>*{display:flex;justify-content:space-between;gap:10px;padding:7px 4px;border-bottom:1px solid #EEF2F3;font-size:15px;text-align:left;border-top:0;border-left:0;border-right:0;background:none;color:var(--ink)}
+.dlist button:hover{background:var(--popl)}
+.dlist b{font-weight:700}
+.dlist i{font-style:normal;font-weight:600;color:var(--mute)}
+.dlist span{font-weight:800;color:var(--soft)}
+.dmini{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.dday{display:flex;flex-direction:column;gap:8px;padding:10px;min-height:120px;border:1px solid var(--line)}
+.dday.today{background:#F1F5F5}
+.dday>b{font-size:17px;font-weight:700}
+.dles{background:var(--popl);border-left:4px solid var(--ink);padding:7px 9px;display:flex;flex-direction:column;gap:2px}
+.dles.split{background:#fff;border:1.5px dashed var(--ink);border-left:4px solid var(--ink)}
+.dles b{font-size:14px;font-weight:800}
+.dles span{font-size:13px;font-weight:700;color:var(--soft)}
 .mwho{background:var(--card);border:2px solid var(--ink);padding:20px;display:flex;flex-direction:column;gap:16px}
 .mwho h2,.mres h2{margin:0;align-self:flex-start;background:var(--ink);color:var(--bg);padding:6px 16px 8px;font-weight:700;font-size:24px;line-height:1.1}
 .mlist{display:flex;flex-direction:column;gap:8px}
@@ -98,6 +152,44 @@ main{padding:26px 48px 18px;max-width:1800px;margin:0 auto}
 .mleg .t i{width:18px;height:5px}
 .mleg b{color:var(--ink)}
 .meetbtn{align-self:flex-start;font-size:14px}
+.cardbtns{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.obtn.small{min-height:38px;padding:6px 12px;font-size:13px}
+.week{position:fixed;inset:0;z-index:40;background:rgba(4,30,66,.45);display:flex;padding:24px 32px}
+.wpanel{flex:1;background:var(--bg);border:2px solid var(--ink);display:flex;flex-direction:column;overflow:auto;min-height:0}
+.whead{display:flex;align-items:center;gap:16px;padding:14px 20px;border-bottom:2px solid var(--ink);background:var(--card);position:sticky;top:0;z-index:3}
+.wcode{border:2px solid var(--ink);padding:4px 12px 6px;font-weight:800;font-size:26px;line-height:1}
+.wt{display:flex;flex-direction:column;min-width:0}
+.wt b{font-size:23px;font-weight:700;line-height:1.1}
+.wt span{font-size:14px;font-weight:700;color:var(--soft)}
+.wact{margin-left:auto;display:flex;gap:8px;align-items:center}
+.wx{width:40px;height:40px;border:0;background:var(--ink);color:var(--bg);font-size:22px}
+.wtabs{display:none}
+.wgrid{display:grid;grid-template-columns:52px repeat(6,minmax(0,1fr));gap:0 8px;padding:12px 20px 8px}
+.wdh{font-weight:700;font-size:17px;padding:0 4px 8px;border-bottom:2px solid var(--ink)}
+.wdh.today{color:var(--popd)}
+.whrs{position:relative}
+.whrs span{position:absolute;right:6px;font-size:12px;font-weight:800;color:var(--faint)}
+.wcol{position:relative}
+.wcol.today{background:#F1F5F5}
+.wband{position:absolute;left:0;right:0;background:repeating-linear-gradient(135deg,#EEF2F3 0 3px,transparent 3px 6px)}
+.wblk{position:absolute;left:0;right:0;box-sizing:border-box;overflow:hidden;padding:5px 8px;display:flex;flex-direction:column;gap:1px;background:var(--popl);border-left:4px solid var(--ink)}
+.wblk.split{background:#fff;border:1.5px dashed var(--ink);border-left:4px solid var(--ink)}
+.wblk.half{background:#F1F5F5;border-left-color:var(--faint);color:var(--soft)}
+.wblk.now{background:var(--pop);box-shadow:inset 0 0 0 2.5px var(--ink)}
+.wblk>b{font-weight:700;line-height:1.1;font-size:16px}
+.wblk.small{padding:3px 8px;gap:0}
+.wblk.small .wrow b{font-size:14px;font-weight:700}
+.wblk.tiny{padding:1px 8px;justify-content:center}
+.wblk.tiny>b{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wrow{display:flex;align-items:baseline;gap:8px;min-width:0}
+.wrow b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wd.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wblk .wt2{font-size:11px;font-weight:800;color:var(--soft)}
+.wblk .wd{font-size:12px;font-weight:700;color:var(--soft);line-height:1.25}
+.wblk .wd b{color:var(--ink);font-size:inherit;font-weight:800}
+.wleg{display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding:10px 20px 14px;border-top:1px solid var(--line);font-size:12px;font-weight:700;color:var(--mute)}
+.wleg i{display:inline-block;width:16px;height:10px;margin-right:6px;vertical-align:middle}
+.wleg .more{margin-left:auto}
 .pages{display:flex;gap:6px;align-self:center}
 .pages button{font-size:19px;font-weight:600;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:6px 16px;min-height:42px}
 .pages button.on{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:700}
@@ -152,6 +244,15 @@ main{padding:26px 48px 18px;max-width:1800px;margin:0 auto}
 .hp-h .lk{margin-left:auto;font-size:13px}
 .hp-l{display:flex;flex-wrap:wrap;gap:6px}
 .hp-l .chip{min-height:36px;padding:0 10px}
+.startb{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:2px solid var(--line);background:var(--card);padding:12px 14px;color:var(--ink);text-align:left;min-width:220px}
+.startb.on{border-color:var(--ink);background:var(--popl)}
+.startb b{font-size:15px;font-weight:800}
+.startb span{font-size:13px;font-weight:600;color:var(--soft)}
+.setl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;max-height:320px;overflow:auto;margin-top:8px}
+.setl label{display:flex;align-items:center;gap:10px;padding:6px 2px;border-bottom:1px solid #EEF2F3;cursor:pointer;min-width:0}
+.setl label.off{opacity:.5}
+.setl b{font-size:15px;min-width:92px}
+.setl span{font-size:12px;font-weight:600;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rooml{columns:3;column-gap:18px;font-size:14px;font-weight:600;margin:8px 0}
 .rooml label{display:block;padding:2px 0;break-inside:avoid}
 .tabs{display:none}
@@ -291,14 +392,29 @@ table.tt input:focus{outline:none;border-color:var(--ink)}
   .obtn{padding:8px 10px}
   .pop{right:12px;left:12px;top:70px;width:auto}
   main{padding:12px 16px 16px}
-  .pg.people,.pg.rooms,.pg.meet{grid-template-columns:1fr;gap:12px}
+  .pg.people,.pg.rooms,.pg.meet,.pg.classes{grid-template-columns:1fr;gap:12px}
+  .csearch,.clist,.cdet{padding:12px}
+  .csearch select{flex:1;min-width:0}
+  .dlist{grid-template-columns:1fr}
+  .dmini{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cless{grid-template-columns:86px 80px minmax(0,1fr)}
   .mres,.mwho{padding:14px 12px}
   .mslot{grid-template-columns:1fr auto;gap:4px 10px}
   .mslot .w{font-size:19px}
   .mslot .mflag{grid-column:1/-1;justify-self:start}
   .mrow{grid-template-columns:40px minmax(0,1fr);gap:8px}
+  .week{padding:0}
+  .whead{flex-wrap:wrap;padding:10px 12px;gap:10px}
+  .wt b{font-size:19px}
+  .wtabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:10px 12px 0}
+  .wtabs button{min-height:40px;border:2px solid var(--line);background:var(--card);font-weight:800}
+  .wtabs button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+  .wgrid{grid-template-columns:44px minmax(0,1fr);padding:10px 12px}
+  .wdh:not(.sel),.wcol:not(.sel){display:none}
   .pages button{font-size:16px;padding:4px 10px;min-height:40px}
   .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .pages{flex-wrap:wrap}
+  .pages button{font-size:14px;padding:4px 8px}
   .rooms .col{display:flex}
   .freep{padding:14px 12px}
   .fgrid{grid-template-columns:72px minmax(0,1fr);gap:8px 10px}
@@ -320,7 +436,7 @@ table.tt input:focus{outline:none;border-color:var(--ink)}
 </head>
 <body>
 <header>
-  <div class="brand"><h1 class="fr"><span class="logo" aria-hidden="true">?</span>Find…</h1><nav class="pages" id="pages" hidden><button class="fr" data-page="people">People</button><button class="fr" data-page="rooms">Rooms</button><button class="fr" data-page="meet">Time to meet</button></nav></div>
+  <div class="brand"><h1 class="fr"><span class="logo" aria-hidden="true">?</span>Find…</h1><nav class="pages" id="pages" hidden><button class="fr" data-page="people">People</button><button class="fr" data-page="classes">Classes</button><button class="fr" data-page="rooms">Rooms</button><button class="fr" data-page="meet">Time to meet</button></nav></div>
   <div class="clock">
     <span class="cday" id="clockday"></span><span class="ctime fr" id="clocktime">–</span>
     <button class="obtn" id="clockbtn" title="Look at a different day or time"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="lab" id="clocklab">See another time</span></button>
@@ -365,13 +481,14 @@ table.tt input:focus{outline:none;border-color:var(--ink)}
 <main id="app" hidden></main>
 <footer id="foot" hidden>Shows the <b>saved timetable</b> — live changes like cover, trips, matches and room swaps won’t appear.<span id="srcnote"> The timetable stays on this device; nothing is uploaded. </span><button class="lk" id="forget">Close &amp; forget this file</button><span class="build" id="build"></span></footer>
 
+<div class="week" id="week" hidden><div class="wpanel" id="wpanel"></div></div>
 <div class="admin" id="admin" hidden><div class="apanel" id="apanel"></div></div>
 <input type="file" id="ttfiles" accept=".zip,.xlsx" multiple hidden>
 <div class="toast" id="toast"></div>
 
 <script>
 'use strict';
-const BUILD='2 Dec 2026, 23:10';
+const BUILD='3 Dec 2026, 20:13';
 /* ============================ basics ============================ */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -401,7 +518,7 @@ function defaultSettings(){
     forms:[], staff:{} };
 }
 const BELL_IDS=['REG','P0',...Array.from({length:20},(_,i)=>'P'+(i+1))];
-function emptyPack(){ return {app:'where-is',v:1,made:'',settings:defaultSettings(),pupils:[],teachers:[],rooms:[]}; }
+function emptyPack(){ return {app:'where-is',v:1,made:'',settings:defaultSettings(),pupils:[],teachers:[],rooms:[],members:[]}; }
 
 /* ========================== xlsx reading ========================== */
 // Same approach as Timetable Maker: a small zip/XML reader, tolerant of re-saved files.
@@ -507,6 +624,21 @@ async function parseFile(file,buf){
   }
   return {kind:'r',rec:{id:'r:'+(code||name).toLowerCase(),name,code,grid:best.grid}};
 }
+// iSAMS set lists: one row per pupil. Column A "Surname, First (Preferred) Form: 8AB"; set codes anywhere else in the row
+function parseSetList(sheets){
+  const out=[];
+  for(const rows of sheets){ const R=Object.keys(rows).map(Number).sort((a,b)=>a-b); if(R.length<2) continue;
+    const hdr=rows[R[0]]||{}; let formCol=null; for(const [c,v] of Object.entries(hdr)) if(/^\s*form\s*$/i.test(String(v))) formCol=+c;
+    for(const r of R.slice(1)){ const row=rows[r]; const a=String(row[0]??'').replace(/\s+/g,' ').trim(); if(!a.includes(',')) continue;
+      const m=/^([^,]+),\s*(.+?)\s*(?:\(([^)]*)\))?\s*(?:Form:\s*(\S+))?\s*$/i.exec(a); if(!m) continue;
+      let first=m[2].replace(/\s*Form:.*$/i,'').trim();
+      const form=(m[4]||String(row[formCol??3]??'')).trim();
+      const codes=[];
+      for(const [c,v] of Object.entries(row)){ if(+c===0) continue;
+        for(const piece of String(v).split(/\r?\n/)){ const t=piece.replace(/\(no block\)/ig,'').replace(/\s+/g,' ').trim(); if(/^\d{2}(\s|[A-Za-z])/.test(t)&&t.length>3) codes.push(t); } }
+      if(codes.length) out.push({sur:m[1].trim(),first,pref:(m[3]||'').trim(),form,codes}); } }
+  return out.length>=3?out:null;
+}
 async function filesFrom(fileList){ // expands zips into [name, ArrayBuffer]
   const out=[];
   for(const f of fileList){ const buf=await f.arrayBuffer();
@@ -538,7 +670,92 @@ function buildIndex(){
     const not=new Set((S.notTutors||[]).map(x=>String(x).toLowerCase()));
     const tutor=[...c.entries()].filter(([t])=>!not.has(t.toLowerCase())).sort((a,b)=>b[1]-a[1])[0]?.[0]||''; const f=tutorForm.get(tutor.toLowerCase());
     p._form=f?.form||''; p._sec=f?.section||(p.year?secForYear(p.year):(p._form?secForYear(parseInt(p._form,10)):'MS')); p._tutor=tutor; }
-  IDX=ix;
+  IDX=ix; buildSets();
+}
+/* ===================== sets, set lists and tutor groups ===================== */
+const ABBR={mat:'Maths',maths:'Maths',eng:'English',fre:'French',sci:'Science',geo:'Geography',his:'History',mus:'Music',dr:'Drama',art:'Art',dt:'DT',it:'IT',lat:'Latin',tpr:'TPR',pe:'PE',games:'Games',gs:'General Studies',well:'Wellbeing',enr:'Enrichment',spa:'Spanish',ger:'German',rs:'RS',re:'RE',pshe:'PSHE',gk:'Greek',swim:'Swimming',comp:'Computing',cl:'Classics',chess:'Chess'};
+const nameKey=s=>norm(s).replace(/[^a-z]+/g,'');
+// "27 8Mat TAJ" -> set 8Mat taught by TAJ; "27 78G SGa" -> 78G Games; "27 8GS Reg" -> tutor group 8GS
+function parseCode(raw,isStaff){
+  let s=String(raw||'').replace(/\(no block\)/ig,' ').replace(/\s+/g,' ').trim(); if(!/^\d{2}(\s|[A-Za-z])/.test(s)) return null;
+  s=s.replace(/^\d{2}\s*/,'').trim(); if(!s) return null;
+  const toks=s.split(' '); let teacher='';
+  if(toks.length>1&&isStaff(toks[toks.length-1])) teacher=toks.pop().toUpperCase();
+  let last=toks[toks.length-1];
+  if(/^[MTWFS]Ga$/i.test(last)) toks[toks.length-1]=last='Games';
+  const kind=/^reg$/i.test(last)?'form':/^prep$/i.test(last)?'prep':'set';
+  let group='', subjTok=last;
+  if(toks.length>=2) group=toks.slice(0,-1).join(' ');
+  else { const m=/^(\d+)([A-Za-z].*)$/.exec(toks[0]); if(m){ group=m[1]; subjTok=m[2]; } }
+  const yd=(/^(\d+)/.exec(group)||[])[1]||'', years=[...yd].map(Number).filter(y=>y>=1&&y<=8);
+  const label=toks.join(' ');
+  return {key:label.toLowerCase(),label,teacher,kind,group,subjTok,subj:ABBR[subjTok.toLowerCase()]||subjTok,years};
+}
+function buildSets(){
+  const P=PACK, S=P.settings, ix=IDX;
+  const staffCodes=new Set([...P.teachers.map(t=>String(t.code||'').toUpperCase()),...Object.values(S.staff||{}).map(c=>String(c).toUpperCase())].filter(Boolean));
+  const isStaff=tok=>staffCodes.has(String(tok).toUpperCase())||(staffCodes.size<3&&/^[A-Z]{3}$/.test(tok));
+  const sets=new Map();
+  const get=pc=>{ let x=sets.get(pc.key); if(!x){ x={id:'s:'+pc.key,key:pc.key,name:pc.label,code:pc.label,kind:'s',subjTok:pc.subjTok,subj:pc.subj,years:new Set(pc.years),teachers:new Set(),members:[],grid:{},rooms:new Set()}; sets.set(pc.key,x); } pc.years.forEach(y=>x.years.add(y)); if(pc.teacher) x.teachers.add(pc.teacher); return x; };
+  // lessons from the staff timetables
+  for(const t of P.teachers) for(const d in t.grid) for(const id in t.grid[d]) for(const e of t.grid[d][id]){
+    const pc=parseCode(e.c,isStaff); if(!pc||pc.kind!=='set') continue; const x=get(pc); x.teachers.add(String(t.code||'').toUpperCase());
+    const cell=((x.grid[d]??={})[id]??=[]); if(!cell.some(c=>c.t===t.name)) cell.push({s:e.s,t:t.name,r:e.r}); if(e.r) x.rooms.add(e.r); }
+  for(const r of P.rooms) for(const d in r.grid) for(const id in r.grid[d]) for(const e of r.grid[d][id]){
+    const pc=parseCode(e.c,isStaff); if(!pc||pc.kind!=='set') continue; const x=get(pc); if(Object.keys(x.grid).length&&!x._fromRooms) continue; x._fromRooms=true;
+    const tn=ix.teacherByCode.get(String(e.t||'').toLowerCase())?.name||ix.staffName.get(String(e.t||'').toLowerCase())||e.t||'';
+    const cell=((x.grid[d]??={})[id]??=[]); if(!cell.some(c=>c.t===tn)) cell.push({s:e.s,t:tn,r:r.code||r.name}); x.rooms.add(r.code||r.name); }
+  // set lists: match each pupil, take their form and preferred name, add them to their sets
+  const byName=new Map(); for(const p of P.pupils){ const k=nameKey(p.name); byName.set(k,[...(byName.get(k)||[]),p]); }
+  for(const m of P.members||[]){
+    const cands=byName.get(nameKey(m.first+' '+m.sur))||[]; const p=cands.length>1?(cands.find(c=>c.year&&parseInt(m.form,10)===c.year)||cands[0]):cands[0];
+    m._pid=p?p.id:null; m._tg='';
+    if(p){ if(m.pref) p._pref=m.pref; if(m.form){ p._form=m.form; const y=parseInt(m.form,10); if(y) p._sec=secForYear(y); } p._hay=undefined; }
+    for(const raw of m.codes||[]){ const pc=parseCode(raw,isStaff); if(!pc) continue;
+      if(pc.kind==='form'){ m._tg=pc.group||m.form; continue; } if(pc.kind!=='set') continue;
+      const x=get(pc); if(!x.members.includes(m)) x.members.push(m); }
+  }
+  // sets with a list but no staff lessons (games, clubs): use the slots most of their pupils share
+  for(const x of sets.values()){ if(Object.keys(x.grid).length||!x.members.length) continue;
+    const pups=x.members.map(m=>m._pid&&ix.byId.get(m._pid)).filter(Boolean); if(!pups.length) continue;
+    const want=x.subj.toLowerCase(), cnt=new Map();
+    for(const p of pups) for(const d in p.grid) for(const id in p.grid[d]) for(const e of p.grid[d][id]){ const sn=subjName(e.s).toLowerCase(); if(sn===want||sn.startsWith(want.slice(0,3))){ const k=d+'|'+id+'|'+sn; cnt.set(k,(cnt.get(k)||0)+1); } }
+    for(const [k,n] of cnt){ if(n<Math.max(2,pups.length*0.4)) continue; const [d,id]=k.split('|'); ((x.grid[d]??={})[id]??=[]).length||x.grid[d][id].push({s:x.subj,t:'',r:''}); }
+  }
+  const hidden=new Set((S.hiddenSets||[]).map(k=>k.toLowerCase()));
+  for(const x of sets.values()){ x._hidden=hidden.has(x.key); const y=Math.min(...x.years); x._sec=isFinite(y)?secForYear(y):'MS';
+    x.teacherRecs=[...x.teachers].map(c=>ix.teacherByCode.get(c.toLowerCase())).filter(Boolean);
+    const lessonSubj=new Map(); for(const d in x.grid) for(const id in x.grid[d]) for(const e of x.grid[d][id]){ const n=subjName(e.s); lessonSubj.set(n,(lessonSubj.get(n)||0)+1); }
+    const top=[...lessonSubj.entries()].sort((a,b)=>b[1]-a[1])[0]; if(top&&!ABBR[x.subjTok.toLowerCase()]) x.subj=top[0];
+    if(!x.years.size) x.members.forEach(m=>{ const y=parseInt(m.form,10); if(y) x.years.add(y); });
+    x.members.sort((a,b)=>(a.sur+a.first).localeCompare(b.sur+b.first)); }
+  ix.allSets=[...sets.values()].sort((a,b)=>(Math.min(...a.years)||9)-(Math.min(...b.years)||9)||a.subj.localeCompare(b.subj)||a.name.localeCompare(b.name));
+  ix.sets=ix.allSets.filter(x=>!x._hidden);
+  for(const x of ix.allSets) ix.byId.set(x.id,x);
+  // tutor groups: everyone with a form
+  const groups=new Map();
+  for(const p of P.pupils) if(p._form){ const g=groups.get(p._form)||{id:'g:'+p._form.toLowerCase(),name:p._form,code:p._form,kind:'g',pupils:[],extra:[],grid:{}}; g.pupils.push(p); groups.set(p._form,g); }
+  for(const m of P.members||[]) if(!m._pid&&m.form){ const g=groups.get(m.form)||{id:'g:'+m.form.toLowerCase(),name:m.form,code:m.form,kind:'g',pupils:[],extra:[],grid:{}}; g.extra.push(m); groups.set(m.form,g); }
+  const formOf=new Map((S.forms||[]).map(f=>[String(f.form).toLowerCase(),f]));
+  for(const g of groups.values()){ const y=parseInt(g.name,10); g._sec=y?secForYear(y):'MS'; g.years=new Set(y?[y]:[]);
+    const tc=new Map(); g.pupils.forEach(p=>p._tutor&&tc.set(p._tutor,(tc.get(p._tutor)||0)+1)); g.tutor=formOf.get(g.name.toLowerCase())?.tutor||[...tc.entries()].sort((a,b)=>b[1]-a[1])[0]?.[0]||'';
+    g.pupils.sort((a,b)=>a.name.split(' ').slice(-1)[0].localeCompare(b.name.split(' ').slice(-1)[0])||a.name.localeCompare(b.name));
+    groupGrid(g); }
+  ix.groups=[...groups.values()].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
+  for(const g of ix.groups) ix.byId.set(g.id,g);
+}
+// what the whole tutor group does together, and where it splits into sets
+function groupGrid(g){
+  const pups=g.pupils; if(!pups.length) return; g.grid={};
+  const setOf=(p,subj)=>IDX.allSets.find(x=>!x._hidden&&x.members.some(m=>m._pid===p.id)&&x.subj.toLowerCase()===subj.toLowerCase());
+  for(const d of DAYS) for(const id of SLOT_ORDER){
+    const ents=pups.map(p=>(p.grid[d]?.[id]||[])[0]).filter(Boolean); if(ents.length<pups.length*0.6) continue;
+    const keys=new Set(ents.map(e=>subjName(e.s)+'|'+e.t+'|'+e.r));
+    if(keys.size===1){ ((g.grid[d]??={})[id]=[ents[0]]); continue; }
+    const subs=[...new Set(ents.map(e=>subjName(e.s)))];
+    if(subs.length<=3){ const sets=[]; pups.forEach(p=>{ const e=(p.grid[d]?.[id]||[])[0]; if(!e) return; const x=setOf(p,subjName(e.s)); if(x&&!sets.includes(x)) sets.push(x); });
+      (g.grid[d]??={})[id]=[{s:subs.join(' / '),t:'',r:'',split:true,sets:sets.map(x=>x.id),c:'split '+subs.join('/')}]; }
+  }
 }
 const cleanCode=(c,tc)=>{ let s=String(c||'').trim().replace(/^\d{2,}\s+/,''); if(tc){ const re=new RegExp('\\s*-?'+tc.replace(/[^A-Za-z0-9]/g,'')+'$','i'); s=s.replace(re,'').trim(); } return s; };
 const SUBJ_ALIAS={Mathematics:'Maths','Info Tech':'IT','Design Tech':'DT','Religious Studies':'RS'};
@@ -556,7 +773,7 @@ function slotTimes(id,sec){
   return g(id);
 }
 const SLOT_ORDER=['REG','P0',...Array.from({length:20},(_,i)=>['P'+(i+1),'G'+(i+1)]).flat(),'PREP'];
-function entSec(rec,e){ if(rec.id[0]==='p') return rec._sec; const y=yearOfCode(e.c); return y?secForYear(y):'MS'; }
+function entSec(rec,e){ if(rec._sec) return rec._sec; const y=yearOfCode(e.c); return y?secForYear(y):'MS'; }
 const entKey=e=>[subjName(e.s),e.t||'',e.r||'',e.c||''].join('|');
 // One day for one person/room -> merged blocks [{a,b,ents}]
 function dayBlocks(rec,d){
@@ -616,7 +833,7 @@ function recSub(rec){ const k=rec.id[0];
   if(k==='p') return [rec._form||(rec.year?'Year '+rec.year:''),rec._form&&rec.year?'Year '+rec.year:''].filter(Boolean).join(' · ');
   if(k==='t') return [rec.full&&rec.full.toLowerCase()!==rec.name.toLowerCase()?rec.full:'',rec.code].filter(Boolean).join(' · ');
   return rec.name&&rec.code&&rec.name.toLowerCase()!==rec.code.toLowerCase()?rec.code:''; }
-const recLabel=rec=>rec.id[0]==='r'?(rec.name||rec.code):rec.name;
+const recLabel=rec=>rec.id[0]==='r'?(rec.name||rec.code):rec.id[0]==='p'&&rec._pref?`${rec.name} (${rec._pref})`:rec.name;
 
 function teacherLink(name){ const t=IDX.teacherByName.get(String(name).trim().toLowerCase()); return t?`<button class="lk" data-go="${esc(t.id)}">${esc(name)}</button>`:esc(name); }
 function teacherCodeLink(code){ const c=String(code).trim(); if(!c) return ''; const t=IDX.teacherByCode.get(c.toLowerCase());
@@ -629,6 +846,10 @@ function entParts(rec,e){
   if(/^half\s*day$/i.test(e.s)) return {title:'Half day',box:null,meta:[],line:[]};
   if(k==='p') return {title:s,box:e.r?{k:'in',v:e.r.trim(),go:roomRec(e.r)?.id}:null,
     meta:e.t?[`<span class="k">with</span> ${teacherLink(e.t)}`]:[], line:[e.t?teacherLink(e.t):'',e.r?`<b>${roomLink(e.r)}</b>`:''].filter(Boolean)};
+  if(k==='s') return {title:s,box:e.r?{k:'in',v:e.r.trim(),go:roomRec(e.r)?.id}:null,meta:e.t?[`<span class="k">with</span> ${teacherLink(e.t)}`]:[],line:[e.t?teacherLink(e.t):'',e.r?`<b>${roomLink(e.r)}</b>`:''].filter(Boolean)};
+  if(k==='g'){ if(e.split){ const ls=(e.sets||[]).map(id=>IDX.byId.get(id)).filter(Boolean).map(x=>`<button class="lk" data-go="${esc(x.id)}">${esc(x.name)}</button>`);
+      return {title:s,box:null,meta:[`<span class="k">in sets</span> ${ls.join(' · ')||'—'}`],line:[ls.length?'in sets: '+ls.join(' · '):'in sets']}; }
+    return {title:s,box:e.r?{k:'in',v:e.r.trim(),go:roomRec(e.r)?.id}:null,meta:e.t?[`<span class="k">with</span> ${teacherLink(e.t)}`]:[],line:[e.t?teacherLink(e.t):'',e.r?`<b>${roomLink(e.r)}</b>`:''].filter(Boolean)}; }
   const cls=cleanCode(e.c,k==='t'?rec.code:e.t).split(/\s+/)[0];
   if(k==='t') return {title:s,box:e.r?{k:'in',v:e.r.trim(),go:roomRec(e.r)?.id}:null,
     meta:cls?[`<span class="k">class</span> ${esc(cls)}`]:[], line:[cls?esc(cls):'',e.r?`<b>${roomLink(e.r)}</b>`:''].filter(Boolean)};
@@ -673,7 +894,7 @@ function card(rec){
       const c=at.m>=b.a&&at.m<b.b?'cur':at.m>=b.b?'past':'';
       h+=`<li class="${c}"><span class="t">${fmt(b.a)}–${fmt(b.b)}</span><span class="w">${shortLine(rec,b)}</span></li>`; last=b.b; }
     h+=`</ul></details>`; }
-  if(rec.id[0]==='t') h+=`<button class="lk meetbtn" data-meet="${esc(rec.id)}">Find a time with ${esc(rec.name)}…</button>`;
+  h+=`<div class="cardbtns"><button class="obtn small" data-week="${esc(rec.id)}">Full week ▸</button>${rec.id[0]==='t'?`<button class="lk meetbtn" data-meet="${esc(rec.id)}">Find a time with ${esc(rec.name)}…</button>`:''}</div>`;
   return h+'</div>';
 }
 const OPEN=new Set();
@@ -681,9 +902,9 @@ function renderCol(k){
   const el=document.getElementById('res-'+k); if(!el) return; const rec=SEL[k]&&IDX.byId.get(SEL[k]), c=COLS.find(x=>x.k===k);
   el.innerHTML=rec?card(rec):`<div class="empty"><span class="q fr">?</span><span class="h fr">${c.eh}</span><span class="s">${c.es}</span></div>`;
 }
-function renderAll(){ for(const c of COLS) renderCol(c.k); renderFree(); renderMeet(); }
+function renderAll(){ for(const c of COLS) renderCol(c.k); renderFree(); renderMeet(); renderClasses(); }
 let PAGE='people';
-function setPage(pg){ PAGE=pg; $('#pg-people').hidden=pg!=='people'; $('#pg-rooms').hidden=pg!=='rooms'; $('#pg-meet').hidden=pg!=='meet'; document.querySelectorAll('#pages button').forEach(b=>b.classList.toggle('on',b.dataset.page===pg)); }
+function setPage(pg){ PAGE=pg; $('#pg-people').hidden=pg!=='people'; $('#pg-rooms').hidden=pg!=='rooms'; $('#pg-meet').hidden=pg!=='meet'; $('#pg-classes').hidden=pg!=='classes'; document.querySelectorAll('#pages button').forEach(b=>b.classList.toggle('on',b.dataset.page===pg)); }
 function setTab(k){ TAB=k; document.querySelectorAll('.col').forEach(el=>el.classList.toggle('on',el.dataset.k===k)); document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===k)); }
 function colHtml(c,count){ return `<section class="col" data-k="${c.k}"><div class="colhead"><h2 class="fr">${c.title}</h2><span class="n">${count}</span></div>
     <div class="search"><label><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -693,16 +914,155 @@ function buildMain(){
   const [cp,ct,cr]=COLS;
   $('#app').innerHTML=`<div class="pg people" id="pg-people"><nav class="tabs">${[cp,ct].map(c=>`<button class="fr" data-tab="${c.k}">${c.title}</button>`).join('')}</nav>${colHtml(cp,listOf('p').length+' on file')}${colHtml(ct,listOf('t').length+' on file')}</div>
     <div class="pg rooms" id="pg-rooms" hidden>${colHtml(cr,listOf('r').length+' rooms')}<section class="freep" id="free"></section></div>
+    <div class="pg classes" id="pg-classes" hidden>
+      <section class="csearch"><div class="crow"><label class="cq"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input class="fr" id="q-c" placeholder="Search sets and tutor groups" aria-label="Search sets and tutor groups" autocomplete="off" spellcheck="false"></label>
+        <select id="cf-subj" aria-label="Subject"></select><select id="cf-teach" aria-label="Teacher"></select><select id="cf-year" aria-label="Year"></select></div>
+        <div class="crow" id="cchips"></div></section>
+      <section class="clist" id="clist"></section><section class="cdet" id="cdet"></section></div>
     <div class="pg meet" id="pg-meet" hidden><section class="mwho"><h2 class="fr">Who’s meeting?</h2>
       <div class="search"><label><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input class="fr" id="q-m" placeholder="Add a teacher — name or initials" aria-label="Add a teacher" autocomplete="off" spellcheck="false"></label><div class="sugs" id="s-m" hidden></div></div>
       <div class="mlist" id="mlist"></div><div class="mopts" id="mopts"></div></section><section class="mres" id="mres"></section></div>`;
-  wireMeet();
+  wireMeet(); wireClasses();
   wireFree();
   document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{ setTab(b.dataset.tab); $('#q-'+b.dataset.tab).focus(); });
   $('#pages').hidden=false; document.querySelectorAll('#pages button').forEach(b=>b.onclick=()=>setPage(b.dataset.page));
   for(const c of COLS){ wireSearch(c.k); if(SEL[c.k]&&IDX.byId.has(SEL[c.k])) choose(c.k,SEL[c.k]); else SEL[c.k]=null; }
   if(TAB==='r') TAB='p'; setTab(TAB); setPage(PAGE); renderAll();
+}
+
+/* ========================== full week ========================== */
+let WEEK=null; // {id, day}
+function openWeek(id,fromHash){ const rec=IDX&&IDX.byId.get(id); if(!rec) return; const at=nowAt();
+  WEEK={id,day:DAYS.includes(at.d)?at.d:'Mon'}; $('#week').hidden=false; document.body.style.overflow='hidden';
+  if(!fromHash) history.pushState({week:id},'','#week='+encodeURIComponent(id)); renderWeek(); }
+function closeWeek(silent){ if(!WEEK) return; WEEK=null; $('#week').hidden=true; document.body.style.overflow='';
+  if(location.hash.startsWith('#week=')) history.replaceState(null,'',location.pathname+location.search); }
+addEventListener('popstate',()=>{ const m=/^#week=(.+)$/.exec(location.hash); if(m&&PACK) openWeek(decodeURIComponent(m[1]),true); else if(WEEK){ WEEK=null; $('#week').hidden=true; document.body.style.overflow=''; } });
+function weekTitle(rec){ const k=rec.id[0];
+  if(k==='s') return {code:rec.name,title:rec.subj,sub:[rec.teacherRecs.map(t=>t.name).join(', '),[...rec.years].map(y=>'Year '+y).join(' & '),rec.members.length?rec.members.length+' pupils':''].filter(Boolean).join(' · ')};
+  if(k==='g') return {code:rec.name,title:'Tutor group'+(rec.tutor?' · '+rec.tutor:''),sub:`${rec.pupils.length+rec.extra.length} pupils · lessons the whole group has together, and where it splits into sets`};
+  return {code:k==='r'?(rec.code||rec.name):'',title:recLabel(rec),sub:recSub(rec)}; }
+function renderWeek(){
+  if(!WEEK) return; const rec=IDX.byId.get(WEEK.id); if(!rec){ closeWeek(); return; }
+  const at=nowAt(), T0=480, T1=dayBounds()[1]+10, PX=1.28, y=m=>Math.round((m-T0)*PX), H=y(T1), wt=weekTitle(rec);
+  const bands=breakLunch(DAYS.includes(at.d)?at.d:'Mon');
+  let h=`<div class="whead"><button class="btn ghost" data-wclose="1">← Back</button>${wt.code?`<span class="wcode fr">${esc(wt.code)}</span>`:''}<div class="wt"><b class="fr">${esc(wt.title)}</b><span>${esc(wt.sub)}</span></div>
+    <div class="wact">${'sg'.includes(rec.id[0])?`<button class="btn ghost" data-go="${esc(rec.id)}">Class list</button>`:''}<button class="wx" data-wclose="1" aria-label="Close">×</button></div></div>
+    <div class="wtabs">${DAYS.map(d=>`<button class="${d===WEEK.day?'on':''}" data-wday="${d}">${d}</button>`).join('')}</div>
+    <div class="wgrid"><span></span>${DAYS.map(d=>`<span class="wdh fr${d===at.d?' today':''}${d===WEEK.day?' sel':''}">${DAYNAME[d]}${d===at.d&&!PRETEND?' · today':''}</span>`).join('')}
+    <div class="whrs" style="height:${H}px">${Array.from({length:10},(_,i)=>T0+i*60).filter(m=>m<T1).map(m=>`<span style="top:${y(m)-7}px">${m/60}:00</span>`).join('')}</div>`;
+  for(const d of DAYS){
+    h+=`<div class="wcol${d===at.d?' today':''}${d===WEEK.day?' sel':''}" style="height:${H}px">${bands.map(([a,b])=>`<span class="wband" style="top:${y(a)}px;height:${y(b)-y(a)}px"></span>`).join('')}`;
+    for(const b of dayBlocks(rec,d)){
+      const now=d===at.d&&at.m>=b.a&&at.m<b.b, ht=y(b.b)-y(b.a), small=ht<66, tiny=ht<34, split=b.ents.some(e=>e.split);
+      const parts=b.ents.map(e=>entParts(rec,e)), title=parts.map(p=>p.title).join(' / ');
+      const det=parts.map(p=>[p.box&&p.box.k==='in'?`<b>${p.box.go?`<button class="lk" data-go="${esc(p.box.go)}">${esc(p.box.v)}</button>`:esc(p.box.v)}</b>`:p.box?esc(p.box.v):'',...(rec.id[0]==='p'?p.line.filter(x=>!x.startsWith('<b>')):p.line.filter(x=>!x.startsWith('<b>')))].filter(Boolean).join(' · ')).join(' / ');
+      const tip=`${fmt(b.a)}–${fmt(b.b)} · ${title} · ${det.replace(/<[^>]+>/g,'')}`;
+      h+=`<div class="wblk${now?' now':''}${split?' split':''}${isHalfDay(b)?' half':''}${tiny?' tiny':small?' small':''}" style="top:${y(b.a)}px;height:${ht-3}px" title="${esc(tip)}">`
+        +(tiny?`<b class="fr">${esc(title)}</b>`:small?`<span class="wrow"><b class="fr">${esc(title)}</b><span class="wt2">${fmt(b.a)}–${fmt(b.b)}</span></span><span class="wd one">${det}</span>`:`<b class="fr">${esc(title)}</b><span class="wt2">${fmt(b.a)}–${fmt(b.b)}</span><span class="wd">${det}</span>`)+`</div>`; }
+    h+=`</div>`; }
+  h+=`</div><div class="wleg"><span><i style="background:var(--popl);border-left:3px solid var(--ink)"></i>Lesson</span>${rec.id[0]==='g'?'<span><i style="background:#fff;border:1px dashed var(--ink)"></i>Splits into sets (click a set)</span>':''}<span><i style="background:var(--pop)"></i>Now</span><span><i style="background:repeating-linear-gradient(135deg,#EEF2F3 0 3px,#FAFAF6 3px 6px)"></i>Break and lunch</span><span class="more">Click any teacher, room or set to open it</span></div>`;
+  $('#wpanel').innerHTML=h;
+}
+$('#week').addEventListener('click',e=>{ const t=e.target; if(t.id==='week'||t.closest('[data-wclose]')){ history.length>1&&location.hash.startsWith('#week=')?history.back():closeWeek(); return; }
+  const dd=t.closest('[data-wday]'); if(dd){ WEEK.day=dd.dataset.wday; renderWeek(); } });
+addEventListener('keydown',e=>{ if(e.key==='Escape'&&WEEK){ location.hash.startsWith('#week=')?history.back():closeWeek(); } });
+
+/* ========================== classes ========================== */
+const CL={q:'',subj:'',teach:'',year:'',sel:null,tab:'list',view:'sets',more:false};
+const HON=new Set(['mr','mrs','miss','ms','mx','dr','sir']);
+function setHay(x){ return x._sh??={label:norm(x.name).replace(/\s+/g,' '),lt:norm(x.name).split(/[\s/]+/),subj:[norm(x.subj),norm(x.subjTok)],teach:x.teacherRecs.flatMap(t=>[norm(t.code),...norm(t.name).split(/\s+/),...norm(t.full||'').split(/\s+/)]).filter(Boolean)}; }
+// read the query into recognised filters plus free words
+function parseQuery(q){
+  const out={years:[],subjs:[],teach:[],words:[]};
+  const s=norm(q).replace(/\b(year|yr|y)\s+(\d)\b/g,'y$2');
+  const subjNames=[...new Set(IDX.allSets.map(x=>x.subj))];
+  for(const tok of s.split(/\s+/).filter(Boolean)){
+    if(HON.has(tok)) continue;
+    let m=/^(?:y|yr|year)?(\d)$/.exec(tok); if(m){ out.years.push(+m[1]); continue; }
+    const sj=subjNames.find(n=>norm(n)===tok)||(tok.length>=3?subjNames.find(n=>norm(n).startsWith(tok)):null)||IDX.allSets.find(x=>norm(x.subjTok)===tok)?.subj;
+    const tc=IDX.teacherByCode.get(tok)||(tok.length>=3?PACK.teachers.find(t=>norm(t.name).split(/\s+/).slice(1).some(w=>w===tok)||norm(t.full||'').split(/\s+/).some(w=>w===tok)):null);
+    if(tc&&!sj){ out.teach.push(tc); continue; }
+    if(sj&&!tc&&!/^\d/.test(tok)){ out.subjs.push(sj); continue; }
+    out.words.push(tok); }
+  return out;
+}
+function classResults(){
+  const pq=parseQuery(CL.q); const years=[...pq.years], subjs=[...pq.subjs], teach=[...pq.teach];
+  if(CL.year) years.push(+CL.year); if(CL.subj) subjs.push(CL.subj); if(CL.teach){ const t=IDX.byId.get(CL.teach); if(t) teach.push(t); }
+  const any=years.length||subjs.length||teach.length||pq.words.length;
+  const sets=!any?[]:IDX.sets.filter(x=>{ const h=setHay(x);
+    if(years.length&&!years.some(y=>x.years.has(y))) return false;
+    if(subjs.length&&!subjs.some(sj=>x.subj===sj)) return false;
+    if(teach.length&&!teach.some(t=>x.teacherRecs.includes(t))) return false;
+    return pq.words.every(w=>h.label.startsWith(w)||h.lt.some(t=>t.startsWith(w))||h.label.replace(/\s/g,'').startsWith(w)||h.subj.some(z=>z.startsWith(w))||h.teach.some(z=>z.startsWith(w))); });
+  const groups=IDX.groups.filter(g=>{ if(subjs.length) return false;
+    if(!any) return true;
+    if(years.length&&!years.some(y=>g.years.has(y))) return false;
+    if(teach.length&&!teach.some(t=>norm(t.name)===norm(g.tutor))) return false;
+    return pq.words.every(w=>norm(g.name).startsWith(w)||w==='tutor'||w==='form'||w==='group'||w==='groups'); });
+  return {pq,sets,groups,any};
+}
+const setMeta=x=>[[...x.years].sort().map(y=>'Year '+y).join(' & '),x.members.length?x.members.length+' pupils':'',(()=>{ let n=0; for(const d of DAYS) n+=dayBlocks(x,d).length; return n?n+' lesson'+(n>1?'s':'')+' a week':'no lessons found'; })(),[...x.rooms].slice(0,3).join(', ')].filter(Boolean).join(' · ');
+function renderClasses(){
+  const L=$('#clist'), D=$('#cdet'); if(!L||!PACK||!IDX.sets) return;
+  const fill=(id,opts,cur,label)=>{ const el=$('#'+id); el.innerHTML=`<option value="">${label}</option>`+opts.map(([v,l])=>`<option value="${esc(v)}"${String(v)===String(cur)?' selected':''}>${esc(l)}</option>`).join(''); el.classList.toggle('on',!!cur); };
+  fill('cf-subj',[...new Set(IDX.sets.map(x=>x.subj))].sort().map(x=>[x,x]),CL.subj,'Any subject');
+  fill('cf-teach',[...new Set(IDX.sets.flatMap(x=>x.teacherRecs))].sort((a,b)=>a.name.localeCompare(b.name)).map(t=>[t.id,`${t.name} (${t.code})`]),CL.teach,'Any teacher');
+  fill('cf-year',[...new Set(IDX.sets.flatMap(x=>[...x.years]))].sort().map(y=>[y,'Year '+y]),CL.year,'Any year');
+  const {pq,sets,groups,any}=classResults();
+  const chips=[...pq.years.map(y=>['Year '+y,'y'+y]),...pq.subjs.map(x=>[x,x]),...pq.teach.map(t=>[t.name,t.code]),...pq.words.map(w=>[`“${w}”`,w,1])];
+  $('#cchips').innerHTML=(chips.length?`<span class="clab" style="margin-right:4px">SHOWING</span>`+chips.map(([l,tok,txt])=>`<span class="cchip${txt?' txt':''}">${esc(l)}<button data-crm="${esc(tok)}" aria-label="Remove ${esc(l)}">×</button></span>`).join(''):`<span class="chint">Try “7mat taj”, “mr joshi”, “year 6 french” or a tutor group like “5TJ”</span>`)
+    +`<div class="seg" style="margin-left:auto"><button data-cv="sets" class="${CL.view==='sets'?'on':''}">Sets</button><button data-cv="lessons" class="${CL.view==='lessons'?'on':''}">Lessons</button></div>`;
+  let h='';
+  if(!IDX.sets.length&&!IDX.groups.length) h=`<div class="fempty">No sets yet. Add the staff timetables and the set lists in Admin.</div>`;
+  else if(CL.view==='lessons'){
+    const ls=[]; for(const x of sets) for(const d of DAYS) for(const b of dayBlocks(x,d)) ls.push({x,d,b});
+    ls.sort((p,q)=>DAYS.indexOf(p.d)-DAYS.indexOf(q.d)||p.b.a-q.b.a||p.x.name.localeCompare(q.x.name));
+    h=`<span class="clab">${any?`${ls.length} LESSON${ls.length===1?'':'S'} THIS WEEK · IN TIME ORDER`:'SEARCH OR FILTER TO LIST LESSONS'}</span><div class="cres">${ls.slice(0,CL.more?2000:120).map(({x,d,b})=>`<div class="cless"><b>${d} ${fmt(b.a)}</b><button class="lk fr" data-csel="${esc(x.id)}" style="text-align:left">${esc(x.name)}</button><span>${b.ents.map(e=>[subjName(e.s),e.t,e.r].filter(Boolean).join(' · ')).join(' / ')}</span></div>`).join('')}</div>`
+      +(ls.length>120&&!CL.more?`<button class="lk" data-cmore="1" style="align-self:flex-start">Show all ${ls.length}</button>`:''); }
+  else {
+    const item=x=>`<button class="citem${CL.sel===x.id?' on':''}" data-csel="${esc(x.id)}"><span class="ccode fr">${esc(x.name)}</span><span class="cinfo"><b>${esc(x.subj)}${x.teacherRecs.length?' · '+esc(x.teacherRecs.length>2?x.teacherRecs.length+' staff':x.teacherRecs.map(t=>t.name).join(', ')):''}</b><span>${esc(setMeta(x))}</span></span></button>`;
+    const gitem=g=>`<button class="citem${CL.sel===g.id?' on':''}" data-csel="${esc(g.id)}"><span class="ccode g fr">${esc(g.name)}</span><span class="cinfo"><b>Tutor group${g.tutor?' · '+esc(g.tutor):''}</b><span>${[...g.years].map(y=>'Year '+y).join('')}${g.years.size?' · ':''}${g.pupils.length+g.extra.length} pupils</span></span></button>`;
+    const gFirst=groups.some(g=>norm(g.name)===norm(CL.q).trim());
+    if(gFirst) h+=`<span class="clab">TUTOR GROUP</span><div class="cres">${groups.filter(g=>norm(g.name)===norm(CL.q).trim()).map(gitem).join('')}</div>`;
+    if(any||sets.length) h+=`<span class="clab">${sets.length} SET${sets.length===1?'':'S'}</span><div class="cres">${sets.slice(0,CL.more?2000:60).map(item).join('')||'<div class="fempty">No sets match.</div>'}</div>`+(sets.length>60&&!CL.more?`<button class="lk" data-cmore="1" style="align-self:flex-start">Show all ${sets.length}</button>`:'');
+    if(groups.length&&!gFirst) h+=`<span class="clab" style="margin-top:8px">TUTOR GROUPS</span><div class="cres">${groups.map(gitem).join('')}</div>`; }
+  L.innerHTML=h;
+  // detail
+  const x=CL.sel&&IDX.byId.get(CL.sel);
+  if(!x){ D.innerHTML=`<div class="empty"><span class="q fr">?</span><span class="h fr">Pick a set or tutor group</span><span class="s">See who’s in it and when it meets</span></div>`; return; }
+  const isG=x.kind==='g', st=status(x);
+  let d=`<div class="dhead"><span class="dcode fr${isG?' g':''}">${esc(x.name)}</span><div class="dt"><b class="fr">${isG?'Tutor group':esc(x.subj)}</b><span>${isG?[x.tutor,[...x.years].map(y=>'Year '+y).join(''),(x.pupils.length+x.extra.length)+' pupils'].filter(Boolean).map(esc).join(' · '):[x.teacherRecs.map(t=>t.name).join(', '),setMeta(x)].filter(Boolean).map(esc).join(' · ')}</span></div><button class="obtn small" data-week="${esc(x.id)}">Full week ▸</button></div>`;
+  const cur=st.cur, nx=st.next;
+  d+=`<div class="dnow"><span class="k">NOW</span><span>${cur?`<b>${esc(cur.ents.map(e=>entParts(x,e).title).join(' / '))}</b>${cur.ents[0].r?` · <b>${roomLink(cur.ents[0].r)}</b>`:''} until ${fmt(cur.b)}`:'Not in a lesson'}</span>${nx?`<span style="color:var(--line)">|</span><span class="nx fr">Next</span><b>${st.nextDay?st.nextDay+' ':''}${fmt(nx.a)}</b><span>${esc(nx.ents.map(e=>entParts(x,e).title).join(' / '))}${nx.ents[0].r?` · <b>${roomLink(nx.ents[0].r)}</b>`:''}</span>`:''}</div>`;
+  const people=isG?[...x.pupils.map(p=>({p,form:p._form})),...x.extra.map(m=>({m,form:m.form}))]:x.members.map(m=>({p:m._pid&&IDX.byId.get(m._pid),m,form:m.form}));
+  d+=`<div class="dtabs"><button data-ctab="list" class="fr${CL.tab==='list'?' on':''}">Class list · ${people.length}</button><button data-ctab="tt" class="fr${CL.tab==='tt'?' on':''}">Timetable</button></div>`;
+  if(CL.tab==='list'){
+    if(!people.length) d+=`<div class="fempty">${isG?'No pupils.':'No class list for this set yet — add that year’s set list in Admin.'}</div>`;
+    else d+=`<div class="dlist">${people.map(({p,m,form})=>{ const nm=p?p.name:`${m.first} ${m.sur}`, pref=p?p._pref:m.pref;
+      return p?`<button data-go="${esc(p.id)}"><b>${esc(nm)} ${pref?`<i>(${esc(pref)})</i>`:''}</b><span>${esc(form||'')}</span></button>`:`<div><b>${esc(nm)} ${pref?`<i>(${esc(pref)})</i>`:''}</b><span>${esc(form||'')} · no timetable</span></div>`; }).join('')}</div>
+      <span class="note">${isG?'Click a pupil to see where they are now':(x.members.length?'From the iSAMS set lists · click a pupil to see where they are now':'')}</span>`; }
+  else { const at=nowAt();
+    d+=`<div class="dmini">${DAYS.map(dd=>`<div class="dday${dd===at.d?' today':''}"><b class="fr">${dd}</b>${dayBlocks(x,dd).map(b=>{ const sp=b.ents.some(e=>e.split), pp=b.ents.map(e=>entParts(x,e));
+      return `<div class="dles${sp?' split':''}"><b>${fmt(b.a)}–${fmt(b.b)}</b><span>${isG?esc(pp.map(q=>q.title).join(' / '))+(sp?'':''):''}${pp.map(q=>q.box&&q.box.k==='in'?(isG?' · ':'')+'in '+(q.box.go?`<button class="lk" data-go="${esc(q.box.go)}">${esc(q.box.v)}</button>`:esc(q.box.v)):'').join('')}${sp?'<br>'+pp.map(q=>q.line.join(' ')).join(''):''}</span></div>`; }).join('')||'<span class="note">—</span>'}</div>`).join('')}</div>`; }
+  D.innerHTML=d;
+}
+function wireClasses(){
+  const inp=$('#q-c'); let t=null;
+  inp.addEventListener('input',()=>{ clearTimeout(t); t=setTimeout(()=>{ CL.q=inp.value; CL.more=false; renderClasses(); },120); });
+  inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); CL.q=inp.value; const r=classResults(), q=norm(inp.value).replace(/\s+/g,''); const exact=[...r.groups,...r.sets].find(x=>norm(x.name).replace(/\s+/g,'')===q); const first=exact||r.sets[0]||r.groups[0]; if(first){ CL.sel=first.id; } renderClasses(); } else if(e.key==='Escape'){ inp.value=''; CL.q=''; renderClasses(); } });
+  for(const [id,k] of [['cf-subj','subj'],['cf-teach','teach'],['cf-year','year']]) $('#'+id).addEventListener('change',e=>{ CL[k]=e.target.value; CL.more=false; renderClasses(); });
+  $('#pg-classes').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return;
+    if(b.dataset.csel){ CL.sel=b.dataset.csel; renderClasses(); if(innerWidth<1000) $('#cdet').scrollIntoView({behavior:'smooth',block:'start'}); }
+    else if(b.dataset.ctab){ CL.tab=b.dataset.ctab; renderClasses(); }
+    else if(b.dataset.cv){ CL.view=b.dataset.cv; renderClasses(); }
+    else if(b.dataset.cmore){ CL.more=true; renderClasses(); }
+    else if(b.dataset.crm){ const pq=parseQuery(inp.value), rm=b.dataset.crm;
+      const parts=[...pq.years.map(y=>['y'+y,'year '+y]),...pq.subjs.map(x=>[x,x.toLowerCase()]),...pq.teach.map(t=>[t.code,t.code]),...pq.words.map(w=>[w,w])];
+      inp.value=parts.filter(([k])=>k!==rm).map(([,v])=>v).join(' '); CL.q=inp.value; renderClasses(); } });
 }
 
 /* ========================== time to meet ========================== */
@@ -904,7 +1264,7 @@ const shortPlain=(rec,b)=>b.ents.map(e=>{ const i=entParts(rec,e); return esc(i.
 
 /* ========================== search ========================== */
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,'');
-function hay(rec){ return rec._hay??=norm([recLabel(rec),rec.code,rec.full,rec.name,rec._form].filter(Boolean).join(' ')); }
+function hay(rec){ return rec._hay??=norm([recLabel(rec),rec.code,rec.full,rec.name,rec._form,rec._pref].filter(Boolean).join(' ')); }
 function search(k,q){
   const words=norm(q).split(/\s+/).filter(Boolean); if(!words.length) return [];
   const res=[];
@@ -934,7 +1294,9 @@ function wireSearch(k){
 }
 function choose(k,id){ SEL[k]=id; const rec=IDX.byId.get(id), inp=$('#q-'+k); inp.value=recLabel(rec); $('#s-'+k).hidden=true; document.querySelector(`[data-clr="${k}"]`).hidden=false; renderCol(k); }
 document.addEventListener('click',e=>{ const mt=e.target.closest('[data-meet]'); if(mt){ meetAdd(mt.dataset.meet); setPage('meet'); if(innerWidth<1000) scrollTo({top:0,behavior:'smooth'}); return; } });
-document.addEventListener('click',e=>{ const g=e.target.closest('[data-go]'); if(g){ const id=g.dataset.go; choose(id[0],id); if(id[0]==='r') setPage('rooms'); else { setPage('people'); setTab(id[0]); } renderFree();
+document.addEventListener('click',e=>{ const w=e.target.closest('[data-week]'); if(w){ openWeek(w.dataset.week); } });
+document.addEventListener('click',e=>{ const g=e.target.closest('[data-go]'); if(g&&'sg'.includes(g.dataset.go[0])){ closeWeek(true); CL.sel=g.dataset.go; setPage('classes'); renderClasses(); if(innerWidth<1000) scrollTo({top:0,behavior:'smooth'}); } });
+document.addEventListener('click',e=>{ const g=e.target.closest('[data-go]'); if(g&&!'sg'.includes(g.dataset.go[0])){ closeWeek(true); const id=g.dataset.go; choose(id[0],id); if(id[0]==='r') setPage('rooms'); else { setPage('people'); setTab(id[0]); } renderFree();
   if(innerWidth<1000) scrollTo({top:0,behavior:'smooth'}); } });
 document.addEventListener('toggle',e=>{ const d=e.target; if(d.matches&&d.matches('details.today')){ d.open?OPEN.add(d.dataset.id):OPEN.delete(d.dataset.id); } },true);
 
@@ -958,7 +1320,7 @@ const gz=async(u8,dir)=>new Uint8Array(await new Response(new Blob([u8]).stream(
 async function keyFrom(pw,salt){ const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
   return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt']); }
 function packForSave(){ const strip=r=>Object.fromEntries(Object.entries(r).filter(([k])=>k[0]!=='_'));
-  return {...PACK,made:new Date().toISOString(),pupils:PACK.pupils.map(strip),teachers:PACK.teachers.map(strip),rooms:PACK.rooms.map(strip)}; }
+  return {...PACK,made:new Date().toISOString(),pupils:PACK.pupils.map(strip),teachers:PACK.teachers.map(strip),rooms:PACK.rooms.map(strip),members:(PACK.members||[]).map(strip)}; }
 async function makeFile(pw){
   const z=await gz(new TextEncoder().encode(JSON.stringify(packForSave())),true);
   if(!pw) return JSON.stringify({app:'where-is',v:1,enc:false,data:b64(z)});
@@ -976,7 +1338,7 @@ async function openFile(text,pw){
   else z=unb64(f.data);
   const p=JSON.parse(new TextDecoder().decode(await gz(z,false)));
   const base=emptyPack(); p.settings={...base.settings,...(p.settings||{})};
-  for(const k of ['pupils','teachers','rooms']) p[k]=p[k]||[];
+  for(const k of ['pupils','teachers','rooms','members']) p[k]=p[k]||[];
   return {pack:p,enc:!!f.enc};
 }
 function download(name,text){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type:'application/json'})); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
@@ -1022,7 +1384,7 @@ let STORED=null;
 
 /* ========================== admin ========================== */
 let ASEC='MS';
-$('#gateAdmin').onclick=()=>{ if(!PACK){ PACK=emptyPack(); try{ const pr=JSON.parse(ls.get('nfpreset')||'[]'); if(pr.length) PACK.settings.notFree=pr; }catch(e){} } openAdmin(); };
+$('#gateAdmin').onclick=()=>{ if(!PACK){ PACK=emptyPack(); try{ const pr=JSON.parse(ls.get('nfpreset')||'[]'); if(pr.length) PACK.settings.notFree=pr; const hs=JSON.parse(ls.get('hspreset')||'[]'); if(hs.length) PACK.settings.hiddenSets=hs; }catch(e){} } openAdmin(); };
 $('#adminbtn').onclick=()=>openAdmin();
 function openAdmin(){ $('#admin').hidden=false; renderAdmin(); }
 function closeAdmin(){ $('#admin').hidden=true; if(PACK&&(PACK.pupils.length||PACK.teachers.length||PACK.rooms.length)){ enterApp(); } else { PACK=null; showGate('load'); } }
@@ -1034,6 +1396,11 @@ function checks(){
   const tn=new Set(), rn=new Set();
   for(const p of P.pupils) for(const d in p.grid) for(const id in p.grid[d]) for(const e of p.grid[d][id]){ if(e.t&&!IDX.teacherByName.has(e.t.toLowerCase())) tn.add(e.t); if(e.r&&!IDX.roomByKey.has(e.r.toLowerCase())) rn.add(e.r); }
   if(P.pupils.length&&P.teachers.length) out.push(tn.size?`<span class="warn">${tn.size} teacher name${tn.size>1?'s':''} in pupil timetables with no staff timetable</span> (won’t be clickable): ${[...tn].sort().map(esc).join(', ')}`:`<span class="ok">Every teacher in the pupil timetables has a staff timetable.</span>`);
+  if((P.members||[]).length){ const un=P.members.filter(m=>!m._pid), ok=P.members.length-un.length;
+    out.push(`<span class="ok">${ok} of ${P.members.length} pupils in the set lists matched to their timetables.</span>`);
+    if(un.length) out.push(`<span class="warn">${un.length} pupil${un.length>1?'s':''} in the set lists have no timetable:</span> ${un.slice(0,12).map(m=>esc(m.first+' '+m.sur)+(m.form?' ('+esc(m.form)+')':'')).join(', ')}${un.length>12?'…':''}`);
+    const nol=IDX.allSets.filter(x=>x.members.length&&!Object.keys(x.grid).length&&!x._hidden);
+    if(nol.length) out.push(`<span class="warn">${nol.length} set${nol.length>1?'s have':' has'} no lessons in the timetables:</span> ${nol.slice(0,14).map(x=>esc(x.name)).join(', ')}${nol.length>14?'…':''}`); }
   if(P.pupils.length&&P.rooms.length) out.push(rn.size?`<span class="warn">${rn.size} room${rn.size>1?'s':''} in pupil timetables with no room timetable</span>: ${[...rn].sort().map(esc).join(', ')}`:`<span class="ok">Every room in the pupil timetables has a room timetable.</span>`);
   return out;
 }
@@ -1043,24 +1410,36 @@ function renderAdmin(){
   const half=Math.ceil(BELL_IDS.length/2), bellRows=ids=>ids.map(id=>`<tr><td><b>${id==='REG'?'Reg':id}</b></td><td>${timeIn(B[id]?.[0],`data-bell="${id}|0"`)}</td><td>${timeIn(B[id]?.[1],`data-bell="${id}|1"`)}</td></tr>`).join('');
   $('#apanel').innerHTML=`
   <div class="ahead"><h3>Admin</h3><span class="note">Everything here stays in this browser until you save the file.</span><button class="btn ghost x" id="aclose">Done</button></div>
-  <div class="asec"><h4><span class="num">1</span>Timetables</h4>
-    <p>Add the iSAMS exports: zips or single .xlsx files, as many at once as you like. Pupil, staff and room timetables are recognised automatically. Adding someone again replaces their old timetable.</p>
-    <div class="drop" id="adrop">Add timetable files<small>.zip or .xlsx — pupils, staff and rooms can be mixed</small></div>
+  <div class="asec"><h4><span class="num">1</span>Start from</h4>
+    <div class="flex"><button class="startb on" id="aopen"><b>Open an existing file to edit</b><span>Add new exports, change settings, then save it again</span></button><button class="startb" id="anew"><b>Start a new file</b><span>Empty, with your remembered hidden rooms and sets</span></button></div>
+    <input type="file" id="aopenf" accept=".json,application/json" hidden>
+    ${A_FILE?`<div class="note" style="margin-top:8px">Editing <b>${esc(A_FILE)}</b></div>`:''}
+  </div>
+  <div class="asec"><h4><span class="num">2</span>Timetables and set lists</h4>
+    <p>Add the iSAMS exports: timetable zips or .xlsx files, and the year-group set list spreadsheets. Mix them; each kind is recognised automatically. Adding someone again replaces their old timetable, and a year’s set list replaces that year’s old list.</p>
+    <div class="drop" id="adrop">Add files<small>Timetable zips and set list spreadsheets — they’re recognised automatically</small></div>
     <div class="counts">
       <div class="cnt"><div><b>${P.pupils.length}</b> <span>pupils</span></div>${P.pupils.length?'<button data-clear="pupils">clear</button>':''}</div>
       <div class="cnt"><div><b>${P.teachers.length}</b> <span>staff</span></div>${P.teachers.length?'<button data-clear="teachers">clear</button>':''}</div>
-      <div class="cnt"><div><b>${P.rooms.length}</b> <span>rooms</span></div>${P.rooms.length?'<button data-clear="rooms">clear</button>':''}</div></div>
+      <div class="cnt"><div><b>${P.rooms.length}</b> <span>rooms</span></div>${P.rooms.length?'<button data-clear="rooms">clear</button>':''}</div>
+      <div class="cnt"><div><b>${new Set((P.members||[]).map(m=>parseInt(m.form,10)).filter(Boolean)).size}</b> <span>set lists</span><small class="note" style="display:block">${[...new Set((P.members||[]).map(m=>parseInt(m.form,10)).filter(Boolean))].sort().map(y=>'Y'+y).join(' · ')||'none yet'}</small></div>${(P.members||[]).length?'<button data-clear="members">clear</button>':''}</div></div>
     <div id="aprog" class="note"></div>
     ${ch.length?`<details class="checks" open><summary>Checks</summary><ul>${ch.map(x=>`<li>${x}</li>`).join('')}</ul></details>`:''}
   </div>
-  <div class="asec"><h4><span class="num">2</span>Rooms for “Free rooms”</h4>
+  <div class="asec"><h4><span class="num">3</span>Sets to include<span class="note" style="margin-left:auto">${IDX.allSets?IDX.allSets.length:0} sets · ${(S.hiddenSets||[]).length} unticked</span></h4>
+    <p>Untick sets you don’t want in Find… — they disappear from searches and class lists. Your choices are saved in the file and remembered on this computer for new files.</p>
+    ${IDX.allSets&&IDX.allSets.length?`<div class="flex">${[['all','All'],['enr','Enrichment & clubs'],['none','No teacher'],['games','Games'],['well','Wellbeing'],['off','Unticked']].map(([k,l])=>`<button class="chip${A_SF===k?' on':''}" data-sf="${k}">${l}</button>`).join('')}<input class="in" id="sfq" placeholder="Filter…" value="${esc(A_SQ)}" style="margin-left:auto;width:150px;padding:5px 8px"></div>
+    <div class="flex" style="background:#F1F5F5;padding:8px 12px;margin-top:10px"><b id="sfcount" style="font-size:14px"></b><button class="btn ghost" id="sfoff" style="margin-left:auto;padding:4px 12px;font-size:13px;color:var(--red);border-color:#E3B4BE">Untick these</button><button class="btn ghost" id="sfon" style="padding:4px 12px;font-size:13px">Tick these</button></div>
+    <div class="setl" id="setl"></div>`:'<p class="note">Sets appear once the staff timetables or set lists are added.</p>'}
+  </div>
+  <div class="asec"><h4><span class="num">4</span>Rooms for “Free rooms”</h4>
     <p>Tick rooms to hide from “Free rooms” (e.g. Sports Hall, Chapel, offices). Staff can still show a hidden room for themselves. Your ticks are saved in the timetable file and remembered on this computer, so every new file you build starts with the same hidden rooms. Rooms that are never timetabled have no export, so add them below if they should count as always free.</p>
     <div class="flex" style="margin-bottom:4px"><span class="note" id="nfcount">${(S.notFree||[]).length} hidden</span><button class="btn ghost" id="nfpaste" style="padding:4px 10px;font-size:13px">Type or paste a list</button>${(S.notFree||[]).length?'<button class="btn ghost" id="nfclear" style="padding:4px 10px;font-size:13px">Unhide all</button>':''}</div>
     ${IDX&&IDX.rooms.length?`<div class="rooml">${IDX.rooms.filter(r=>!r.extra).map(r=>{ const c=r.code||r.name; return `<label><input type="checkbox" data-nf="${esc(c)}"${(S.notFree||[]).some(x=>x.toLowerCase()===c.toLowerCase())?' checked':''}> ${esc(c)}${r.name&&r.name!==c?` <span class="note">${esc(r.name)}</span>`:''}</label>`; }).join('')}</div>`:'<p class="note">Add room timetables first.</p>'}
     <label class="note" for="xrooms" style="display:block;margin-top:10px">Extra rooms, one per line: code, then name (e.g. <b>LIB Library</b>)</label>
     <textarea id="xrooms" class="in" rows="3" style="width:100%;margin-top:4px;font:inherit">${esc(S.extraRooms||'')}</textarea>
   </div>
-  <div class="asec"><h4><span class="num">3</span>School day</h4>
+  <div class="asec"><h4><span class="num">5</span>School day</h4>
     <p>Bell times, lunch and evening prep. These decide the times shown. You can pull them from the Timetable Maker’s settings, which also brings in forms and staff initials (no pupil data involved).</p>
     <form class="flex" id="ttm"><input class="in" type="password" id="ttmpw" placeholder="Timetable Maker staff password" style="flex:1;min-width:220px"><button class="btn ghost">Pull settings</button></form>
     <div class="note" id="ttmmsg" style="margin:6px 0 4px">${S.forms?.length?`Forms known: ${S.forms.length} · staff initials known: ${Object.keys(S.staff||{}).length}`:''}</div>
@@ -1071,7 +1450,7 @@ function renderAdmin(){
     <table class="tt"><tr><th>Day</th><th>Lunch from</th><th>to</th></tr>${DAYS.map(d=>`<tr><td><b>${DAYNAME[d]}</b></td><td>${timeIn(sec.lunch[d]?.[0],`data-lunch="${d}|0"`)}</td><td>${timeIn(sec.lunch[d]?.[1],`data-lunch="${d}|1"`)}</td></tr>`).join('')}
     <tr><td><b>Evening prep</b></td><td>${timeIn(sec.prep?.[0],'data-prep="0"')}</td><td>${timeIn(sec.prep?.[1],'data-prep="1"')}</td></tr></table>
   </div>
-  <div class="asec"><h4><span class="num">4</span>Save the timetable file</h4>
+  <div class="asec"><h4><span class="num">6</span>Save the timetable file</h4>
     <p>This makes the single file staff open. Give it a password and share the password separately from the file (e.g. tell people, rather than putting it in the same email). Without the password the file can’t be read.</p>
     <form class="flex" id="asave"><input class="in" type="password" id="apw1" placeholder="Password" autocomplete="new-password" style="flex:1;min-width:150px"><input class="in" type="password" id="apw2" placeholder="Same again" autocomplete="new-password" style="flex:1;min-width:150px"><button class="btn">Save file</button></form>
     <div class="note" style="margin-top:8px">To change the timetable later, open the current file, come back here, add or replace exports, and save again.</div>
@@ -1095,6 +1474,19 @@ function renderAdmin(){
     S.notFree=[...new Set(t.split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean))]; savePreset(); renderAdmin(); };
   const nc=$('#nfclear'); if(nc) nc.onclick=()=>{ if(!confirm('Unhide every room?')) return; S.notFree=[]; savePreset(); renderAdmin(); };
   $('#xrooms').onchange=()=>{ S.extraRooms=$('#xrooms').value; buildIndex(); };
+  $('#aopen').onclick=()=>$('#aopenf').click();
+  $('#aopenf').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return; const text=await f.text();
+    try{ let r; try{ r=await openFile(text,null); }catch(er){ if(!er.needpw) throw er; const pw=prompt('Password for this file:'); if(pw==null) return; r=await openFile(text,pw); }
+      PACK=r.pack; A_FILE=f.name; buildIndex(); renderAdmin(); toast('Opened '+f.name); }
+    catch(er){ toast(er.message||'Couldn’t open that file'); } };
+  $('#anew').onclick=()=>{ if((P.pupils.length||P.teachers.length||P.rooms.length)&&!confirm('Start a new, empty file? Anything you haven’t saved will be lost.')) return;
+    PACK=emptyPack(); try{ const pr=JSON.parse(ls.get('nfpreset')||'[]'); if(pr.length) PACK.settings.notFree=pr; const hs=JSON.parse(ls.get('hspreset')||'[]'); if(hs.length) PACK.settings.hiddenSets=hs; }catch(e){}
+    A_FILE=''; buildIndex(); renderAdmin(); };
+  if($('#setl')) renderSetList();
+  ap.querySelectorAll('[data-sf]').forEach(b=>b.onclick=()=>{ A_SF=b.dataset.sf; ap.querySelectorAll('[data-sf]').forEach(x=>x.classList.toggle('on',x===b)); renderSetList(); });
+  const sq=$('#sfq'); if(sq) sq.oninput=()=>{ A_SQ=sq.value; renderSetList(); };
+  const so=$('#sfoff'); if(so) so.onclick=()=>{ const ks=setFiltered().map(x=>x.key); S.hiddenSets=[...new Set([...(S.hiddenSets||[]),...ks])]; afterSets(); };
+  const sn=$('#sfon'); if(sn) sn.onclick=()=>{ const ks=new Set(setFiltered().map(x=>x.key)); S.hiddenSets=(S.hiddenSets||[]).filter(k=>!ks.has(k)); afterSets(); };
   $('#ttm').onsubmit=async e=>{ e.preventDefault(); await pullTTM($('#ttmpw').value); };
   $('#asave').onsubmit=async e=>{ e.preventDefault(); const a=$('#apw1').value, b=$('#apw2').value;
     if(!P.pupils.length&&!P.teachers.length&&!P.rooms.length){ toast('Add some timetables first'); return; }
@@ -1105,22 +1497,37 @@ function renderAdmin(){
     if(a){ await kv('put','file',text); STORED=text; }
     toast('Saved'); };
 }
+let A_FILE='', A_SF='all', A_SQ='';
+const isEnr=x=>/enr|club|chess|choir|orchestra|band|enrich|activity/i.test(x.name+' '+x.subj);
+function setFiltered(){ const off=new Set(PACK.settings.hiddenSets||[]), q=norm(A_SQ);
+  return (IDX.allSets||[]).filter(x=>{ if(A_SF==='enr'&&!isEnr(x)) return false; if(A_SF==='none'&&x.teachers.size) return false;
+    if(A_SF==='games'&&x.subj!=='Games') return false; if(A_SF==='well'&&x.subj!=='Wellbeing') return false; if(A_SF==='off'&&!off.has(x.key)) return false;
+    return !q||norm(x.name+' '+x.subj+' '+[...x.teachers].join(' ')).includes(q); }); }
+function renderSetList(){ const el=$('#setl'); if(!el) return; const off=new Set(PACK.settings.hiddenSets||[]), xs=setFiltered();
+  $('#sfcount').textContent=xs.length+' set'+(xs.length===1?'':'s')+' shown by this filter';
+  el.innerHTML=xs.map(x=>`<label class="${off.has(x.key)?'off':''}"><input type="checkbox" data-sk="${esc(x.key)}"${off.has(x.key)?'':' checked'}><b class="fr">${esc(x.name)}</b><span>${esc([x.subj,x.teachers.size?[...x.teachers].slice(0,2).join(', ')+(x.teachers.size>2?'…':''):'no teacher',x.members.length?x.members.length+' pupils':''].filter(Boolean).join(' · '))}</span></label>`).join('')||'<span class="note">No sets match.</span>';
+  el.querySelectorAll('[data-sk]').forEach(c=>c.onchange=()=>{ const set=new Set(PACK.settings.hiddenSets||[]); c.checked?set.delete(c.dataset.sk):set.add(c.dataset.sk); PACK.settings.hiddenSets=[...set]; afterSets(true); }); }
+function afterSets(light){ ls.set('hspreset',JSON.stringify(PACK.settings.hiddenSets||[])); buildIndex(); if(light){ renderSetList(); const h=document.querySelector('.asec h4 .note'); } else renderAdmin(); }
 function savePreset(){ ls.set('nfpreset',JSON.stringify(PACK.settings.notFree||[])); }
 function renderAdminNfCount(){ const e=$('#nfcount'); if(e) e.textContent=(PACK.settings.notFree||[]).length+' hidden'; }
 // Admin-only clearing is reversible by re-adding files, so a light confirm is enough
-function confirmClear(k){ return confirm(`Remove all ${k==='teachers'?'staff':k} timetables?`); }
+function confirmClear(k){ return confirm(k==='members'?'Remove all the set lists?':`Remove all ${k==='teachers'?'staff':k} timetables?`); }
 $('#ttfiles').onchange=e=>{ const f=[...e.target.files]; e.target.value=''; addFiles(f); };
 async function addFiles(list){
   const prog=$('#aprog'); prog.textContent='Reading…'; let n={p:0,t:0,r:0}, bad=[];
   try{ const files=await filesFrom([...list]);
     for(let i=0;i<files.length;i++){ const [name,buf]=files[i]; if(i%20===0){ prog.textContent=`Reading ${i+1} of ${files.length}…`; await new Promise(r=>setTimeout(r)); }
+      try{ const sl=parseSetList(await readXlsx(buf));
+        if(sl){ const yrs=new Set(sl.map(m=>parseInt(m.form,10)).filter(Boolean));
+          PACK.members=(PACK.members||[]).filter(m=>!yrs.has(parseInt(m.form,10))).concat(sl); n.s=(n.s||0)+sl.length; continue; } }
+      catch(e){}
       try{ const {kind,rec}=await parseFile(name,buf); const key=kind==='p'?'pupils':kind==='t'?'teachers':'rooms';
         const arr=PACK[key], j=arr.findIndex(x=>x.id===rec.id); if(j>=0) arr[j]=rec; else arr.push(rec); n[kind]++; }
       catch(e){ bad.push(`${name.split('/').pop()} (${e.message})`); } }
     for(const k of ['pupils','teachers','rooms']) PACK[k].sort((a,b)=>recLabel(a).localeCompare(recLabel(b)));
   }catch(e){ bad.push(e.message); }
   renderAdmin();
-  $('#aprog').innerHTML=`Added ${n.p} pupil, ${n.t} staff and ${n.r} room timetable${n.p+n.t+n.r===1?'':'s'}.`+(bad.length?` <span class="warn">Couldn’t read ${bad.length}:</span> ${bad.slice(0,8).map(esc).join('; ')}`:'');
+  $('#aprog').innerHTML=`Added ${n.p} pupil, ${n.t} staff and ${n.r} room timetable${n.p+n.t+n.r===1?'':'s'}${n.s?` and ${n.s} pupils from set lists`:''}.`+(bad.length?` <span class="warn">Couldn’t read ${bad.length}:</span> ${bad.slice(0,8).map(esc).join('; ')}`:'');
 }
 const TTM={url:'https://jbvemxhfndjkofcbubmn.supabase.co',key:'sb_publishable_oPEAFTgMAq94UaWYsLgD-Q_LR5u-cNP'};
 async function pullTTM(pw){
