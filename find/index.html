@@ -549,7 +549,7 @@ table.tt input:focus{outline:none;border-color:var(--ink)}
 
 <script>
 'use strict';
-const BUILD='3 Dec 2026, 21:04';
+const BUILD='3 Dec 2026, 21:15';
 /* ============================ basics ============================ */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -736,7 +736,7 @@ function buildIndex(){
   IDX=ix; buildSets();
 }
 /* ===================== sets, set lists and tutor groups ===================== */
-const ABBR={ce:'Cello',gu:'Guitar',vi:'Violin',wo:'Woodwind',ba:'Bass',pi:'Piano',si:'Singing',la:'LAMDA',br:'Brass',lamda:'LAMDA',mat:'Maths',maths:'Maths',eng:'English',fre:'French',sci:'Science',geo:'Geography',his:'History',mus:'Music',dr:'Drama',art:'Art',dt:'DT',it:'IT',lat:'Latin',tpr:'TPR',pe:'PE',games:'Games',gs:'General Studies',well:'Wellbeing',enr:'Enrichment',spa:'Spanish',ger:'German',rs:'RS',re:'RE',pshe:'PSHE',gk:'Greek',swim:'Swimming',comp:'Computing',cl:'Classics',chess:'Chess'};
+const ABBR={ce:'Cello',gu:'Guitar',vi:'Violin',wo:'Woodwind',ba:'Bagpipes',pi:'Piano',si:'Singing',la:'LAMDA',br:'Brass',lamda:'LAMDA',mat:'Maths',maths:'Maths',eng:'English',fre:'French',sci:'Science',geo:'Geography',his:'History',mus:'Music',dr:'Drama',art:'Art',dt:'DT',it:'IT',lat:'Latin',tpr:'TPR',pe:'PE',games:'Games',gs:'General Studies',well:'Wellbeing',enr:'Enrichment',spa:'Spanish',ger:'German',rs:'RS',re:'RE',pshe:'PSHE',gk:'Greek',swim:'Swimming',comp:'Computing',cl:'Classics',chess:'Chess'};
 const nameKey=s=>norm(s).replace(/[^a-z]+/g,'');
 const dropKey=s=>String(s||'').normalize('NFC').toLowerCase().replace(/[^a-z]+/g,''); // what's left when special letters are dropped
 // "27 8Mat TAJ" -> set 8Mat taught by TAJ; "27 78G SGa" -> 78G Games; "27 8GS Reg" -> tutor group 8GS
