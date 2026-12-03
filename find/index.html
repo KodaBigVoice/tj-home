@@ -549,7 +549,7 @@ table.tt input:focus{outline:none;border-color:var(--ink)}
 
 <script>
 'use strict';
-const BUILD='3 Dec 2026, 21:15';
+const BUILD='3 Dec 2026, 21:25';
 /* ============================ basics ============================ */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -746,7 +746,8 @@ function parseCode(raw,isStaff){
   const toks=s.split(' '); let teacher='';
   const lt=toks[toks.length-1];
   // a known staff code, or any 2–4 capitals at the end that aren't a subject (peri teachers often have no staff timetable)
-  if(toks.length>1&&(isStaff(lt)||(/^[A-Z]{2,4}$/.test(lt)&&!ABBR[lt.toLowerCase()]&&!/^(IT|PE|DT|RS|RE|GS|TPR|PSHE|ICT|LAT|ART|EAL|LD|LS|SEN)$/.test(lt)))) teacher=toks.pop().toUpperCase();
+  const prevPeri=toks.length>1&&/^\d*(pi|si|la|br|ce|gu|vi|wo|ba|dr|fl|cl|sx|tp|tb|hn|ob|db|dk|hp|pc|vn|va|lamda)$/i.test(toks[toks.length-2]);
+  if(toks.length>1&&(isStaff(lt)||(prevPeri&&/^[A-Z]{2,4}$/.test(lt))||(/^[A-Z]{2,4}$/.test(lt)&&!ABBR[lt.toLowerCase()]&&!/^(IT|PE|DT|RS|RE|GS|TPR|PSHE|ICT|LAT|ART|EAL|LD|LS|SEN)$/.test(lt)))) teacher=toks.pop().toUpperCase();
   // "LaBHB": subject code with the teacher's initials stuck on the end
   { const g=/^(\d*)([A-Z][a-z]{1,3})([A-Z]{2,4})$/.exec(toks[toks.length-1]); var glue=g&&ABBR[g[2].toLowerCase()]&&!/^(Eng|Mat|Sci|Geo|His|Fre|Lat)$/.test(g[2])?g:null; if(glue&&!teacher) teacher=glue[3]; }
   let last=toks[toks.length-1];
