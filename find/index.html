@@ -1657,7 +1657,7 @@ function wireAdmin(P,S,sec){
 }
 let A_FILE='', A_SF='all', A_SQ='';
 const isEnr=x=>/enr|club|chess|choir|orchestra|band|enrich|activity/i.test(x.name+' '+x.subj);
-const PERI=new Set(['wo','ba','pi','si','la','br','lamda','vi','vn','va','vc','ce','gu','gt','fl','cl','sx','sax','tp','tr','tb','hn','ob','bn','db','dk','drum','drums','harp','hp','pc','perc','str','ww','key','kb','org','rec']);
+const PERI=new Set(['pi','si','la','br','ce','gu','vi','wo','ba','lamda']);
 const isPeri=x=>PERI.has(String(x.subjTok||'').toLowerCase())||x.subj==='Drums'||/piano|singing|lamda|brass|violin|cello|guitar|flute|clarinet|sax|trumpet|drum|harp|instrument/i.test(x.subj);
 const SET_FILTERS=[['all','All'],['peri','Music & LAMDA'],['solo','1–2 pupils'],['nolesson','No lesson times'],['enr','Enrichment & clubs'],['none','No teacher'],['games','Games'],['well','Wellbeing'],['off','Unticked']];
 function setFiltered(){ const off=new Set(PACK.settings.hiddenSets||[]), q=norm(A_SQ);
