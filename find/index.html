@@ -552,7 +552,7 @@ table.tt input:focus{outline:none;border-color:var(--ink)}
 
 <script>
 'use strict';
-const BUILD='3 Dec 2026, 21:55';
+const BUILD='3 Dec 2026, 22:00';
 /* ============================ basics ============================ */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -776,8 +776,9 @@ function buildSets(){
   for(const m of P.members||[]) for(const raw of m.codes||[]) noteT(parseCode(raw,isStaff));
   for(const t of P.teachers) for(const d in t.grid) for(const id in t.grid[d]) for(const e of t.grid[d][id]) noteT(parseCode(e.c,isStaff),t.code);
   const get=(pc,tc)=>{ const tt=String(pc.teacher||tc||'').toUpperCase(), split=tt&&(multi.get(pc.key)||new Set()).size>1;
+    const shown=pc.label; // the teacher goes in the key, not the name: "6Mat" · Mr Joshi
     if(split) pc={...pc,key:pc.key+' '+tt.toLowerCase(),label:pc.label+' '+tt,teacher:tt};
-    let x=sets.get(pc.key); if(!x){ x={id:'s:'+pc.key,key:pc.key,name:pc.label,code:pc.label,kind:'s',subjTok:pc.subjTok,subj:pc.subj,years:new Set(pc.years),teachers:new Set(),members:[],grid:{},rooms:new Set()}; sets.set(pc.key,x); } pc.years.forEach(y=>x.years.add(y)); if(pc.teacher) x.teachers.add(pc.teacher); return x; };
+    let x=sets.get(pc.key); if(!x){ x={id:'s:'+pc.key,key:pc.key,name:shown,code:pc.label,kind:'s',subjTok:pc.subjTok,subj:pc.subj,years:new Set(pc.years),teachers:new Set(),members:[],grid:{},rooms:new Set()}; sets.set(pc.key,x); } pc.years.forEach(y=>x.years.add(y)); if(pc.teacher) x.teachers.add(pc.teacher); return x; };
   // lessons from the staff timetables
   for(const t of P.teachers) for(const d in t.grid) for(const id in t.grid[d]) for(const e of t.grid[d][id]){
     const pc=parseCode(e.c,isStaff); if(!pc||pc.kind!=='set') continue; const x=get(pc,t.code); x.teachers.add(String(t.code||'').toUpperCase());
