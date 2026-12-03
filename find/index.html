@@ -348,12 +348,63 @@ footer button{color:var(--mute)}
 .smalllinks button{color:var(--soft)}
 
 /* admin */
-.admin{position:fixed;inset:0;z-index:50;background:rgba(4,30,66,.35);display:flex;justify-content:flex-end}
-.apanel{width:min(820px,100%);height:100%;background:var(--bg);overflow:auto;box-shadow:-10px 0 40px rgba(4,30,66,.2)}
-.ahead{position:sticky;top:0;background:var(--card);border-bottom:2px solid var(--ink);padding:16px 24px;display:flex;align-items:center;gap:12px;z-index:2}
-.ahead h3{margin:0;font-size:24px;font-weight:700;font-family:Fraunces,Georgia,serif;font-variation-settings:'SOFT' 100,'WONK' 0}
-.ahead .x{margin-left:auto}
+.admin{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto}
+.apanel{min-height:100%;display:flex;flex-direction:column}
+.ahead{position:sticky;top:0;background:var(--bg);border-bottom:2px solid var(--ink);padding:16px 40px 12px;display:flex;align-items:center;gap:14px;z-index:5;flex-wrap:wrap}
+.ahead h1{margin:0;display:flex;align-items:center;gap:12px;font-size:36px;font-weight:800;letter-spacing:-1px;line-height:1}
+.ahead h1 .logo{width:40px;height:40px;font-size:30px;padding-bottom:3px}
+.abadge{background:var(--ink);color:var(--bg);padding:5px 14px 7px;font-weight:700;font-size:21px}
+.adirty{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;color:var(--red)}
+.adirty i{width:9px;height:9px;border-radius:50%;background:var(--red)}
+.agrid{flex:1;display:grid;grid-template-columns:250px minmax(0,1fr)}
+.anav{border-right:2px solid var(--ink);background:var(--card);padding:18px 0;display:flex;flex-direction:column;gap:2px;position:sticky;top:71px;align-self:start;min-height:calc(100vh - 71px)}
+.anav button{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;border:0;background:none;padding:12px 22px;font-size:18px;font-weight:600;color:var(--ink)}
+.anav button:hover{background:var(--popl)}
+.anav button.on{background:var(--ink);color:var(--bg);font-weight:700}
+.anav em{font-style:normal;font-family:Nunito,sans-serif;font-size:12px;font-weight:800;padding:2px 8px;background:#F1F5F5;color:var(--soft)}
+.anav button.on em{background:var(--pop);color:var(--ink)}
+.anav em.w{background:#FFF3D6;color:#7A4E00}
+.anote{margin-top:auto;padding:16px 22px 0;line-height:1.5}
+.amain{padding:24px 40px 40px;display:flex;flex-direction:column;gap:12px;max-width:1200px;min-width:0}
+.amain>h2{margin:0;font-size:30px;font-weight:700}
+.amain>p{margin:0 0 6px;color:var(--soft);font-weight:600;font-size:15px;line-height:1.45;max-width:880px}
+.ckl{display:flex;flex-direction:column;gap:10px}
+.ck{background:var(--card);border:2px solid var(--ink)}
+.ck.ok{border-color:var(--line);padding:12px 16px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.ck.ok>span:first-child{color:#2F6B4A;font-weight:900}
+.ckh{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:0;background:#FFF8E8;padding:12px 16px;color:var(--ink)}
+.ckh .n{background:#FFF3D6;color:#7A4E00;font-weight:900;font-size:13px;padding:3px 9px}
+.ckh b{flex:1;font-size:15px}
+.ckh .arr{font-size:13px;font-weight:800;color:var(--soft)}
+.ckb{padding:10px 16px 14px;display:flex;flex-direction:column;gap:8px}
+.cki{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+.cki>div{display:flex;justify-content:space-between;gap:10px;padding:6px 2px;border-bottom:1px solid #EEF2F3;font-size:14px}
+.cki b{font-weight:700}
+.cki span{font-weight:600;color:var(--mute);text-align:right}
+.ckg summary{cursor:pointer;font-weight:800;padding:6px 0;color:var(--ink)}
+.ptabs{display:flex;border-bottom:2px solid var(--ink)}
+.ptabs button{border:0;border-bottom:4px solid transparent;margin-bottom:-2px;min-height:40px;padding:0 16px;font-size:17px;font-weight:600;color:var(--ink);background:none}
+.ptabs button.on{border-bottom-color:var(--ink);font-weight:700}
+.psrch{flex:1;min-width:220px;display:flex;align-items:center;gap:10px;border-bottom:3px solid var(--pop);padding:2px 2px 7px}
+.psrch input{border:0;background:none;font-size:17px;font-weight:700;color:var(--ink);width:100%;outline:none}
+.ptbl{background:var(--card);border:2px solid var(--ink);margin-top:6px}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) 220px 110px 150px 90px;gap:16px;align-items:center;padding:6px 16px;border-bottom:1px solid #EEF2F3}
+.prow:nth-child(odd){background:var(--bg)}
+.prow.ph{border-bottom:2px solid var(--ink);font-size:11px;font-weight:800;letter-spacing:1.6px;color:var(--mute);text-transform:uppercase;padding:10px 16px;background:var(--card)}
+.prow.hid{opacity:.5}
+.pn{display:flex;align-items:center;gap:8px;min-width:0}
+.pn input{flex:1;min-width:0;border:2px solid transparent;background:transparent;padding:5px 8px;font-size:15px;font-weight:800;color:var(--ink)}
+.pn input:hover{border-color:var(--line)}
+.pn input:focus{outline:none;border-color:var(--ink);background:var(--card)}
+.pn em{flex:none;font-style:normal;font-size:11px;font-weight:800;padding:2px 7px;background:var(--ink);color:var(--bg)}
+.pn em.sl{background:var(--popl);color:var(--popd)}
+.mono{font-size:13px;font-weight:600;color:var(--mute);font-family:ui-monospace,Menlo,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw{position:relative;width:46px;height:26px;border-radius:13px;border:0;background:var(--line);vertical-align:middle}
+.sw.on{background:var(--ink)}
+.sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.sw.on i{left:23px}
 .asec{background:var(--card);border:2px solid var(--ink);margin:18px 24px;padding:18px 20px}
+.amain .drop{max-width:880px}
 .asec h4{margin:0 0 4px;font-size:17px;font-weight:900;display:flex;align-items:center;gap:10px}
 .asec h4 .num{width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:13px}
 .asec p{margin:0 0 12px;color:var(--soft);font-weight:600;font-size:14px;line-height:1.45}
@@ -430,6 +481,16 @@ table.tt input:focus{outline:none;border-color:var(--ink)}
   .colhead{display:none}
   footer{padding:8px 16px 18px}
   .asec{margin:14px 12px}
+  .ahead{padding:10px 12px}
+  .ahead h1{font-size:26px}
+  .agrid{grid-template-columns:1fr}
+  .anav{position:static;min-height:0;flex-direction:row;overflow-x:auto;padding:0;border-right:0;border-bottom:2px solid var(--ink)}
+  .anav button{white-space:nowrap;padding:10px 14px;font-size:15px}
+  .anote{display:none}
+  .amain{padding:16px 12px 30px}
+  .prow{grid-template-columns:minmax(0,1fr) 70px 60px;gap:8px}
+  .prow>span:nth-child(2),.prow>span:nth-child(4){display:none}
+  .cki{grid-template-columns:1fr}
   .bells{grid-template-columns:1fr}
 }
 </style>
@@ -488,7 +549,7 @@ table.tt input:focus{outline:none;border-color:var(--ink)}
 
 <script>
 'use strict';
-const BUILD='3 Dec 2026, 20:19';
+const BUILD='3 Dec 2026, 20:40';
 /* ============================ basics ============================ */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -651,7 +712,8 @@ async function filesFrom(fileList){ // expands zips into [name, ArrayBuffer]
 /* ===================== the loaded timetable ===================== */
 let PACK=null, IDX=null;
 function buildIndex(){
-  const P=PACK, S=P.settings, ix={byId:new Map(),teacherByName:new Map(),teacherByCode:new Map(),roomByKey:new Map(),staffName:new Map()};
+  const P0=PACK, S=P0.settings, P={...P0,pupils:P0.pupils.filter(x=>!x.hidden),teachers:P0.teachers.filter(x=>!x.hidden),rooms:P0.rooms.filter(x=>!x.hidden)}, ix={byId:new Map(),teacherByName:new Map(),teacherByCode:new Map(),roomByKey:new Map(),staffName:new Map()};
+  ix.view=P;
   const add=(m,k,v)=>{ k=String(k||'').trim().toLowerCase(); if(k&&!m.has(k)) m.set(k,v); };
   for(const t of P.teachers){ ix.byId.set(t.id,t); add(ix.teacherByName,t.name,t); add(ix.teacherByCode,t.code,t); }
   // extra rooms typed in Admin (never timetabled, so no export) count as rooms with nothing on
@@ -670,17 +732,21 @@ function buildIndex(){
     const not=new Set((S.notTutors||[]).map(x=>String(x).toLowerCase()));
     const tutor=[...c.entries()].filter(([t])=>!not.has(t.toLowerCase())).sort((a,b)=>b[1]-a[1])[0]?.[0]||''; const f=tutorForm.get(tutor.toLowerCase());
     p._form=f?.form||''; p._sec=f?.section||(p.year?secForYear(p.year):(p._form?secForYear(parseInt(p._form,10)):'MS')); p._tutor=tutor; }
+  for(const r of [...P.pupils,...P.teachers,...P.rooms]) r._hay=undefined;
   IDX=ix; buildSets();
 }
 /* ===================== sets, set lists and tutor groups ===================== */
-const ABBR={mat:'Maths',maths:'Maths',eng:'English',fre:'French',sci:'Science',geo:'Geography',his:'History',mus:'Music',dr:'Drama',art:'Art',dt:'DT',it:'IT',lat:'Latin',tpr:'TPR',pe:'PE',games:'Games',gs:'General Studies',well:'Wellbeing',enr:'Enrichment',spa:'Spanish',ger:'German',rs:'RS',re:'RE',pshe:'PSHE',gk:'Greek',swim:'Swimming',comp:'Computing',cl:'Classics',chess:'Chess'};
+const ABBR={pi:'Piano',si:'Singing',la:'LAMDA',br:'Brass',lamda:'LAMDA',mat:'Maths',maths:'Maths',eng:'English',fre:'French',sci:'Science',geo:'Geography',his:'History',mus:'Music',dr:'Drama',art:'Art',dt:'DT',it:'IT',lat:'Latin',tpr:'TPR',pe:'PE',games:'Games',gs:'General Studies',well:'Wellbeing',enr:'Enrichment',spa:'Spanish',ger:'German',rs:'RS',re:'RE',pshe:'PSHE',gk:'Greek',swim:'Swimming',comp:'Computing',cl:'Classics',chess:'Chess'};
 const nameKey=s=>norm(s).replace(/[^a-z]+/g,'');
+const dropKey=s=>String(s||'').normalize('NFC').toLowerCase().replace(/[^a-z]+/g,''); // what's left when special letters are dropped
 // "27 8Mat TAJ" -> set 8Mat taught by TAJ; "27 78G SGa" -> 78G Games; "27 8GS Reg" -> tutor group 8GS
 function parseCode(raw,isStaff){
   let s=String(raw||'').replace(/\(no block\)/ig,' ').replace(/\s+/g,' ').trim(); if(!/^\d{2}(\s|[A-Za-z])/.test(s)) return null;
   s=s.replace(/^\d{2}\s*/,'').trim(); if(!s) return null;
   const toks=s.split(' '); let teacher='';
-  if(toks.length>1&&isStaff(toks[toks.length-1])) teacher=toks.pop().toUpperCase();
+  const lt=toks[toks.length-1];
+  // a known staff code, or any 2–4 capitals at the end that aren't a subject (peri teachers often have no staff timetable)
+  if(toks.length>1&&(isStaff(lt)||(/^[A-Z]{2,4}$/.test(lt)&&!ABBR[lt.toLowerCase()]&&!/^(IT|PE|DT|RS|RE|GS|TPR|PSHE|ICT|LAT|ART|EAL|LD|LS|SEN)$/.test(lt)))) teacher=toks.pop().toUpperCase();
   let last=toks[toks.length-1];
   if(/^[MTWFS]Ga$/i.test(last)) toks[toks.length-1]=last='Games';
   const kind=/^reg$/i.test(last)?'form':/^prep$/i.test(last)?'prep':'set';
@@ -692,7 +758,7 @@ function parseCode(raw,isStaff){
   return {key:label.toLowerCase(),label,teacher,kind,group,subjTok,subj:ABBR[subjTok.toLowerCase()]||subjTok,years};
 }
 function buildSets(){
-  const P=PACK, S=P.settings, ix=IDX;
+  const ix=IDX, P={...PACK,...ix.view}, S=PACK.settings;
   const staffCodes=new Set([...P.teachers.map(t=>String(t.code||'').toUpperCase()),...Object.values(S.staff||{}).map(c=>String(c).toUpperCase())].filter(Boolean));
   const isStaff=tok=>staffCodes.has(String(tok).toUpperCase())||(staffCodes.size<3&&/^[A-Z]{3}$/.test(tok));
   const sets=new Map();
@@ -708,12 +774,13 @@ function buildSets(){
   // set lists: match each pupil, take their form and preferred name, add them to their sets
   const byName=new Map(); for(const p of P.pupils){ const k=nameKey(p.name); byName.set(k,[...(byName.get(k)||[]),p]); }
   for(const m of P.members||[]){
-    let cands=byName.get(nameKey(m.first+' '+m.sur))||[];
-    if(!cands.length){ const sk=nameKey(m.sur), firsts=[m.first.split(/\s+/)[0],m.pref,...m.first.split(/\s+/)].filter(Boolean).map(nameKey).filter(x=>x.length>1);
-      cands=P.pupils.filter(p=>{ const k=nameKey(p.name); return k.endsWith(sk)&&firsts.some(f=>k.startsWith(f)); }); }
+    let cands=byName.get(nameKey(m.first+' '+m.sur))||byName.get(dropKey(m.first+' '+m.sur))||[];
+    if(!cands.length){ const sks=[nameKey(m.sur),dropKey(m.sur)], fw=[m.first.split(/\s+/)[0],m.pref,...m.first.split(/\s+/)].filter(Boolean), firsts=[...fw.map(nameKey),...fw.map(dropKey)].filter(x=>x.length>1);
+      cands=P.pupils.filter(p=>{ const k=nameKey(p.name); return sks.some(sk=>sk&&k.endsWith(sk))&&firsts.some(f=>k.startsWith(f)); }); }
     const yr=parseInt(m.form,10); const p=cands.length>1?(cands.find(c=>c._form===m.form)||cands.find(c=>c.year&&yr===c.year)||cands[0]):cands[0];
     m._pid=p?p.id:null; m._tg='';
-    if(p){ if(m.pref) p._pref=m.pref; if(m.form){ p._form=m.form; const y=parseInt(m.form,10); if(y) p._sec=secForYear(y); } p._hay=undefined; }
+    if(p){ if(m.pref) p._pref=m.pref;
+      if(!p.nameEdited){ const fw=m.first.split(/\s+/), k=nameKey(p.name); const first=fw.length>1&&k.startsWith(nameKey(m.first))?m.first:fw[0]; p._disp=`${first} ${m.sur}`; } if(m.form){ p._form=m.form; const y=parseInt(m.form,10); if(y) p._sec=secForYear(y); } p._hay=undefined; }
     for(const raw of m.codes||[]){ const pc=parseCode(raw,isStaff); if(!pc) continue;
       if(pc.kind==='form'){ m._tg=pc.group||m.form; continue; } if(pc.kind!=='set') continue;
       const x=get(pc); if(!x.members.includes(m)) x.members.push(m); }
@@ -836,12 +903,13 @@ const COLS=[{k:'p',title:'Pupils',ph:'Type a pupil’s name',eh:'Who are you loo
   {k:'t',title:'Staff',ph:'Name or initials',eh:'Which teacher?',es:'Search by name or initials, e.g. MDA'},
   {k:'r',title:'What’s on in…',ph:'Type a room',eh:'Which room?',es:'Type a room code, or click a free room'}];
 const SEL={p:null,t:null,r:null}; let TAB='p';
-const listOf=k=>k==='p'?PACK.pupils:k==='t'?PACK.teachers:IDX.rooms;
+const listOf=k=>k==='p'?IDX.view.pupils:k==='t'?IDX.view.teachers:IDX.rooms;
 function recSub(rec){ const k=rec.id[0];
   if(k==='p') return [rec._form||(rec.year?'Year '+rec.year:''),rec._form&&rec.year?'Year '+rec.year:''].filter(Boolean).join(' · ');
   if(k==='t') return [rec.full&&rec.full.toLowerCase()!==rec.name.toLowerCase()?rec.full:'',rec.code].filter(Boolean).join(' · ');
   return rec.name&&rec.code&&rec.name.toLowerCase()!==rec.code.toLowerCase()?rec.code:''; }
-const recLabel=rec=>rec.id[0]==='r'?(rec.name||rec.code):rec.id[0]==='p'&&rec._pref?`${rec.name} (${rec._pref})`:rec.name;
+const pName=p=>p.nameEdited?p.name:(p._disp||p.name);
+const recLabel=rec=>rec.id[0]==='r'?(rec.name||rec.code):rec.id[0]==='p'?(rec._pref?`${pName(rec)} (${rec._pref})`:pName(rec)):rec.name;
 
 function teacherLink(name){ const t=IDX.teacherByName.get(String(name).trim().toLowerCase()); return t?`<button class="lk" data-go="${esc(t.id)}">${esc(name)}</button>`:esc(name); }
 function teacherCodeLink(code){ const c=String(code).trim(); if(!c) return ''; const t=IDX.teacherByCode.get(c.toLowerCase());
@@ -991,7 +1059,7 @@ function parseQuery(q){
     if(HON.has(tok)) continue;
     let m=/^(?:y|yr|year)?(\d)$/.exec(tok); if(m){ out.years.push(+m[1]); continue; }
     const sj=subjNames.find(n=>norm(n)===tok)||(tok.length>=3?subjNames.find(n=>norm(n).startsWith(tok)):null)||IDX.allSets.find(x=>norm(x.subjTok)===tok)?.subj;
-    const tc=IDX.teacherByCode.get(tok)||(tok.length>=3?PACK.teachers.find(t=>norm(t.name).split(/\s+/).slice(1).some(w=>w===tok)||norm(t.full||'').split(/\s+/).some(w=>w===tok)):null);
+    const tc=IDX.teacherByCode.get(tok)||(tok.length>=3?IDX.view.teachers.find(t=>norm(t.name).split(/\s+/).slice(1).some(w=>w===tok)||norm(t.full||'').split(/\s+/).some(w=>w===tok)):null);
     if(tc&&!sj){ out.teach.push(tc); continue; }
     if(sj&&!tc&&!/^\d/.test(tok)){ out.subjs.push(sj); continue; }
     out.words.push(tok); }
@@ -1050,7 +1118,7 @@ function renderClasses(){
   d+=`<div class="dtabs"><button data-ctab="list" class="fr${CL.tab==='list'?' on':''}">Class list · ${people.length}</button><button data-ctab="tt" class="fr${CL.tab==='tt'?' on':''}">Timetable</button></div>`;
   if(CL.tab==='list'){
     if(!people.length) d+=`<div class="fempty">${isG?'No pupils.':'No class list for this set yet — add that year’s set list in Admin.'}</div>`;
-    else d+=`<div class="dlist">${people.map(({p,m,form})=>{ const nm=p?p.name:`${m.first} ${m.sur}`, pref=p?p._pref:m.pref;
+    else d+=`<div class="dlist">${people.map(({p,m,form})=>{ const nm=p?pName(p):`${m.first} ${m.sur}`, pref=p?p._pref:m.pref;
       return p?`<button data-go="${esc(p.id)}"><b>${esc(nm)} ${pref?`<i>(${esc(pref)})</i>`:''}</b><span>${esc(form||'')}</span></button>`:`<div><b>${esc(nm)} ${pref?`<i>(${esc(pref)})</i>`:''}</b><span>${esc(form||'')} · no timetable</span></div>`; }).join('')}</div>
       <span class="note">${isG?'Click a pupil to see where they are now':(x.members.length?'From the iSAMS set lists · click a pupil to see where they are now':'')}</span>`; }
   else { const at=nowAt();
@@ -1272,7 +1340,7 @@ const shortPlain=(rec,b)=>b.ents.map(e=>{ const i=entParts(rec,e); return esc(i.
 
 /* ========================== search ========================== */
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,'');
-function hay(rec){ return rec._hay??=norm([recLabel(rec),rec.code,rec.full,rec.name,rec._form,rec._pref].filter(Boolean).join(' ')); }
+function hay(rec){ return rec._hay??=norm([recLabel(rec),rec.code,rec.full,rec.name,rec._disp,rec._form,rec._pref].filter(Boolean).join(' ')); }
 function search(k,q){
   const words=norm(q).split(/\s+/).filter(Boolean); if(!words.length) return [];
   const res=[];
@@ -1394,68 +1462,70 @@ let STORED=null;
 let ASEC='MS';
 $('#gateAdmin').onclick=()=>{ if(!PACK){ PACK=emptyPack(); try{ const pr=JSON.parse(ls.get('nfpreset')||'[]'); if(pr.length) PACK.settings.notFree=pr; const hs=JSON.parse(ls.get('hspreset')||'[]'); if(hs.length) PACK.settings.hiddenSets=hs; }catch(e){} } openAdmin(); };
 $('#adminbtn').onclick=()=>openAdmin();
-function openAdmin(){ $('#admin').hidden=false; renderAdmin(); }
-function closeAdmin(){ $('#admin').hidden=true; if(PACK&&(PACK.pupils.length||PACK.teachers.length||PACK.rooms.length)){ enterApp(); } else { PACK=null; showGate('load'); } }
-$('#admin').addEventListener('mousedown',e=>{ if(e.target.id==='admin') closeAdmin(); });
+function openAdmin(){ $('#admin').hidden=false; A_SEC=PACK&&(PACK.pupils.length||PACK.teachers.length||PACK.rooms.length)?'files':'start'; renderAdmin(); scrollTo(0,0); }
+function closeAdmin(){ if(A_DIRTY&&!confirm('You have unsaved changes. Go back to Find… anyway? They’ll stay until you close this tab, but the file isn’t saved yet.')) return; $('#admin').hidden=true; if(PACK&&(PACK.pupils.length||PACK.teachers.length||PACK.rooms.length)){ enterApp(); } else { PACK=null; showGate('load'); } }
+
+// Each check: {ok, title, help, items:[[label, detail, action?]]}
 function checks(){
-  buildIndex(); const P=PACK, out=[];
+  buildIndex(); const P={...PACK,...IDX.view}, out=[];
   const noForm=P.pupils.filter(p=>!p._form);
-  if(P.pupils.length) out.push(noForm.length?`<span class="warn">${noForm.length} pupil${noForm.length>1?'s':''} without a form</span> (shown with their year instead): ${noForm.slice(0,12).map(p=>esc(p.name)).join(', ')}${noForm.length>12?'…':''}`:`<span class="ok">Every pupil has a form.</span>`);
-  const tn=new Set(), rn=new Set();
-  for(const p of P.pupils) for(const d in p.grid) for(const id in p.grid[d]) for(const e of p.grid[d][id]){ if(e.t&&!IDX.teacherByName.has(e.t.toLowerCase())) tn.add(e.t); if(e.r&&!IDX.roomByKey.has(e.r.toLowerCase())) rn.add(e.r); }
-  if(P.pupils.length&&P.teachers.length) out.push(tn.size?`<span class="warn">${tn.size} teacher name${tn.size>1?'s':''} in pupil timetables with no staff timetable</span> (won’t be clickable): ${[...tn].sort().map(esc).join(', ')}`:`<span class="ok">Every teacher in the pupil timetables has a staff timetable.</span>`);
+  if(P.pupils.length) out.push(noForm.length?{title:`${noForm.length} pupil${noForm.length>1?'s':''} without a form`,help:'They’re shown with their year instead. Adding their year’s set list usually fixes this.',items:noForm.map(p=>[pName(p),'Year '+(p.year||'?'),'p:'+p.id])}:{ok:1,title:'Every pupil has a form'});
+  const tn=new Map(), rn=new Map();
+  for(const p of P.pupils) for(const d in p.grid) for(const id in p.grid[d]) for(const e of p.grid[d][id]){ if(e.t&&!IDX.teacherByName.has(e.t.toLowerCase())) tn.set(e.t,(tn.get(e.t)||0)+1); if(e.r&&!IDX.roomByKey.has(e.r.toLowerCase())) rn.set(e.r,(rn.get(e.r)||0)+1); }
+  if(P.pupils.length&&P.teachers.length) out.push(tn.size?{title:`${tn.size} teacher name${tn.size>1?'s':''} in pupil timetables with no staff timetable`,help:'Their names won’t be clickable. Add their staff exports to fix this.',items:[...tn].sort().map(([n,c])=>[n,c+' lessons'])}:{ok:1,title:'Every teacher in the pupil timetables has a staff timetable'});
   if((P.members||[]).length){ const un=P.members.filter(m=>!m._pid), ok=P.members.length-un.length;
-    out.push(`<span class="ok">${ok} of ${P.members.length} pupils in the set lists matched to their timetables.</span>`);
-    if(un.length){ const near=m=>{ const sk=nameKey(m.sur); const c=P.pupils.filter(p=>nameKey(p.name).endsWith(sk)); return c.length?` — timetables with that surname: ${c.slice(0,3).map(p=>esc(p.name)).join(', ')}`:' — no timetable with that surname (not uploaded?)'; };
-      out.push(`<span class="warn">${un.length} pupil${un.length>1?'s':''} in the set lists couldn’t be matched to a timetable</span> (names differ, or their timetable isn’t in the file):<br>${un.slice(0,15).map(m=>'• '+esc(m.first+' '+m.sur)+(m.form?' ('+esc(m.form)+')':'')+near(m)).join('<br>')}${un.length>15?'<br>…':''}`); }
+    out.push({ok:1,title:`${ok} of ${P.members.length} pupils in the set lists matched to their timetables`});
+    if(un.length) out.push({title:`${un.length} pupil${un.length>1?'s':''} in the set lists couldn’t be matched to a timetable`,help:'Usually iSAMS spelled the name differently in the file name (it drops accents and special letters). Rename the pupil in People and rooms to match the set list, or their timetable isn’t in the file.',
+      items:un.map(m=>{ const sks=[nameKey(m.sur),dropKey(m.sur)]; const c=P.pupils.filter(p=>sks.some(sk=>sk&&nameKey(p.name).endsWith(sk.slice(0,Math.max(3,sk.length-2)))));
+        return [`${m.first} ${m.sur}${m.form?' ('+m.form+')':''}`,c.length?'closest: '+c.slice(0,2).map(p=>p.name).join(', '):'no timetable with that surname',c.length?'p:'+c[0].id:'']; })});
     const nol=IDX.allSets.filter(x=>x.members.length&&!Object.keys(x.grid).length&&!x._hidden);
-    const haveT=new Set(P.teachers.map(t=>String(t.code||'').toUpperCase())), missT=new Map(), noT=[], codeOff=[];
-    for(const x of nol){ const miss=[...x.teachers].filter(c=>!haveT.has(c)); if(miss.length) miss.forEach(c=>missT.set(c,[...(missT.get(c)||[]),x.name])); else if(x.teachers.size) codeOff.push(x.name+' ('+[...x.teachers].join(', ')+')'); else noT.push(x.name); }
+    const haveT=new Set(P.teachers.map(t=>String(t.code||'').toUpperCase()));
     const fromP=IDX.allSets.filter(x=>x._fromPupils&&!x._hidden).length;
-    if(fromP) out.push(`<span class="ok">${fromP} set${fromP>1?'s':''} got their times from pupils’ timetables</span> (their teacher’s staff timetable isn’t in the file).`);
-    if(nol.length){ out.push(`<span class="warn">${nol.length} set${nol.length>1?'s have':' has'} a class list but no lesson times.</span>`
-      +(missT.size?`<br>Staff timetables missing for: ${[...missT.entries()].sort((a,b)=>b[1].length-a[1].length).slice(0,20).map(([c,v])=>`<b>${esc(c)}</b> (${v.length})`).join(', ')}${missT.size>20?'…':''} — add their exports to fill these in.`:'')
-      +(codeOff.length?`<br>Teacher’s timetable is in the file but doesn’t show this set (the code may be written differently there, or none of its pupils have timetables): ${codeOff.slice(0,20).map(esc).join(', ')}${codeOff.length>20?'…':''}`:'')
-      +(noT.length?`<br>No teacher and no timetable match (often clubs or enrichment — untick them in “Sets to include” if you don’t need them): ${noT.slice(0,20).map(esc).join(', ')}${noT.length>20?'…':''}`:'')); } }
-  if(P.pupils.length&&P.rooms.length) out.push(rn.size?`<span class="warn">${rn.size} room${rn.size>1?'s':''} in pupil timetables with no room timetable</span>: ${[...rn].sort().map(esc).join(', ')}`:`<span class="ok">Every room in the pupil timetables has a room timetable.</span>`);
+    if(fromP) out.push({ok:1,title:`${fromP} set${fromP>1?'s':''} got their times from pupils’ timetables`,help:'Their teacher’s staff timetable isn’t in the file.'});
+    if(nol.length){ const why=x=>{ const miss=[...x.teachers].filter(c=>!haveT.has(c)); return miss.length?'staff timetable missing: '+miss.join(', '):x.teachers.size?'not in '+[...x.teachers].join(', ')+'’s timetable':'no teacher'; };
+      const grp=new Map(); nol.forEach(x=>{ const k=x.subjTok||'?'; grp.set(k,[...(grp.get(k)||[]),x]); });
+      out.push({title:`${nol.length} set${nol.length>1?'s have':' has'} a class list but no lesson times`,help:'Grouped by subject code. Individual music and LAMDA lessons usually land here — untick them in Sets to include if you don’t need them.',
+        groups:[...grp.entries()].sort((a,b)=>b[1].length-a[1].length).map(([k,xs])=>({title:`${k}${ABBR[k.toLowerCase()]?' · '+ABBR[k.toLowerCase()]:''} (${xs.length})`,items:xs.map(x=>[x.name,`${x.members.length} pupil${x.members.length===1?'':'s'} · ${why(x)}`,'s:'+x.id])}))}); } }
+  if(P.pupils.length&&P.rooms.length) out.push(rn.size?{title:`${rn.size} room${rn.size>1?'s':''} in pupil timetables with no room timetable`,help:'They won’t appear in Free rooms. Add their room exports, or add them as extra rooms.',items:[...rn].sort().map(([n,c])=>[n,c+' lessons'])}:{ok:1,title:'Every room in the pupil timetables has a room timetable'});
   return out;
 }
+let A_SEC='files', A_DIRTY=false, A_PT='p', A_PF='all', A_PQ='', A_PMORE=false, A_OPEN=null;
+const markDirty=()=>{ A_DIRTY=true; const d=$('#adirty'); if(d) d.hidden=false; };
 function renderAdmin(){
-  const P=PACK, S=P.settings, B=S.bells, sec=S.sections[ASEC], ch=checks();
+  const P=PACK, S=P.settings, B=S.bells, sec=S.sections[ASEC], ch=checks(), warn=ch.filter(c=>!c.ok).length;
   const timeIn=(v,attr)=>`<input type="text" inputmode="numeric" value="${esc(v||'')}" ${attr} placeholder="–">`;
   const half=Math.ceil(BELL_IDS.length/2), bellRows=ids=>ids.map(id=>`<tr><td><b>${id==='REG'?'Reg':id}</b></td><td>${timeIn(B[id]?.[0],`data-bell="${id}|0"`)}</td><td>${timeIn(B[id]?.[1],`data-bell="${id}|1"`)}</td></tr>`).join('');
-  $('#apanel').innerHTML=`
-  <div class="ahead"><h3>Admin</h3><span class="note">Everything here stays in this browser until you save the file.</span><button class="btn ghost x" id="aclose">Done</button></div>
-  <div class="asec"><h4><span class="num">1</span>Start from</h4>
+  const years=[...new Set((P.members||[]).map(m=>parseInt(m.form,10)).filter(Boolean))].sort();
+  const hidCount=[...P.pupils,...P.teachers,...P.rooms].filter(r=>r.hidden).length;
+  const NAV=[['start','Start from',''],['files','Files',years.length?years.length+' set lists':''],['people','People and rooms',hidCount?hidCount+' hidden':''],['checks','Checks',warn?String(warn):'',warn?'w':''],['sets','Sets to include',(S.hiddenSets||[]).length?(S.hiddenSets||[]).length+' off':''],['rooms','Free rooms',''],['day','School day',''],['save','Save file','']];
+  const SECS={
+  start:`<h2 class="fr">Start from</h2><p>Open the current file to change it, or start an empty one.</p>
     <div class="flex"><button class="startb on" id="aopen"><b>Open an existing file to edit</b><span>Add new exports, change settings, then save it again</span></button><button class="startb" id="anew"><b>Start a new file</b><span>Empty, with your remembered hidden rooms and sets</span></button></div>
-    <input type="file" id="aopenf" accept=".json,application/json" hidden>
-    ${A_FILE?`<div class="note" style="margin-top:8px">Editing <b>${esc(A_FILE)}</b></div>`:''}
-  </div>
-  <div class="asec"><h4><span class="num">2</span>Timetables and set lists</h4>
-    <p>Add the iSAMS exports: timetable zips or .xlsx files, and the year-group set list spreadsheets. Mix them; each kind is recognised automatically. Adding someone again replaces their old timetable, and a year’s set list replaces that year’s old list.</p>
+    <input type="file" id="aopenf" accept=".json,application/json" hidden>`,
+  files:`<h2 class="fr">Files</h2><p>Add the iSAMS exports: timetable zips or .xlsx files, and the year-group set list spreadsheets. Mix them; each kind is recognised automatically. Adding someone again replaces their old timetable, and a year’s set list replaces that year’s old list.</p>
     <div class="drop" id="adrop">Add files<small>Timetable zips and set list spreadsheets — they’re recognised automatically</small></div>
     <div class="counts">
       <div class="cnt"><div><b>${P.pupils.length}</b> <span>pupils</span></div>${P.pupils.length?'<button data-clear="pupils">clear</button>':''}</div>
       <div class="cnt"><div><b>${P.teachers.length}</b> <span>staff</span></div>${P.teachers.length?'<button data-clear="teachers">clear</button>':''}</div>
       <div class="cnt"><div><b>${P.rooms.length}</b> <span>rooms</span></div>${P.rooms.length?'<button data-clear="rooms">clear</button>':''}</div>
-      <div class="cnt"><div><b>${new Set((P.members||[]).map(m=>parseInt(m.form,10)).filter(Boolean)).size}</b> <span>set lists</span><small class="note" style="display:block">${[...new Set((P.members||[]).map(m=>parseInt(m.form,10)).filter(Boolean))].sort().map(y=>'Y'+y).join(' · ')||'none yet'}</small></div>${(P.members||[]).length?'<button data-clear="members">clear</button>':''}</div></div>
+      <div class="cnt"><div><b>${years.length}</b> <span>set lists</span><small class="note" style="display:block">${years.map(y=>'Y'+y).join(' · ')||'none yet'}</small></div>${(P.members||[]).length?'<button data-clear="members">clear</button>':''}</div></div>
     <div id="aprog" class="note"></div>
-    ${ch.length?`<details class="checks" open><summary>Checks</summary><ul>${ch.map(x=>`<li>${x}</li>`).join('')}</ul></details>`:''}
-  </div>
-  <div class="asec"><h4><span class="num">3</span>Sets to include<span class="note" style="margin-left:auto">${IDX.allSets?IDX.allSets.length:0} sets · ${(S.hiddenSets||[]).length} unticked</span></h4>
+    ${warn?`<button class="lk" data-asecgo="checks" style="margin-top:6px">${warn} check${warn>1?'s':''} to look at ▸</button>`:''}`,
+  people:peopleHtml(),
+  checks:`<h2 class="fr">Checks</h2><p>Anything that didn’t join up between the files. Open a check to see every item.</p><div class="ckl">${ch.map((c,i)=>c.ok?`<div class="ck ok"><span>✓</span><b>${esc(c.title)}</b>${c.help?`<span class="note">${esc(c.help)}</span>`:''}</div>`:
+    `<div class="ck"><button class="ckh" data-ck="${i}"><span class="n">${(c.items||c.groups||[]).length?((c.groups?c.groups.reduce((a,g)=>a+g.items.length,0):c.items.length)):'!'}</span><b>${esc(c.title)}</b><span class="arr">${A_OPEN===i?'Hide ▴':'Show all ▾'}</span></button>${A_OPEN===i?`<div class="ckb"><span class="note">${esc(c.help||'')}</span>${c.groups?c.groups.map(g=>`<details class="ckg"><summary>${esc(g.title)}</summary>${ckItems(g.items)}</details>`).join(''):ckItems(c.items)}</div>`:''}</div>`).join('')}</div>`,
+  sets:`<h2 class="fr">Sets to include <span class="note" style="font-family:Nunito,sans-serif">${IDX.allSets?IDX.allSets.length:0} sets · ${(S.hiddenSets||[]).length} unticked</span></h2>
     <p>Untick sets you don’t want in Find… — they disappear from searches and class lists. Your choices are saved in the file and remembered on this computer for new files.</p>
-    ${IDX.allSets&&IDX.allSets.length?`<div class="flex">${[['all','All'],['enr','Enrichment & clubs'],['none','No teacher'],['games','Games'],['well','Wellbeing'],['off','Unticked']].map(([k,l])=>`<button class="chip${A_SF===k?' on':''}" data-sf="${k}">${l}</button>`).join('')}<input class="in" id="sfq" placeholder="Filter…" value="${esc(A_SQ)}" style="margin-left:auto;width:150px;padding:5px 8px"></div>
+    ${IDX.allSets&&IDX.allSets.length?`<div class="flex">${SET_FILTERS.map(([k,l])=>`<button class="chip${A_SF===k?' on':''}" data-sf="${k}">${l}</button>`).join('')}<input class="in" id="sfq" placeholder="Filter…" value="${esc(A_SQ)}" style="margin-left:auto;width:150px;padding:5px 8px"></div>
     <div class="flex" style="background:#F1F5F5;padding:8px 12px;margin-top:10px"><b id="sfcount" style="font-size:14px"></b><button class="btn ghost" id="sfoff" style="margin-left:auto;padding:4px 12px;font-size:13px;color:var(--red);border-color:#E3B4BE">Untick these</button><button class="btn ghost" id="sfon" style="padding:4px 12px;font-size:13px">Tick these</button></div>
-    <div class="setl" id="setl"></div>`:'<p class="note">Sets appear once the staff timetables or set lists are added.</p>'}
-  </div>
-  <div class="asec"><h4><span class="num">4</span>Rooms for “Free rooms”</h4>
-    <p>Tick rooms to hide from “Free rooms” (e.g. Sports Hall, Chapel, offices). Staff can still show a hidden room for themselves. Your ticks are saved in the timetable file and remembered on this computer, so every new file you build starts with the same hidden rooms. Rooms that are never timetabled have no export, so add them below if they should count as always free.</p>
+    <div class="setl" id="setl"></div>`:'<p class="note">Sets appear once the staff timetables or set lists are added.</p>'}`,
+  rooms:`<h2 class="fr">Free rooms</h2>
+    <p>Tick rooms to hide from “Free rooms” (e.g. Sports Hall, Chapel, offices). Staff can still show a hidden room for themselves. Your ticks are saved in the file and remembered on this computer, so every new file starts with the same hidden rooms. Rooms that are never timetabled have no export, so add them below if they should count as always free.</p>
     <div class="flex" style="margin-bottom:4px"><span class="note" id="nfcount">${(S.notFree||[]).length} hidden</span><button class="btn ghost" id="nfpaste" style="padding:4px 10px;font-size:13px">Type or paste a list</button>${(S.notFree||[]).length?'<button class="btn ghost" id="nfclear" style="padding:4px 10px;font-size:13px">Unhide all</button>':''}</div>
     ${IDX&&IDX.rooms.length?`<div class="rooml">${IDX.rooms.filter(r=>!r.extra).map(r=>{ const c=r.code||r.name; return `<label><input type="checkbox" data-nf="${esc(c)}"${(S.notFree||[]).some(x=>x.toLowerCase()===c.toLowerCase())?' checked':''}> ${esc(c)}${r.name&&r.name!==c?` <span class="note">${esc(r.name)}</span>`:''}</label>`; }).join('')}</div>`:'<p class="note">Add room timetables first.</p>'}
     <label class="note" for="xrooms" style="display:block;margin-top:10px">Extra rooms, one per line: code, then name (e.g. <b>LIB Library</b>)</label>
-    <textarea id="xrooms" class="in" rows="3" style="width:100%;margin-top:4px;font:inherit">${esc(S.extraRooms||'')}</textarea>
-  </div>
-  <div class="asec"><h4><span class="num">5</span>School day</h4>
+    <textarea id="xrooms" class="in" rows="3" style="width:100%;margin-top:4px;font:inherit">${esc(S.extraRooms||'')}</textarea>`,
+  day:`<h2 class="fr">School day</h2>
     <p>Bell times, lunch and evening prep. These decide the times shown. You can pull them from the Timetable Maker’s settings, which also brings in forms and staff initials (no pupil data involved).</p>
     <form class="flex" id="ttm"><input class="in" type="password" id="ttmpw" placeholder="Timetable Maker staff password" style="flex:1;min-width:220px"><button class="btn ghost">Pull settings</button></form>
     <div class="note" id="ttmmsg" style="margin:6px 0 4px">${S.forms?.length?`Forms known: ${S.forms.length} · staff initials known: ${Object.keys(S.staff||{}).length}`:''}</div>
@@ -1464,65 +1534,112 @@ function renderAdmin(){
     <h4 style="margin-top:18px;font-size:15px">Lunch and prep by section</h4>
     <div class="secTabs">${SECTIONS.map(s=>`<button data-asec="${s}" class="${s===ASEC?'on':''}">${SECNAME[s]}</button>`).join('')}</div>
     <table class="tt"><tr><th>Day</th><th>Lunch from</th><th>to</th></tr>${DAYS.map(d=>`<tr><td><b>${DAYNAME[d]}</b></td><td>${timeIn(sec.lunch[d]?.[0],`data-lunch="${d}|0"`)}</td><td>${timeIn(sec.lunch[d]?.[1],`data-lunch="${d}|1"`)}</td></tr>`).join('')}
-    <tr><td><b>Evening prep</b></td><td>${timeIn(sec.prep?.[0],'data-prep="0"')}</td><td>${timeIn(sec.prep?.[1],'data-prep="1"')}</td></tr></table>
-  </div>
-  <div class="asec"><h4><span class="num">6</span>Save the timetable file</h4>
+    <tr><td><b>Evening prep</b></td><td>${timeIn(sec.prep?.[0],'data-prep="0"')}</td><td>${timeIn(sec.prep?.[1],'data-prep="1"')}</td></tr></table>`,
+  save:`<h2 class="fr">Save the timetable file</h2>
     <p>This makes the single file staff open. Give it a password and share the password separately from the file (e.g. tell people, rather than putting it in the same email). Without the password the file can’t be read.</p>
     <form class="flex" id="asave"><input class="in" type="password" id="apw1" placeholder="Password" autocomplete="new-password" style="flex:1;min-width:150px"><input class="in" type="password" id="apw2" placeholder="Same again" autocomplete="new-password" style="flex:1;min-width:150px"><button class="btn">Save file</button></form>
-    <div class="note" style="margin-top:8px">To change the timetable later, open the current file, come back here, add or replace exports, and save again.</div>
-  </div>`;
-  const ap=$('#apanel');
-  $('#aclose').onclick=closeAdmin;
-  $('#adrop').onclick=()=>$('#ttfiles').click();
-  ['dragover','dragenter'].forEach(ev=>$('#adrop').addEventListener(ev,e=>{ e.preventDefault(); $('#adrop').classList.add('over'); }));
-  ['dragleave','drop'].forEach(ev=>$('#adrop').addEventListener(ev,e=>{ e.preventDefault(); $('#adrop').classList.remove('over'); }));
-  $('#adrop').addEventListener('drop',e=>addFiles(e.dataTransfer.files));
-  ap.querySelectorAll('[data-clear]').forEach(b=>b.onclick=()=>{ const k=b.dataset.clear; if(confirmClear(k)){ PACK[k]=[]; renderAdmin(); } });
+    <div class="note" style="margin-top:8px">To change the timetable later, open the current file in Start from, make your changes, and save again.</div>`};
+  if(!SECS[A_SEC]) A_SEC='files';
+  $('#apanel').innerHTML=`<header class="ahead"><h1 class="fr"><span class="logo" aria-hidden="true">?</span>Find…</h1><span class="abadge fr">Admin</span>${A_FILE?`<span class="note">Editing <b>${esc(A_FILE)}</b></span>`:''}
+    <span class="adirty" id="adirty"${A_DIRTY?'':' hidden'}><i></i>Unsaved changes</span><button class="btn" data-asecgo="save" style="margin-left:${A_DIRTY?'0':'auto'}">Save file…</button><button class="btn ghost" id="aclose">← Back to Find…</button></header>
+    <div class="agrid"><nav class="anav">${NAV.map(([k,l,b,w])=>`<button data-asecgo="${k}" class="fr${A_SEC===k?' on':''}"><span>${l}</span>${b?`<em class="${w||''}">${b}</em>`:''}</button>`).join('')}<div class="note anote">Everything here stays in this browser until you save the file.<br>Last build: ${esc(BUILD)}</div></nav>
+    <main class="amain">${SECS[A_SEC]}</main></div>`;
+  wireAdmin(P,S,sec);
+}
+function ckItems(items){ return `<div class="cki">${items.map(([a,b,go])=>`<div><b>${esc(a)}</b><span>${esc(b||'')}${go&&go.startsWith('p:')?` · <button class="lk" data-pgo="${esc(go.slice(2))}">rename</button>`:''}</span></div>`).join('')}</div>`; }
+function peopleHtml(){
+  const P=PACK, kind=A_PT, list=kind==='p'?P.pupils:kind==='t'?P.teachers:P.rooms, q=norm(A_PQ);
+  const matched=new Set((P.members||[]).map(m=>m._pid).filter(Boolean));
+  const rows=list.filter(r=>{ if(A_PF==='hidden'&&!r.hidden) return false; if(A_PF==='edited'&&!r.nameEdited) return false; if(A_PF==='nomatch'&&(kind!=='p'||matched.has(r.id))) return false;
+    return !q||norm([r.name,r._disp,r.full,r.code,r._form,r.id].filter(Boolean).join(' ')).includes(q); });
+  const shown=A_PMORE?rows:rows.slice(0,150);
+  const head=kind==='p'?['Name (click to edit)','From the file name','Form','Set list']:kind==='t'?['Full name (click to edit)','Name in iSAMS','Code','']:['Room name (click to edit)','Code','',''];
+  const cnt=(k,l,arr)=>`<button data-pt="${k}" class="fr${A_PT===k?' on':''}">${l} · ${arr.length}</button>`;
+  return `<h2 class="fr">People and rooms</h2><p>Everyone and everywhere in the file. Rename anything iSAMS got wrong, or hide it — hidden records stay in the file and come back when you show them.</p>
+    <div class="flex" style="gap:14px"><div class="ptabs">${cnt('p','Pupils',P.pupils)}${cnt('t','Staff',P.teachers)}${cnt('r','Rooms',P.rooms)}</div>
+      <label class="psrch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="pq" placeholder="Search names, forms, codes…" value="${esc(A_PQ)}" aria-label="Search"></label>
+      <div class="flex" style="gap:6px">${[['all','All'],['hidden','Hidden'],...(kind==='p'?[['nomatch','No set list']]:[]),['edited','Renamed']].map(([k,l])=>`<button class="chip${A_PF===k?' on':''}" data-pf="${k}">${l}</button>`).join('')}</div></div>
+    <div class="ptbl"><div class="prow ph"><span>${head[0]}</span><span>${head[1]}</span><span>${head[2]}</span><span>${head[3]}</span><span style="text-align:right">Shown</span></div>
+    ${shown.map(r=>{ const val=kind==='p'?pName(r):kind==='t'?(r.full||''):r.name||'';
+      const c2=kind==='p'?r.id.slice(2):kind==='t'?r.name:r.code, c3=kind==='p'?(r._form||(r.year?'Y'+r.year:'')):kind==='t'?r.code:'', c4=kind==='p'?(matched.has(r.id)?'<span class="ok">✓ matched</span>':(P.members||[]).length?'<span class="warn">not in set lists</span>':''):'';
+      return `<div class="prow${r.hidden?' hid':''}" data-rid="${esc(r.id)}"><span class="pn"><input value="${esc(val)}" data-pedit="${esc(r.id)}" aria-label="Name"${kind==='t'?' placeholder="e.g. Michael Andrew"':''}>${r.nameEdited?`<em>renamed</em><button class="lk" data-prev="${esc(r.id)}" title="Back to the original name">↺</button>`:kind==='p'&&r._disp&&r._disp!==r.name?'<em class="sl">set list name</em>':''}</span><span class="mono">${esc(c2||'')}</span><span><b>${esc(c3||'')}</b></span><span>${c4}</span><span style="text-align:right"><button class="sw${r.hidden?'':' on'}" data-phide="${esc(r.id)}" aria-label="${r.hidden?'Show':'Hide'} ${esc(val)}"><i></i></button></span></div>`; }).join('')||'<div class="fempty">Nothing matches.</div>'}
+    <div class="note" style="padding:10px 16px">Showing ${shown.length} of ${rows.length}${rows.length>shown.length?` · <button class="lk" id="pmore">show all</button>`:''} · ${list.filter(r=>r.hidden).length} hidden · ${list.filter(r=>r.nameEdited).length} renamed</div></div>`;
+}
+function wireAdmin(P,S,sec){
+  const ap=$('#apanel'), on=(id,ev,fn)=>{ const el=$('#'+id); if(el) el[ev]=fn; };
+  on('aclose','onclick',closeAdmin);
+  ap.querySelectorAll('[data-asecgo]').forEach(b=>b.onclick=()=>{ A_SEC=b.dataset.asecgo; renderAdmin(); scrollTo(0,0); });
+  const dr=$('#adrop'); if(dr){ dr.onclick=()=>$('#ttfiles').click();
+    ['dragover','dragenter'].forEach(ev=>dr.addEventListener(ev,e=>{ e.preventDefault(); dr.classList.add('over'); }));
+    ['dragleave','drop'].forEach(ev=>dr.addEventListener(ev,e=>{ e.preventDefault(); dr.classList.remove('over'); }));
+    dr.addEventListener('drop',e=>addFiles(e.dataTransfer.files)); }
+  ap.querySelectorAll('[data-clear]').forEach(b=>b.onclick=()=>{ const k=b.dataset.clear; if(confirmClear(k)){ PACK[k]=[]; markDirty(); renderAdmin(); } });
   ap.querySelectorAll('[data-asec]').forEach(b=>b.onclick=()=>{ ASEC=b.dataset.asec; renderAdmin(); });
   ap.querySelectorAll('[data-bell],[data-lunch],[data-prep]').forEach(i=>i.addEventListener('change',()=>{
     let v=i.value.trim().replace('.',':'); if(/^\d{3,4}$/.test(v)) v=v.slice(0,-2)+':'+v.slice(-2);
     if(v&&!/^\d{1,2}:\d{2}$/.test(v)){ i.value=''; toast('Use times like 13:10'); return; } v=v?fmt(T(v)):''; i.value=v;
     if(i.dataset.bell){ const [id,n]=i.dataset.bell.split('|'); (S.bells[id]??=['',''])[+n]=v; }
     else if(i.dataset.lunch){ const [d,n]=i.dataset.lunch.split('|'); (sec.lunch[d]??=['',''])[+n]=v; }
-    else (sec.prep??=['',''])[+i.dataset.prep]=v; }));
-  ap.querySelectorAll('[data-nf]').forEach(c=>c.onchange=()=>{ const set=new Set(S.notFree||[]); c.checked?set.add(c.dataset.nf):set.delete(c.dataset.nf); S.notFree=[...set]; savePreset(); renderAdminNfCount(); });
-  const pa=$('#nfpaste'); if(pa) pa.onclick=()=>{ const t=prompt('Room codes to hide, separated by commas or new lines:',(S.notFree||[]).join(', ')); if(t==null) return;
-    S.notFree=[...new Set(t.split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean))]; savePreset(); renderAdmin(); };
-  const nc=$('#nfclear'); if(nc) nc.onclick=()=>{ if(!confirm('Unhide every room?')) return; S.notFree=[]; savePreset(); renderAdmin(); };
-  $('#xrooms').onchange=()=>{ S.extraRooms=$('#xrooms').value; buildIndex(); };
-  $('#aopen').onclick=()=>$('#aopenf').click();
-  $('#aopenf').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return; const text=await f.text();
+    else (sec.prep??=['',''])[+i.dataset.prep]=v; markDirty(); }));
+  ap.querySelectorAll('[data-nf]').forEach(c=>c.onchange=()=>{ const set=new Set(S.notFree||[]); c.checked?set.add(c.dataset.nf):set.delete(c.dataset.nf); S.notFree=[...set]; savePreset(); renderAdminNfCount(); markDirty(); });
+  on('nfpaste','onclick',()=>{ const t=prompt('Room codes to hide, separated by commas or new lines:',(S.notFree||[]).join(', ')); if(t==null) return;
+    S.notFree=[...new Set(t.split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean))]; savePreset(); markDirty(); renderAdmin(); });
+  on('nfclear','onclick',()=>{ if(!confirm('Unhide every room?')) return; S.notFree=[]; savePreset(); markDirty(); renderAdmin(); });
+  on('xrooms','onchange',()=>{ S.extraRooms=$('#xrooms').value; buildIndex(); markDirty(); });
+  on('aopen','onclick',()=>$('#aopenf').click());
+  on('aopenf','onchange',async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return; const text=await f.text();
     try{ let r; try{ r=await openFile(text,null); }catch(er){ if(!er.needpw) throw er; const pw=prompt('Password for this file:'); if(pw==null) return; r=await openFile(text,pw); }
-      PACK=r.pack; A_FILE=f.name; buildIndex(); renderAdmin(); toast('Opened '+f.name); }
-    catch(er){ toast(er.message||'Couldn’t open that file'); } };
-  $('#anew').onclick=()=>{ if((P.pupils.length||P.teachers.length||P.rooms.length)&&!confirm('Start a new, empty file? Anything you haven’t saved will be lost.')) return;
+      PACK=r.pack; A_FILE=f.name; A_DIRTY=false; A_SEC='files'; buildIndex(); renderAdmin(); toast('Opened '+f.name); }
+    catch(er){ toast(er.message||'Couldn’t open that file'); } });
+  on('anew','onclick',()=>{ if((P.pupils.length||P.teachers.length||P.rooms.length)&&!confirm('Start a new, empty file? Anything you haven’t saved will be lost.')) return;
     PACK=emptyPack(); try{ const pr=JSON.parse(ls.get('nfpreset')||'[]'); if(pr.length) PACK.settings.notFree=pr; const hs=JSON.parse(ls.get('hspreset')||'[]'); if(hs.length) PACK.settings.hiddenSets=hs; }catch(e){}
-    A_FILE=''; buildIndex(); renderAdmin(); };
+    A_FILE=''; A_DIRTY=false; A_SEC='files'; buildIndex(); renderAdmin(); });
+  // sets
   if($('#setl')) renderSetList();
   ap.querySelectorAll('[data-sf]').forEach(b=>b.onclick=()=>{ A_SF=b.dataset.sf; ap.querySelectorAll('[data-sf]').forEach(x=>x.classList.toggle('on',x===b)); renderSetList(); });
-  const sq=$('#sfq'); if(sq) sq.oninput=()=>{ A_SQ=sq.value; renderSetList(); };
-  const so=$('#sfoff'); if(so) so.onclick=()=>{ const ks=setFiltered().map(x=>x.key); S.hiddenSets=[...new Set([...(S.hiddenSets||[]),...ks])]; afterSets(); };
-  const sn=$('#sfon'); if(sn) sn.onclick=()=>{ const ks=new Set(setFiltered().map(x=>x.key)); S.hiddenSets=(S.hiddenSets||[]).filter(k=>!ks.has(k)); afterSets(); };
-  $('#ttm').onsubmit=async e=>{ e.preventDefault(); await pullTTM($('#ttmpw').value); };
-  $('#asave').onsubmit=async e=>{ e.preventDefault(); const a=$('#apw1').value, b=$('#apw2').value;
+  on('sfq','oninput',()=>{ A_SQ=$('#sfq').value; renderSetList(); });
+  on('sfoff','onclick',()=>{ const ks=setFiltered().map(x=>x.key); S.hiddenSets=[...new Set([...(S.hiddenSets||[]),...ks])]; markDirty(); afterSets(); });
+  on('sfon','onclick',()=>{ const ks=new Set(setFiltered().map(x=>x.key)); S.hiddenSets=(S.hiddenSets||[]).filter(k=>!ks.has(k)); markDirty(); afterSets(); });
+  // checks
+  ap.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.ck; A_OPEN=A_OPEN===i?null:i; renderAdmin(); });
+  ap.querySelectorAll('[data-pgo]').forEach(b=>b.onclick=()=>{ const id=b.dataset.pgo; A_SEC='people'; A_PT='p'; A_PF='all'; const r=PACK.pupils.find(x=>x.id===id); A_PQ=r?r.name.split(' ').slice(-1)[0]:''; renderAdmin(); setTimeout(()=>{ const i=document.querySelector(`[data-pedit="${CSS.escape(id)}"]`); if(i){ i.focus(); i.select(); } },50); });
+  // people and rooms
+  ap.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{ A_PT=b.dataset.pt; A_PF='all'; A_PMORE=false; renderAdmin(); });
+  ap.querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>{ A_PF=b.dataset.pf; renderAdmin(); });
+  on('pmore','onclick',()=>{ A_PMORE=true; renderAdmin(); });
+  const pq=$('#pq'); if(pq){ let t; pq.oninput=()=>{ clearTimeout(t); t=setTimeout(()=>{ A_PQ=pq.value; const pos=pq.selectionStart; renderAdmin(); const n=$('#pq'); if(n){ n.focus(); n.setSelectionRange(pos,pos); } },200); }; }
+  const find=id=>[...PACK.pupils,...PACK.teachers,...PACK.rooms].find(r=>r.id===id);
+  ap.querySelectorAll('[data-phide]').forEach(b=>b.onclick=()=>{ const r=find(b.dataset.phide); if(!r) return; r.hidden=!r.hidden; markDirty(); buildIndex(); renderAdmin(); });
+  ap.querySelectorAll('[data-pedit]').forEach(i=>{ i.onkeydown=e=>{ if(e.key==='Enter') i.blur(); if(e.key==='Escape'){ i.value=i.defaultValue; i.blur(); } };
+    i.onchange=()=>{ const r=find(i.dataset.pedit); if(!r) return; const v=i.value.trim(); const k=r.id[0];
+      if(k==='t'){ r.full=v; } else { if(!v){ i.value=i.defaultValue; return; } if(!r.nameEdited) r.origName=r.name; r.name=v; r.nameEdited=true; }
+      markDirty(); buildIndex(); renderAdmin(); }; });
+  ap.querySelectorAll('[data-prev]').forEach(b=>b.onclick=()=>{ const r=find(b.dataset.prev); if(!r) return; if(r.origName) r.name=r.origName; delete r.origName; delete r.nameEdited; markDirty(); buildIndex(); renderAdmin(); });
+  // school day + save
+  on('ttm','onsubmit',async e=>{ e.preventDefault(); await pullTTM($('#ttmpw').value); markDirty(); });
+  on('asave','onsubmit',async e=>{ e.preventDefault(); const a=$('#apw1').value, b=$('#apw2').value;
     if(!P.pupils.length&&!P.teachers.length&&!P.rooms.length){ toast('Add some timetables first'); return; }
     if(a!==b){ toast('The two passwords don’t match'); return; }
     if(!a && !confirm(MS_ON()?'Save without a password? Fine for the SharePoint copy (SharePoint controls who can open it). Don’t email or share an unprotected copy.':'Save without a password? Anyone who gets the file could see every pupil’s timetable.')) return;
     if(a && a.length<8){ toast('Use at least 8 characters'); return; }
-    const text=await makeFile(a); const d=new Date(); download(`where-is-timetable-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`,text);
+    const text=await makeFile(a); const d=new Date(), name=`find-timetable-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`; download(name,text);
     if(a){ await kv('put','file',text); STORED=text; }
-    toast('Saved'); };
+    A_DIRTY=false; A_FILE=name; toast('Saved'); renderAdmin(); });
 }
 let A_FILE='', A_SF='all', A_SQ='';
 const isEnr=x=>/enr|club|chess|choir|orchestra|band|enrich|activity/i.test(x.name+' '+x.subj);
+const PERI=new Set(['pi','si','la','br','lamda','vi','vn','va','vc','ce','gu','gt','fl','cl','sx','sax','tp','tr','tb','hn','ob','bn','db','dk','drum','drums','harp','hp','pc','perc','str','ww','key','kb','org','rec']);
+const isPeri=x=>PERI.has(String(x.subjTok||'').toLowerCase())||/piano|singing|lamda|brass|violin|cello|guitar|flute|clarinet|sax|trumpet|drum|harp|instrument/i.test(x.subj);
+const SET_FILTERS=[['all','All'],['peri','Music & LAMDA'],['solo','1–2 pupils'],['nolesson','No lesson times'],['enr','Enrichment & clubs'],['none','No teacher'],['games','Games'],['well','Wellbeing'],['off','Unticked']];
 function setFiltered(){ const off=new Set(PACK.settings.hiddenSets||[]), q=norm(A_SQ);
   return (IDX.allSets||[]).filter(x=>{ if(A_SF==='enr'&&!isEnr(x)) return false; if(A_SF==='none'&&x.teachers.size) return false;
+    if(A_SF==='peri'&&!isPeri(x)) return false; if(A_SF==='solo'&&!(x.members.length>0&&x.members.length<=2)) return false; if(A_SF==='nolesson'&&Object.keys(x.grid).length) return false;
     if(A_SF==='games'&&x.subj!=='Games') return false; if(A_SF==='well'&&x.subj!=='Wellbeing') return false; if(A_SF==='off'&&!off.has(x.key)) return false;
     return !q||norm(x.name+' '+x.subj+' '+[...x.teachers].join(' ')).includes(q); }); }
 function renderSetList(){ const el=$('#setl'); if(!el) return; const off=new Set(PACK.settings.hiddenSets||[]), xs=setFiltered();
   $('#sfcount').textContent=xs.length+' set'+(xs.length===1?'':'s')+' shown by this filter';
   el.innerHTML=xs.map(x=>`<label class="${off.has(x.key)?'off':''}"><input type="checkbox" data-sk="${esc(x.key)}"${off.has(x.key)?'':' checked'}><b class="fr">${esc(x.name)}</b><span>${esc([x.subj,x.teachers.size?[...x.teachers].slice(0,2).join(', ')+(x.teachers.size>2?'…':''):'no teacher',x.members.length?x.members.length+' pupils':''].filter(Boolean).join(' · '))}</span></label>`).join('')||'<span class="note">No sets match.</span>';
-  el.querySelectorAll('[data-sk]').forEach(c=>c.onchange=()=>{ const set=new Set(PACK.settings.hiddenSets||[]); c.checked?set.delete(c.dataset.sk):set.add(c.dataset.sk); PACK.settings.hiddenSets=[...set]; afterSets(true); }); }
+  el.querySelectorAll('[data-sk]').forEach(c=>c.onchange=()=>{ const set=new Set(PACK.settings.hiddenSets||[]); c.checked?set.delete(c.dataset.sk):set.add(c.dataset.sk); PACK.settings.hiddenSets=[...set]; markDirty(); afterSets(true); }); }
 function afterSets(light){ ls.set('hspreset',JSON.stringify(PACK.settings.hiddenSets||[])); buildIndex(); if(light){ renderSetList(); const h=document.querySelector('.asec h4 .note'); } else renderAdmin(); }
 function savePreset(){ ls.set('nfpreset',JSON.stringify(PACK.settings.notFree||[])); }
 function renderAdminNfCount(){ const e=$('#nfcount'); if(e) e.textContent=(PACK.settings.notFree||[]).length+' hidden'; }
@@ -1542,7 +1659,7 @@ async function addFiles(list){
       catch(e){ bad.push(`${name.split('/').pop()} (${e.message})`); } }
     for(const k of ['pupils','teachers','rooms']) PACK[k].sort((a,b)=>recLabel(a).localeCompare(recLabel(b)));
   }catch(e){ bad.push(e.message); }
-  renderAdmin();
+  if(n.p+n.t+n.r+(n.s||0)) A_DIRTY=true; renderAdmin();
   $('#aprog').innerHTML=`Added ${n.p} pupil, ${n.t} staff and ${n.r} room timetable${n.p+n.t+n.r===1?'':'s'}${n.s?` and ${n.s} pupils from set lists`:''}.`+(bad.length?` <span class="warn">Couldn’t read ${bad.length}:</span> ${bad.slice(0,8).map(esc).join('; ')}`:'');
 }
 const TTM={url:'https://jbvemxhfndjkofcbubmn.supabase.co',key:'sb_publishable_oPEAFTgMAq94UaWYsLgD-Q_LR5u-cNP'};
