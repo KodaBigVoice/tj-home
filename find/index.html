@@ -549,7 +549,7 @@ table.tt input:focus{outline:none;border-color:var(--ink)}
 
 <script>
 'use strict';
-const BUILD='3 Dec 2026, 20:47';
+const BUILD='3 Dec 2026, 21:04';
 /* ============================ basics ============================ */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -736,7 +736,7 @@ function buildIndex(){
   IDX=ix; buildSets();
 }
 /* ===================== sets, set lists and tutor groups ===================== */
-const ABBR={pi:'Piano',si:'Singing',la:'LAMDA',br:'Brass',lamda:'LAMDA',mat:'Maths',maths:'Maths',eng:'English',fre:'French',sci:'Science',geo:'Geography',his:'History',mus:'Music',dr:'Drama',art:'Art',dt:'DT',it:'IT',lat:'Latin',tpr:'TPR',pe:'PE',games:'Games',gs:'General Studies',well:'Wellbeing',enr:'Enrichment',spa:'Spanish',ger:'German',rs:'RS',re:'RE',pshe:'PSHE',gk:'Greek',swim:'Swimming',comp:'Computing',cl:'Classics',chess:'Chess'};
+const ABBR={ce:'Cello',gu:'Guitar',vi:'Violin',wo:'Woodwind',ba:'Bass',pi:'Piano',si:'Singing',la:'LAMDA',br:'Brass',lamda:'LAMDA',mat:'Maths',maths:'Maths',eng:'English',fre:'French',sci:'Science',geo:'Geography',his:'History',mus:'Music',dr:'Drama',art:'Art',dt:'DT',it:'IT',lat:'Latin',tpr:'TPR',pe:'PE',games:'Games',gs:'General Studies',well:'Wellbeing',enr:'Enrichment',spa:'Spanish',ger:'German',rs:'RS',re:'RE',pshe:'PSHE',gk:'Greek',swim:'Swimming',comp:'Computing',cl:'Classics',chess:'Chess'};
 const nameKey=s=>norm(s).replace(/[^a-z]+/g,'');
 const dropKey=s=>String(s||'').normalize('NFC').toLowerCase().replace(/[^a-z]+/g,''); // what's left when special letters are dropped
 // "27 8Mat TAJ" -> set 8Mat taught by TAJ; "27 78G SGa" -> 78G Games; "27 8GS Reg" -> tutor group 8GS
@@ -747,12 +747,15 @@ function parseCode(raw,isStaff){
   const lt=toks[toks.length-1];
   // a known staff code, or any 2–4 capitals at the end that aren't a subject (peri teachers often have no staff timetable)
   if(toks.length>1&&(isStaff(lt)||(/^[A-Z]{2,4}$/.test(lt)&&!ABBR[lt.toLowerCase()]&&!/^(IT|PE|DT|RS|RE|GS|TPR|PSHE|ICT|LAT|ART|EAL|LD|LS|SEN)$/.test(lt)))) teacher=toks.pop().toUpperCase();
+  // "LaBHB": subject code with the teacher's initials stuck on the end
+  { const g=/^(\d*)([A-Z][a-z]{1,3})([A-Z]{2,4})$/.exec(toks[toks.length-1]); var glue=g&&ABBR[g[2].toLowerCase()]&&!/^(Eng|Mat|Sci|Geo|His|Fre|Lat)$/.test(g[2])?g:null; if(glue&&!teacher) teacher=glue[3]; }
   let last=toks[toks.length-1];
   if(/^[MTWFS]Ga$/i.test(last)) toks[toks.length-1]=last='Games';
   const kind=/^reg$/i.test(last)?'form':/^prep$/i.test(last)?'prep':'set';
   let group='', subjTok=last;
   if(toks.length>=2) group=toks.slice(0,-1).join(' ');
   else { const m=/^(\d+)([A-Za-z].*)$/.exec(toks[0]); if(m){ group=m[1]; subjTok=m[2]; } }
+  if(glue&&toks.length===1){ group=glue[1]; subjTok=glue[2]; }
   const yd=(/^(\d+)/.exec(group)||[])[1]||'', years=[...yd].map(Number).filter(y=>y>=1&&y<=8);
   const label=toks.join(' ');
   return {key:label.toLowerCase(),label,teacher,kind,group,subjTok,subj:ABBR[subjTok.toLowerCase()]||subjTok,years};
@@ -1651,7 +1654,7 @@ function wireAdmin(P,S,sec){
 }
 let A_FILE='', A_SF='all', A_SQ='';
 const isEnr=x=>/enr|club|chess|choir|orchestra|band|enrich|activity/i.test(x.name+' '+x.subj);
-const PERI=new Set(['pi','si','la','br','lamda','vi','vn','va','vc','ce','gu','gt','fl','cl','sx','sax','tp','tr','tb','hn','ob','bn','db','dk','drum','drums','harp','hp','pc','perc','str','ww','key','kb','org','rec']);
+const PERI=new Set(['wo','ba','pi','si','la','br','lamda','vi','vn','va','vc','ce','gu','gt','fl','cl','sx','sax','tp','tr','tb','hn','ob','bn','db','dk','drum','drums','harp','hp','pc','perc','str','ww','key','kb','org','rec']);
 const isPeri=x=>PERI.has(String(x.subjTok||'').toLowerCase())||/piano|singing|lamda|brass|violin|cello|guitar|flute|clarinet|sax|trumpet|drum|harp|instrument/i.test(x.subj);
 const SET_FILTERS=[['all','All'],['peri','Music & LAMDA'],['solo','1–2 pupils'],['nolesson','No lesson times'],['enr','Enrichment & clubs'],['none','No teacher'],['games','Games'],['well','Wellbeing'],['off','Unticked']];
 function setFiltered(){ const off=new Set(PACK.settings.hiddenSets||[]), q=norm(A_SQ);
