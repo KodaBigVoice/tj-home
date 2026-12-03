@@ -549,7 +549,7 @@ table.tt input:focus{outline:none;border-color:var(--ink)}
 
 <script>
 'use strict';
-const BUILD='3 Dec 2026, 20:40';
+const BUILD='3 Dec 2026, 20:47';
 /* ============================ basics ============================ */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -773,11 +773,31 @@ function buildSets(){
     const cell=((x.grid[d]??={})[id]??=[]); if(!cell.some(c=>c.t===tn)) cell.push({s:e.s,t:tn,r:r.code||r.name}); x.rooms.add(r.code||r.name); }
   // set lists: match each pupil, take their form and preferred name, add them to their sets
   const byName=new Map(); for(const p of P.pupils){ const k=nameKey(p.name); byName.set(k,[...(byName.get(k)||[]),p]); }
-  for(const m of P.members||[]){
+  const pick=(cands,m)=>{ const yr=parseInt(m.form,10); return cands.length>1?(cands.find(c=>c._form===m.form)||cands.find(c=>c.year&&yr===c.year)||cands[0]):cands[0]; };
+  // pass 1: exact names, then surname + start of a first/middle/preferred name
+  const firstPick=new Map(), taken=new Set();
+  for(const m of P.members||[]){ m._fuzzy=0;
     let cands=byName.get(nameKey(m.first+' '+m.sur))||byName.get(dropKey(m.first+' '+m.sur))||[];
     if(!cands.length){ const sks=[nameKey(m.sur),dropKey(m.sur)], fw=[m.first.split(/\s+/)[0],m.pref,...m.first.split(/\s+/)].filter(Boolean), firsts=[...fw.map(nameKey),...fw.map(dropKey)].filter(x=>x.length>1);
       cands=P.pupils.filter(p=>{ const k=nameKey(p.name); return sks.some(sk=>sk&&k.endsWith(sk))&&firsts.some(f=>k.startsWith(f)); }); }
-    const yr=parseInt(m.form,10); const p=cands.length>1?(cands.find(c=>c._form===m.form)||cands.find(c=>c.year&&yr===c.year)||cands[0]):cands[0];
+    { const yr=parseInt(m.form,10); if(yr) cands=cands.filter(c=>!c.year||c.year===yr||c._form===m.form); }
+    const p=pick(cands,m); if(p){ firstPick.set(m,p); taken.add(p.id); } }
+  // pass 2: the surname from the timetable is right, the first name may have lost letters.
+  // Among unmatched pupils with the same surname in the same year, take the one whose first name is most alike.
+  const sim=(a,b)=>{ if(!a||!b) return 0; if(a===b) return 1; let i=0; for(const ch of b) if(ch===a[i]) i++; const sub=i===a.length; // file name's letters all appear, in order, in the set list name
+    const dp=[...Array(b.length+1).keys()]; for(let x=1;x<=a.length;x++){ let prev=dp[0]; dp[0]=x; for(let y=1;y<=b.length;y++){ const t=dp[y]; dp[y]=Math.min(dp[y]+1,dp[y-1]+1,prev+(a[x-1]===b[y-1]?0:1)); prev=t; } }
+    const lev=1-dp[b.length]/Math.max(a.length,b.length); return Math.max(lev,sub&&a[0]===b[0]?0.85:0)+(a[0]===b[0]?0.05:0); };
+  for(const m of P.members||[]){ if(firstPick.has(m)) continue;
+    const sks=[...new Set([nameKey(m.sur),dropKey(m.sur)])].filter(Boolean), yr=parseInt(m.form,10);
+    const pool=P.pupils.filter(p=>!taken.has(p.id)&&sks.some(sk=>nameKey(p.name).endsWith(sk))&&(!yr||!p.year||p.year===yr||p._form===m.form)); if(!pool.length) continue;
+    const mf=[...m.first.split(/\s+/),m.pref].filter(Boolean).flatMap(w=>[nameKey(w),dropKey(w)]);
+    const scored=pool.map(p=>{ const k=nameKey(p.name), sk=sks.find(x=>k.endsWith(x)), pf=k.slice(0,k.length-sk.length); const pw=nameKey(p.name.split(/\s+/)[0]);
+      return {p,sc:Math.max(...mf.map(f=>Math.max(sim(pw,f),sim(pf,f))))}; }).sort((a,b)=>b.sc-a.sc);
+    const best=scored[0], next=scored[1];
+    // confident when the names are alike, or this is the only pupil left with that surname in the year
+    if(best.sc>=0.6&&(!next||best.sc-next.sc>=0.15)||(pool.length===1&&best.sc>=0.45)){ firstPick.set(m,best.p); taken.add(best.p.id); m._fuzzy=1; } }
+  for(const m of P.members||[]){
+    const p=firstPick.get(m)||null;
     m._pid=p?p.id:null; m._tg='';
     if(p){ if(m.pref) p._pref=m.pref;
       if(!p.nameEdited){ const fw=m.first.split(/\s+/), k=nameKey(p.name); const first=fw.length>1&&k.startsWith(nameKey(m.first))?m.first:fw[0]; p._disp=`${first} ${m.sur}`; } if(m.form){ p._form=m.form; const y=parseInt(m.form,10); if(y) p._sec=secForYear(y); } p._hay=undefined; }
@@ -1475,8 +1495,11 @@ function checks(){
   if(P.pupils.length&&P.teachers.length) out.push(tn.size?{title:`${tn.size} teacher name${tn.size>1?'s':''} in pupil timetables with no staff timetable`,help:'Their names won’t be clickable. Add their staff exports to fix this.',items:[...tn].sort().map(([n,c])=>[n,c+' lessons'])}:{ok:1,title:'Every teacher in the pupil timetables has a staff timetable'});
   if((P.members||[]).length){ const un=P.members.filter(m=>!m._pid), ok=P.members.length-un.length;
     out.push({ok:1,title:`${ok} of ${P.members.length} pupils in the set lists matched to their timetables`});
+    const fz=P.members.filter(m=>m._pid&&m._fuzzy);
+    if(fz.length) out.push({title:`${fz.length} pupil${fz.length>1?'s':''} matched by surname and a similar first name`,help:'The surname and year matched, but the first name in the timetable file is spelled differently (iSAMS drops special letters). Find… shows the set list’s spelling. Check these are the right people; if one is wrong, rename the pupil in People and rooms.',
+      items:fz.map(m=>{ const p=IDX.byId.get(m._pid)||PACK.pupils.find(x=>x.id===m._pid); return [`${m.first} ${m.sur}${m.form?' ('+m.form+')':''}`,'timetable file: '+(p?p.id.slice(2):'?'),'p:'+m._pid]; })});
     if(un.length) out.push({title:`${un.length} pupil${un.length>1?'s':''} in the set lists couldn’t be matched to a timetable`,help:'Usually iSAMS spelled the name differently in the file name (it drops accents and special letters). Rename the pupil in People and rooms to match the set list, or their timetable isn’t in the file.',
-      items:un.map(m=>{ const sks=[nameKey(m.sur),dropKey(m.sur)]; const c=P.pupils.filter(p=>sks.some(sk=>sk&&nameKey(p.name).endsWith(sk.slice(0,Math.max(3,sk.length-2)))));
+      items:un.map(m=>{ const sks=[nameKey(m.sur),dropKey(m.sur)]; const c=P.pupils.filter(p=>sks.some(sk=>sk&&nameKey(p.name).endsWith(sk)));
         return [`${m.first} ${m.sur}${m.form?' ('+m.form+')':''}`,c.length?'closest: '+c.slice(0,2).map(p=>p.name).join(', '):'no timetable with that surname',c.length?'p:'+c[0].id:'']; })});
     const nol=IDX.allSets.filter(x=>x.members.length&&!Object.keys(x.grid).length&&!x._hidden);
     const haveT=new Set(P.teachers.map(t=>String(t.code||'').toUpperCase()));
