@@ -488,7 +488,7 @@ table.tt input:focus{outline:none;border-color:var(--ink)}
 
 <script>
 'use strict';
-const BUILD='3 Dec 2026, 20:13';
+const BUILD='3 Dec 2026, 20:19';
 /* ============================ basics ============================ */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -708,7 +708,10 @@ function buildSets(){
   // set lists: match each pupil, take their form and preferred name, add them to their sets
   const byName=new Map(); for(const p of P.pupils){ const k=nameKey(p.name); byName.set(k,[...(byName.get(k)||[]),p]); }
   for(const m of P.members||[]){
-    const cands=byName.get(nameKey(m.first+' '+m.sur))||[]; const p=cands.length>1?(cands.find(c=>c.year&&parseInt(m.form,10)===c.year)||cands[0]):cands[0];
+    let cands=byName.get(nameKey(m.first+' '+m.sur))||[];
+    if(!cands.length){ const sk=nameKey(m.sur), firsts=[m.first.split(/\s+/)[0],m.pref,...m.first.split(/\s+/)].filter(Boolean).map(nameKey).filter(x=>x.length>1);
+      cands=P.pupils.filter(p=>{ const k=nameKey(p.name); return k.endsWith(sk)&&firsts.some(f=>k.startsWith(f)); }); }
+    const yr=parseInt(m.form,10); const p=cands.length>1?(cands.find(c=>c._form===m.form)||cands.find(c=>c.year&&yr===c.year)||cands[0]):cands[0];
     m._pid=p?p.id:null; m._tg='';
     if(p){ if(m.pref) p._pref=m.pref; if(m.form){ p._form=m.form; const y=parseInt(m.form,10); if(y) p._sec=secForYear(y); } p._hay=undefined; }
     for(const raw of m.codes||[]){ const pc=parseCode(raw,isStaff); if(!pc) continue;
@@ -718,9 +721,14 @@ function buildSets(){
   // sets with a list but no staff lessons (games, clubs): use the slots most of their pupils share
   for(const x of sets.values()){ if(Object.keys(x.grid).length||!x.members.length) continue;
     const pups=x.members.map(m=>m._pid&&ix.byId.get(m._pid)).filter(Boolean); if(!pups.length) continue;
-    const want=x.subj.toLowerCase(), cnt=new Map();
-    for(const p of pups) for(const d in p.grid) for(const id in p.grid[d]) for(const e of p.grid[d][id]){ const sn=subjName(e.s).toLowerCase(); if(sn===want||sn.startsWith(want.slice(0,3))){ const k=d+'|'+id+'|'+sn; cnt.set(k,(cnt.get(k)||0)+1); } }
-    for(const [k,n] of cnt){ if(n<Math.max(2,pups.length*0.4)) continue; const [d,id]=k.split('|'); ((x.grid[d]??={})[id]??=[]).length||x.grid[d][id].push({s:x.subj,t:'',r:''}); }
+    const want=x.subj.toLowerCase(), names=new Set([...x.teachers].map(c=>(ix.teacherByCode.get(c.toLowerCase())?.name||ix.staffName.get(c.toLowerCase())||'').toLowerCase()).filter(Boolean)), cnt=new Map();
+    for(const p of pups) for(const d in p.grid) for(const id in p.grid[d]) for(const e of p.grid[d][id]){ const sn=subjName(e.s).toLowerCase();
+      const byT=names.size&&names.has(String(e.t||'').toLowerCase()), byS=sn===want||(want.length>=3&&sn.startsWith(want.slice(0,3)));
+      if(byT||(!names.size&&byS)||(byS&&!names.size)){ const k=d+'|'+id+'|'+e.s+'|'+(e.t||'')+'|'+(e.r||''); cnt.set(k,(cnt.get(k)||0)+1); } }
+    const need=pups.length<=2?1:Math.max(2,pups.length*0.4), seen=new Set();
+    for(const [k,n] of [...cnt].sort((a,b)=>b[1]-a[1])){ if(n<need) continue; const [d,id,es,et,er]=k.split('|'); if(seen.has(d+id)) continue; seen.add(d+id);
+      ((x.grid[d]??={})[id]=[{s:es,t:et,r:er}]); if(er) x.rooms.add(er); }
+    if(Object.keys(x.grid).length) x._fromPupils=true;
   }
   const hidden=new Set((S.hiddenSets||[]).map(k=>k.toLowerCase()));
   for(const x of sets.values()){ x._hidden=hidden.has(x.key); const y=Math.min(...x.years); x._sec=isFinite(y)?secForYear(y):'MS';
@@ -1398,9 +1406,17 @@ function checks(){
   if(P.pupils.length&&P.teachers.length) out.push(tn.size?`<span class="warn">${tn.size} teacher name${tn.size>1?'s':''} in pupil timetables with no staff timetable</span> (won’t be clickable): ${[...tn].sort().map(esc).join(', ')}`:`<span class="ok">Every teacher in the pupil timetables has a staff timetable.</span>`);
   if((P.members||[]).length){ const un=P.members.filter(m=>!m._pid), ok=P.members.length-un.length;
     out.push(`<span class="ok">${ok} of ${P.members.length} pupils in the set lists matched to their timetables.</span>`);
-    if(un.length) out.push(`<span class="warn">${un.length} pupil${un.length>1?'s':''} in the set lists have no timetable:</span> ${un.slice(0,12).map(m=>esc(m.first+' '+m.sur)+(m.form?' ('+esc(m.form)+')':'')).join(', ')}${un.length>12?'…':''}`);
+    if(un.length){ const near=m=>{ const sk=nameKey(m.sur); const c=P.pupils.filter(p=>nameKey(p.name).endsWith(sk)); return c.length?` — timetables with that surname: ${c.slice(0,3).map(p=>esc(p.name)).join(', ')}`:' — no timetable with that surname (not uploaded?)'; };
+      out.push(`<span class="warn">${un.length} pupil${un.length>1?'s':''} in the set lists couldn’t be matched to a timetable</span> (names differ, or their timetable isn’t in the file):<br>${un.slice(0,15).map(m=>'• '+esc(m.first+' '+m.sur)+(m.form?' ('+esc(m.form)+')':'')+near(m)).join('<br>')}${un.length>15?'<br>…':''}`); }
     const nol=IDX.allSets.filter(x=>x.members.length&&!Object.keys(x.grid).length&&!x._hidden);
-    if(nol.length) out.push(`<span class="warn">${nol.length} set${nol.length>1?'s have':' has'} no lessons in the timetables:</span> ${nol.slice(0,14).map(x=>esc(x.name)).join(', ')}${nol.length>14?'…':''}`); }
+    const haveT=new Set(P.teachers.map(t=>String(t.code||'').toUpperCase())), missT=new Map(), noT=[], codeOff=[];
+    for(const x of nol){ const miss=[...x.teachers].filter(c=>!haveT.has(c)); if(miss.length) miss.forEach(c=>missT.set(c,[...(missT.get(c)||[]),x.name])); else if(x.teachers.size) codeOff.push(x.name+' ('+[...x.teachers].join(', ')+')'); else noT.push(x.name); }
+    const fromP=IDX.allSets.filter(x=>x._fromPupils&&!x._hidden).length;
+    if(fromP) out.push(`<span class="ok">${fromP} set${fromP>1?'s':''} got their times from pupils’ timetables</span> (their teacher’s staff timetable isn’t in the file).`);
+    if(nol.length){ out.push(`<span class="warn">${nol.length} set${nol.length>1?'s have':' has'} a class list but no lesson times.</span>`
+      +(missT.size?`<br>Staff timetables missing for: ${[...missT.entries()].sort((a,b)=>b[1].length-a[1].length).slice(0,20).map(([c,v])=>`<b>${esc(c)}</b> (${v.length})`).join(', ')}${missT.size>20?'…':''} — add their exports to fill these in.`:'')
+      +(codeOff.length?`<br>Teacher’s timetable is in the file but doesn’t show this set (the code may be written differently there, or none of its pupils have timetables): ${codeOff.slice(0,20).map(esc).join(', ')}${codeOff.length>20?'…':''}`:'')
+      +(noT.length?`<br>No teacher and no timetable match (often clubs or enrichment — untick them in “Sets to include” if you don’t need them): ${noT.slice(0,20).map(esc).join(', ')}${noT.length>20?'…':''}`:'')); } }
   if(P.pupils.length&&P.rooms.length) out.push(rn.size?`<span class="warn">${rn.size} room${rn.size>1?'s':''} in pupil timetables with no room timetable</span>: ${[...rn].sort().map(esc).join(', ')}`:`<span class="ok">Every room in the pupil timetables has a room timetable.</span>`);
   return out;
 }
