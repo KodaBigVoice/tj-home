@@ -549,7 +549,7 @@ table.tt input:focus{outline:none;border-color:var(--ink)}
 
 <script>
 'use strict';
-const BUILD='3 Dec 2026, 21:25';
+const BUILD='3 Dec 2026, 21:29';
 /* ============================ basics ============================ */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -759,7 +759,9 @@ function parseCode(raw,isStaff){
   if(glue&&toks.length===1){ group=glue[1]; subjTok=glue[2]; }
   const yd=(/^(\d+)/.exec(group)||[])[1]||'', years=[...yd].map(Number).filter(y=>y>=1&&y<=8);
   const label=toks.join(' ');
-  return {key:label.toLowerCase(),label,teacher,kind,group,subjTok,subj:ABBR[subjTok.toLowerCase()]||subjTok,years};
+  let subj=ABBR[subjTok.toLowerCase()]||subjTok;
+  if(/^dr$/i.test(subjTok)&&!years.length) subj='Drums'; // "Dr JB" = drums lesson; "8Dr" = a drama class
+  return {key:label.toLowerCase(),label,teacher,kind,group,subjTok,subj,years};
 }
 function buildSets(){
   const ix=IDX, P={...PACK,...ix.view}, S=PACK.settings;
@@ -1510,9 +1512,9 @@ function checks(){
     const fromP=IDX.allSets.filter(x=>x._fromPupils&&!x._hidden).length;
     if(fromP) out.push({ok:1,title:`${fromP} set${fromP>1?'s':''} got their times from pupils’ timetables`,help:'Their teacher’s staff timetable isn’t in the file.'});
     if(nol.length){ const why=x=>{ const miss=[...x.teachers].filter(c=>!haveT.has(c)); return miss.length?'staff timetable missing: '+miss.join(', '):x.teachers.size?'not in '+[...x.teachers].join(', ')+'’s timetable':'no teacher'; };
-      const grp=new Map(); nol.forEach(x=>{ const k=x.subjTok||'?'; grp.set(k,[...(grp.get(k)||[]),x]); });
+      const grp=new Map(); nol.forEach(x=>{ const k=(x.subjTok||'?')+(x.subj&&x.subj!==x.subjTok?' · '+x.subj:''); grp.set(k,[...(grp.get(k)||[]),x]); });
       out.push({title:`${nol.length} set${nol.length>1?'s have':' has'} a class list but no lesson times`,help:'Grouped by subject code. Individual music and LAMDA lessons usually land here — untick them in Sets to include if you don’t need them.',
-        groups:[...grp.entries()].sort((a,b)=>b[1].length-a[1].length).map(([k,xs])=>({title:`${k}${ABBR[k.toLowerCase()]?' · '+ABBR[k.toLowerCase()]:''} (${xs.length})`,items:xs.map(x=>[x.name,`${x.members.length} pupil${x.members.length===1?'':'s'} · ${why(x)}`,'s:'+x.id])}))}); } }
+        groups:[...grp.entries()].sort((a,b)=>b[1].length-a[1].length).map(([k,xs])=>({title:`${k} (${xs.length})`,items:xs.map(x=>[x.name,`${x.members.length} pupil${x.members.length===1?'':'s'} · ${why(x)}`,'s:'+x.id])}))}); } }
   if(P.pupils.length&&P.rooms.length) out.push(rn.size?{title:`${rn.size} room${rn.size>1?'s':''} in pupil timetables with no room timetable`,help:'They won’t appear in Free rooms. Add their room exports, or add them as extra rooms.',items:[...rn].sort().map(([n,c])=>[n,c+' lessons'])}:{ok:1,title:'Every room in the pupil timetables has a room timetable'});
   return out;
 }
@@ -1656,7 +1658,7 @@ function wireAdmin(P,S,sec){
 let A_FILE='', A_SF='all', A_SQ='';
 const isEnr=x=>/enr|club|chess|choir|orchestra|band|enrich|activity/i.test(x.name+' '+x.subj);
 const PERI=new Set(['wo','ba','pi','si','la','br','lamda','vi','vn','va','vc','ce','gu','gt','fl','cl','sx','sax','tp','tr','tb','hn','ob','bn','db','dk','drum','drums','harp','hp','pc','perc','str','ww','key','kb','org','rec']);
-const isPeri=x=>PERI.has(String(x.subjTok||'').toLowerCase())||/piano|singing|lamda|brass|violin|cello|guitar|flute|clarinet|sax|trumpet|drum|harp|instrument/i.test(x.subj);
+const isPeri=x=>PERI.has(String(x.subjTok||'').toLowerCase())||x.subj==='Drums'||/piano|singing|lamda|brass|violin|cello|guitar|flute|clarinet|sax|trumpet|drum|harp|instrument/i.test(x.subj);
 const SET_FILTERS=[['all','All'],['peri','Music & LAMDA'],['solo','1–2 pupils'],['nolesson','No lesson times'],['enr','Enrichment & clubs'],['none','No teacher'],['games','Games'],['well','Wellbeing'],['off','Unticked']];
 function setFiltered(){ const off=new Set(PACK.settings.hiddenSets||[]), q=norm(A_SQ);
   return (IDX.allSets||[]).filter(x=>{ if(A_SF==='enr'&&!isEnr(x)) return false; if(A_SF==='none'&&x.teachers.size) return false;
