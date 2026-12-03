@@ -552,7 +552,7 @@ table.tt input:focus{outline:none;border-color:var(--ink)}
 
 <script>
 'use strict';
-const BUILD='3 Dec 2026, 21:38';
+const BUILD='3 Dec 2026, 21:55';
 /* ============================ basics ============================ */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -771,13 +771,19 @@ function buildSets(){
   const staffCodes=new Set([...P.teachers.map(t=>String(t.code||'').toUpperCase()),...Object.values(S.staff||{}).map(c=>String(c).toUpperCase())].filter(Boolean));
   const isStaff=tok=>staffCodes.has(String(tok).toUpperCase())||(staffCodes.size<3&&/^[A-Z]{3}$/.test(tok));
   const sets=new Map();
-  const get=pc=>{ let x=sets.get(pc.key); if(!x){ x={id:'s:'+pc.key,key:pc.key,name:pc.label,code:pc.label,kind:'s',subjTok:pc.subjTok,subj:pc.subj,years:new Set(pc.years),teachers:new Set(),members:[],grid:{},rooms:new Set()}; sets.set(pc.key,x); } pc.years.forEach(y=>x.years.add(y)); if(pc.teacher) x.teachers.add(pc.teacher); return x; };
+  // a code taught by several teachers ("6Mat TAJ", "6Mat ABC") is several sets, one per teacher
+  const multi=new Map(), noteT=(pc,tc)=>{ const tt=String(pc&&pc.kind==='set'&&(pc.teacher||tc)||'').toUpperCase(); if(!tt) return; (multi.get(pc.key)||multi.set(pc.key,new Set()).get(pc.key)).add(tt); };
+  for(const m of P.members||[]) for(const raw of m.codes||[]) noteT(parseCode(raw,isStaff));
+  for(const t of P.teachers) for(const d in t.grid) for(const id in t.grid[d]) for(const e of t.grid[d][id]) noteT(parseCode(e.c,isStaff),t.code);
+  const get=(pc,tc)=>{ const tt=String(pc.teacher||tc||'').toUpperCase(), split=tt&&(multi.get(pc.key)||new Set()).size>1;
+    if(split) pc={...pc,key:pc.key+' '+tt.toLowerCase(),label:pc.label+' '+tt,teacher:tt};
+    let x=sets.get(pc.key); if(!x){ x={id:'s:'+pc.key,key:pc.key,name:pc.label,code:pc.label,kind:'s',subjTok:pc.subjTok,subj:pc.subj,years:new Set(pc.years),teachers:new Set(),members:[],grid:{},rooms:new Set()}; sets.set(pc.key,x); } pc.years.forEach(y=>x.years.add(y)); if(pc.teacher) x.teachers.add(pc.teacher); return x; };
   // lessons from the staff timetables
   for(const t of P.teachers) for(const d in t.grid) for(const id in t.grid[d]) for(const e of t.grid[d][id]){
-    const pc=parseCode(e.c,isStaff); if(!pc||pc.kind!=='set') continue; const x=get(pc); x.teachers.add(String(t.code||'').toUpperCase());
+    const pc=parseCode(e.c,isStaff); if(!pc||pc.kind!=='set') continue; const x=get(pc,t.code); x.teachers.add(String(t.code||'').toUpperCase());
     const cell=((x.grid[d]??={})[id]??=[]); if(!cell.some(c=>c.t===t.name)) cell.push({s:e.s,t:t.name,r:e.r}); if(e.r) x.rooms.add(e.r); }
   for(const r of P.rooms) for(const d in r.grid) for(const id in r.grid[d]) for(const e of r.grid[d][id]){
-    const pc=parseCode(e.c,isStaff); if(!pc||pc.kind!=='set') continue; const x=get(pc); if(Object.keys(x.grid).length&&!x._fromRooms) continue; x._fromRooms=true;
+    const pc=parseCode(e.c,isStaff); if(!pc||pc.kind!=='set') continue; const x=get(pc,e.t); if(Object.keys(x.grid).length&&!x._fromRooms) continue; x._fromRooms=true;
     const tn=ix.teacherByCode.get(String(e.t||'').toLowerCase())?.name||ix.staffName.get(String(e.t||'').toLowerCase())||e.t||'';
     const cell=((x.grid[d]??={})[id]??=[]); if(!cell.some(c=>c.t===tn)) cell.push({s:e.s,t:tn,r:r.code||r.name}); x.rooms.add(r.code||r.name); }
   // set lists: match each pupil, take their form and preferred name, add them to their sets
