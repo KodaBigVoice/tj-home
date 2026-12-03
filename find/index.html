@@ -373,6 +373,9 @@ footer button{color:var(--mute)}
 .ck.ok{border-color:var(--line);padding:12px 16px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .ck.ok>span:first-child{color:#2F6B4A;font-weight:900}
 .ckh{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:0;background:#FFF8E8;padding:12px 16px;color:var(--ink)}
+.ck.info{border-color:var(--line)}
+.ck.info .ckh{background:var(--popl)}
+.ck.info .ckh .n{background:var(--pop);color:var(--ink)}
 .ckh .n{background:#FFF3D6;color:#7A4E00;font-weight:900;font-size:13px;padding:3px 9px}
 .ckh b{flex:1;font-size:15px}
 .ckh .arr{font-size:13px;font-weight:800;color:var(--soft)}
@@ -549,7 +552,7 @@ table.tt input:focus{outline:none;border-color:var(--ink)}
 
 <script>
 'use strict';
-const BUILD='3 Dec 2026, 21:33';
+const BUILD='3 Dec 2026, 21:38';
 /* ============================ basics ============================ */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1509,8 +1512,8 @@ function checks(){
         return [`${m.first} ${m.sur}${m.form?' ('+m.form+')':''}`,c.length?'closest: '+c.slice(0,2).map(p=>p.name).join(', '):'no timetable with that surname',c.length?'p:'+c[0].id:'']; })});
     const nol=IDX.allSets.filter(x=>x.members.length&&!Object.keys(x.grid).length&&!x._hidden);
     const haveT=new Set(P.teachers.map(t=>String(t.code||'').toUpperCase()));
-    const fromP=IDX.allSets.filter(x=>x._fromPupils&&!x._hidden).length;
-    if(fromP) out.push({ok:1,title:`${fromP} set${fromP>1?'s':''} got their times from pupils’ timetables`,help:'Their teacher’s staff timetable isn’t in the file.'});
+    const fromPs=IDX.allSets.filter(x=>x._fromPupils&&!x._hidden), fromP=fromPs.length;
+    if(fromP) out.push({info:1,title:`${fromP} set${fromP>1?'s':''} got their times from pupils’ timetables`,help:'There’s no staff timetable with these lessons (the teacher’s export isn’t in the file, or the code has no single teacher, like Games), so the times come from the lessons the pupils in the set share. Usually right — just check they look sensible.',items:fromPs.map(x=>[x.name,`${x.subj}${x.teachers.size?' · '+[...x.teachers].join(', '):''} · ${Object.values(x.grid).reduce((a,d)=>a+Object.keys(d).length,0)} lessons a week`,'s:'+x.id])});
     if(nol.length){ const why=x=>{ const miss=[...x.teachers].filter(c=>!haveT.has(c)); return miss.length?'staff timetable missing: '+miss.join(', '):x.teachers.size?'not in '+[...x.teachers].join(', ')+'’s timetable':'no teacher'; };
       const grp=new Map(); nol.forEach(x=>{ const k=(x.subjTok||'?')+(x.subj&&x.subj!==x.subjTok?' · '+x.subj:''); grp.set(k,[...(grp.get(k)||[]),x]); });
       out.push({title:`${nol.length} set${nol.length>1?'s have':' has'} a class list but no lesson times`,help:'Grouped by subject code. Individual music and LAMDA lessons usually land here — untick them in Sets to include if you don’t need them.',
@@ -1521,7 +1524,7 @@ function checks(){
 let A_SEC='files', A_DIRTY=false, A_PT='p', A_PF='all', A_PQ='', A_PMORE=false, A_OPEN=null;
 const markDirty=()=>{ A_DIRTY=true; const d=$('#adirty'); if(d) d.hidden=false; };
 function renderAdmin(){
-  const P=PACK, S=P.settings, B=S.bells, sec=S.sections[ASEC], ch=checks(), warn=ch.filter(c=>!c.ok).length;
+  const P=PACK, S=P.settings, B=S.bells, sec=S.sections[ASEC], ch=checks(), warn=ch.filter(c=>!c.ok&&!c.info).length;
   const timeIn=(v,attr)=>`<input type="text" inputmode="numeric" value="${esc(v||'')}" ${attr} placeholder="–">`;
   const half=Math.ceil(BELL_IDS.length/2), bellRows=ids=>ids.map(id=>`<tr><td><b>${id==='REG'?'Reg':id}</b></td><td>${timeIn(B[id]?.[0],`data-bell="${id}|0"`)}</td><td>${timeIn(B[id]?.[1],`data-bell="${id}|1"`)}</td></tr>`).join('');
   const years=[...new Set((P.members||[]).map(m=>parseInt(m.form,10)).filter(Boolean))].sort();
@@ -1542,7 +1545,7 @@ function renderAdmin(){
     ${warn?`<button class="lk" data-asecgo="checks" style="margin-top:6px">${warn} check${warn>1?'s':''} to look at ▸</button>`:''}`,
   people:peopleHtml(),
   checks:`<h2 class="fr">Checks</h2><p>Anything that didn’t join up between the files. Open a check to see every item.</p><div class="ckl">${ch.map((c,i)=>c.ok?`<div class="ck ok"><span>✓</span><b>${esc(c.title)}</b>${c.help?`<span class="note">${esc(c.help)}</span>`:''}</div>`:
-    `<div class="ck"><button class="ckh" data-ck="${i}"><span class="n">${(c.items||c.groups||[]).length?((c.groups?c.groups.reduce((a,g)=>a+g.items.length,0):c.items.length)):'!'}</span><b>${esc(c.title)}</b><span class="arr">${A_OPEN===i?'Hide ▴':'Show all ▾'}</span></button>${A_OPEN===i?`<div class="ckb"><span class="note">${esc(c.help||'')}</span>${c.groups?c.groups.map(g=>`<details class="ckg"><summary>${esc(g.title)}</summary>${ckItems(g.items)}</details>`).join(''):ckItems(c.items)}</div>`:''}</div>`).join('')}</div>`,
+    `<div class="ck${c.info?' info':''}"><button class="ckh" data-ck="${i}"><span class="n">${(c.items||c.groups||[]).length?((c.groups?c.groups.reduce((a,g)=>a+g.items.length,0):c.items.length)):'!'}</span><b>${esc(c.title)}</b><span class="arr">${A_OPEN===i?'Hide ▴':'Show all ▾'}</span></button>${A_OPEN===i?`<div class="ckb"><span class="note">${esc(c.help||'')}</span>${c.groups?c.groups.map(g=>`<details class="ckg"><summary>${esc(g.title)}</summary>${ckItems(g.items)}</details>`).join(''):ckItems(c.items)}</div>`:''}</div>`).join('')}</div>`,
   sets:`<h2 class="fr">Sets to include <span class="note" style="font-family:Nunito,sans-serif">${IDX.allSets?IDX.allSets.length:0} sets · ${(S.hiddenSets||[]).length} unticked</span></h2>
     <p>Untick sets you don’t want in Find… — they disappear from searches and class lists. Your choices are saved in the file and remembered on this computer for new files.</p>
     ${IDX.allSets&&IDX.allSets.length?`<div class="flex">${SET_FILTERS.map(([k,l])=>`<button class="chip${A_SF===k?' on':''}" data-sf="${k}">${l}</button>`).join('')}<input class="in" id="sfq" placeholder="Filter…" value="${esc(A_SQ)}" style="margin-left:auto;width:150px;padding:5px 8px"></div>
