@@ -103,18 +103,25 @@ function colSub(a, b, dp) {
   const w = Math.max(sa.length, sb.length);
   sa = sa.padStart(w); sb = sb.padStart(w); sr = sr.padStart(w);
   const isD = c => c >= '0' && c <= '9';
-  const digs = [...sa].map(c => isD(c) ? +c : null), orig = digs.slice(), exch = Array(w).fill(false);
+  const digs = [...sa].map(c => isD(c) ? +c : null), orig = digs.slice(), exch = Array(w).fill(false), lent = Array(w).fill(0);
   const bd = [...sb].map(c => isD(c) ? +c : 0);
   for (let i = w - 1; i >= 0; i--) {
     if (digs[i] === null) continue;
-    if (digs[i] < bd[i]) { let j = i - 1; while (digs[j] === null) j--; digs[j]--; digs[i] += 10; exch[i] = true; }
+    if (digs[i] < bd[i]) { let j = i - 1; while (digs[j] === null) j--; digs[j]--; lent[j]++; digs[i] += 10; exch[i] = true; }
   }
   const top = [], ra = [], rb = [], rr = [];
   for (let i = 0; i < w; i++) {
     if (sa[i] === '.') { top.push('<td></td>'); ra.push('<td class="pt">.</td>'); rb.push('<td class="pt">.</td>'); rr.push('<td class="pt">.</td>'); continue; }
-    const nw = digs[i] - (exch[i] ? 10 : 0), changed = orig[i] !== null && nw !== orig[i];
-    top.push(`<td class="new">${changed ? nw : ''}</td>`);
-    ra.push(`<td>${exch[i] ? '<span class="one">1</span>' : ''}<span class="${changed ? 'x' : ''}">${sa[i].trim()}</span></td>`);
+    // a digit that lent is crossed out with its new value above (a 0 that was exchanged and then lent becomes 9)
+    // a digit that lends is crossed out with its new value above. If it is also exchanged:
+    //   a 0 becomes 9 (10 − 1); otherwise the exchange 1 goes in front of the new value, e.g. 3 → ¹2
+    const changed = lent[i] > 0;
+    let topTxt = '', oneInRow = exch[i];
+    if (changed && exch[i] && orig[i] - lent[i] < 0) { topTxt = String(orig[i] + 10 - lent[i]); oneInRow = false; }
+    else if (changed && exch[i]) { topTxt = `<span class="one">1</span>${orig[i] - lent[i]}`; oneInRow = false; }
+    else if (changed) topTxt = String(orig[i] - lent[i]);
+    top.push(`<td class="new">${topTxt}</td>`);
+    ra.push(`<td>${oneInRow ? '<span class="one">1</span>' : ''}<span class="${changed ? 'x' : ''}">${sa[i].trim()}</span></td>`);
     rb.push(`<td>${sb[i].trim()}</td>`); rr.push(`<td>${sr[i].trim()}</td>`);
   }
   return '<table class="colsum">' +
@@ -549,26 +556,26 @@ function problem(r) {
 
 /* ================================================================ catalogue */
 const TOPICS = {
-  dec_sub:           { name: 'Decimal subtraction', fn: decSub },
-  frac_addsub:       { name: 'Fraction + / −', fn: fracAddSub, opt: { key: 'kind', label: 'Denominators', values: [['coprime', 'Coprime'], ['multiple', 'One goes into the other']] } },
-  mixed_sub:         { name: 'Mixed number subtraction', fn: mixedSub },
-  frac_x_int:        { name: 'Fraction × integer', fn: fracXInt },
-  frac_of_amount:    { name: 'Fraction of an amount', fn: fracOfAmount },
-  percent_of_amount: { name: 'Percentage of an amount', fn: percentOfAmount },
-  scale:             { name: 'Number line (what’s at the arrow)', fn: scale },
-  time_duration:     { name: 'Time: how long', fn: timeDuration },
-  money:             { name: 'Money', fn: moneyQ },
-  time_end:          { name: 'Time: finishing time', fn: timeEnd },
-  roman:             { name: 'Roman numerals', fn: romanQ },
-  negatives:         { name: 'Negative numbers', fn: negatives, opt: { key: 'level', label: 'Level', values: [['1', '1: + and −'], ['2', '2: adjacent signs'], ['3', '3: × and ÷ too']] } },
-  problem:           { name: 'Problem solving', fn: problem },
-  frac_x_frac:       { name: 'Fraction × fraction', fn: fracXFrac },
-  frac_div:          { name: 'Fraction ÷ fraction', fn: fracDiv },
-  dec_mul:           { name: 'Multiplying decimals', fn: decMul },
-  dec_div:           { name: 'Decimal ÷ integer', fn: decDiv },
-  mixed_muldiv:      { name: 'Mixed number × and ÷', fn: mixedMulDiv },
+  dec_sub:           { short: 'Decimal −', name: 'Decimal subtraction', fn: decSub },
+  frac_addsub:       { short: 'Fractions ±', name: 'Fraction + / −', fn: fracAddSub, opt: { key: 'kind', label: 'Denominators', values: [['coprime', 'Coprime'], ['multiple', 'One goes into the other']] } },
+  mixed_sub:         { short: 'Mixed −', name: 'Mixed number subtraction', fn: mixedSub },
+  frac_x_int:        { short: 'Fraction × int', name: 'Fraction × integer', fn: fracXInt },
+  frac_of_amount:    { short: 'Fraction of amount', name: 'Fraction of an amount', fn: fracOfAmount },
+  percent_of_amount: { short: '% of amount', name: 'Percentage of an amount', fn: percentOfAmount },
+  scale:             { short: 'Number line', name: 'Number line', fn: scale },
+  time_duration:     { short: 'Time: how long', name: 'Time: how long', fn: timeDuration },
+  money:             { short: 'Money', name: 'Money', fn: moneyQ },
+  time_end:          { short: 'Time: finish', name: 'Time: finishing time', fn: timeEnd },
+  roman:             { short: 'Roman', name: 'Roman numerals', fn: romanQ },
+  negatives:         { short: 'Negatives', name: 'Negative numbers', fn: negatives, opt: { key: 'level', label: 'Level', values: [['1', '1: + and −'], ['2', '2: adjacent signs'], ['3', '3: × and ÷ too']] } },
+  problem:           { short: 'Problem', name: 'Problem solving', fn: problem },
+  frac_x_frac:       { short: 'Fraction × fraction', name: 'Fraction × fraction', fn: fracXFrac },
+  frac_div:          { short: 'Fraction ÷', name: 'Fraction ÷ fraction', fn: fracDiv },
+  dec_mul:           { short: 'Decimal ×', name: 'Multiplying decimals', fn: decMul },
+  dec_div:           { short: 'Decimal ÷ int', name: 'Decimal ÷ integer', fn: decDiv },
+  mixed_muldiv:      { short: 'Mixed × ÷', name: 'Mixed number × and ÷', fn: mixedMulDiv },
 };
 
-const api = { TOPICS, rng, roman, gcd, Fr };
+const api = { TOPICS, rng, roman, gcd, Fr, colSub };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.PrepGen = api;
 })(typeof window !== 'undefined' ? window : globalThis);

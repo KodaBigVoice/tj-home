@@ -39,13 +39,13 @@ input[type=number]{width:62px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .seg button{border:0;background:#fff;padding:6px 12px;font-weight:700;cursor:pointer;border-right:1px solid var(--line);font-size:13.5px}
 .seg button:last-child{border-right:0}
-.seg button.on{background:var(--pop)}
+.seg button.on{background:var(--pop);color:#fff}
 .hint{font-size:12px;color:var(--muted);margin:6px 0 0;line-height:1.4}
 .slots{display:flex;flex-direction:column;gap:6px}
 .slot{border:1px solid var(--line);border-radius:9px;padding:7px 8px;display:grid;grid-template-columns:auto 1fr auto;gap:5px 8px;align-items:center}
 .slot.off{opacity:.5}
-.slot .n{font-weight:900;font-size:12px;background:var(--pop);border-radius:5px;min-width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center}
-.slot.off .n{background:#e3e5ee}
+.slot .n{font-weight:900;font-size:12px;background:var(--pop);color:#fff;border-radius:5px;min-width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center}
+.slot.off .n{background:#e3e5ee;color:var(--muted)}
 .slot select.topic{width:100%;font-weight:700;font-size:13px;padding:4px 6px}
 .slot .more{grid-column:2/4;display:flex;gap:5px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted);font-weight:700}
 .slot .more select{flex-basis:100%}
@@ -84,7 +84,7 @@ input[type=number]{width:62px}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:4.5mm;align-items:start}
 .col{display:flex;flex-direction:column;gap:4mm}
 .q{border:1.2px solid #c9cde0;border-radius:2.5mm;padding:3mm 3.5mm 6mm 12.5mm;background:#fff;position:relative;font-size:11.5pt;color:var(--ink)}
-.num{position:absolute;left:3mm;top:3mm;background:var(--pop);color:var(--ink);font-weight:900;font-size:11pt;min-width:7mm;height:7mm;border-radius:1.6mm;display:inline-flex;align-items:center;justify-content:center}
+.num{position:absolute;left:3mm;top:3mm;background:var(--pop);color:#fff;font-weight:900;font-size:11pt;min-width:7mm;height:7mm;border-radius:1.6mm;display:inline-flex;align-items:center;justify-content:center}
 .marks{position:absolute;right:3.5mm;bottom:2mm;font-weight:700;font-size:10pt}
 .body{line-height:1.42;padding-top:.6mm}
 .prompt+.prompt{margin-top:1.5mm}
@@ -132,6 +132,24 @@ input[type=number]{width:62px}
 .mh{width:186mm}
 .mh header{display:flex;align-items:flex-end;justify-content:space-between;border-bottom:2.2px solid var(--ink);padding-bottom:3mm}
 
+dialog#sendDlg{border:0;border-radius:16px;padding:0;width:min(520px,calc(100vw - 30px));box-shadow:0 30px 80px -30px rgba(0,2,55,.6);color:var(--ink)}
+dialog#sendDlg::backdrop{background:rgba(0,2,55,.45)}
+.sd{padding:20px 22px;font-size:14px}
+.sd h3{font-family:'Merriweather';font-weight:800;font-size:19px;margin:0 0 6px}
+.sd-sec{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px;font-weight:800}
+.sd-files{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.sd-file{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:9px;padding:8px 10px;width:100%;cursor:pointer}
+.sd-file:has(input:checked){border-color:var(--pop);box-shadow:0 0 0 3px rgba(0,189,255,.15)}
+.sd-file span{display:flex;flex-direction:column}.sd-file small{color:var(--muted);font-size:12px}
+.sd-preps{display:flex;flex-wrap:wrap;gap:6px}
+.sd-chip{background:var(--pop);color:#fff;font-weight:800;border-radius:7px;padding:3px 9px}.sd-chip small{opacity:.85}
+.sd-date{margin-top:12px;max-width:230px}
+.sd-q{margin-top:10px;font-size:13px}.sd-q summary{cursor:pointer;font-weight:700;color:var(--muted)}.sd-q ol{margin:6px 0 0;padding-left:22px;columns:2}.sd-q small{color:var(--muted)}
+.sd-msg{margin-top:12px;background:#E5F7EE;color:#0E6B42;border-radius:9px;padding:9px 12px;font-weight:700}
+.sd-msg.bad{background:#FDECEF;color:#A10F30}
+.sd-f{display:flex;gap:8px;align-items:center;margin-top:18px}
+.sd a.btn{text-decoration:none;color:var(--ink)}
+.warn{background:#FDECEF;color:#A10F30;border-radius:9px;padding:9px 12px;font-weight:700}
 @page{size:A4;margin:0}
 @media print{
   .tray,.bar,.reroll,.toast{display:none!important}
@@ -166,6 +184,7 @@ input[type=number]{width:62px}
         <button data-v="both">Both</button><button data-v="prep">Prep</button><button data-v="answers">Answers</button>
       </div>
       <button class="btn primary" id="print">Print / Save PDF</button>
+      <button class="btn" id="send" title="Add this prep, with its questions and marks, to your Prep Tracker file">Send to Prep Tracker</button>
     </div>
     <p class="hint">“Both” gives the prep (2 pages) then the answer copy (2 pages) for each prep. In the print dialog choose <b>Save as PDF</b>.</p>
     <div class="row" style="margin-top:10px">
@@ -200,6 +219,7 @@ input[type=number]{width:62px}
   </main>
 </div>
 <div class="toast" id="toast"></div>
+<dialog id="sendDlg"></dialog>
 <script src="gen.js"></script>
 <script>
 'use strict';
@@ -245,7 +265,7 @@ function makePrep(n) {
     qs: activeSlots(n).map(s => {
       const k = S.rerolls[`${name}|${s.id}`] || 0;
       const q = TOPICS[s.topic].fn(rng(`${S.seed}|${name}|${s.id}|${k}|${all}`), s.opts || {});
-      q.slot = s.id;
+      q.slot = s.id; q.topic = s.topic;
       if (s.marks !== '' && s.marks != null && +s.marks !== q.marks) { q.marks = +s.marks; q.custom = true; }
       return q;
     }),
@@ -351,7 +371,7 @@ function buildPages(prep) {
       pages.push(`<div class="page" data-name="${esc(prep.name)}">${header(title, total, side === 0, answer)}<div class="cols">${body}</div></div>`);
     }
   }
-  return { html: pages.join(''), total, count: prep.qs.length };
+  return { html: pages.join(''), total, count: prep.qs.length, order };
 }
 function numbers() {
   const a = Math.max(1, +S.num || 1), b = S.numTo === '' ? a : Math.max(a, +S.numTo);
@@ -495,6 +515,133 @@ $('reset').addEventListener('click', () => {
   if (!confirm('Reset all settings (questions, seed, re-rolls) to the default?')) return;
   S = defaults(); syncInputs(); update(); toast('Reset');
 });
+
+/* ---------------------------------------------------------- send to Prep Tracker
+   Prep Tracker lives on the same site, so its remembered class files (IndexedDB "prepscores-v1",
+   key "recent") are visible here. Sending writes the prep, with its question list, into that file. */
+const TRACKER_URL = '../prep-tracker/';
+function trackerDB() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('prepscores-v1', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+async function trackerKV(k, v) {
+  try {
+    const db = await trackerDB();
+    return await new Promise((res, rej) => {
+      const t = db.transaction('kv', v === undefined ? 'readonly' : 'readwrite'), st = t.objectStore('kv');
+      const rq = v === undefined ? st.get(k) : st.put(v, k);
+      rq.onsuccess = () => res(rq.result); rq.onerror = () => rej(rq.error);
+    });
+  } catch (e) { return undefined; }
+}
+async function trackerFiles() {
+  const out = [];
+  const add = async (h, cls) => {
+    if (!h || h.kind !== 'file') return;
+    for (const o of out) { try { if (await o.h.isSameEntry(h)) return; } catch (e) {} }
+    out.push({ h, cls: cls || '' });
+  };
+  for (const x of (await trackerKV('recent')) || []) await add(x && x.h ? x.h : x, x && x.meta ? x.meta.cls : '');
+  const mine = await trackerKV('generatorTarget');
+  if (mine) await add(mine.h, mine.cls);
+  return out;
+}
+function prepQuestions(prep) {
+  const res = buildPages(prep);
+  if (res.error) throw new Error(res.error);
+  return { total: res.total, questions: res.order.map((i, k) => {
+    const q = prep.qs[i], t = TOPICS[q.topic];
+    return { n: k + 1, topic: q.topic, name: t.name, short: t.short || t.name, marks: q.marks };
+  }) };
+}
+const isoDay = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+function nextWeekday(day) { const d = new Date(); d.setHours(12); while (d.getDay() !== day) d.setDate(d.getDate() + 1); return d; }
+
+async function sendDialog() {
+  const ns = numbers();
+  if (ns.length > 12) { toast('Send up to 12 preps at a time.'); return; }
+  let built;
+  try { built = ns.map(n => { const prep = makePrep(n); return { code: prep.name, n, ...prepQuestions(prep) }; }); }
+  catch (e) { toast(e.message); return; }
+  const files = 'showOpenFilePicker' in window ? await trackerFiles() : null;
+  const dlg = $('sendDlg');
+  const first = built[0];
+  dlg.innerHTML = `<form method="dialog" class="sd">
+    <h3>Send to Prep Tracker</h3>
+    ${files === null ? `<p class="warn">Sending needs Edge or Chrome on a computer (it saves straight into your tracker file).</p>` : `
+    <div class="sd-sec">Class file</div>
+    <div class="sd-files">${files.map((f, i) => `<label class="sd-file"><input type="radio" name="f" value="${i}"${i === 0 ? ' checked' : ''}><span><b>${esc(f.cls || f.h.name.replace(/\.json$/i, ''))}</b><small>${esc(f.h.name)}</small></span></label>`).join('')}
+      <button type="button" class="btn small" id="sdPick">${files.length ? 'Another file…' : 'Choose your tracker file…'}</button></div>
+    ${files.length ? '' : '<p class="hint">Open your class once in Prep Tracker and it will be listed here next time.</p>'}`}
+    <div class="sd-sec">${built.length === 1 ? 'Prep' : built.length + ' preps'}</div>
+    <div class="sd-preps">${built.map(b => `<span class="sd-chip">${esc(b.code)} <small>/ ${b.total}</small></span>`).join('')}</div>
+    <label class="f sd-date">Date ${built.length > 1 ? 'for the first new one (then a week apart)' : ''}<input type="date" id="sdDate" value="${isoDay(nextWeekday(2))}"></label>
+    <p class="hint">If a prep with the same name is already in the tracker, its scores stay and it just gets the question list (and keeps its own date).</p>
+    <details class="sd-q"><summary>Questions in ${esc(first.code)}</summary><ol>${first.questions.map(q => `<li>${esc(q.name)} <small>[${q.marks}]</small></li>`).join('')}</ol></details>
+    <div class="sd-msg" id="sdMsg" hidden></div>
+    <div class="sd-f"><a class="btn small" href="${TRACKER_URL}" target="_blank" rel="noopener">Open Prep Tracker ↗</a><span style="flex:1"></span>
+      <button class="btn" value="cancel" id="sdCancel">Close</button>${files === null ? '' : '<button class="btn primary" type="button" id="sdGo">Send</button>'}</div>
+  </form>`;
+  dlg.showModal();
+  if (files === null) return;
+  let picked = null;
+  $('sdPick').onclick = async () => {
+    try {
+      const [h] = await window.showOpenFilePicker({ types: [{ description: 'Prep Tracker file', accept: { 'application/json': ['.json'] } }] });
+      picked = h;
+      $('sdPick').textContent = '✓ ' + h.name;
+      dlg.querySelectorAll('input[name=f]').forEach(r => r.checked = false);
+    } catch (e) {}
+  };
+  dlg.querySelectorAll('input[name=f]').forEach(r => r.addEventListener('change', () => { picked = null; $('sdPick').textContent = files.length ? 'Another file…' : 'Choose your tracker file…'; }));
+  $('sdGo').onclick = async () => {
+    const sel = dlg.querySelector('input[name=f]:checked');
+    const h = picked || (sel ? files[+sel.value].h : null);
+    if (!h) { msg('Choose your tracker file first.', true); return; }
+    try {
+      if (await h.queryPermission({ mode: 'readwrite' }) !== 'granted' && await h.requestPermission({ mode: 'readwrite' }) !== 'granted') { msg('Permission to save to the file was refused.', true); return; }
+      const d = JSON.parse((await (await h.getFile()).text()) || 'null');
+      if (!d || !Array.isArray(d.pupils) || !Array.isArray(d.preps)) { msg('That file isn’t a Prep Tracker file.', true); return; }
+      d.scores = d.scores || {}; d.qscores = d.qscores || {};
+      const start = new Date(($('sdDate').value || isoDay(nextWeekday(2))) + 'T12:00');
+      const report = [];
+      let fresh = 0;                       // new preps take the chosen date, then a week apart
+      for (const b of built) {
+        const date = new Date(start); date.setDate(date.getDate() + 7 * fresh);
+        const ex = d.preps.find(x => !x.test && String(x.code).toUpperCase() === b.code.toUpperCase());
+        if (!ex) {
+          const id = Math.random().toString(36).slice(2, 10);
+          d.preps.push({ id, code: b.code, date: isoDay(date), outOf: b.total, scale: 'pct', test: false, questions: b.questions });
+          d.scores[id] = {}; fresh++;
+          report.push(`${b.code} added for ${date.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}`);
+          continue;
+        }
+        const same = JSON.stringify(ex.questions || null) === JSON.stringify(b.questions);
+        const typedQ = Object.keys(d.qscores[ex.id] || {}).length;
+        if (same) { report.push(`${b.code} already had this question list`); continue; }
+        if (typedQ && !confirm(`${b.code} already has question marks typed in the tracker for a different question list. Replace the question list? (The question marks would no longer line up.)`)) { report.push(`${b.code} left as it was`); continue; }
+        if (typedQ) delete d.qscores[ex.id];
+        ex.questions = b.questions;
+        if (ex.outOf !== b.total) {
+          const typed = Object.keys(d.scores[ex.id] || {}).length;
+          if (!typed || confirm(`${b.code} is out of ${ex.outOf ?? '?'} in the tracker, but this prep totals ${b.total}. Change it to ${b.total}?`)) ex.outOf = b.total;
+        }
+        report.push(`${b.code}: question list added to the existing prep`);
+      }
+      const w = await h.createWritable();
+      await w.write(JSON.stringify(d, null, 1));
+      await w.close();
+      await trackerKV('generatorTarget', { h, cls: d.className || '' });
+      msg(`Saved to ${h.name}: ${report.join(' · ')}.`);
+      $('sdGo').hidden = true; $('sdCancel').textContent = 'Done';
+    } catch (e) { msg('Couldn’t save to the file: ' + (e.message || e), true); }
+  };
+  function msg(t, bad) { const m = $('sdMsg'); m.hidden = false; m.textContent = t; m.classList.toggle('bad', !!bad); }
+}
+$('send').addEventListener('click', sendDialog);
 
 syncInputs();
 document.fonts.ready.then(() => Promise.all(['16px Nunito', '800 16px Merriweather', '700 16px Merriweather', '16px Literata', '16px Kalam'].map(f => document.fonts.load(f))))

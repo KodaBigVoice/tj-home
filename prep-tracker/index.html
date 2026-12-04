@@ -1,0 +1,2067 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prep Tracker</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23000237'/%3E%3Crect x='12' y='34' width='10' height='18' rx='3' fill='%2300bdff'/%3E%3Crect x='27' y='24' width='10' height='28' rx='3' fill='%2300bdff'/%3E%3Crect x='42' y='12' width='10' height='40' rx='3' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Comfortaa:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FBFAF6; --surface:#FFFFFF; --ink:#000237; --muted:#5B6185; --faint:#8C91AE;
+  --line:#E4E6EF; --line2:#D2D6E5; --tint:#F3F4F9; --tint2:#EAF8FE;
+  --pop:#00BDFF; --pop-d:#0099D1; --crim:#DC143C;
+  --lo:#FCE0E6; --lo-i:#A10F30; --mid:#FFF0CC; --mid-i:#7A5200; --hi:#DCF4E8; --hi-i:#0E6B42;
+  --lo-h:#F49BAE; --mid-h:#FFD36E; --hi-h:#86D9AF;
+  --font:"Nunito", "Comfortaa", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --r:14px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pop);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* ---------- top bar ---------- */
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:18px;padding:7px 20px;background:var(--ink);color:#fff}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand .logo,.brand h1{cursor:pointer}
+.logo{width:36px;height:36px;flex:none}
+.brand h1{margin:0;font-size:19px;font-weight:900;letter-spacing:-.01em;line-height:1.1}
+.brand .sub{font-size:12.5px;font-weight:700;color:#9FDFFF;line-height:1.2;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
+.tabs{display:flex;gap:4px;margin-left:10px;background:rgba(255,255,255,.08);border-radius:999px;padding:4px}
+.tabs button{border:0;background:none;color:#C9CCE4;font-weight:800;padding:6px 16px;border-radius:999px;font-size:14px}
+.tabs button:hover{color:#fff}
+.tabs button.on{background:var(--pop);color:#fff}
+.filebar{margin-left:auto;display:flex;align-items:center;gap:8px}
+.status{font-size:12.5px;font-weight:700;color:#C9CCE4;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.status .dot{width:8px;height:8px;border-radius:50%;background:#6FE0A8}
+.status.unsaved .dot{background:#FFC24A}
+.status.nofile .dot{background:var(--crim)}
+.tbtn{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#fff;font-weight:800;border-radius:10px;padding:6px 13px;font-size:13.5px}
+.tbtn:hover{background:rgba(255,255,255,.14)}
+.tbtn.primary{background:var(--pop);border-color:var(--pop)}
+.tbtn.primary:hover{background:var(--pop-d)}
+.menu{position:relative}
+.menu-list{position:absolute;right:0;top:calc(100% + 6px);background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 40px -16px rgba(0,2,55,.4);padding:6px;min-width:230px;z-index:40}
+.menu-list button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 12px;border-radius:8px;font-weight:700;font-size:14px}
+.menu-list button:hover{background:var(--tint)}
+.menu-list hr{border:0;border-top:1px solid var(--line);margin:5px 4px}
+
+main{padding:12px 20px 20px}
+.tab{display:none}
+.tab.on{display:block}
+
+/* ---------- buttons, fields ---------- */
+.btn{border:1px solid var(--line2);background:var(--surface);color:var(--ink);font-weight:800;border-radius:10px;padding:7px 14px;font-size:14px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:var(--ink)}
+.btn.pop{background:var(--pop);border-color:var(--pop);color:#fff}
+.btn.pop:hover{background:var(--pop-d);border-color:var(--pop-d)}
+.btn.ink{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.danger{color:var(--crim);border-color:#F2B8C4}
+.btn.danger:hover{border-color:var(--crim)}
+.btn.ghost{border-color:transparent;background:none}
+.btn.ghost:hover{background:var(--tint)}
+.btn.sm{padding:4px 10px;font-size:13px;border-radius:8px}
+.field{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:800;color:var(--muted)}
+.field input,.field select,.field textarea{border:1.5px solid var(--line2);border-radius:10px;padding:8px 11px;background:#fff;font-weight:700;color:var(--ink);font-size:15px}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--pop);box-shadow:0 0 0 3px rgba(0,189,255,.18)}
+.build{font-size:11.5px;font-weight:700;color:var(--faint);text-align:right;margin-top:5px}
+.hint{font-size:12.5px;color:var(--faint);font-weight:600}
+.seg{display:inline-flex;background:var(--tint);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{border:0;background:none;padding:5px 11px;border-radius:7px;font-weight:800;font-size:13px;color:var(--muted)}
+.seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,2,55,.15)}
+.check{display:inline-flex;align-items:center;gap:7px;font-weight:800;font-size:13.5px;color:var(--muted);cursor:pointer;user-select:none}
+.check input{width:16px;height:16px;accent-color:var(--pop)}
+
+/* ---------- welcome ---------- */
+.welcome{max-width:880px;margin:5vh auto 0;padding:0 4px}
+.welcome h2{margin:0 0 4px;font-size:34px;font-weight:900;letter-spacing:-.02em}
+.welcome>p{margin:0 0 22px;color:var(--muted);font-weight:600;font-size:16px}
+.wsec{font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px}
+.recents{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:26px}
+.rcard{position:relative;display:flex;gap:18px;align-items:center;text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:20px;padding:22px 24px;box-shadow:0 18px 44px -32px rgba(0,2,55,.5);transition:border-color .15s,box-shadow .15s,transform .15s}
+.rcard:hover{border-color:var(--pop);box-shadow:0 22px 50px -28px rgba(0,2,55,.55);transform:translateY(-2px)}
+.rcard .ico{flex:none;width:64px;height:64px;border-radius:18px;background:var(--pop);color:#fff;display:grid;place-items:center;font-size:28px;font-weight:900}
+.rcard.g .ico{background:var(--ink)}
+.rcard .t{min-width:0}
+.rcard h3{margin:0;font-size:22px;font-weight:900;letter-spacing:-.01em;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rcard .f{font-size:13px;font-weight:700;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rcard .m{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+.rcard .m span{font-size:12px;font-weight:800;color:var(--muted);background:var(--tint);border-radius:7px;padding:2px 8px}
+.rcard .ren{position:absolute;bottom:12px;right:16px;font-size:12px;font-weight:800;color:var(--faint);padding:2px 8px;border-radius:7px;opacity:0;transition:opacity .15s}
+.rcard:hover .ren,.rcard .ren:focus{opacity:1}
+.rcard .ren:hover{color:var(--ink);background:var(--tint)}
+.rcard .go{position:absolute;top:14px;right:16px;font-size:12px;font-weight:900;color:var(--pop-d)}
+.rcard.empty{border-style:dashed;box-shadow:none;cursor:default;justify-content:center;color:var(--faint);font-weight:700;min-height:110px}
+.rcard.empty:hover{transform:none;border-color:var(--line)}
+.morerec{display:flex;gap:8px;flex-wrap:wrap;margin:-14px 0 24px}
+.morerec button{border:1px solid var(--line2);background:var(--surface);border-radius:999px;padding:4px 12px;font-weight:800;font-size:13px}
+.morerec button:hover{border-color:var(--pop)}
+.wtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.wtile{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:16px 16px 14px;transition:border-color .15s}
+.wtile:hover{border-color:var(--ink)}
+.wtile .ti{width:38px;height:38px;border-radius:11px;background:var(--tint2);display:grid;place-items:center;font-size:19px}
+.wtile b{font-size:15.5px;font-weight:900}
+.wtile small{font-size:12.5px;font-weight:700;color:var(--faint);line-height:1.3}
+.buildtop{font-size:12px;font-weight:700;color:#9FA4C8;margin-left:auto;white-space:nowrap}
+.lock{display:flex;gap:10px;align-items:flex-start;margin-top:22px;background:var(--tint2);border-radius:12px;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--muted)}
+.lock b{color:var(--ink)}
+
+/* ---------- scores toolbar ---------- */
+.toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.view-pop{padding:12px;display:grid;gap:10px;min-width:360px}
+.view-pop .seg button,.view-pop .zoom button{white-space:nowrap}
+.vp-row{display:flex;align-items:center;gap:10px;justify-content:space-between;font-weight:800;font-size:13.5px;color:var(--muted)}
+.jump{position:relative}
+.jump input{width:250px;border:1.5px solid var(--line2);border-radius:11px;padding:8px 12px 8px 34px;font-weight:700;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%235B6185' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='M11 11l3.5 3.5'/%3E%3C/svg%3E") 11px 50% no-repeat}
+.jump input:focus{outline:none;border-color:var(--pop);box-shadow:0 0 0 3px rgba(0,189,255,.18)}
+.jump .into{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:11.5px;font-weight:900;color:#fff;background:var(--pop);border-radius:6px;padding:1px 7px;pointer-events:none}
+.jump-list{position:absolute;left:0;right:0;top:calc(100% + 5px);background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 40px -16px rgba(0,2,55,.4);padding:5px;z-index:25}
+.jump-list button{display:flex;width:100%;justify-content:space-between;gap:8px;border:0;background:none;text-align:left;padding:7px 10px;border-radius:8px;font-weight:800}
+.jump-list button.on,.jump-list button:hover{background:var(--tint2)}
+.jump-list button span{color:var(--faint);font-weight:700;font-size:13px}
+.spacer{flex:1}
+.zoom{display:inline-flex;align-items:center;border:1px solid var(--line2);border-radius:10px;background:#fff;overflow:hidden}
+.zoom button{border:0;background:none;font-weight:900;padding:5px 10px;font-size:15px;line-height:1}
+.zoom button:hover{background:var(--tint)}
+.zoom span{min-width:46px;text-align:center;font-size:13px;font-weight:800;color:var(--muted)}
+.zoom button.fit{font-size:12.5px;border-left:1px solid var(--line);padding:7px 10px}
+.zoom button.fit.on{background:var(--pop);color:#fff}
+.selwrap{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:13.5px;color:var(--muted)}
+.selwrap select{border:1px solid var(--line2);border-radius:10px;padding:6px 8px;font-weight:800;background:#fff;color:var(--ink)}
+.help-list{margin:0;padding:0;list-style:none;display:grid;gap:9px;font-weight:700}
+.help-list li{display:flex;gap:10px;align-items:baseline}
+.help-list li b:first-child{min-width:130px;color:var(--ink)}
+.scalebar{display:flex;border-radius:10px;overflow:hidden;margin-top:-6px}
+.scalebar span{flex:1;text-align:center;font-size:12px;font-weight:900;padding:5px 0}
+.kbd{font-size:11px;font-weight:900;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;color:var(--muted);background:#fff}
+
+.readout{flex:1;min-width:300px;display:flex;align-items:center;gap:12px;height:44px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:3px 4px 3px 14px;overflow:hidden}
+.readout .who{font-weight:900;font-size:15px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.readout .who small{display:block;font-size:11.5px;font-weight:700;color:var(--muted)}
+.readout .big{margin-left:auto;display:flex;align-items:center;gap:9px;flex:none}
+.readout .raw{font-size:20px;font-weight:900;letter-spacing:-.02em}
+.readout .raw small{font-size:13px;color:var(--faint);font-weight:800}
+.readout .arrow{color:var(--faint);font-weight:900;font-size:15px}
+.readout .pc{min-width:72px;text-align:center;font-size:22px;font-weight:900;border-radius:9px;padding:2px 10px;background:var(--tint);color:var(--faint);line-height:1.5}
+.readout .pc.lo{background:var(--lo);color:var(--lo-i)}
+.readout .pc.mid{background:var(--mid);color:var(--mid-i)}
+.readout .pc.hi{background:var(--hi);color:var(--hi-i)}
+.readout .idle{color:var(--faint);font-weight:700;font-size:13px}
+
+/* ---------- grid ---------- */
+.gridwrap{overflow:auto;max-height:calc(100vh - 240px);background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+table.grid{border-collapse:separate;border-spacing:0}
+.grid th,.grid td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:0;background:var(--surface)}
+.grid thead th{position:sticky;z-index:5;background:var(--surface)}
+.gridwrap{--bh:28px;--ch:52px;--oh:36px;--rh:54px}
+.gridwrap.dense{--bh:20px;--ch:38px;--oh:26px;--rh:30px}
+.grid thead tr.band th{top:0;height:var(--bh);font-size:11.5px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;color:#fff;background:var(--ink)}
+.grid thead tr.band th.blank{background:var(--surface)}
+.grid thead tr.band th.t-M{background:#000237}
+.grid thead tr.band th.t-L{background:#1A2A6C}
+.grid thead tr.band th.t-S{background:#2F4AA0}
+.grid thead tr.codes th{top:var(--bh);height:var(--ch)}
+.grid thead tr.oos th{top:calc(var(--bh) + var(--ch));height:var(--oh);background:var(--tint2)}
+.grid .ph{min-width:80px;width:80px}
+.grid .ph button{display:block;width:100%;height:100%;border:0;background:var(--pop);color:#fff;padding:5px 2px}
+.grid .ph button:hover{background:var(--pop-d)}
+.grid .ph b{display:block;font-size:17px;font-weight:900;line-height:1.1}
+.grid .ph span{display:block;font-size:11.5px;font-weight:800;opacity:.92}
+.grid .oo{width:100%;height:100%;border:0;background:transparent;text-align:center;font-weight:900;font-size:15px}
+.grid .oo:focus{outline:2px solid var(--pop);outline-offset:-2px;background:#fff}
+.grid .oo::placeholder{color:var(--crim);font-weight:800;font-size:12px}
+.grid .lbl{font-size:12px;font-weight:900;color:var(--muted);text-align:right;padding:0 10px;white-space:nowrap}
+.grid th.colh{font-size:11.5px;font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;vertical-align:bottom;padding:0 8px 8px;text-align:left}
+.grid th.colh.c{text-align:center}
+.grid th.colh.on{color:var(--pop-d)}
+.grid .addcol{min-width:120px;background:var(--surface);vertical-align:middle;text-align:center;padding:0 10px;border-right:0}
+.grid thead tr.band th.addcol,.grid thead th.addcol{background:var(--surface)}
+.grid .stick{position:sticky;z-index:3}
+.grid thead .stick{z-index:7}
+.grid tbody tr:hover td{background:#FCFDFF}
+.grid tbody tr:hover td.name{background:var(--tint2)}
+.grid td.name{padding:0 12px;white-space:nowrap;font-weight:800;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.grid td.name button{border:0;background:none;padding:0;font-weight:800;text-align:left}
+.grid td.name button:hover{color:var(--pop-d);text-decoration:underline}
+.grid td.name .sur{color:var(--muted);font-weight:700}
+.grid td.small{text-align:center;font-weight:700;color:var(--muted);font-size:13.5px;padding:0 6px}
+.grid td.avg{text-align:center;font-weight:900;font-size:15px;padding:0 6px}
+.grid td.avg.lo{color:var(--lo-i)} .grid td.avg.mid{color:var(--mid-i)} .grid td.avg.hi{color:var(--hi-i)}
+.grid td.rank{text-align:center;font-weight:900;padding:0 6px}
+.grid td.rank .r{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--tint);font-size:13px}
+.grid td.rank .r.r1{background:var(--pop);color:#FBFAF6}
+.grid .lastcol{border-right:2px solid var(--line2)}
+.sni{display:inline-block;font-size:10.5px;font-weight:900;background:var(--tint2);color:var(--pop-d);border-radius:5px;padding:0 5px;margin-left:6px;vertical-align:2px}
+
+td.sc{position:relative;height:var(--rh);min-width:80px}
+td.sc input{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;text-align:center;font-weight:900;font-size:20px;padding:0 0 15px;color:var(--ink);caret-color:var(--pop-d)}
+td.sc input:focus{outline:none;padding:0;font-size:22px}
+td.sc .pct{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:12.5px;font-weight:900;pointer-events:none;color:var(--muted)}
+td.sc.lo{background:var(--lo)} td.sc.lo .pct{color:var(--lo-i)}
+td.sc.mid{background:var(--mid)} td.sc.mid .pct{color:var(--mid-i)}
+td.sc.hi{background:var(--hi)} td.sc.hi .pct{color:var(--hi-i)}
+
+td.sc.over{box-shadow:inset 0 0 0 2px var(--crim)}
+td.sc.over .pct{color:var(--crim)}
+td.sc.noout .pct{color:var(--crim)}
+td.sc.fromq::after{content:'Q';position:absolute;top:1px;left:3px;font-size:9px;font-weight:900;color:var(--faint);pointer-events:none}
+td.sc:focus-within{background:#fff!important;box-shadow:inset 0 0 0 3px var(--pop);z-index:2}
+td.sc:focus-within .pct{display:none}
+.v-both td.sc .pct{bottom:auto;top:7px;font-size:19px;letter-spacing:-.01em}
+.v-both td.sc input:not(:focus){padding:27px 0 0;font-size:11.5px;font-weight:800;color:var(--faint)}
+.v-both td.sc.abs input:not(:focus),.v-pct td.sc.abs input:not(:focus){color:transparent}
+.v-both td.sc.abs .pct,.v-pct td.sc.abs .pct{top:50%;bottom:auto;transform:translateY(-50%);font-size:13px;color:var(--faint)}
+.v-raw td.sc.abs input:not(:focus){font-size:14px}
+.v-both td.sc.gr input:not(:focus){color:transparent}
+.v-both td.sc.gr .pct,.v-pct td.sc.gr .pct{top:50%;bottom:auto;transform:translateY(-50%);left:0;right:0;width:auto;text-align:center}
+.dense.v-both td.sc.gr .pct{width:auto;right:0;text-align:center;font-size:15px}
+.grid .gscale{font-size:11px;font-weight:800;color:var(--muted);text-align:center;font-style:italic}
+.grid .ph.test button{background:var(--ink)}
+.grid .ph.test button:hover{background:#1A2A6C}
+.grid .ph b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.gridwrap .grid .ph.test b{font-size:12px}
+.grid tfoot .cag{font-size:.82em;opacity:.75;margin-right:4px}
+.typepick{display:flex;gap:8px}
+.typepick button{flex:1;border:1.5px solid var(--line2);background:#fff;border-radius:12px;padding:9px 10px;font-weight:900;text-align:left}
+.typepick button small{display:block;font-weight:700;color:var(--faint);font-size:12px}
+.typepick button.on{border-color:var(--pop);background:var(--tint2);box-shadow:0 0 0 3px rgba(0,189,255,.15)}
+.typepick button:disabled{opacity:.5;cursor:not-allowed}
+.v-pct td.sc input:not(:focus){color:transparent}
+.v-pct td.sc .pct{bottom:auto;top:50%;transform:translateY(-50%);font-size:18px}
+.v-raw td.sc .pct{display:none}
+.v-raw td.sc input{padding:0}
+.heat td.sc.lo{background:var(--lo-h)} .heat td.sc.mid{background:var(--mid-h)} .heat td.sc.hi{background:var(--hi-h)}
+.heat td.sc .pct{color:var(--ink)!important}
+
+.grid tfoot td{position:sticky;bottom:0;z-index:4;background:var(--tint);font-weight:900;text-align:center;height:34px;border-top:2px solid var(--line2);border-bottom:0}
+.grid tfoot tr:first-child td{bottom:28px;height:36px}
+.grid tfoot tr:last-child td{height:28px;font-size:12px;color:var(--muted);font-weight:800;border-top:0}
+.grid tfoot td.stick{z-index:6}
+/* compact (default) density */
+.dense .grid thead tr.band th{font-size:10px;letter-spacing:.1em}
+.dense .grid .ph,.dense td.sc{min-width:74px;width:74px}
+.dense .grid .ph button{padding:2px}
+.dense .grid .ph b{font-size:14px;line-height:1.15}
+.dense .grid .ph span{font-size:10.5px;line-height:1.1}
+.dense .grid .oo{font-size:13.5px}
+.dense .grid .lbl{font-size:11px}
+.dense .grid th.colh{font-size:10.5px;padding-bottom:5px}
+.dense .grid td.name{font-size:14px;padding:0 10px}
+.dense .grid td.small{font-size:12.5px}
+.dense .grid td.avg{font-size:14px}
+.dense .grid td.rank .r{width:22px;height:22px;font-size:11.5px}
+.dense td.sc input,.dense td.sc input:focus{font-size:15px;padding:0}
+.dense td.sc .pct{font-size:11px;bottom:auto;top:50%;transform:translateY(-50%)}
+.dense.v-both td.sc .pct{left:0;right:auto;width:58%;text-align:right;font-size:15px}
+.dense.v-both td.sc input:not(:focus){padding:2px 0 0 62%;text-align:left;font-size:11px}
+.dense.v-both td.sc.abs .pct,.dense.v-pct td.sc.abs .pct{width:auto;right:0;text-align:center;font-size:11px}
+.dense.v-pct td.sc .pct{font-size:15px}
+.dense.v-raw td.sc .pct{display:none}
+.dense .grid tfoot tr:first-child td{bottom:22px;height:27px;font-size:13.5px}
+.dense .grid tfoot tr:last-child td{height:22px;font-size:11px}
+.dense .grid .addcol .btn{font-size:12px;padding:3px 8px}
+.grid tfoot .ca.lo{color:var(--lo-i)} .grid tfoot .ca.mid{color:var(--mid-i)} .grid tfoot .ca.hi{color:var(--hi-i)}
+
+.empty{padding:50px 20px;text-align:center;color:var(--muted);font-weight:700}
+.empty h3{margin:0 0 6px;color:var(--ink);font-size:22px;font-weight:900}
+.empty .btn{margin:14px 4px 0}
+
+/* ---------- views ---------- */
+.split{display:grid;grid-template-columns:270px 1fr;gap:16px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.panel h3{margin:0 0 10px;font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.plist{position:sticky;top:72px;max-height:calc(100vh - 110px);overflow:auto;padding:8px}
+.plist input{width:100%;border:1.5px solid var(--line2);border-radius:10px;padding:7px 11px;font-weight:700;margin-bottom:6px}
+.plist input:focus{outline:none;border-color:var(--pop)}
+.plist button{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;padding:7px 9px;border-radius:9px;text-align:left;font-weight:800}
+.plist button:hover{background:var(--tint)}
+.plist button.on{background:var(--ink);color:#fff}
+.plist button .chip{margin-left:auto}
+.chip{font-size:12px;font-weight:900;border-radius:7px;padding:1px 7px;background:var(--tint);color:var(--muted)}
+.chip.lo{background:var(--lo);color:var(--lo-i)} .chip.mid{background:var(--mid);color:var(--mid-i)} .chip.hi{background:var(--hi);color:var(--hi-i)}
+.vhead{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.vhead h2{margin:0;font-size:30px;font-weight:900;letter-spacing:-.02em;line-height:1.05}
+.vhead .meta{color:var(--muted);font-weight:700;padding-bottom:3px}
+.vhead .right{margin-left:auto;display:flex;gap:8px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 15px}
+.tile .k{font-size:11.5px;font-weight:900;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.tile .v{font-size:28px;font-weight:900;letter-spacing:-.02em;line-height:1.15}
+.tile .v small{font-size:15px;color:var(--faint);font-weight:800}
+.tile .s{font-size:12.5px;font-weight:700;color:var(--faint)}
+.tile.lo .v{color:var(--lo-i)} .tile.mid .v{color:var(--mid-i)} .tile.hi .v{color:var(--hi-i)}
+.tile.feature{background:var(--ink);border-color:var(--ink);color:#fff}
+.tile.feature .k{color:#9FDFFF} .tile.feature .s{color:#C9CCE4} .tile.feature .v small{color:#C9CCE4}
+.up{color:var(--hi-i)} .down{color:var(--lo-i)}
+.tile.feature .up{color:#7BE7B1} .tile.feature .down{color:#FF9DB0}
+.chart{width:100%;height:auto;display:block}
+.chart text{font-family:var(--font);font-weight:800}
+.chart .bar{cursor:pointer}
+.chart .bar:hover rect{filter:brightness(.94)}
+.legend{display:flex;gap:16px;font-size:13px;font-weight:800;color:var(--muted);margin:2px 0 6px}
+.legend i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.stack>*+*{margin-top:16px}
+
+table.list{width:100%;border-collapse:collapse;font-size:14px}
+table.list th{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:900;text-align:left;padding:6px 8px;border-bottom:2px solid var(--line)}
+table.list td{padding:7px 8px;border-bottom:1px solid var(--line);font-weight:700}
+table.list td.n,table.list th.n{text-align:center}
+table.list tr.click{cursor:pointer}
+table.list tr.click:hover td{background:var(--tint)}
+.meter{height:10px;border-radius:5px;background:var(--tint);overflow:hidden;min-width:80px}
+.meter i{display:block;height:100%;border-radius:5px}
+.meter i.lo{background:var(--lo-h)} .meter i.mid{background:var(--mid-h)} .meter i.hi{background:var(--hi-h)}
+.awards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-bottom:16px}
+.award{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:flex;gap:12px;align-items:flex-start}
+.award .badge{flex:none;width:38px;height:38px;border-radius:50%;background:var(--pop);color:#FBFAF6;display:grid;place-items:center;font-weight:900;font-size:17px}
+.award .badge.c{background:var(--crim)}
+.award .badge.n{background:var(--ink)}
+.award .k{font-size:11.5px;font-weight:900;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.award ol{margin:3px 0 0;padding-left:18px;font-weight:800}
+.award ol li span{color:var(--faint);font-weight:700;font-size:13px;margin-left:4px}
+.termtag{display:inline-block;font-size:11px;font-weight:900;color:#fff;border-radius:5px;padding:0 6px;margin-right:6px;vertical-align:1px}
+.termtag.t-M{background:#000237} .termtag.t-L{background:#1A2A6C} .termtag.t-S{background:#2F4AA0} .termtag.t-\?{background:var(--faint)}
+
+/* ---------- questions & topics ---------- */
+.qhint{font-size:13px;font-weight:700;color:var(--muted)}
+.qdone{margin-left:auto;font-weight:900;font-size:13px;background:var(--tint);border-radius:8px;padding:3px 10px}
+.qwrap,.twrap{overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);max-height:calc(100vh - 170px)}
+table.qgrid,table.tgrid{border-collapse:separate;border-spacing:0;font-size:14px}
+.qgrid th,.qgrid td,.tgrid th,.tgrid td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);text-align:center;padding:0}
+.qgrid thead th,.tgrid thead th{position:sticky;top:0;background:var(--surface);z-index:3}
+.qgrid thead tr.qtopics th{top:34px;font-size:10.5px;font-weight:800;color:var(--muted);line-height:1.15;padding:3px 3px 5px;vertical-align:top;white-space:normal}
+.qgrid th.qh{height:34px;background:var(--pop);color:#fff;font-weight:900;min-width:52px}
+.qgrid th.qh .qn{font-size:15px}.qgrid th.qh .qmk{font-size:11px;opacity:.85;margin-left:2px}
+.qgrid .qname{position:sticky;left:0;background:var(--surface);z-index:2;text-align:left;padding:0 10px;min-width:180px;font-weight:800;white-space:nowrap}
+.qgrid thead .qname{z-index:4}
+.qgrid .qname .sur,.tgrid .sur{color:var(--faint);font-weight:700}
+.qgrid td{height:34px}
+.qgrid td input{width:100%;height:34px;border:0;background:transparent;text-align:center;font-weight:900;font-size:17px;color:var(--ink);padding:0}
+.qgrid td input:focus{outline:none}
+.qgrid td:focus-within{box-shadow:inset 0 0 0 3px var(--pop);background:#fff!important}
+.qgrid td.qc{min-width:56px;background:var(--tint)} .qgrid td.qc input{font-size:13px;color:var(--muted)}
+.qgrid th.qc{font-size:11px;color:var(--muted);font-weight:900}
+.qgrid td.qm{min-width:52px}
+.qgrid td.qfull{background:#D8F2E3} .qgrid td.qfull input{color:#0E6B42}
+.qgrid td.qpart{background:#FFF3C9} .qgrid td.qpart input{color:#765600}
+.qgrid td.qzero{background:#FCE0E6} .qgrid td.qzero input{color:#A10F30}
+.qgrid td.qna{background:repeating-linear-gradient(135deg,#F3F4F9 0 6px,#fff 6px 12px)}
+.qgrid tr.qcoded td{color:var(--faint)} .qgrid tr.qcoded td.qm{background:var(--tint)}
+.qgrid td.qt,.qgrid th.qt{min-width:72px;font-weight:900} .qgrid td.qt small{color:var(--faint);font-weight:800;margin-left:1px}
+.qgrid td.qp,.qgrid th.qp{min-width:56px;font-weight:900}
+.qgrid td.qp.b0,.qgrid td.qavg.b0{color:#A10F30} .qgrid td.qp.b1,.qgrid td.qavg.b1{color:#9A4100} .qgrid td.qp.b2,.qgrid td.qavg.b2{color:#765600}
+.qgrid td.qp.b3,.qgrid td.qavg.b3{color:#4A6600} .qgrid td.qp.b4,.qgrid td.qavg.b4{color:#0E6B42} .qgrid td.qp.b5,.qgrid td.qavg.b5{color:#005F5B}
+.qgrid tfoot td{font-weight:900;font-size:13px;height:28px;background:var(--tint)}
+.qgrid tfoot .lbl,.tgrid tfoot .lbl{font-size:12px;color:var(--muted)}
+.qgrid .qna-n{color:var(--muted)}
+table.list tr.sel td{background:var(--tint2)}
+.tchips{display:flex;flex-wrap:wrap;gap:6px}.tchips button{border:0;cursor:pointer;font-size:13px;padding:3px 9px}
+.tgrid th{font-size:11px;font-weight:900;color:var(--muted);padding:6px 4px;min-width:58px;max-width:70px;line-height:1.15;white-space:normal;cursor:pointer;vertical-align:bottom}
+.tgrid th.sel{color:#fff;background:var(--ink)}
+.tgrid .tn{position:sticky;left:0;background:var(--surface);z-index:2;text-align:left;min-width:170px;padding:0 8px}
+.tgrid thead .tn{z-index:4;cursor:default}
+.tgrid td{height:28px;font-weight:900;font-size:13px}
+.tgrid td.tn button{border:0;background:none;font-weight:800;padding:4px 0;cursor:pointer;white-space:nowrap}
+.tgrid td.tn button:hover{color:var(--pop-d);text-decoration:underline}
+.tgrid tfoot td{background:var(--tint)}
+.k.tk{font-size:11.5px;font-weight:900;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:4px}
+.tline{display:flex;justify-content:space-between;gap:8px;font-weight:800;padding:3px 0;border-bottom:1px solid var(--line)}
+
+/* ---------- dialog ---------- */
+dialog{border:0;border-radius:20px;padding:0;max-width:min(560px,calc(100vw - 30px));width:100%;color:var(--ink);box-shadow:0 30px 80px -30px rgba(0,2,55,.6)}
+dialog.wide{max-width:min(900px,calc(100vw - 30px))}
+dialog::backdrop{background:rgba(0,2,55,.45)}
+.dlg-h{display:flex;align-items:center;gap:10px;padding:18px 22px 6px}
+.dlg-h h3{margin:0;font-size:22px;font-weight:900;letter-spacing:-.01em}
+.dlg-h .x{margin-left:auto;border:0;background:none;font-size:24px;line-height:1;color:var(--faint);padding:4px 8px;border-radius:8px}
+.dlg-h .x:hover{background:var(--tint);color:var(--ink)}
+.dlg-b{padding:10px 22px 4px;display:grid;gap:14px;max-height:68vh;overflow:auto}
+.dlg-f{display:flex;gap:8px;padding:14px 22px 20px;align-items:center}
+.dlg-f .grow{flex:1}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.chips button{border:1.5px solid var(--line2);background:#fff;border-radius:999px;padding:2px 12px;font-weight:900;font-size:13px}
+.chips button:hover{border-color:var(--pop)}
+.chips button.on{background:var(--pop);border-color:var(--pop);color:#fff}
+.warn{background:#FFF4F6;color:var(--lo-i);border-radius:10px;padding:8px 12px;font-weight:700;font-size:13.5px}
+table.edit{width:100%;border-collapse:collapse}
+table.edit th{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:900;text-align:left;padding:4px 4px 6px}
+table.edit td{padding:2px}
+table.edit input{width:100%;border:1.5px solid var(--line);border-radius:8px;padding:6px 8px;font-weight:700}
+table.edit input:focus{outline:none;border-color:var(--pop)}
+table.edit .del{border:0;background:none;color:var(--faint);font-size:20px;padding:0 8px;border-radius:6px}
+table.edit .del:hover{color:var(--crim);background:#FFF4F6}
+textarea.paste{width:100%;min-height:110px;border:1.5px solid var(--line2);border-radius:10px;padding:8px 11px;font-weight:600}
+
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;font-weight:800;padding:10px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.2s;z-index:60;font-size:14px;max-width:90vw}
+#toast.show{opacity:1;transform:translateX(-50%)}
+#toast button{margin-left:12px;border:0;background:var(--pop);color:#fff;font-weight:900;border-radius:7px;padding:2px 10px;pointer-events:auto}
+
+@media (max-width:900px){
+  .split,.cols2{grid-template-columns:1fr}
+  .plist{position:static;max-height:300px}
+  .top{flex-wrap:wrap}
+  .tabs{order:3;margin-left:0}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand" id="brand" title="Back to the start page">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#00BDFF"/><rect x="12" y="34" width="10" height="18" rx="3" fill="#fff" opacity=".65"/><rect x="27" y="24" width="10" height="28" rx="3" fill="#fff" opacity=".85"/><rect x="42" y="12" width="10" height="40" rx="3" fill="#fff"/></svg>
+    <div><h1>Prep Tracker</h1><div class="sub" id="classLabel" title="Rename class and settings"></div></div>
+  </div>
+  <nav class="tabs" id="tabs" hidden>
+    <button data-tab="scores" class="on">Scores</button>
+    <button data-tab="questions">Questions</button>
+    <button data-tab="pupils">Pupils</button>
+    <button data-tab="preps">Preps</button>
+    <button data-tab="topics">Topics</button>
+    <button data-tab="terms">Terms</button>
+  </nav>
+  <span class="buildtop" id="build2"></span>
+  <div class="filebar" id="filebar" hidden>
+    <span class="status" id="status"><span class="dot"></span><span id="statusText"></span></span>
+    <button class="tbtn primary" id="saveBtn" title="Save (Ctrl+S)">Save</button>
+    <button class="tbtn" id="helpBtn" title="How it works" aria-label="Help">?</button>
+    <div class="menu">
+      <button class="tbtn" id="menuBtn" aria-haspopup="true">File ▾</button>
+      <div class="menu-list" id="menuList" hidden>
+        <button data-act="open">Open file…</button>
+        <button data-act="saveas">Save as a new file…</button>
+        <button data-act="download">Download a copy (.json)</button>
+        <hr>
+        <button data-act="import">Import from spreadsheet…</button>
+        <button data-act="xlsx">Export to Excel (.xlsx)</button>
+        <button data-act="csv">Export raw scores (.csv)</button>
+        <hr>
+        <button data-act="pupils">Edit class list…</button>
+        <button data-act="settings">Settings…</button>
+        <hr>
+        <button data-act="close">Switch class…</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="welcome" class="tab on">
+    <div class="welcome">
+      <h2>Prep Tracker</h2>
+      <p>Type marks or grades and see each percentage straight away, then dig into pupils, preps and terms.</p>
+      <div id="welcomeActs"></div>
+      <div class="lock"><span>🔒</span><span><b>No pupil data is stored on this website.</b> Your scores live in a .json file on your computer or OneDrive, and this page saves straight back to it. A backup copy is also kept in this browser in case a tab closes.</span></div>
+    </div>
+  </section>
+
+  <section id="tab-scores" class="tab">
+    <div class="toolbar">
+      <div class="jump">
+        <input id="jump" placeholder="Jump to pupil…" autocomplete="off" spellcheck="false" aria-label="Jump to pupil">
+        <span class="into" id="jumpInto" hidden></span>
+        <div class="jump-list" id="jumpList" hidden></div>
+      </div>
+      <label class="check" title="After each score, go back to the name search, for papers that aren't in register order"><input type="checkbox" id="oooToggle"> Out of order</label>
+      <div class="readout" id="readout"></div>
+      <label class="selwrap">Sort <select id="sortSel"><option value="rank">Rank</option><option value="first">First name</option><option value="surname">Surname</option><option value="form">Form</option></select></label>
+      <div class="menu">
+        <button class="btn" id="viewBtn" aria-haspopup="true">View ▾</button>
+        <div class="menu-list view-pop" id="viewPop" hidden>
+          <div class="vp-row"><span>Show</span><div class="seg" id="viewSeg"><button data-v="both">Score + %</button><button data-v="pct">%</button><button data-v="raw">Score</button></div></div>
+          <div class="vp-row"><span>Zoom</span><div class="zoom"><button id="zoomOut" aria-label="Zoom out">−</button><span id="zoomVal"></span><button id="zoomIn" aria-label="Zoom in">+</button><button class="fit" id="zoomFit" title="Fit the whole class on screen">Fit class</button></div></div>
+          <label class="check"><input type="checkbox" id="heatToggle"> Heatmap colours</label>
+          <label class="check"><input type="checkbox" id="comfyToggle"> Roomy rows</label>
+        </div>
+      </div>
+      <button class="btn pop" id="addPrepBtn">＋ Add prep</button>
+    </div>
+    <div class="gridwrap" id="gridwrap"></div>
+    <div class="build" id="build"></div>
+  </section>
+
+  <section id="tab-questions" class="tab"></section>
+  <section id="tab-pupils" class="tab"></section>
+  <section id="tab-topics" class="tab"></section>
+  <section id="tab-preps" class="tab"></section>
+  <section id="tab-terms" class="tab"></section>
+</main>
+
+<dialog id="dlg"></dialog>
+<div id="toast"></div>
+
+<style id="bandCss"></style>
+<script>
+'use strict';
+/* =====================================================================
+   Prep Tracker (formerly Prep Scores) — holds no data itself. Data lives in the user's JSON file
+   (File System Access API where available), with a browser backup.
+   Storage keys are prefixed "prepscores-" (shared origin with tj-home).
+   ===================================================================== */
+const BUILD = '4 Dec 2026, 16:30';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Math.random().toString(36).slice(2, 10);
+const TERMS = { M: 'Michaelmas', L: 'Lent', S: 'Summer' };
+const TERM_ORDER = ['M', 'L', 'S'];
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const BACKUP_KEY = 'prepscores-backup-v1', UI_KEY = 'prepscores-ui-v1';
+const HAS_FS = 'showOpenFilePicker' in window;
+
+let D = null;             // the data
+let S = null;             // cached stats
+let fileHandle = null, fileName = '', dirty = false, saving = false, saveTimer = null, backupTimer = null;
+let undoStack = [];
+const ui = Object.assign({ tab: 'scores', view: 'both', heat: false, sort: 'rank', ooo: false, zoom: null, density: 'compact', activePrep: null, pupil: null, prep: null, qprep: null, qsort: 'first', topic: null },
+  safeJSON(localStorage.getItem(UI_KEY)) || {});
+ui.tab = 'scores';
+if (!['rank', 'first', 'surname', 'form'].includes(ui.sort)) ui.sort = 'rank';
+function saveUI() { try { localStorage.setItem(UI_KEY, JSON.stringify({ qsort: ui.qsort, view: ui.view, heat: ui.heat, sort: ui.sort, ooo: ui.ooo, zoom: ui.zoom, density: ui.density })); } catch {} }
+function safeJSON(s) { try { return JSON.parse(s); } catch { return null; } }
+
+/* ---------- dates ---------- */
+const pad = n => String(n).padStart(2, '0');
+const isoOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const dateOf = s => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]) : null; };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const shortDate = s => { const d = dateOf(s); return d ? `${d.getDate()} ${MON[d.getMonth()]}` : ''; };
+const dayDate = s => { const d = dateOf(s); return d ? `${DAYS[d.getDay()].slice(0, 3)} ${d.getDate()} ${MON[d.getMonth()]}` : 'No date'; };
+const longDate = s => { const d = dateOf(s); return d ? `${DAYS[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}` : 'No date'; };
+
+/* ---------- data model ---------- */
+function blank() {
+  return { app: 'prep-scores', version: 1, className: '', settings: { defaultDay: 2, red: 50, green: 70, showForm: true, scaleStart: 50, countX: false, defaultScale: 'pct' },
+    pupils: [], preps: [], scores: {}, qscores: {} };
+}
+function normalise(d) {
+  if (!d || typeof d !== 'object' || !Array.isArray(d.pupils) || !Array.isArray(d.preps)) throw new Error('This doesn’t look like a Prep Tracker file.');
+  const b = blank();
+  d.settings = Object.assign(b.settings, d.settings || {});
+  for (const k of ['red', 'green', 'showSni']) delete d.settings[k]; // from the first version
+  d.scores = d.scores || {};
+  d.className = d.className || '';
+  d.pupils = d.pupils.map(p => ({ id: p.id || uid(), first: p.first || '', known: p.known || '', surname: p.surname || '', form: p.form || '' }));
+  d.preps = d.preps.map(p => ({ id: p.id || uid(), code: p.code || '?', date: p.date || '', outOf: +p.outOf > 0 ? +p.outOf : null, scale: p.scale === 'grade' ? 'grade' : 'pct', test: !!p.test,
+    ...(Array.isArray(p.questions) && p.questions.length ? { questions: p.questions.map((q, i) => ({ n: q.n || i + 1, topic: String(q.topic || 'other'), name: q.name || '', short: q.short || '', marks: +q.marks > 0 ? +q.marks : 1 })) } : {}) }));
+  d.qscores = d.qscores && typeof d.qscores === 'object' ? d.qscores : {};
+  d.app = 'prep-scores'; d.version = 1;
+  return d;
+}
+const pupilName = p => (p.known || p.first || '').trim() || '(no name)';
+const fullName = p => `${pupilName(p)} ${p.surname || ''}`.trim();
+function parseCode(c) {
+  const m = /^\s*([A-Za-z]+)\s*(\d+)\s*$/.exec(c || '');
+  return m ? { t: m[1].toUpperCase(), n: +m[2] } : { t: String(c || '?').toUpperCase(), n: 0 };
+}
+const monthTerm = iso => { const d = dateOf(iso); if (!d) return null; const m = d.getMonth(); return m >= 8 ? 'M' : m <= 2 ? 'L' : 'S'; };
+const codeTerm = p => { if (p.test) return null; const t = parseCode(p.code).t; return TERMS[t] ? t : null; };
+// tests (and anything without an M/L/S code) take the term of the prep before them, else of the one after, else the month
+const termOf = p => S?.termMap?.[p.id] || codeTerm(p) || monthTerm(p.date) || '?';
+function termMapFor(preps) {
+  const out = {};
+  preps.forEach((k, i) => {
+    let t = codeTerm(k);
+    if (!t) { for (let j = i - 1; j >= 0 && !t; j--) t = codeTerm(preps[j]); }
+    if (!t) { for (let j = i + 1; j < preps.length && !t; j++) t = codeTerm(preps[j]); }
+    out[k.id] = t || monthTerm(k.date) || '?';
+  });
+  return out;
+}
+/* grade scale (alpha/beta): a+ = 100%, then 10% lower each step */
+const GRADES = [['a+', 100], ['a', 90], ['a-', 80], ['ab', 70], ['b+', 60], ['b', 50], ['b-', 40], ['y', 30]];
+const GVAL = Object.fromEntries(GRADES);
+const isGrade = k => k && k.scale === 'grade';
+const gl = g => String(g ?? '').replace(/a/g, 'α').replace(/b/g, 'β').replace(/^y$/, 'γ').replace(/-/g, '−'); // display only; typing and files use a, b, y (Nunito has no Greek, so these fall through to Comfortaa)
+const gradeFor = pc => pc == null ? '' : GRADES.reduce((b, g) => Math.abs(g[1] - pc) < Math.abs(b[1] - pc) ? g : b)[0];
+const normGrade = s => String(s).trim().toLowerCase().replace(/α/g, 'a').replace(/β/g, 'b').replace(/\s+/g, '').replace(/[−–]/g, '-');
+function codeCmp(a, b) {
+  const pa = parseCode(a), pb = parseCode(b);
+  const ta = TERM_ORDER.indexOf(pa.t), tb = TERM_ORDER.indexOf(pb.t);
+  return (ta === tb ? 0 : (ta < 0 ? 9 : ta) - (tb < 0 ? 9 : tb)) || pa.n - pb.n || String(a).localeCompare(String(b));
+}
+function prepsSorted() {
+  return [...D.preps].sort((a, b) => {
+    if (a.date && b.date && a.date !== b.date) return a.date.localeCompare(b.date);
+    if (!!a.date !== !!b.date) { // keep undated preps in code order relative to dated ones
+      return codeCmp(a.code, b.code) || (a.date ? -1 : 1);
+    }
+    return codeCmp(a.code, b.code);
+  });
+}
+const getScore = (k, p) => D.scores[k]?.[p];
+const prepById = k => D.preps.find(p => p.id === k);
+const pupilById = id => D.pupils.find(p => p.id === id);
+const pctOf = (prep, v) => (v === 'nhi' && D.settings.countX) ? 0 : isGrade(prep) ? (GVAL[v] ?? null) : (typeof v === 'number' && prep && prep.outOf > 0) ? v / prep.outOf * 100 : null;
+/* six-colour scale: below scaleStart, then five equal bands up to 100% */
+const BANDS = [
+  { tint: '#FCE0E6', ink: '#A10F30', heat: '#F49BAE' },
+  { tint: '#FFE7D6', ink: '#9A4100', heat: '#FFB27A' },
+  { tint: '#FFF3C9', ink: '#765600', heat: '#FFDD6E' },
+  { tint: '#EEF6D2', ink: '#4A6600', heat: '#C9E57C' },
+  { tint: '#D8F2E3', ink: '#0E6B42', heat: '#80D6A9' },
+  { tint: '#CDEEEC', ink: '#005F5B', heat: '#47C2B9' },
+];
+const bandEdges = (st = D.settings.scaleStart) => [0, 1, 2, 3, 4].map(i => Math.round(st + i * (100 - st) / 5));
+function band(p) { if (p == null) return -1; const e = bandEdges(); let b = 0; while (b < 5 && p >= e[b]) b++; return b; }
+const rag = p => p == null ? '' : 'b' + band(p);
+(function bandCSS() {
+  const css = BANDS.map((b, i) => `.b${i}{} td.sc.b${i}{background:${b.tint}} td.sc.b${i} .pct{color:${b.ink}} .heat td.sc.b${i}{background:${b.heat}}
+.grid td.avg.b${i},.grid tfoot .ca.b${i},.tile.b${i} .v{color:${b.ink}} .readout .pc.b${i},.chip.b${i}{background:${b.tint};color:${b.ink}} .meter i.b${i}{background:${b.heat}}`).join('\n');
+  document.getElementById('bandCss').textContent = css;
+})();
+const r0 = p => p == null ? '–' : Math.round(p) + '%';
+const fmtRaw = v => v === 'abs' ? 'abs' : v === 'nhi' ? 'X' : typeof v === 'string' ? v : (typeof v === 'number' ? String(+v.toFixed(2)) : '');
+const mean = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : null;
+const median = a => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const sd = a => { if (a.length < 2) return null; const m = mean(a); return Math.sqrt(mean(a.map(x => (x - m) ** 2))); };
+function rankMap(entries) { // entries: [id, value|null]
+  const vals = entries.filter(e => e[1] != null);
+  const out = {};
+  for (const [id, v] of vals) out[id] = 1 + vals.filter(e => e[1] > v + 1e-9).length;
+  return out;
+}
+
+function calc() {
+  const preps = prepsSorted();
+  S = Object.assign(S || {}, { termMap: termMapFor(preps) });
+  const per = {}, prepStats = {};
+  for (const p of D.pupils) {
+    const pts = [], terms = { M: [], L: [], S: [] };
+    let done = 0, abs = 0, nhi = 0;
+    for (const k of preps) {
+      const v = getScore(k.id, p.id);
+      if (v === 'abs') abs++;
+      if (v === 'nhi') nhi++;
+      const pc = pctOf(k, v);
+      if (pc != null) { pts.push(pc); done++; const t = termOf(k); if (terms[t]) terms[t].push(pc); }
+    }
+    per[p.id] = { avg: mean(pts), pts, done, abs, nhi, term: { M: mean(terms.M), L: mean(terms.L), S: mean(terms.S) }, sd: sd(pts) };
+  }
+  for (const k of preps) {
+    const pcs = [], named = [];
+    let entered = 0, abs = 0, nhi = 0;
+    for (const p of D.pupils) {
+      const v = getScore(k.id, p.id);
+      if (v === 'abs') { abs++; continue; }
+      if (v === 'nhi') { nhi++; if (D.settings.countX) { pcs.push(0); named.push([p, 0]); } continue; }
+      if (typeof v === 'number' || GVAL[v] != null) { entered++; const pc = pctOf(k, v); if (pc != null) { pcs.push(pc); named.push([p, pc]); } }
+    }
+    named.sort((a, b) => b[1] - a[1]);
+    prepStats[k.id] = { avg: mean(pcs), med: median(pcs), pcs, named, entered, abs, nhi, hi: named[0], lo: named[named.length - 1] };
+  }
+  const rank = rankMap(D.pupils.map(p => [p.id, per[p.id].avg]));
+  const termRank = {};
+  for (const t of TERM_ORDER) termRank[t] = rankMap(D.pupils.map(p => [p.id, per[p.id].term[t]]));
+  const ranked = Object.keys(rank).length;
+  S = { preps, per, prepStats, rank, termRank, ranked, termMap: S.termMap };
+  return S;
+}
+
+/* ---------- change tracking, saving ---------- */
+function changed() {
+  dirty = true;
+  calc();
+  setStatus();
+  clearTimeout(backupTimer);
+  backupTimer = setTimeout(writeBackup, 300);
+  if (fileHandle) { clearTimeout(saveTimer); saveTimer = setTimeout(() => save(false), 900); }
+}
+function readBackups() {
+  const raw = safeJSON(localStorage.getItem(BACKUP_KEY));
+  if (!raw) return {};
+  if (raw.data) return { [raw.name || 'unsaved']: raw }; // single backup from the first version
+  return raw;
+}
+function writeBackup() {
+  if (!D) return;
+  try {
+    const all = readBackups(), key = fileName || D.className || 'unsaved';
+    all[key] = { at: Date.now(), name: fileName, cls: D.className, data: D };
+    const keys = Object.keys(all).sort((a, b) => all[b].at - all[a].at).slice(0, 6);
+    localStorage.setItem(BACKUP_KEY, JSON.stringify(Object.fromEntries(keys.map(k => [k, all[k]]))));
+  } catch {}
+}
+function setStatus() {
+  const st = $('#status'), tx = $('#statusText');
+  st.className = 'status';
+  if (saving) { tx.textContent = 'Saving…'; return; }
+  if (!fileHandle) { st.classList.add(dirty ? 'nofile' : 'unsaved'); tx.textContent = HAS_FS ? 'Not saved to a file yet' : (dirty ? 'Changes not downloaded' : 'Up to date'); return; }
+  if (dirty) { st.classList.add('unsaved'); tx.textContent = 'Unsaved changes'; return; }
+  tx.textContent = 'Saved to ' + fileName;
+}
+const fileTypes = [{ description: 'Prep Tracker file', accept: { 'application/json': ['.json'] } }];
+function suggestedName() { return (D.className ? D.className.replace(/[^\w\- ]+/g, '').trim() + ' prep tracker' : 'prep-tracker') + '.json'; }
+async function save(interactive = true) {
+  if (!D) return;
+  if (!fileHandle) {
+    if (!interactive) return;
+    if (!HAS_FS) { downloadJSON(); dirty = false; setStatus(); return; }
+    try { fileHandle = await window.showSaveFilePicker({ suggestedName: suggestedName(), types: fileTypes }); }
+    catch (e) { return; }
+    fileName = fileHandle.name;
+  }
+  try {
+    if (await fileHandle.queryPermission({ mode: 'readwrite' }) !== 'granted') {
+      if (!interactive) { setStatus(); return; }
+      if (await fileHandle.requestPermission({ mode: 'readwrite' }) !== 'granted') return;
+    }
+    saving = true; setStatus();
+    try { // the file may have been changed by Prep Generator since it was opened here
+      const f0 = await fileHandle.getFile();
+      if (knownMod && f0.lastModified > knownMod) { if (mergeExternal(normalise(JSON.parse(await f0.text())))) { calc(); setTimeout(renderAll, 0); toast('Added the new prep from the file'); } }
+    } catch {}
+    const w = await fileHandle.createWritable();
+    await w.write(JSON.stringify(D, null, 1));
+    await w.close();
+    try { knownMod = (await fileHandle.getFile()).lastModified; } catch {}
+    dirty = false;
+    rememberHandle();
+  } catch (e) {
+    toast('Couldn’t save to the file: ' + (e.message || e) + '. Use File ▸ Download a copy.');
+  } finally { saving = false; setStatus(); }
+}
+function downloadBlob(blob, name) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function downloadJSON() { downloadBlob(new Blob([JSON.stringify(D, null, 1)], { type: 'application/json' }), fileName || suggestedName()); }
+
+/* IndexedDB: remember the last file handle so it can be reopened with one click */
+function idb() { return new Promise((res, rej) => { const r = indexedDB.open('prepscores-v1', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function kv(k, v) {
+  try {
+    const db = await idb();
+    return await new Promise((res, rej) => {
+      const t = db.transaction('kv', v === undefined ? 'readonly' : 'readwrite'), st = t.objectStore('kv');
+      const rq = v === undefined ? st.get(k) : (v === null ? st.delete(k) : st.put(v, k));
+      rq.onsuccess = () => res(rq.result); rq.onerror = () => rej(rq.error);
+    });
+  } catch { return undefined; }
+}
+// recent files: [{ h: FileSystemFileHandle, meta: { cls, pupils, preps, scale, at } }]
+async function recentList() {
+  let list = (await kv('recent')) || [];
+  const legacy = await kv('lastHandle');
+  if (legacy) { list = [legacy, ...list]; kv('lastHandle', null); }
+  list = list.map(x => x && x.kind === 'file' ? { h: x, meta: {} } : x).filter(x => x && x.h);
+  const out = [];
+  for (const x of list) { let dup = false; for (const o of out) { try { if (await o.h.isSameEntry(x.h)) { dup = true; break; } } catch {} } if (!dup) out.push(x); }
+  return out.slice(0, 2);
+}
+async function rememberHandle() {
+  if (!fileHandle || !D) return;
+  const meta = { cls: D.className, pupils: D.pupils.length, preps: D.preps.length, scale: D.settings.defaultScale, at: Date.now() };
+  const keep = [];
+  for (const x of await recentList()) { try { if (!(await x.h.isSameEntry(fileHandle))) keep.push(x); } catch { keep.push(x); } }
+  await kv('recent', [{ h: fileHandle, meta }, ...keep].slice(0, 2));
+}
+
+async function openWithPicker() {
+  if (!HAS_FS) { pickFile('.json,application/json', async f => loadData(JSON.parse(await f.text()), null, f.name)); return; }
+  try { const [h] = await window.showOpenFilePicker({ types: fileTypes }); await openHandle(h); } catch (e) { if (e.name !== 'AbortError') toast(e.message); }
+}
+async function openHandle(h) {
+  if (await h.queryPermission({ mode: 'readwrite' }) !== 'granted' && await h.requestPermission({ mode: 'readwrite' }) !== 'granted') return;
+  const f = await h.getFile();
+  let data;
+  try { data = JSON.parse(await f.text() || 'null'); } catch { toast('That file isn’t valid JSON.'); return; }
+  loadData(data, h, h.name);
+  knownMod = f.lastModified;
+}
+function pickFile(accept, cb) {
+  const i = document.createElement('input'); i.type = 'file'; i.accept = accept;
+  i.onchange = () => i.files[0] && cb(i.files[0]); i.click();
+}
+function loadData(data, handle, name) {
+  try { D = normalise(data); } catch (e) { toast(e.message); return; }
+  fileHandle = handle || null; fileName = name || ''; dirty = false; undoStack = [];
+  if (fileHandle) rememberHandle();
+  ui.activePrep = null; ui.pupil = null; ui.prep = null;
+  calc(); writeBackup(); enterApp();
+}
+function newClass() {
+  D = blank(); fileHandle = null; fileName = ''; dirty = true; undoStack = [];
+  calc(); enterApp(); classDialog(true);
+}
+async function closeFile() {
+  if (dirty && fileHandle) await save(true);
+  if (dirty && !confirm('You have unsaved changes. Close anyway? (A backup is kept in this browser.)')) return;
+  D = null; fileHandle = null; dirty = false;
+  $('#tabs').hidden = true; $('#filebar').hidden = true; $('#classLabel').textContent = '';
+  showTab('welcome'); renderWelcome();
+}
+
+/* ---------- welcome ---------- */
+async function renderWelcome() {
+  const recent = HAS_FS ? await recentList() : [];
+  const backups = Object.values(readBackups()).sort((x, y) => y.at - x.at);
+  const when = t => { const d = new Date(t); return `${d.getDate()} ${MON[d.getMonth()]}, ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+  const card = (x, i) => {
+    const m = x.meta || {}, nm = x.h.name.replace(/\.json$/i, '');
+    const ico = (nm.match(/\d+/) || [(m.cls || nm).trim()[0] || '?'])[0]; // first number in the file name, e.g. "Year 6 …" → 6
+    return `<button class="rcard" data-w="reopen" data-i="${i}"><span class="ico">${esc(ico)}</span><span class="t"><h3>${esc(m.cls || nm)}</h3><div class="f">${esc(x.h.name)}</div></span><span class="go">Open →</span><span class="ren" data-ren="${i}" title="Rename this class" role="button">✎ Rename</span></button>`;
+  };
+  let h = '';
+  if (HAS_FS) {
+    h += `<div class="wsec">Your classes</div><div class="recents">`;
+    h += recent.length ? recent.slice(0, 2).map(card).join('') : `<div class="rcard empty">Classes you open or save will appear here for one-click opening.</div>`;
+    h += `</div>`;
+  }
+  const tiles = [
+    ['open', '📂', 'Open a file', 'A Prep Tracker .json from your computer or OneDrive'],
+    ['new', '＋', 'New class', 'Start from a class list, with grades or percentages'],
+    ['import', '⇪', 'Import a spreadsheet', 'Bring in an existing .xlsx tracker'],
+  ];
+  if (backups.length) tiles.push(['backup', '⟲', 'Restore a backup', backups.length === 1 ? `${backups[0].cls || backups[0].name || 'Unsaved class'} · ${when(backups[0].at)}` : `${backups.length} browser backups, latest ${when(backups[0].at)}`]);
+  h += `<div class="wsec">Start something</div><div class="wtiles">${tiles.map(([w, i, t, d]) => `<button class="wtile" data-w="${w}"><span class="ti">${i}</span><b>${t}</b><small>${esc(d)}</small></button>`).join('')}</div>`;
+  $('#welcomeActs').innerHTML = h;
+  $('#welcomeActs').onclick = async e => {
+    const rn = e.target.closest('[data-ren]');
+    if (rn) { e.stopPropagation(); renameDialog(recent[+rn.dataset.ren]); return; }
+    const b = e.target.closest('[data-w]'); if (!b) return;
+    const w = b.dataset.w;
+    if (w === 'reopen') { try { await openHandle(recent[+b.dataset.i].h); } catch (er) { toast('Couldn’t reopen that file. It may have moved. Try Open a file.'); } }
+    if (w === 'open') openWithPicker();
+    if (w === 'new') newClass();
+    if (w === 'import') importDialog();
+    if (w === 'backup') backupDialog(backups);
+  };
+}
+// rename a class from the start page: changes the name inside the file, not the file name
+function renameDialog(x) {
+  const cur = x.meta?.cls || x.h.name.replace(/\.json$/i, '');
+  openDialog(`${dlgHead('Rename class')}
+  <form class="dlg-b" id="renForm"><label class="field">Class name<input name="n" value="${esc(cur)}" autofocus autocomplete="off"><span class="hint">The file stays as ${esc(x.h.name)}. Only the name shown in Prep Scores changes.</span></label></form>
+  <div class="dlg-f"><span class="grow"></span><button class="btn ghost" data-close>Cancel</button><button class="btn pop" id="renOk">Rename</button></div>`);
+  const go = async () => {
+    const n = $('#renForm').n.value.trim(); if (!n) return;
+    try {
+      const h = x.h;
+      if (await h.queryPermission({ mode: 'readwrite' }) !== 'granted' && await h.requestPermission({ mode: 'readwrite' }) !== 'granted') return;
+      const data = normalise(JSON.parse(await (await h.getFile()).text()));
+      data.className = n;
+      const w = await h.createWritable(); await w.write(JSON.stringify(data, null, 1)); await w.close();
+      const list = await recentList();
+      for (const r of list) { try { if (await r.h.isSameEntry(h)) r.meta = Object.assign(r.meta || {}, { cls: n }); } catch {} }
+      await kv('recent', list);
+      dlg.close(); renderWelcome(); toast('Renamed to ' + n);
+    } catch (er) { toast('Couldn’t rename: ' + (er.message || er)); }
+  };
+  $('#renOk').onclick = go;
+  $('#renForm').addEventListener('submit', e => { e.preventDefault(); go(); });
+}
+function backupDialog(backups) {
+  const when = t => { const d = new Date(t); return `${d.getDate()} ${MON[d.getMonth()]} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+  openDialog(`${dlgHead('Restore a browser backup')}
+  <div class="dlg-b"><p style="margin:0;font-weight:600;color:var(--muted)">A copy of each class is kept in this browser every time it changes. Restoring opens it unsaved, so save it to a file afterwards.</p>
+  <div class="wtiles">${backups.map((bk, i) => `<button class="wtile" data-bk="${i}"><span class="ti">⟲</span><b>${esc(bk.cls || 'Untitled class')}</b><small>${esc(bk.name || 'not saved to a file')} · ${when(bk.at)}</small></button>`).join('')}</div></div>
+  <div class="dlg-f"><span class="grow"></span><button class="btn ghost" data-close>Cancel</button></div>`, { wide: true });
+  dlg.querySelector('.wtiles').onclick = e => {
+    const b = e.target.closest('[data-bk]'); if (!b) return;
+    const bk = backups[+b.dataset.bk]; dlg.close();
+    loadData(bk.data, null, ''); dirty = true; setStatus(); toast('Backup restored. Save it to a file to keep it.');
+  };
+}
+
+/* ---------- app shell ---------- */
+function enterApp() {
+  $('#tabs').hidden = false; $('#filebar').hidden = false;
+  showTab(ui.tab === 'welcome' ? 'scores' : ui.tab);
+  setStatus(); renderAll();
+}
+function showTab(t) {
+  ui.tab = t;
+  $('#build2').hidden = t !== 'welcome';
+  $$('main > .tab').forEach(s => s.classList.toggle('on', s.id === (t === 'welcome' ? 'welcome' : 'tab-' + t)));
+  $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+}
+function renderAll() {
+  $('#classLabel').textContent = (D.className || 'Untitled class') + ' · ' + D.pupils.length + ' pupils';
+  if (ui.tab === 'scores') renderScores();
+  if (ui.tab === 'pupils') renderPupils();
+  if (ui.tab === 'preps') renderPreps();
+  if (ui.tab === 'terms') renderTerms();
+  if (ui.tab === 'questions') renderQuestions();
+  if (ui.tab === 'topics') renderTopics();
+}
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; showTab(b.dataset.tab); renderAll(); });
+$('#classLabel').addEventListener('click', () => D && settingsDialog());
+$('#brand').addEventListener('click', e => {
+  if (!D || e.target.closest('#classLabel')) return;
+  openDialog(`${dlgHead('Back to the start page?')}
+  <div class="dlg-b"><p style="margin:0;font-weight:600;color:var(--muted)">${fileHandle ? `This closes ${esc(D.className || 'this class')}. Any changes are saved to ${esc(fileName)} first.` : `This closes ${esc(D.className || 'this class')}. It isn’t saved to a file yet, so save it first if you want to keep it (a backup stays in this browser).`}</p></div>
+  <div class="dlg-f"><span class="grow"></span><button class="btn ghost" data-close>Stay here</button>${fileHandle ? '' : '<button class="btn" id="homeSave">Save first</button>'}<button class="btn pop" id="homeGo" autofocus>Go to start page</button></div>`);
+  $('#homeGo').onclick = async () => { dlg.close(); if (dirty && fileHandle) await save(true); dirty = false; closeFile(); };
+  if (!fileHandle) $('#homeSave').onclick = async () => { await save(true); if (!dirty) { dlg.close(); closeFile(); } };
+});
+
+/* ========================= SCORES GRID ========================= */
+function sortedPupils() {
+  const list = [...D.pupils];
+  const by = (f) => (a, b) => f(a).localeCompare(f(b), 'en', { sensitivity: 'base' });
+  if (ui.sort === 'surname') list.sort((a, b) => by(p => p.surname)(a, b) || by(pupilName)(a, b));
+  if (ui.sort === 'first') list.sort((a, b) => by(pupilName)(a, b) || by(p => p.surname)(a, b));
+  if (ui.sort === 'form') list.sort((a, b) => by(p => p.form)(a, b) || by(p => p.surname)(a, b));
+  if (ui.sort === 'rank') list.sort((a, b) => (S.per[b.id].avg ?? -1) - (S.per[a.id].avg ?? -1) || by(p => p.surname)(a, b));
+  return list;
+}
+function stickyCols() {
+  const d = ui.density !== 'comfy';
+  const cols = [{ key: 'name', w: d ? 170 : 200, label: 'Pupil', sort: ['first', 'surname'] }];
+  if (D.settings.showForm) cols.push({ key: 'form', w: d ? 52 : 60, label: 'Form', sort: ['form'], c: true });
+  cols.push({ key: 'avg', w: d ? 58 : 70, label: 'Avg', c: true }, { key: 'rank', w: d ? 50 : 58, label: 'Rank', sort: ['rank'], c: true });
+  let left = 0; for (const c of cols) { c.left = left; left += c.w; }
+  return cols;
+}
+function renderScores() {
+  const wrap = $('#gridwrap');
+  wrap.className = 'gridwrap v-' + ui.view + (ui.heat ? ' heat' : '') + (ui.density === 'comfy' ? '' : ' dense');
+  $('#comfyToggle').checked = ui.density === 'comfy';
+  $$('#viewSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === ui.view));
+  $('#heatToggle').checked = ui.heat; $('#oooToggle').checked = ui.ooo; $('#sortSel').value = ui.sort;
+  if (!D.pupils.length) {
+    wrap.innerHTML = `<div class="empty"><h3>No pupils yet</h3>Add your class list to get started.<br><button class="btn pop" onclick="classDialog()">Add class list</button><button class="btn" onclick="importDialog()">Import from a spreadsheet</button></div>`;
+    renderReadout(); return;
+  }
+  const preps = S.preps;
+  const cols = stickyCols();
+  const keep = focusKey();
+  const css = cols.map((c, i) => `.grid .s${i}{left:${c.left}px;min-width:${c.w}px;width:${c.w}px;max-width:${c.w}px}`).join('');
+  // term bands
+  const groups = [];
+  for (const k of preps) { const t = termOf(k); if (groups.length && groups[groups.length - 1].t === t) groups[groups.length - 1].n++; else groups.push({ t, n: 1 }); }
+  const last = cols.length - 1;
+  const stickTh = (i, inner, cls = '') => `<th class="stick s${i} ${i === last ? 'lastcol' : ''} ${cls}">${inner}</th>`;
+  let h = `<style>${css}</style><table class="grid"><thead>`;
+  h += `<tr class="band">${cols.map((c, i) => stickTh(i, '', 'blank')).join('')}${groups.map(g => `<th colspan="${g.n}" class="t-${g.t === '?' ? 'X' : g.t}">${esc(TERMS[g.t] || 'Other')}</th>`).join('')}<th class="addcol" rowspan="3"><button class="btn pop sm" data-add>＋ Add prep</button></th></tr>`;
+  h += `<tr class="codes">${cols.map((c, i) => stickTh(i, c.label, 'colh' + (c.c ? ' c' : '') + (c.sort && c.sort.includes(ui.sort) ? ' on' : ''))).join('')}${preps.map(k => `<th class="ph${k.test ? ' test' : ''}"><button data-prep="${k.id}" title="Edit ${esc(k.code)}${k.test ? ' (test)' : ''}"><b>${esc(k.code)}</b><span>${esc(k.date ? shortDate(k.date) : 'no date')}</span></button></th>`).join('')}</tr>`;
+  h += `<tr class="oos">${cols.map((c, i) => stickTh(i, i === 0 ? '<div class="lbl">Out of</div>' : '')).join('')}${preps.map(k => isGrade(k) ? `<th><div class="gscale">grades</div></th>` : `<th><input class="oo" data-oo="${k.id}" value="${k.outOf ?? ''}" placeholder="total?" inputmode="decimal" aria-label="${esc(k.code)} out of"></th>`).join('')}</tr>`;
+  h += `</thead><tbody>`;
+  for (const p of sortedPupils()) {
+    const st = S.per[p.id], rk = S.rank[p.id];
+    h += `<tr data-row="${p.id}">`;
+    cols.forEach((c, i) => {
+      const lc = i === last ? ' lastcol' : '';
+      if (c.key === 'name') h += `<td class="stick s${i} name${lc}"><button data-pupil="${p.id}" title="Open ${esc(fullName(p))}">${esc(pupilName(p))} <span class="sur">${esc(p.surname)}</span></button></td>`;
+      if (c.key === 'form') h += `<td class="stick s${i} small${lc}">${esc(p.form)}</td>`;
+      if (c.key === 'avg') h += `<td class="stick s${i} avg ${rag(st.avg)}${lc}" data-avg="${p.id}">${r0(st.avg)}</td>`;
+      if (c.key === 'rank') h += `<td class="stick s${i} rank${lc}" data-rank="${p.id}">${rk ? `<span class="r ${rk <= 3 ? 'r1' : ''}">${rk}</span>` : ''}</td>`;
+    });
+    for (const k of preps) h += cellHTML(k, p);
+    h += `<td class="addcol"></td></tr>`;
+  }
+  h += `</tbody><tfoot><tr>${cols.map((c, i) => `<td class="stick s${i} ${i === last ? 'lastcol' : ''}">${i === 0 ? '<div class="lbl">Class average</div>' : ''}</td>`).join('')}${preps.map(k => `<td class="ca ${rag(S.prepStats[k.id].avg)}" data-ca="${k.id}">${caText(k)}</td>`).join('')}<td class="addcol"></td></tr>`;
+  h += `<tr>${cols.map((c, i) => `<td class="stick s${i} ${i === last ? 'lastcol' : ''}">${i === 0 ? '<div class="lbl">Entered</div>' : ''}</td>`).join('')}${preps.map(k => `<td data-en="${k.id}">${enteredText(k)}</td>`).join('')}<td class="addcol"></td></tr></tfoot></table>`;
+  if (!preps.length) h += `<div class="empty"><h3>No preps yet</h3>Add the first prep column and start typing scores.<br><button class="btn pop" data-add>＋ Add prep</button></div>`;
+  wrap.innerHTML = h;
+  applyZoom();
+  restoreFocus(keep);
+  renderReadout();
+  updateJumpInto();
+}
+function applyZoom() {
+  const wrap = $('#gridwrap'), t = $('table.grid', wrap);
+  const avail = Math.max(260, window.innerHeight - wrap.getBoundingClientRect().top - 34);
+  wrap.style.maxHeight = avail + 'px';
+  if (!t) return;
+  let z = ui.zoom;
+  if (z == null) { t.style.zoom = 1; z = Math.max(0.85, Math.min(1, Math.floor((avail - 4) / t.offsetHeight * 100) / 100)); }
+  t.style.zoom = z;
+  $('#zoomVal').textContent = Math.round(z * 100) + '%';
+  $('#zoomFit').classList.toggle('on', ui.zoom == null);
+}
+function currentZoom() { const t = $('table.grid'); return t ? +t.style.zoom || 1 : 1; }
+function setZoom(z) { ui.zoom = z == null ? null : Math.round(Math.max(0.7, Math.min(1.4, z)) * 100) / 100; saveUI(); applyZoom(); }
+window.addEventListener('resize', () => { if (D && ui.tab === 'scores') applyZoom(); });
+function caText(k) { const a = S.prepStats[k.id].avg; return isGrade(k) && a != null ? `<span class="cag">${gl(gradeFor(a))}</span>${r0(a)}` : r0(a); }
+function enteredText(k) { const ps = S.prepStats[k.id]; return `${ps.entered + ps.abs + ps.nhi}/${D.pupils.length}`; }
+function cellState(k, v) {
+  const pc = pctOf(k, v);
+  const cls = ['sc'];
+  let pctText = '';
+  if (v === 'abs') { cls.push('abs'); pctText = 'absent'; }
+  else if (v === 'nhi') { if (D.settings.countX) { cls.push('nhi', rag(0)); pctText = '0%'; } else { cls.push('abs', 'nhi'); pctText = 'not in'; } }
+  else if (isGrade(k) && GVAL[v] != null) { cls.push(rag(pc), 'gr'); pctText = ui.view === 'pct' ? Math.round(pc) + '%' : gl(v); }
+  else if (typeof v === 'number') {
+    if (!(k.outOf > 0)) { cls.push('noout'); pctText = 'no total'; }
+    else { cls.push(rag(pc)); pctText = Math.round(pc) + '%'; if (v > k.outOf) cls.push('over'); }
+  }
+  return { cls: cls.join(' '), pctText };
+}
+function cellHTML(k, p) {
+  const v = getScore(k.id, p.id), st = cellState(k, v);
+  const fq = hasQs(k) && rowMarked(qRow(k.id, p.id));
+  return `<td class="${st.cls}${fq ? ' fromq' : ''}" data-p="${p.id}" data-k="${k.id}"><input ${fq ? 'readonly title="Total of the question marks. Change them in the Questions tab."' : ''} value="${esc(fmtRaw(v))}" inputmode="${isGrade(k) ? 'text' : 'decimal'}" autocomplete="off" spellcheck="false" aria-label="${esc(fullName(p))} ${esc(k.code)}"><span class="pct">${st.pctText}</span></td>`;
+}
+function updateCell(td) {
+  const k = prepById(td.dataset.k), v = getScore(td.dataset.k, td.dataset.p), st = cellState(k, v);
+  td.className = st.cls;
+  const inp = $('input', td); if (document.activeElement !== inp) inp.value = fmtRaw(v);
+  $('.pct', td).textContent = st.pctText;
+}
+function refreshStatsDom() {
+  for (const p of D.pupils) {
+    const a = $(`[data-avg="${p.id}"]`), r = $(`[data-rank="${p.id}"]`), st = S.per[p.id], rk = S.rank[p.id];
+    if (a) { a.textContent = r0(st.avg); a.className = a.className.replace(/\b(lo|mid|hi)\b/g, '').trim() + ' ' + rag(st.avg); }
+    if (r) r.innerHTML = rk ? `<span class="r ${rk <= 3 ? 'r1' : ''}">${rk}</span>` : '';
+  }
+  for (const k of D.preps) {
+    const c = $(`[data-ca="${k.id}"]`), e = $(`[data-en="${k.id}"]`), ps = S.prepStats[k.id];
+    if (c) { c.innerHTML = caText(k); c.className = 'ca ' + rag(ps.avg); }
+    if (e) e.textContent = enteredText(k);
+  }
+  $('#classLabel').textContent = (D.className || 'Untitled class') + ' · ' + D.pupils.length + ' pupils';
+}
+function focusKey() {
+  const a = document.activeElement; if (!a) return null;
+  const td = a.closest && a.closest('td.sc'); if (td) return { p: td.dataset.p, k: td.dataset.k };
+  if (a.dataset && a.dataset.oo) return { oo: a.dataset.oo };
+  return null;
+}
+function restoreFocus(f) {
+  if (!f) return;
+  const el = f.oo ? $(`[data-oo="${f.oo}"]`) : $(`td.sc[data-p="${f.p}"][data-k="${f.k}"] input`);
+  if (el) el.focus({ preventScroll: true });
+}
+function parseEntry(s, k) {
+  s = String(s).trim();
+  if (s === '') return null;
+  if (/^(abs|absent|c)$/i.test(s)) return 'abs';
+  if (/^(x|nhi|not in)$/i.test(s)) return 'nhi';
+  if (isGrade(k)) { const g = normGrade(s); return GVAL[g] != null ? g : undefined; }
+  if (/^(a|ab)$/i.test(s)) return 'abs';
+  if (/^\d+(\.\d+)?$/.test(s)) return +s;
+  return undefined;
+}
+function setScore(k, p, v, undo = true) {
+  const old = getScore(k, p);
+  if (old === v || (old == null && v == null)) return false;
+  if (undo) undoStack.push({ k, p, old, v });
+  if (undoStack.length > 300) undoStack.shift();
+  D.scores[k] = D.scores[k] || {};
+  if (v == null) delete D.scores[k][p]; else D.scores[k][p] = v;
+  return true;
+}
+function commitCell(td) {
+  const inp = $('input', td); if (!inp) return;
+  if (inp.readOnly) { inp.value = fmtRaw(getScore(td.dataset.k, td.dataset.p)); return; }
+  const v = parseEntry(inp.value, prepById(td.dataset.k));
+  if (v === undefined) { toast(isGrade(prepById(td.dataset.k)) ? 'Type a grade: a+, a, a-, ab, b+, b, b- or y (or abs / X).' : 'Type a number, or “abs” for absent.'); inp.value = fmtRaw(getScore(td.dataset.k, td.dataset.p)); return; }
+  if (setScore(td.dataset.k, td.dataset.p, v)) {
+    changed(); updateCell(td); refreshStatsDom();
+    const k = prepById(td.dataset.k);
+    if (typeof v === 'number' && k.outOf > 0 && v > k.outOf) toast(`${v} is more than the total of ${k.outOf}.`);
+  } else updateCell(td);
+}
+function visibleRows() { return $$('#gridwrap tbody tr[data-row]').map(r => r.dataset.row); }
+function focusCell(p, k, select = true) {
+  const inp = $(`td.sc[data-p="${p}"][data-k="${k}"] input`);
+  if (inp) { inp.focus(); if (select) inp.select(); inp.closest('td').scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+}
+function move(td, dr, dc) {
+  const rows = visibleRows(), ks = S.preps.map(k => k.id);
+  let r = rows.indexOf(td.dataset.p) + dr, c = ks.indexOf(td.dataset.k) + dc;
+  if (r < 0 || r >= rows.length || c < 0 || c >= ks.length) { commitCell(td); $('input', td).select(); return; }
+  focusCell(rows[r], ks[c]);
+}
+
+const gw = $('#gridwrap');
+gw.addEventListener('focusin', e => {
+  const td = e.target.closest('td.sc');
+  if (td) { ui.activePrep = td.dataset.k; e.target.select(); renderReadout(td); updateJumpInto(); }
+});
+gw.addEventListener('focusout', e => {
+  const td = e.target.closest('td.sc');
+  if (td) { commitCell(td); setTimeout(() => { if (!document.activeElement?.closest?.('td.sc')) renderReadout(); }, 0); }
+});
+gw.addEventListener('input', e => { const td = e.target.closest('td.sc'); if (td) renderReadout(td); });
+gw.addEventListener('keydown', e => {
+  const td = e.target.closest('td.sc');
+  if (td) {
+    const inp = e.target;
+    // a typo keeps you in the cell instead of skipping on
+    if (['Enter', 'Tab', 'ArrowDown', 'ArrowUp'].includes(e.key) && parseEntry(inp.value, prepById(td.dataset.k)) === undefined) {
+      e.preventDefault(); toast(isGrade(prepById(td.dataset.k)) ? 'Type a grade: a+, a, a-, ab, b+, b, b- or y (or abs / X).' : 'Type a number, or “abs” for absent.'); inp.select(); return;
+    }
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (ui.ooo && !e.shiftKey) { commitCell(td); const j = $('#jump'); j.value = ''; j.focus(); renderJumpList(); return; }
+      move(td, e.shiftKey ? -1 : 1, 0);
+    } else if (e.key === 'ArrowDown') { e.preventDefault(); move(td, 1, 0); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); move(td, -1, 0); }
+    else if (e.key === 'ArrowLeft' && (inp.selectionStart === 0 && inp.selectionEnd === 0 || (inp.selectionStart === 0 && inp.selectionEnd === inp.value.length))) { e.preventDefault(); move(td, 0, -1); }
+    else if (e.key === 'ArrowRight' && (inp.selectionStart === inp.value.length || (inp.selectionStart === 0 && inp.selectionEnd === inp.value.length))) { e.preventDefault(); move(td, 0, 1); }
+    else if (e.key === 'Escape') { inp.value = fmtRaw(getScore(td.dataset.k, td.dataset.p)); inp.select(); renderReadout(td); }
+    return;
+  }
+  if (e.target.dataset.oo && e.key === 'Enter') { e.preventDefault(); e.target.blur(); }
+});
+gw.addEventListener('change', e => {
+  const k = e.target.dataset.oo; if (!k) return;
+  const prep = prepById(k), s = e.target.value.trim();
+  const v = s === '' ? null : +s;
+  if (s !== '' && !(v > 0)) { toast('The total needs to be a number above 0.'); e.target.value = prep.outOf ?? ''; return; }
+  prep.outOf = v; changed();
+  $$(`td.sc[data-k="${k}"]`).forEach(updateCell); refreshStatsDom();
+});
+gw.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.prep) prepDialog(b.dataset.prep);
+  else if (b.dataset.pupil) { ui.pupil = b.dataset.pupil; showTab('pupils'); renderAll(); }
+  else if ('add' in b.dataset) prepDialog();
+});
+
+function renderReadout(td) {
+  const el = $('#readout');
+  if (!td) {
+    const k = prepById(ui.activePrep) || S?.preps[S.preps.length - 1];
+    const ps = k && S.prepStats[k.id];
+    el.innerHTML = k ? `<div class="who">${esc(k.code)}<small>${esc(dayDate(k.date))} · ${isGrade(k) ? 'grades' : 'out of ' + (k.outOf ?? '?')} · ${enteredText(k)} entered</small></div><div class="big"><span class="idle">class average</span><span class="pc ${rag(ps.avg)}">${isGrade(k) && ps.avg != null ? gl(gradeFor(ps.avg)) + ' · ' : ''}${r0(ps.avg)}</span></div>` : `<span class="idle">Add a prep to start typing scores.</span>`;
+    return;
+  }
+  const p = pupilById(td.dataset.p), k = prepById(td.dataset.k), inp = $('input', td);
+  const v = parseEntry(inp.value, k), pc = (v === 'abs' || v === 'nhi' || v == null) ? null : pctOf(k, v);
+  let right;
+  if (v === 'abs') right = `<span class="pc">absent</span>`;
+  else if (v === 'nhi') right = D.settings.countX ? `<span class="raw" style="font-size:18px">not handed in</span><span class="arrow">→</span><span class="pc ${rag(0)}">0%</span>` : `<span class="pc" style="font-size:20px">not handed in</span>`;
+  else if (v === undefined) right = `<span class="pc lo">?</span>`;
+  else if (isGrade(k)) right = v == null ? `<span class="idle">type a+ a a- ab b+ b b- y</span>` : `<span class="raw">${esc(gl(v))}</span><span class="arrow">→</span><span class="pc ${rag(pc)}">${Math.round(pc)}%</span>`;
+  else right = `<span class="raw">${v == null ? '–' : esc(fmtRaw(v))}<small> / ${k.outOf ?? '?'}</small></span><span class="arrow">→</span><span class="pc ${rag(pc)}">${pc == null ? (v != null && !(k.outOf > 0) ? '<small style="font-size:14px">set total</small>' : '–') : Math.round(pc) + '%'}</span>`;
+  el.innerHTML = `<div class="who">${esc(fullName(p))}<small>${esc(k.code)} · ${esc(dayDate(k.date))}${p.form ? ' · ' + esc(p.form) : ''}</small></div><div class="big">${right}</div>`;
+}
+
+/* ---------- jump to pupil ---------- */
+let jumpSel = 0;
+function jumpMatches() {
+  const q = $('#jump').value.trim().toLowerCase();
+  const list = sortedPupils();
+  if (!q) return list.slice(0, 8);
+  const toks = q.split(/\s+/);
+  return list.filter(p => { const hay = `${p.first} ${p.known} ${p.surname} ${p.form}`.toLowerCase(); return toks.every(t => hay.split(/\s+/).some(w => w.startsWith(t)) || hay.includes(t)); }).slice(0, 8);
+}
+function jumpPrep() { return ui.activePrep && prepById(ui.activePrep) ? ui.activePrep : S.preps[S.preps.length - 1]?.id; }
+function updateJumpInto() { const k = prepById(jumpPrep()); const el = $('#jumpInto'); el.hidden = !k; if (k) el.textContent = '→ ' + k.code; }
+function renderJumpList() {
+  const m = jumpMatches(), el = $('#jumpList');
+  if (document.activeElement !== $('#jump') || !m.length) { el.hidden = true; return; }
+  jumpSel = Math.min(jumpSel, m.length - 1);
+  const k = jumpPrep();
+  el.innerHTML = m.map((p, i) => { const v = k ? getScore(k, p.id) : undefined; return `<button data-j="${p.id}" class="${i === jumpSel ? 'on' : ''}">${esc(fullName(p))}<span>${v === undefined ? (p.form ? esc(p.form) : '') : '✓ ' + esc(fmtRaw(v))}</span></button>`; }).join('');
+  el.hidden = false;
+}
+function doJump(id) {
+  const k = jumpPrep(); if (!k) { toast('Add a prep first.'); return; }
+  $('#jumpList').hidden = true; $('#jump').value = '';
+  focusCell(id, k);
+}
+$('#jump').addEventListener('input', () => { jumpSel = 0; renderJumpList(); });
+$('#jump').addEventListener('focus', () => { jumpSel = 0; renderJumpList(); });
+$('#jump').addEventListener('blur', () => setTimeout(() => $('#jumpList').hidden = true, 150));
+$('#jump').addEventListener('keydown', e => {
+  const m = jumpMatches();
+  if (e.key === 'ArrowDown') { e.preventDefault(); jumpSel = Math.min(jumpSel + 1, m.length - 1); renderJumpList(); }
+  if (e.key === 'ArrowUp') { e.preventDefault(); jumpSel = Math.max(jumpSel - 1, 0); renderJumpList(); }
+  if (e.key === 'Enter') { e.preventDefault(); if (m[jumpSel]) doJump(m[jumpSel].id); }
+  if (e.key === 'Escape') { $('#jump').value = ''; $('#jump').blur(); }
+});
+$('#jumpList').addEventListener('mousedown', e => { const b = e.target.closest('[data-j]'); if (b) { e.preventDefault(); doJump(b.dataset.j); } });
+
+$('#viewSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; ui.view = b.dataset.v; saveUI(); renderScores(); });
+$('#sortSel').addEventListener('change', e => { ui.sort = e.target.value; saveUI(); renderScores(); });
+$('#zoomOut').addEventListener('click', () => setZoom(currentZoom() - 0.1));
+$('#zoomIn').addEventListener('click', () => setZoom(currentZoom() + 0.1));
+$('#zoomFit').addEventListener('click', () => setZoom(null));
+$('#helpBtn').addEventListener('click', helpDialog);
+$('#heatToggle').addEventListener('change', e => { ui.heat = e.target.checked; saveUI(); renderScores(); });
+$('#oooToggle').addEventListener('change', e => { ui.ooo = e.target.checked; saveUI(); if (ui.ooo) $('#jump').focus(); });
+$('#addPrepBtn').addEventListener('click', () => prepDialog());
+$('#comfyToggle').addEventListener('change', e => { ui.density = e.target.checked ? 'comfy' : 'compact'; saveUI(); renderScores(); });
+$('#viewBtn').addEventListener('click', e => { e.stopPropagation(); $('#viewPop').hidden = !$('#viewPop').hidden; });
+
+/* ---------- global keys ---------- */
+document.addEventListener('keydown', e => {
+  if (!D) return;
+  const inDialog = $('#dlg').open;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(true); return; }
+  if (inDialog) return;
+  const t = e.target, typing = t.matches && t.matches('input,textarea,select');
+  if (e.key === '/' && !typing && ui.tab === 'scores') { e.preventDefault(); $('#jump').focus(); return; }
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
+    const td = t.closest && t.closest('td.sc');
+    if (typing && !(td && parseEntry(t.value, prepById(td.dataset.k)) === getScore(td.dataset.k, td.dataset.p))) return; // let the browser undo typing
+    e.preventDefault(); undo();
+  }
+});
+function undo() {
+  const u = undoStack.pop(); if (!u) { toast('Nothing to undo.'); return; }
+  if (!prepById(u.k) || !pupilById(u.p)) return undo();
+  setScore(u.k, u.p, u.old, false); changed();
+  const td = $(`td.sc[data-p="${u.p}"][data-k="${u.k}"]`);
+  if (td) { const inp = $('input', td); inp.value = fmtRaw(u.old); updateCell(td); refreshStatsDom(); focusCell(u.p, u.k); }
+  else renderAll();
+  toast(`Undone: ${prepById(u.k).code} for ${fullName(pupilById(u.p))}`);
+}
+window.addEventListener('beforeunload', e => { if (D && dirty) { writeBackup(); e.preventDefault(); e.returnValue = ''; } });
+
+/* ========================= DIALOGS ========================= */
+const dlg = $('#dlg');
+function openDialog(html, { wide = false } = {}) {
+  dlg.className = wide ? 'wide' : '';
+  dlg.innerHTML = html;
+  if (!dlg.open) dlg.showModal();
+  $$('[data-close]', dlg).forEach(b => b.onclick = () => dlg.close());
+  const f = $('[autofocus]', dlg); if (f) { f.focus(); if (f.select) f.select(); }
+}
+const dlgHead = t => `<div class="dlg-h"><h3>${t}</h3><button class="x" data-close aria-label="Close">×</button></div>`;
+
+function helpDialog() {
+  openDialog(`${dlgHead('How it works')}
+  <div class="dlg-b"><ul class="help-list">
+    <li><b>Type a score</b><span>Click a cell (or Tab into one) and type the raw mark. The percentage appears when you leave the cell.</span></li>
+    <li><b><span class="kbd">Enter</span> / <span class="kbd">Tab</span></b><span>Enter moves down, Tab moves right. Arrow keys work too, and Shift+Enter moves up.</span></li>
+    <li><b>Grades</b><span>In a grades prep, type <b>a+ a a- ab b+ b b- y</b>. They show as <b>α+ α α− αβ β+ β β− γ</b>, worth 100% down to 30% in steps of 10%.</span></li>
+    <li><b>abs</b><span>Absent (or type c). Left out of averages.</span></li>
+    <li><b>X</b><span>Not handed in. Left out of averages unless “Count X as 0%” is on in Settings.</span></li>
+    <li><b><span class="kbd">/</span></b><span>Jump to a pupil by name. “Papers out of order” brings you back to the search after each score.</span></li>
+    <li><b><span class="kbd">Ctrl</span>+<span class="kbd">Z</span></b><span>Undo the last score. <span class="kbd">Esc</span> cancels what you’re typing.</span></li>
+    <li><b><span class="kbd">Ctrl</span>+<span class="kbd">S</span></b><span>Save. Once linked to a file, it also saves by itself a moment after each change.</span></li>
+    <li><b>Out of</b><span>For percentage preps, type the total in the blue row under the prep names. Click a prep name to change its code, title, date or type, or delete it.</span></li>
+    <li><b>Tests</b><span>Add prep ▸ Test gives a column with a title instead of a number (shown in navy). It counts like any other prep.</span></li>
+    <li><b>From Prep Generator</b><span>Press <b>Send to Prep Tracker</b> there and the prep arrives here with its questions, topics and marks.</span></li>
+    <li><b>Questions</b><span>Type each pupil’s mark for each question: <b>0</b> = wrong, <b>blank</b> = not attempted (scores 0, but is left out of topic strengths). abs / X go in the first box. The total in Scores (marked Q) adds itself up.</span></li>
+    <li><b>Topics</b><span>Class and pupil strengths by topic from all the question marks so far. Click a topic for its trend, or a name for that pupil’s strongest and weakest topics.</span></li>
+  </ul></div>
+  <div class="dlg-f"><span class="grow"></span><button class="btn pop" data-close>Got it</button></div>`);
+}
+
+/* ---------- add / edit prep ---------- */
+function termNow() { const m = new Date().getMonth(); return m >= 8 ? 'M' : m <= 3 ? 'L' : 'S'; }
+function suggestCodes() {
+  const ps = prepsSorted().filter(p => !p.test), used = new Set(D.preps.map(p => p.code.toUpperCase()));
+  const next = (t, n) => { while (used.has(t + n)) n++; return t + n; };
+  const coded = ps.filter(p => TERMS[parseCode(p.code).t]);
+  if (!coded.length) { const t = termNow(); return [next(t, 1), ...TERM_ORDER.filter(x => x !== t).map(x => next(x, 1))]; }
+  const lp = parseCode(coded[coded.length - 1].code), t = lp.t;
+  const out = [next(t, lp.n + 1)];
+  const i = TERM_ORDER.indexOf(t);
+  if (i < 2) out.push(next(TERM_ORDER[i + 1], 1));
+  return out;
+}
+function suggestDate() {
+  const day = +D.settings.defaultDay;
+  const dated = prepsSorted().filter(p => p.date);
+  let d;
+  if (dated.length) d = addDays(dateOf(dated[dated.length - 1].date), 1);
+  else { d = addDays(new Date(), -6); }
+  while (d.getDay() !== day) d = addDays(d, 1);
+  return isoOf(d);
+}
+function prepDialog(id) {
+  const k = id ? prepById(id) : null;
+  const codes = suggestCodes();
+  let isTest = k ? k.test : false, scale = k ? k.scale : D.settings.defaultScale;
+  const date = k ? k.date : suggestDate();
+  const n = k ? Object.keys(D.scores[k.id] || {}).length : 0;
+  const lockScale = k && n > 0; // scores already typed in one format
+  openDialog(`${dlgHead(k ? 'Edit ' + esc(k.code) : 'Add a prep or test')}
+  <form class="dlg-b" id="prepForm">
+    <div class="field">What is it?<div class="typepick" id="kindPick">
+      <button type="button" data-kind="prep">Prep<small>Numbered M1, M2…</small></button>
+      <button type="button" data-kind="test">Test<small>Has a title, not numbered</small></button></div></div>
+    <div class="field">Marked as<div class="typepick" id="scalePick">
+      <button type="button" data-scale="grade" ${lockScale ? 'disabled' : ''}>Grades<small>α+ α α− αβ β+ β β− γ</small></button>
+      <button type="button" data-scale="pct" ${lockScale ? 'disabled' : ''}>Percentage<small>Raw mark out of a total</small></button></div>
+      ${lockScale ? `<span class="hint">Scores are already typed in, so this can’t change. Delete them first to switch.</span>` : ''}</div>
+    <label class="field"><span id="codeLbl">Prep code</span><input name="code" value="${esc(k ? k.code : codes[0])}" required autocomplete="off" ${k ? '' : 'autofocus'}>
+      <div class="chips" id="codeChips">${(k ? [] : codes).map((c, i) => `<button type="button" data-code="${c}" class="${i === 0 ? 'on' : ''}">${c}</button>`).join('')}${k ? '' : '<span class="hint" style="align-self:center">suggested</span>'}</div>
+    </label>
+    <div class="row2">
+      <label class="field">Date<input type="date" name="date" value="${esc(date)}"><span class="hint" id="dayHint">${esc(date ? DAYS[dateOf(date).getDay()] : '')}${k ? '' : ` · defaults to ${DAYS[D.settings.defaultDay]}s`}</span></label>
+      <label class="field" id="outOfField">Out of<input name="outOf" value="${k?.outOf ?? ''}" inputmode="decimal" placeholder="e.g. 45"><span class="hint">You can fill this in later</span></label>
+    </div>
+    <div class="warn" id="prepWarn" hidden></div>
+  </form>
+  <div class="dlg-f">${k ? `<button class="btn danger" id="delPrep">Delete</button>` : ''}<span class="grow"></span><button class="btn ghost" data-close>Cancel</button><button class="btn pop" id="prepOk">${k ? 'Save' : 'Add'}</button></div>`);
+  const f = $('#prepForm');
+  let lastPrepCode = k && !k.test ? k.code : codes[0];
+  const sync = () => {
+    $$('#kindPick button').forEach(b => b.classList.toggle('on', (b.dataset.kind === 'test') === isTest));
+    $$('#scalePick button').forEach(b => b.classList.toggle('on', b.dataset.scale === scale));
+    $('#codeLbl').textContent = isTest ? 'Test title' : 'Prep code';
+    f.code.placeholder = isTest ? 'e.g. Algebra' : 'e.g. M3';
+    $('#codeChips').hidden = isTest || !!k;
+    $('#outOfField').hidden = scale === 'grade';
+    $('#prepOk').textContent = k ? 'Save' : (isTest ? 'Add test' : 'Add prep');
+  };
+  $('#kindPick').addEventListener('click', e => {
+    const b = e.target.closest('[data-kind]'); if (!b) return;
+    const was = isTest; isTest = b.dataset.kind === 'test';
+    if (was === isTest) return;
+    if (isTest) { lastPrepCode = f.code.value; f.code.value = k && k.test ? k.code : ''; if (!lockScale && !k) scale = 'pct'; }
+    else { f.code.value = lastPrepCode; if (!lockScale && !k) scale = D.settings.defaultScale; }
+    sync(); f.code.focus(); check();
+  });
+  $('#scalePick').addEventListener('click', e => { const b = e.target.closest('[data-scale]'); if (!b || b.disabled) return; scale = b.dataset.scale; sync(); });
+  f.addEventListener('click', e => { const b = e.target.closest('[data-code]'); if (!b) return; f.code.value = b.dataset.code; $$('[data-code]', f).forEach(x => x.classList.toggle('on', x === b)); check(); });
+  f.date.addEventListener('input', () => { const d = dateOf(f.date.value); $('#dayHint').textContent = d ? DAYS[d.getDay()] : ''; });
+  const check = () => {
+    const c = f.code.value.trim().toUpperCase();
+    const dup = c && D.preps.some(p => p.id !== k?.id && p.code.toUpperCase() === c);
+    const w = $('#prepWarn'); w.hidden = !dup; w.textContent = dup ? `There’s already one called ${f.code.value.trim()}.` : '';
+  };
+  f.code.addEventListener('input', check);
+  sync();
+  const ok = () => {
+    const c = f.code.value.trim(); if (!c) { f.code.focus(); return; }
+    let ov = null;
+    if (scale === 'pct') {
+      const o = f.outOf.value.trim(); ov = o === '' ? null : +o;
+      if (o !== '' && !(ov > 0)) { $('#prepWarn').hidden = false; $('#prepWarn').textContent = 'Out of needs to be a number above 0.'; return; }
+    }
+    if (D.preps.some(p => p.id !== k?.id && p.code.toUpperCase() === c.toUpperCase()) && !confirm(`There’s already one called ${c}. Use it anyway?`)) return;
+    const pc = parseCode(c), code = isTest ? c : (pc.n ? pc.t + pc.n : c);
+    const fields = { code, date: f.date.value, outOf: ov, scale, test: isTest };
+    if (k) Object.assign(k, fields);
+    else { const nk = { id: uid(), ...fields }; D.preps.push(nk); ui.activePrep = nk.id; }
+    dlg.close(); changed(); renderAll();
+    if (!k && ui.tab === 'scores') { const rows = visibleRows(); if (rows[0]) focusCell(rows[0], ui.activePrep); }
+  };
+  f.addEventListener('submit', e => { e.preventDefault(); ok(); });
+  $$('input', f).forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ok(); } }));
+  $('#prepOk').onclick = ok;
+  if (k) $('#delPrep').onclick = () => {
+    if (!confirm(`Delete ${k.code}${n ? ` and its ${n} score${n === 1 ? '' : 's'}` : ''}? This can’t be undone.`)) return;
+    D.preps = D.preps.filter(p => p.id !== k.id); delete D.scores[k.id]; delete D.qscores[k.id];
+    if (ui.activePrep === k.id) ui.activePrep = null; if (ui.prep === k.id) ui.prep = null;
+    dlg.close(); changed(); renderAll();
+  };
+}
+
+/* ---------- settings ---------- */
+function settingsDialog() {
+  const s = D.settings;
+  openDialog(`${dlgHead('Settings')}
+  <form class="dlg-b" id="setForm">
+    <label class="field">Class name<input name="className" value="${esc(D.className)}" placeholder="e.g. 6 Maths set 1" autofocus></label>
+    <label class="field">Default prep day<select name="defaultDay">${DAYS.map((d, i) => `<option value="${i}" ${+s.defaultDay === i ? 'selected' : ''}>${d}</option>`).join('')}</select>
+      <span class="hint">Only used to suggest the date for new preps. Existing preps keep their dates.</span></label>
+    <label class="field">New preps are usually<select name="defaultScale"><option value="grade" ${s.defaultScale === 'grade' ? 'selected' : ''}>Grades (α+ to γ)</option><option value="pct" ${s.defaultScale === 'pct' ? 'selected' : ''}>Percentages</option></select>
+      <span class="hint">Only the starting choice in Add prep. You can still pick either for any prep.</span></label>
+    <label class="field">Colour scale starts at (%)<input name="scaleStart" value="${s.scaleStart}" inputmode="numeric">
+      <span class="hint" id="scaleHint"></span></label>
+    <div class="scalebar" id="scaleBar"></div>
+    <label class="check"><input type="checkbox" name="countX" ${s.countX ? 'checked' : ''}> Count X (not handed in) as 0%</label>
+    <span class="hint" style="margin-top:-8px">Off: an X is left out of averages, like an absence.</span>
+    <label class="check"><input type="checkbox" name="showForm" ${s.showForm ? 'checked' : ''}> Show Form column</label>
+  </form>
+  <div class="dlg-f"><span class="grow"></span><button class="btn ghost" data-close>Cancel</button><button class="btn pop" id="setOk">Save</button></div>`);
+  const f = $('#setForm');
+  const drawScale = () => {
+    const st = +f.scaleStart.value;
+    if (!(st >= 0 && st < 100)) { $('#scaleHint').textContent = 'Pick a number from 0 to 99.'; return; }
+    const e = bandEdges(st);
+    $('#scaleHint').textContent = 'Six colours: below ' + e[0] + '%, then bands of about ' + Math.round((100 - st) / 5) + '%.';
+    $('#scaleBar').innerHTML = BANDS.map((b, i) => `<span style="background:${b.heat};color:${b.ink}">${i === 0 ? '&lt;' + e[0] : i === 5 ? e[4] + '+' : e[i - 1] + '–' + e[i]}</span>`).join('');
+  };
+  f.scaleStart.addEventListener('input', drawScale); drawScale();
+  $('#setOk').onclick = () => {
+    const st = +f.scaleStart.value;
+    if (!(st >= 0 && st < 100)) { toast('The colour scale needs to start between 0 and 99.'); return; }
+    D.className = f.className.value.trim();
+    Object.assign(s, { defaultDay: +f.defaultDay.value, scaleStart: st, countX: f.countX.checked, showForm: f.showForm.checked, defaultScale: f.defaultScale.value });
+    dlg.close(); changed(); renderAll();
+  };
+}
+
+/* ---------- class list ---------- */
+function classDialog(first = false) {
+  let rows = D.pupils.map(p => ({ ...p }));
+  const draw = () => {
+    $('#clsBody').innerHTML = rows.map((p, i) => `<tr data-i="${i}">
+      <td><input data-f="first" value="${esc(p.first)}" placeholder="First name"></td>
+      <td><input data-f="known" value="${esc(p.known)}" placeholder="(same)"></td>
+      <td><input data-f="surname" value="${esc(p.surname)}" placeholder="Surname"></td>
+      <td style="width:80px"><input data-f="form" value="${esc(p.form)}"></td>
+      <td style="width:36px"><button class="del" data-del="${i}" title="Remove" type="button">×</button></td></tr>`).join('') ||
+      `<tr><td colspan="5" class="hint" style="padding:14px 4px">No pupils yet. Paste a list below or add one at a time.</td></tr>`;
+    $('#clsCount').textContent = rows.length + ' pupil' + (rows.length === 1 ? '' : 's');
+  };
+  openDialog(`${dlgHead(first ? 'Set up your class' : 'Class list')}
+  <div class="dlg-b">
+    ${first ? `<div class="row2"><label class="field">Class name<input id="clsName" value="${esc(D.className)}" placeholder="e.g. 7 Maths set 1" autofocus></label>
+      <div class="field">Preps are usually marked as<div class="typepick" id="clsScale"><button type="button" data-scale="grade">Grades<small>α+ to γ</small></button><button type="button" data-scale="pct" class="on">Percentages<small>mark out of a total</small></button></div></div></div>` : ''}
+    <table class="edit"><thead><tr><th>First name</th><th>School name</th><th>Surname</th><th>Form</th><th></th></tr></thead><tbody id="clsBody"></tbody></table>
+    <div style="display:flex;gap:8px;align-items:center"><button class="btn sm" id="clsAdd" type="button">＋ Add pupil</button><button class="btn sm" id="clsSort" type="button">Sort A–Z by surname</button><span class="hint" id="clsCount" style="margin-left:auto"></span></div>
+    <label class="field">Paste names <span class="hint">One pupil per line: “First Surname”, or copy columns straight from Excel (First name, Surname, Form).</span>
+      <textarea class="paste" id="clsPaste" placeholder="Ava Patel&#10;Ben Hughes&#10;…"></textarea></label>
+    <div><button class="btn sm" id="clsPasteBtn" type="button">Add pasted names</button></div>
+  </div>
+  <div class="dlg-f"><span class="hint">“School name” is the name they go by, if it’s different.</span><span class="grow"></span><button class="btn ghost" data-close>Cancel</button><button class="btn pop" id="clsOk">Save class list</button></div>`, { wide: true });
+  draw();
+  if (first) $('#clsScale').addEventListener('click', e => { const b = e.target.closest('[data-scale]'); if (!b) return; $$('#clsScale button').forEach(x => x.classList.toggle('on', x === b)); });
+  const body = $('#clsBody');
+  body.addEventListener('input', e => { const f = e.target.dataset.f; if (f) rows[+e.target.closest('tr').dataset.i][f] = e.target.value; });
+  body.addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (b) { rows.splice(+b.dataset.del, 1); draw(); } });
+  $('#clsAdd').onclick = () => { rows.push({ id: uid(), first: '', known: '', surname: '', form: '' }); draw(); $$('#clsBody tr:last-child input')[0]?.focus(); };
+  $('#clsSort').onclick = () => { rows.sort((a, b) => (a.surname || '').localeCompare(b.surname || '') || (a.first || '').localeCompare(b.first || '')); draw(); };
+  $('#clsPasteBtn').onclick = () => {
+    const lines = $('#clsPaste').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    for (const l of lines) {
+      let first = '', surname = '', form = '';
+      if (l.includes('\t') || l.includes(',')) { const c = l.split(/\t|,/).map(x => x.trim()); [first, surname, form] = c; }
+      else { const w = l.split(/\s+/); first = w.shift(); surname = w.join(' '); }
+      if (/^first/i.test(first) && /^sur/i.test(surname || '')) continue; // header row
+      rows.push({ id: uid(), first: first || '', known: '', surname: surname || '', form: form || '' });
+    }
+    $('#clsPaste').value = ''; draw();
+  };
+  $('#clsOk').onclick = () => {
+    rows = rows.filter(r => (r.first + r.known + r.surname).trim());
+    const keep = new Set(rows.map(r => r.id));
+    const gone = D.pupils.filter(p => !keep.has(p.id));
+    const withScores = gone.filter(p => D.preps.some(k => getScore(k.id, p.id) !== undefined));
+    if (withScores.length && !confirm(`Remove ${withScores.map(fullName).join(', ')} and their scores? This can’t be undone.`)) return;
+    for (const p of gone) { for (const k in D.scores) delete D.scores[k][p.id]; for (const k in D.qscores) delete D.qscores[k][p.id]; }
+    D.pupils = rows.map(r => ({ id: r.id, first: r.first.trim(), known: r.known.trim(), surname: r.surname.trim(), form: r.form.trim() }));
+    if (first) { D.className = $('#clsName').value.trim(); D.settings.defaultScale = $('#clsScale .on')?.dataset.scale || 'pct'; }
+    dlg.close(); changed(); renderAll();
+    if (first && D.pupils.length && !D.preps.length) prepDialog();
+  };
+}
+
+/* ========================= CHARTS (SVG) ========================= */
+const COL = { ink: '#000237', pop: '#00BDFF', crim: '#DC143C', line: '#E4E6EF', faint: '#8C91AE', lo: '#F49BAE', mid: '#FFD36E', hi: '#86D9AF', loI: '#A10F30', midI: '#7A5200', hiI: '#0E6B42' };
+const ragCol = p => p == null ? COL.line : BANDS[band(p)].heat;
+const ragInk = p => p == null ? COL.faint : BANDS[band(p)].ink;
+const shortLbl = l => { l = String(l); return l.length > 7 ? l.slice(0, 6) + '…' : l; };
+function yAxis(W, L, R, y) {
+  let g = '';
+  const e = [0, ...bandEdges(), 100];
+  for (let i = 0; i < 6; i++) g += `<rect x="${L}" y="${y(e[i + 1])}" width="${W - L - R}" height="${y(e[i]) - y(e[i + 1])}" fill="${BANDS[i].tint}" opacity=".45"/>`;
+  for (const v of [0, 25, 50, 75, 100]) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="${COL.line}" stroke-width="1"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="${COL.faint}">${v}%</text>`;
+  return g;
+}
+function lineChart(labels, series, H = 270) {
+  const W = 760, L = 44, R = 18, T = 14, B = 30, n = labels.length;
+  const x = i => n <= 1 ? (L + (W - L - R) / 2) : L + 14 + i * (W - L - R - 28) / (n - 1);
+  const y = v => T + (100 - Math.max(0, Math.min(100, v))) / 100 * (H - T - B);
+  let g = yAxis(W, L, R, y);
+  const every = n > 20 ? 3 : n > 12 ? 2 : 1;
+  labels.forEach((l, i) => { if (i % every === 0 || i === n - 1) g += `<text x="${x(i)}" y="${H - 9}" text-anchor="middle" font-size="11" fill="${COL.faint}">${esc(shortLbl(l))}</text>`; });
+  for (const s of series) {
+    let d = '', pen = false;
+    s.vals.forEach((v, i) => { if (v == null) { pen = false; return; } d += (pen ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); pen = true; });
+    g += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.w || 3}" stroke-linejoin="round" stroke-linecap="round" ${s.dash ? 'stroke-dasharray="6 5"' : ''}/>`;
+    if (s.dots) s.vals.forEach((v, i) => { if (v != null) g += `<circle cx="${x(i)}" cy="${y(v)}" r="6" fill="${ragCol(v)}" stroke="${s.color}" stroke-width="2.5"><title>${esc(labels[i])}: ${Math.round(v)}%</title></circle>`; });
+  }
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img">${g}</svg>`;
+}
+function barChart(items, { H = 240, sel = null, max = 100, pctAxis = true, attr = 'data-bar' } = {}) {
+  const W = 760, L = pctAxis ? 44 : 30, R = 14, T = 18, B = 30, n = items.length || 1;
+  const y = v => T + (max - Math.max(0, Math.min(max, v))) / max * (H - T - B);
+  const slot = (W - L - R) / n, bw = Math.min(46, slot * 0.7);
+  let g = pctAxis ? yAxis(W, L, R, y) : '';
+  if (!pctAxis) { const step = max <= 5 ? 1 : Math.ceil(max / 5); for (let v = 0; v <= max; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="${COL.line}"/><text x="${L - 7}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="${COL.faint}">${v}</text>`; }
+  items.forEach((it, i) => {
+    const cx = L + slot * i + slot / 2, v = it.value;
+    const top = v == null ? y(0) - 2 : y(v), hgt = v == null ? 2 : y(0) - y(v);
+    g += `<g class="bar" ${it.id ? `${attr}="${it.id}"` : ''}><rect x="${cx - slot / 2}" y="${T}" width="${slot}" height="${H - T - B}" fill="transparent"/>`;
+    g += `<rect x="${cx - bw / 2}" y="${top}" width="${bw}" height="${Math.max(hgt, 2)}" rx="5" fill="${it.color || ragCol(v)}" ${sel && it.id === sel ? `stroke="${COL.ink}" stroke-width="3"` : ''}/>`;
+    if (v != null && it.show !== false) g += `<text x="${cx}" y="${top - 5}" text-anchor="middle" font-size="11" fill="${it.ink || ragInk(v)}">${it.text ?? Math.round(v) + '%'}</text>`;
+    g += `<text x="${cx}" y="${H - 9}" text-anchor="middle" font-size="11" fill="${sel && it.id === sel ? COL.ink : COL.faint}" ${sel && it.id === sel ? 'font-weight="900"' : ''}>${esc(shortLbl(it.label))}</text>`;
+    g += `<title>${esc(it.tip || it.label + ': ' + (v == null ? 'no scores' : Math.round(v) + '%'))}</title></g>`;
+  });
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img">${g}</svg>`;
+}
+
+/* ========================= PUPIL VIEW ========================= */
+function renderPupils() {
+  const el = $('#tab-pupils');
+  if (!D.pupils.length) { el.innerHTML = `<div class="panel empty"><h3>No pupils yet</h3><button class="btn pop" onclick="classDialog()">Add class list</button></div>`; return; }
+  if (!pupilById(ui.pupil)) ui.pupil = sortedPupils()[0].id;
+  const q = el.querySelector('#pq')?.value || '';
+  const list = [...D.pupils].sort((a, b) => (a.surname || '').localeCompare(b.surname || '') || pupilName(a).localeCompare(pupilName(b)));
+  const p = pupilById(ui.pupil), st = S.per[p.id], rk = S.rank[p.id];
+  const preps = S.preps;
+  const done = preps.filter(k => pctOf(k, getScore(k.id, p.id)) != null);
+  const best = done.reduce((b, k) => { const v = pctOf(k, getScore(k.id, p.id)); return !b || v > b[1] ? [k, v] : b; }, null);
+  const worst = done.reduce((b, k) => { const v = pctOf(k, getScore(k.id, p.id)); return !b || v < b[1] ? [k, v] : b; }, null);
+  const last3 = mean(st.pts.slice(-3)), before = mean(st.pts.slice(0, -3));
+  const trend = st.pts.length >= 4 ? last3 - before : null;
+  const vsClass = mean(done.map(k => pctOf(k, getScore(k.id, p.id)) - S.prepStats[k.id].avg));
+  const chartPreps = preps.filter(k => S.prepStats[k.id].avg != null);
+  let h = `<div class="split"><div class="panel plist"><input id="pq" placeholder="Search pupils…" value="${esc(q)}" autocomplete="off">
+    <div id="plistBody">${list.map(x => `<button data-pp="${x.id}" class="${x.id === p.id ? 'on' : ''}" data-name="${esc(fullName(x).toLowerCase())}">${esc(pupilName(x))} <span style="opacity:.6;font-weight:700">${esc(x.surname)}</span><span class="chip ${rag(S.per[x.id].avg)}">${r0(S.per[x.id].avg)}</span></button>`).join('')}</div></div>
+    <div class="stack">
+      <div class="vhead"><h2>${esc(fullName(p))}</h2><span class="meta">${esc(p.form ? p.form + ' · ' : '')}${st.done} of ${preps.length} preps marked${st.abs ? ` · ${st.abs} absent` : ''}${st.nhi ? ` · ${st.nhi} not handed in` : ''}</span>
+        <span class="right"><button class="btn sm" data-pnav="-1">← Prev</button><button class="btn sm" data-pnav="1">Next →</button></span></div>
+      <div class="tiles">
+        <div class="tile feature"><div class="k">Average</div><div class="v">${r0(st.avg)}</div><div class="s">${vsClass == null ? '' : `<span class="${vsClass >= 0 ? 'up' : 'down'}">${vsClass >= 0 ? '+' : ''}${Math.round(vsClass)}</span> vs class, prep by prep`}</div></div>
+        <div class="tile"><div class="k">Rank</div><div class="v">${rk || '–'}<small> / ${S.ranked}</small></div><div class="s">by average %</div></div>
+        <div class="tile ${rag(best?.[1])}"><div class="k">Best</div><div class="v">${best ? Math.round(best[1]) + '%' : '–'}</div><div class="s">${best ? esc(best[0].code) + ' · ' + esc(shortDate(best[0].date)) : ''}</div></div>
+        <div class="tile ${rag(worst?.[1])}"><div class="k">Lowest</div><div class="v">${worst ? Math.round(worst[1]) + '%' : '–'}</div><div class="s">${worst ? esc(worst[0].code) + ' · ' + esc(shortDate(worst[0].date)) : ''}</div></div>
+        <div class="tile"><div class="k">Last 3 preps</div><div class="v">${r0(last3)}</div><div class="s">${trend == null ? 'needs 4+ preps for a trend' : `<span class="${trend >= 0 ? 'up' : 'down'}">${trend >= 0 ? '▲ +' : '▼ '}${Math.round(trend)}</span> vs earlier preps`}</div></div>
+      </div>
+      <div class="panel"><h3>Percentage per prep</h3><div class="legend"><span><i style="background:${COL.ink}"></i>${esc(pupilName(p))}</span><span><i style="background:${COL.pop}"></i>Class average</span></div>
+        ${chartPreps.length ? lineChart(chartPreps.map(k => k.code), [
+          { vals: chartPreps.map(k => S.prepStats[k.id].avg), color: COL.pop, w: 2.5, dash: true },
+          { vals: chartPreps.map(k => pctOf(k, getScore(k.id, p.id))), color: COL.ink, dots: true }]) : '<div class="empty">No scores yet.</div>'}
+      </div>
+      <div class="tiles">${TERM_ORDER.map(t => { const v = st.term[t], r = S.termRank[t][p.id], n = Object.keys(S.termRank[t]).length; return `<div class="tile ${rag(v)}"><div class="k"><span class="termtag t-${t}">${t}</span>${TERMS[t]}</div><div class="v">${r0(v)}</div><div class="s">${r ? `Rank ${r} of ${n}` : 'No scores yet'}</div></div>`; }).join('')}</div>
+      <div class="panel"><h3>Every prep</h3><table class="list"><thead><tr><th>Prep</th><th>Date</th><th class="n">Score</th><th class="n">%</th><th class="n">Class avg</th><th class="n">vs class</th><th class="n">Rank in prep</th></tr></thead><tbody>
+      ${preps.map(k => { const v = getScore(k.id, p.id), pc = pctOf(k, v), ca = S.prepStats[k.id].avg, rr = S.prepStats[k.id].named.findIndex(e => e[0].id === p.id); const diff = pc != null && ca != null ? pc - ca : null;
+        return `<tr class="click" data-goprep="${k.id}"><td><span class="termtag t-${termOf(k)}">${esc(k.code)}</span></td><td>${esc(dayDate(k.date))}</td><td class="n">${v === undefined ? '–' : v === 'abs' ? 'absent' : v === 'nhi' ? 'not handed in' : isGrade(k) ? '<b>' + esc(gl(v)) + '</b>' : esc(fmtRaw(v)) + ' / ' + (k.outOf ?? '?')}</td><td class="n"><span class="chip ${rag(pc)}">${r0(pc)}</span></td><td class="n">${r0(ca)}</td><td class="n ${diff == null ? '' : diff >= 0 ? 'up' : 'down'}">${diff == null ? '' : (diff >= 0 ? '+' : '') + Math.round(diff)}</td><td class="n">${rr >= 0 ? (1 + S.prepStats[k.id].named.filter(e => e[1] > pc + 1e-9).length) + ' / ' + S.prepStats[k.id].named.length : ''}</td></tr>`; }).join('')}
+      </tbody></table></div>
+    </div></div>`;
+  el.innerHTML = h;
+  const filter = () => { const v = $('#pq').value.toLowerCase(); $$('#plistBody button').forEach(b => b.hidden = v && !b.dataset.name.includes(v)); };
+  $('#pq').addEventListener('input', filter); filter();
+}
+$('#tab-pupils').addEventListener('click', e => {
+  const b = e.target.closest('[data-pp],[data-pnav],[data-goprep]'); if (!b) return;
+  if (b.dataset.pp) { ui.pupil = b.dataset.pp; renderPupils(); }
+  if (b.dataset.pnav) { const l = [...D.pupils].sort((a, c) => (a.surname || '').localeCompare(c.surname || '') || pupilName(a).localeCompare(pupilName(c))); const i = l.findIndex(x => x.id === ui.pupil); ui.pupil = l[(i + +b.dataset.pnav + l.length) % l.length].id; renderPupils(); }
+  if (b.dataset.goprep) { ui.prep = b.dataset.goprep; showTab('preps'); renderAll(); }
+});
+
+/* ========================= PREP VIEW ========================= */
+function renderPreps() {
+  const el = $('#tab-preps');
+  const preps = S.preps;
+  if (!preps.length) { el.innerHTML = `<div class="panel empty"><h3>No preps yet</h3><button class="btn pop" onclick="prepDialog()">＋ Add prep</button></div>`; return; }
+  if (!prepById(ui.prep)) ui.prep = [...preps].reverse().find(k => S.prepStats[k.id].avg != null)?.id || preps[preps.length - 1].id;
+  const k = prepById(ui.prep), ps = S.prepStats[k.id];
+  const bins = Array.from({ length: 10 }, (_, i) => ({ label: i === 9 ? '90–100' : `${i * 10}–${i * 10 + 9}`, n: 0, mid: i * 10 + 5 }));
+  for (const v of ps.pcs) bins[Math.min(9, Math.floor(v / 10))].n++;
+  const maxN = Math.max(1, ...bins.map(b => b.n));
+  const missing = D.pupils.filter(p => getScore(k.id, p.id) === undefined);
+  const absent = D.pupils.filter(p => getScore(k.id, p.id) === 'abs');
+  const notIn = D.settings.countX ? [] : D.pupils.filter(p => getScore(k.id, p.id) === 'nhi');
+  const idx = preps.findIndex(x => x.id === k.id), prev = preps.slice(0, idx).reverse().find(x => S.prepStats[x.id].avg != null);
+  const delta = prev && ps.avg != null ? ps.avg - S.prepStats[prev.id].avg : null;
+  el.innerHTML = `<div class="stack">
+    <div class="panel"><h3>Class average, prep by prep <span class="hint" style="text-transform:none;letter-spacing:0">· click a bar</span></h3>
+      ${barChart(preps.map(x => ({ id: x.id, label: x.code, value: S.prepStats[x.id].avg, tip: `${x.code} · ${dayDate(x.date)}: ${r0(S.prepStats[x.id].avg)}` })), { sel: k.id, attr: 'data-pick' })}</div>
+    <div class="vhead"><h2><span class="termtag t-${termOf(k)}" style="font-size:14px;vertical-align:6px">${esc(TERMS[termOf(k)] || 'Other')}</span>${esc(k.code)}</h2><span class="meta">${k.test ? 'Test · ' : ''}${esc(longDate(k.date))} · ${isGrade(k) ? 'grades' : 'out of ' + (k.outOf ?? '?')}</span>
+      <span class="right"><button class="btn sm" data-pknav="-1">← Prev</button><button class="btn sm" data-pknav="1">Next →</button><button class="btn sm" data-editprep="${k.id}">Edit</button><button class="btn sm pop" data-markprep="${k.id}">Type scores</button></span></div>
+    <div class="tiles">
+      <div class="tile feature"><div class="k">Class average</div><div class="v">${r0(ps.avg)}${isGrade(k) && ps.avg != null ? ` <small>${gl(gradeFor(ps.avg))}</small>` : ''}</div><div class="s">${delta == null ? '' : `<span class="${delta >= 0 ? 'up' : 'down'}">${delta >= 0 ? '▲ +' : '▼ '}${Math.round(delta)}</span> vs ${esc(prev.code)}`}</div></div>
+      <div class="tile"><div class="k">Median</div><div class="v">${r0(ps.med)}</div><div class="s">${ps.med == null ? '' : isGrade(k) ? '≈ ' + gl(gradeFor(ps.med)) : k.outOf ? `≈ ${+(ps.med * k.outOf / 100).toFixed(1)} / ${k.outOf}` : ''}</div></div>
+      <div class="tile ${rag(ps.hi?.[1])}"><div class="k">Highest</div><div class="v">${ps.hi ? Math.round(ps.hi[1]) + '%' : '–'}</div><div class="s">${ps.hi ? esc(fullName(ps.hi[0])) : ''}</div></div>
+      <div class="tile ${rag(ps.lo?.[1])}"><div class="k">Lowest</div><div class="v">${ps.lo ? Math.round(ps.lo[1]) + '%' : '–'}</div><div class="s">${ps.lo ? esc(fullName(ps.lo[0])) : ''}</div></div>
+      <div class="tile"><div class="k">Marked</div><div class="v">${ps.entered}<small> / ${D.pupils.length}</small></div><div class="s">${[absent.length && absent.length + ' absent', ps.nhi && ps.nhi + ' not in', missing.length && missing.length + ' to do'].filter(Boolean).join(' · ')}</div></div>
+    </div>
+    <div class="cols2">
+      <div class="panel"><h3>Spread of scores</h3>${barChart(bins.map(b => ({ label: b.label, value: b.n, color: ragCol(b.mid), text: b.n || '', ink: COL.ink, tip: `${b.label}%: ${b.n} pupil${b.n === 1 ? '' : 's'}` })), { H: 260, max: maxN, pctAxis: false })}</div>
+      <div class="panel"><h3>Ranked</h3><table class="list"><tbody>
+        ${ps.named.map(([p, pc]) => `<tr class="click" data-gopupil="${p.id}"><td class="n" style="width:34px;color:var(--faint)">${1 + ps.named.filter(e => e[1] > pc + 1e-9).length}</td><td>${esc(fullName(p))}</td><td class="n" style="width:70px">${getScore(k.id, p.id) === 'nhi' ? 'X' : isGrade(k) ? '<b>' + esc(gl(getScore(k.id, p.id))) + '</b>' : esc(fmtRaw(getScore(k.id, p.id))) + ' / ' + k.outOf}</td><td style="width:34%"><div class="meter"><i class="${rag(pc)}" style="width:${Math.min(100, pc)}%"></i></div></td><td class="n" style="width:52px"><b>${Math.round(pc)}%</b></td></tr>`).join('')}
+        ${notIn.map(p => `<tr class="click" data-gopupil="${p.id}"><td></td><td style="color:var(--faint)">${esc(fullName(p))}</td><td colspan="3" class="hint">not handed in</td></tr>`).join('')}
+        ${absent.map(p => `<tr class="click" data-gopupil="${p.id}"><td></td><td style="color:var(--faint)">${esc(fullName(p))}</td><td colspan="3" class="hint">absent</td></tr>`).join('')}
+        ${missing.map(p => `<tr class="click" data-gopupil="${p.id}"><td></td><td style="color:var(--faint)">${esc(fullName(p))}</td><td colspan="3" class="hint">not marked yet</td></tr>`).join('')}
+      </tbody></table></div>
+    </div></div>`;
+}
+$('#tab-preps').addEventListener('click', e => {
+  const b = e.target.closest('[data-pick],[data-pknav],[data-editprep],[data-markprep],[data-gopupil]'); if (!b) return;
+  if (b.dataset.pick) { ui.prep = b.dataset.pick; renderPreps(); }
+  if (b.dataset.pknav) { const l = S.preps, i = l.findIndex(x => x.id === ui.prep); ui.prep = l[(i + +b.dataset.pknav + l.length) % l.length].id; renderPreps(); }
+  if (b.dataset.editprep) prepDialog(b.dataset.editprep);
+  if (b.dataset.markprep && hasQs(prepById(b.dataset.markprep))) { ui.qprep = b.dataset.markprep; showTab('questions'); renderAll(); return; }
+  if (b.dataset.markprep) { ui.activePrep = b.dataset.markprep; showTab('scores'); renderAll(); const rows = visibleRows(); const first = rows.find(r => getScore(ui.activePrep, r) === undefined) || rows[0]; if (first) focusCell(first, ui.activePrep); }
+  if (b.dataset.gopupil) { ui.pupil = b.dataset.gopupil; showTab('pupils'); renderAll(); }
+});
+
+/* ========================= QUESTIONS (marks per question) =========================
+   A prep sent from Prep Generator carries questions: [{ n, topic, name, short, marks }].
+   D.qscores[prepId][pupilId] = [mark | null, …] one entry per question.
+   0 = wrong, null (blank) = not attempted (counts as 0 in the total, ignored for topics).
+   A row that is all blank means the pupil hasn't been marked yet. The total lives in D.scores as before. */
+const hasQs = k => !!(k && Array.isArray(k.questions) && k.questions.length);
+const qRow = (kid, pid) => D.qscores[kid]?.[pid];
+const rowMarked = row => !!(row && row.some(v => v != null));
+const qSum = row => Math.round(row.reduce((a, v) => a + (typeof v === 'number' ? v : 0), 0) * 100) / 100;
+const qName = q => q.short || q.name || q.topic;
+function syncTotal(k, pid) {
+  const row = qRow(k.id, pid);
+  if (rowMarked(row)) { setScore(k.id, pid, qSum(row), false); return; }
+  if (D.qscores[k.id]) delete D.qscores[k.id][pid];
+  if (typeof getScore(k.id, pid) === 'number') setScore(k.id, pid, null, false);
+}
+function qPupils() {
+  const list = [...D.pupils];
+  const by = f => (a, b) => f(a).localeCompare(f(b), 'en', { sensitivity: 'base' });
+  if (ui.qsort === 'surname') list.sort((a, b) => by(p => p.surname)(a, b) || by(pupilName)(a, b));
+  else if (ui.qsort === 'form') list.sort((a, b) => by(p => p.form)(a, b) || by(p => p.surname)(a, b));
+  else list.sort((a, b) => by(pupilName)(a, b) || by(p => p.surname)(a, b));
+  return list;
+}
+function qCellClass(q, v, marked) {
+  if (v == null) return marked ? 'qna' : '';
+  return v >= q.marks ? 'qfull' : v <= 0 ? 'qzero' : 'qpart';
+}
+function qRowHTML(k, p) {
+  const row = qRow(k.id, p.id), marked = rowMarked(row), code = getScore(k.id, p.id);
+  const isCode = code === 'abs' || code === 'nhi';
+  const tot = marked ? qSum(row) : null, pc = tot != null && k.outOf > 0 ? tot / k.outOf * 100 : null;
+  return `<tr data-qp="${p.id}" class="${isCode ? 'qcoded' : ''}"><td class="qname">${esc(pupilName(p))} <span class="sur">${esc(p.surname)}</span></td>
+    <td class="qc"><input data-qcode value="${isCode ? fmtRaw(code) : ''}" placeholder="" autocomplete="off" spellcheck="false" title="abs = absent, X = not handed in" aria-label="${esc(fullName(p))} absent or not in"></td>
+    ${k.questions.map((q, i) => { const v = row ? row[i] : null; return `<td class="qm ${qCellClass(q, v, marked)}"><input data-qi="${i}" value="${v == null ? '' : +v}" inputmode="decimal" autocomplete="off" spellcheck="false" ${isCode ? 'disabled' : ''} aria-label="${esc(fullName(p))} question ${q.n}"></td>`; }).join('')}
+    <td class="qt">${isCode ? (code === 'abs' ? 'absent' : 'not in') : tot == null ? '' : `<b>${+tot}</b><small>/${k.outOf ?? '?'}</small>`}</td>
+    <td class="qp ${rag(pc)}">${pc == null ? '' : Math.round(pc) + '%'}</td></tr>`;
+}
+function qFootHTML(k) {
+  const att = k.questions.map(() => ({ s: 0, a: 0, n: 0, na: 0 }));
+  for (const p of D.pupils) {
+    const row = qRow(k.id, p.id); if (!rowMarked(row)) continue;
+    k.questions.forEach((q, i) => { if (row[i] == null) att[i].na++; else { att[i].s += row[i]; att[i].a += q.marks; att[i].n++; } });
+  }
+  return `<tr><td class="qname lbl">Average (attempted)</td><td></td>${att.map(t => { const pc = t.a ? t.s / t.a * 100 : null; return `<td class="qavg ${rag(pc)}">${pc == null ? '' : Math.round(pc) + '%'}</td>`; }).join('')}<td></td><td></td></tr>
+    <tr><td class="qname lbl">Not attempted</td><td></td>${att.map(t => `<td class="qna-n">${t.na || ''}</td>`).join('')}<td></td><td></td></tr>`;
+}
+function renderQuestions() {
+  const el = $('#tab-questions');
+  const qpreps = S.preps.filter(hasQs);
+  if (!qpreps.length) {
+    el.innerHTML = `<div class="panel empty"><h3>No question lists yet</h3>Make a prep in <a href="../prep-generator/" target="_blank">Prep Generator</a> and press <b>Send to Prep Tracker</b>.<br>It adds the prep here with its questions, topics and marks, ready for marking question by question.</div>`;
+    return;
+  }
+  if (!qpreps.some(k => k.id === ui.qprep)) {
+    const todo = [...qpreps].reverse().find(k => D.pupils.some(p => getScore(k.id, p.id) === undefined));
+    ui.qprep = (todo || qpreps[qpreps.length - 1]).id;
+  }
+  const k = prepById(ui.qprep);
+  const done = D.pupils.filter(p => getScore(k.id, p.id) !== undefined).length;
+  el.innerHTML = `<div class="toolbar">
+      <label class="selwrap">Prep <select id="qPrep">${qpreps.map(x => `<option value="${x.id}"${x.id === k.id ? ' selected' : ''}>${esc(x.code)} · ${esc(shortDate(x.date))}</option>`).join('')}</select></label>
+      <div class="jump"><input id="qJump" placeholder="Jump to pupil…" autocomplete="off" spellcheck="false"></div>
+      <label class="selwrap">Order <select id="qSort"><option value="first">First name</option><option value="surname">Surname</option><option value="form">Form</option></select></label>
+      <span class="qhint">Type each question’s mark · <b>0</b> = wrong · <b>blank</b> = not attempted · abs / X in the first box</span>
+      <span class="qdone" id="qDone">${done}/${D.pupils.length} marked</span>
+    </div>
+    <div class="qwrap"><table class="qgrid"><thead>
+      <tr><th class="qname">Pupil</th><th class="qc">abs/X</th>${k.questions.map(q => `<th class="qh" title="${esc(q.name || q.topic)}"><span class="qn">${q.n}</span><span class="qmk">/${q.marks}</span></th>`).join('')}<th class="qt">Total</th><th class="qp">%</th></tr>
+      <tr class="qtopics"><th></th><th></th>${k.questions.map(q => `<th title="${esc(q.name || q.topic)}">${esc(qName(q))}</th>`).join('')}<th class="qt">/${k.outOf ?? '?'}</th><th></th></tr>
+    </thead><tbody>${qPupils().map(p => qRowHTML(k, p)).join('')}</tbody><tfoot>${qFootHTML(k)}</tfoot></table></div>`;
+  $('#qSort').value = ui.qsort || 'first';
+}
+function qRefreshRow(tr) {
+  const k = prepById(ui.qprep), p = pupilById(tr.dataset.qp);
+  const f = document.activeElement, fi = f && tr.contains(f) ? (f.dataset.qi ?? 'code') : null;
+  const tmp = document.createElement('tbody'); tmp.innerHTML = qRowHTML(k, p);
+  const nr = tmp.firstElementChild; tr.replaceWith(nr);
+  if (fi != null) { const t = fi === 'code' ? $('[data-qcode]', nr) : $(`[data-qi="${fi}"]`, nr); if (t) t.focus(); }
+  $('#tab-questions tfoot').innerHTML = qFootHTML(k);
+  $('#qDone').textContent = `${D.pupils.filter(x => getScore(k.id, x.id) !== undefined).length}/${D.pupils.length} marked`;
+}
+function qCommit(inp) {
+  const tr = inp.closest('tr[data-qp]'); if (!tr) return;
+  const k = prepById(ui.qprep), pid = tr.dataset.qp, s = inp.value.trim();
+  if (inp.dataset.qcode !== undefined) {
+    const v = s === '' ? null : /^(abs|absent|a|c)$/i.test(s) ? 'abs' : /^(x|nhi|not in)$/i.test(s) ? 'nhi' : undefined;
+    if (v === undefined) { toast('Type abs (absent) or X (not handed in), or leave it empty.'); inp.value = ''; return; }
+    const cur = getScore(k.id, pid);
+    if (v) {
+      if (rowMarked(qRow(k.id, pid)) && !confirm(`Mark ${fullName(pupilById(pid))} as ${v === 'abs' ? 'absent' : 'not handed in'}? Their question marks for ${k.code} will be cleared.`)) { inp.value = ''; return; }
+      if (D.qscores[k.id]) delete D.qscores[k.id][pid];
+      if (cur === v) return;
+      setScore(k.id, pid, v, false);
+    } else {
+      if (cur !== 'abs' && cur !== 'nhi') return;
+      setScore(k.id, pid, null, false);
+    }
+    changed(); qRefreshRow(tr); return;
+  }
+  const i = +inp.dataset.qi, q = k.questions[i];
+  let v = null;
+  if (s !== '') {
+    if (!/^\d+(\.\d+)?$/.test(s)) { toast('Type a mark (0 if wrong), or leave it blank if not attempted.'); inp.value = qRow(k.id, pid)?.[i] ?? ''; return; }
+    v = +s;
+    if (v > q.marks) { toast(`Question ${q.n} is out of ${q.marks}.`); inp.value = qRow(k.id, pid)?.[i] ?? ''; inp.select(); return; }
+  }
+  D.qscores[k.id] = D.qscores[k.id] || {};
+  const row = D.qscores[k.id][pid] || k.questions.map(() => null);
+  if ((row[i] ?? null) === v) return;
+  row[i] = v; while (row.length < k.questions.length) row.push(null);
+  D.qscores[k.id][pid] = row;
+  syncTotal(k, pid);
+  changed(); qRefreshRow(tr);
+}
+function qInputs() { return $$('#tab-questions tbody input:not([disabled])'); }
+function qMove(inp, dir) {               // dir: 'next' | 'prev' | 'down' | 'up'
+  const tr = inp.closest('tr'), rows = $$('#tab-questions tbody tr[data-qp]'), r = rows.indexOf(tr);
+  const col = inp.dataset.qi ?? 'code';
+  const pick = (row, c) => c === 'code' ? $('[data-qcode]', row) : $(`[data-qi="${c}"]:not([disabled])`, row) || $('[data-qcode]', row);
+  let t = null;
+  if (dir === 'down' || dir === 'up') { const nr = rows[r + (dir === 'down' ? 1 : -1)]; if (nr) t = pick(nr, col); }
+  else {
+    const all = qInputs(), i = all.indexOf(inp);
+    t = all[i + (dir === 'next' ? 1 : -1)];
+    // after the last question, go to the next pupil's first question (not their abs/X box)
+    if (dir === 'next' && t && t.dataset.qcode !== undefined) { const nr = t.closest('tr'); t = $('[data-qi="0"]:not([disabled])', nr) || t; }
+  }
+  if (t) { t.focus(); t.select(); }
+}
+$('#tab-questions').addEventListener('change', e => {
+  if (e.target.id === 'qPrep') { ui.qprep = e.target.value; renderQuestions(); return; }
+  if (e.target.id === 'qSort') { ui.qsort = e.target.value; renderQuestions(); return; }
+  if (e.target.matches('tbody input')) qCommit(e.target);
+});
+$('#tab-questions').addEventListener('keydown', e => {
+  const t = e.target;
+  if (t.id === 'qJump' && e.key === 'Enter') {
+    const v = t.value.trim().toLowerCase(); if (!v) return;
+    const p = qPupils().find(x => fullName(x).toLowerCase().includes(v) || (x.surname || '').toLowerCase().startsWith(v));
+    if (!p) { toast('No pupil matches “' + t.value + '”.'); return; }
+    const tr = $(`#tab-questions tr[data-qp="${p.id}"]`), inp = $('[data-qi="0"]:not([disabled])', tr) || $('[data-qcode]', tr);
+    t.value = ''; inp.focus(); inp.select(); tr.scrollIntoView({ block: 'center' }); return;
+  }
+  if (!t.matches('#tab-questions tbody input')) return;
+  const go = d => { e.preventDefault(); if (t.value !== t.defaultValue) qCommit(t); const cur = document.activeElement?.matches('#tab-questions tbody input') ? document.activeElement : t; qMove(cur, d); };
+  if (e.key === 'Enter' || (e.key === 'Tab' && !e.shiftKey)) go(e.shiftKey ? 'prev' : 'next');
+  else if (e.key === 'Tab' && e.shiftKey) go('prev');
+  else if (e.key === 'ArrowDown') go('down');
+  else if (e.key === 'ArrowUp') go('up');
+  else if (e.key === 'ArrowRight' && t.selectionStart === t.value.length) go('next');
+  else if (e.key === 'ArrowLeft' && t.selectionStart === 0 && t.selectionEnd === 0) go('prev');
+});
+$('#tab-questions').addEventListener('focusin', e => { if (e.target.matches('#tab-questions tbody input')) e.target.select(); });
+
+/* ========================= TOPICS ========================= */
+function topicStats() {
+  const topics = new Map(), per = {}, cls = {}, byPrep = {};
+  const add = (o, s, a) => { o.s += s; o.a += a; o.n++; };
+  for (const p of D.pupils) per[p.id] = {};
+  for (const k of S.preps) {
+    if (!hasQs(k)) continue;
+    for (const q of k.questions) {
+      const t = topics.get(q.topic) || { key: q.topic, name: q.name || q.topic, short: qName(q), qs: 0 };
+      t.name = q.name || t.name; t.short = qName(q); t.qs++; topics.set(q.topic, t);
+    }
+    for (const p of D.pupils) {
+      const row = qRow(k.id, p.id); if (!rowMarked(row)) continue;
+      k.questions.forEach((q, i) => {
+        const v = row[i]; if (v == null) return;           // not attempted: left out of topic strength
+        add(per[p.id][q.topic] ||= { s: 0, a: 0, n: 0 }, v, q.marks);
+        add(cls[q.topic] ||= { s: 0, a: 0, n: 0 }, v, q.marks);
+        add((byPrep[q.topic] ||= {})[k.id] ||= { s: 0, a: 0, n: 0 }, v, q.marks);
+      });
+    }
+  }
+  const pc = o => o && o.a ? o.s / o.a * 100 : null;
+  return { topics: [...topics.values()], per, cls, byPrep, pc };
+}
+function renderTopics() {
+  const el = $('#tab-topics');
+  const T = topicStats(), { topics, per, cls, byPrep, pc } = T;
+  if (!topics.length || !Object.keys(cls).length) {
+    el.innerHTML = `<div class="panel empty"><h3>No topic data yet</h3>Topics appear once you’ve entered question marks for a prep from Prep Generator (in the <b>Questions</b> tab).</div>`;
+    return;
+  }
+  if (!topics.some(t => t.key === ui.topic)) ui.topic = [...topics].filter(t => cls[t.key]).sort((a, b) => pc(cls[a.key]) - pc(cls[b.key]))[0].key;
+  const sel = topics.find(t => t.key === ui.topic);
+  const tPreps = S.preps.filter(k => byPrep[sel.key]?.[k.id]);
+  const pupils = [...D.pupils].sort((a, b) => (a.surname || '').localeCompare(b.surname || '') || pupilName(a).localeCompare(pupilName(b)));
+  const shown = topics.filter(t => cls[t.key]);
+  el.innerHTML = `<div class="stack">
+    <div class="vhead"><h2>Topics</h2><span class="meta">From question marks · questions not attempted are left out</span></div>
+    <div class="cols2">
+      <div class="panel"><h3>Class by topic <span class="hint" style="text-transform:none;letter-spacing:0">· click a topic</span></h3>
+        <table class="list"><thead><tr><th>Topic</th><th class="n">Questions</th><th>Class</th><th class="n">%</th></tr></thead><tbody>
+        ${shown.map(t => { const v = pc(cls[t.key]); return `<tr class="click${t.key === sel.key ? ' sel' : ''}" data-topic="${esc(t.key)}"><td>${esc(t.name)}</td><td class="n">${t.qs}</td><td><div class="meter"><i class="${rag(v)}" style="width:${Math.max(2, v)}%"></i></div></td><td class="n"><span class="chip ${rag(v)}">${r0(v)}</span></td></tr>`; }).join('')}
+        </tbody></table></div>
+      <div class="panel"><h3>${esc(sel.name)} · class, prep by prep</h3>
+        ${tPreps.length ? lineChart(tPreps.map(k => k.code), [{ vals: tPreps.map(k => pc(byPrep[sel.key][k.id])), color: COL.ink, dots: true }], 250) : '<div class="empty">No marks yet.</div>'}
+        <h3 style="margin-top:14px">Weakest on this topic</h3>
+        <div class="tchips">${pupils.filter(p => per[p.id][sel.key]).sort((a, b) => pc(per[a.id][sel.key]) - pc(per[b.id][sel.key])).slice(0, 8)
+          .map(p => `<button class="chip ${rag(pc(per[p.id][sel.key]))}" data-tpupil="${p.id}">${esc(pupilName(p))} ${r0(pc(per[p.id][sel.key]))}</button>`).join('')}</div>
+      </div>
+    </div>
+    <div class="panel"><h3>Every pupil · every topic <span class="hint" style="text-transform:none;letter-spacing:0">· click a name for their profile</span></h3>
+      <div class="twrap"><table class="tgrid"><thead><tr><th class="tn">Pupil</th>${shown.map(t => `<th title="${esc(t.name)}" class="${t.key === sel.key ? 'sel' : ''}" data-topic="${esc(t.key)}">${esc(t.short)}</th>`).join('')}</tr></thead>
+      <tbody>${pupils.map(p => `<tr><td class="tn"><button data-tpupil="${p.id}">${esc(pupilName(p))} <span class="sur">${esc(p.surname)}</span></button></td>${shown.map(t => { const v = pc(per[p.id][t.key]); return `<td class="${rag(v)}" title="${esc(fullName(p))} · ${esc(t.name)}${per[p.id][t.key] ? ` · ${+per[p.id][t.key].s.toFixed(1)}/${per[p.id][t.key].a}` : ''}">${v == null ? '' : Math.round(v)}</td>`; }).join('')}</tr>`).join('')}</tbody>
+      <tfoot><tr><td class="tn lbl">Class</td>${shown.map(t => { const v = pc(cls[t.key]); return `<td class="${rag(v)}">${Math.round(v)}</td>`; }).join('')}</tr></tfoot></table></div></div>
+  </div>`;
+}
+function pupilTopicDialog(pid) {
+  const p = pupilById(pid), T = topicStats(), { topics, per, cls, pc } = T;
+  const rows = topics.filter(t => per[pid][t.key]).map(t => ({ t, v: pc(per[pid][t.key]), c: pc(cls[t.key]), o: per[pid][t.key] })).sort((a, b) => b.v - a.v);
+  const strong = rows.slice(0, 3), weak = [...rows].reverse().slice(0, 3);
+  openDialog(`${dlgHead(esc(fullName(p)) + ' · topics')}
+    <div class="dlg-b">${rows.length ? `
+      <div class="row2"><div><div class="k tk">Strongest</div>${strong.map(r => `<div class="tline"><span>${esc(r.t.name)}</span><span class="chip ${rag(r.v)}">${r0(r.v)}</span></div>`).join('')}</div>
+      <div><div class="k tk">Weakest</div>${weak.map(r => `<div class="tline"><span>${esc(r.t.name)}</span><span class="chip ${rag(r.v)}">${r0(r.v)}</span></div>`).join('')}</div></div>
+      <table class="list"><thead><tr><th>Topic</th><th class="n">Marks</th><th>${esc(pupilName(p))}</th><th class="n">%</th><th class="n">Class</th><th class="n">vs class</th></tr></thead><tbody>
+      ${rows.map(r => `<tr><td>${esc(r.t.name)}</td><td class="n">${+r.o.s.toFixed(1)}/${r.o.a}</td><td><div class="meter"><i class="${rag(r.v)}" style="width:${Math.max(2, r.v)}%"></i></div></td><td class="n">${r0(r.v)}</td><td class="n">${r0(r.c)}</td><td class="n ${r.v - r.c >= 0 ? 'up' : 'down'}">${r.v - r.c >= 0 ? '+' : ''}${Math.round(r.v - r.c)}</td></tr>`).join('')}
+      </tbody></table>` : '<div class="empty">No question marks for this pupil yet.</div>'}</div>
+    <div class="dlg-f"><span class="grow"></span><button class="btn pop" data-close>Done</button></div>`, { wide: true });
+}
+$('#tab-topics').addEventListener('click', e => {
+  const b = e.target.closest('[data-topic],[data-tpupil]'); if (!b) return;
+  if (b.dataset.tpupil) { pupilTopicDialog(b.dataset.tpupil); return; }
+  ui.topic = b.dataset.topic; renderTopics();
+});
+
+/* ========================= CHANGES MADE BY PREP GENERATOR =========================
+   Prep Generator can write a new prep straight into this file. If the file changes on disk
+   while it's open here, pick the change up: reload if nothing is unsaved, otherwise merge. */
+let knownMod = 0;
+function mergeExternal(ext) {
+  let n = 0;
+  ext.qscores = ext.qscores || {};
+  for (const ep of ext.preps) {
+    const dp = prepById(ep.id);
+    if (!dp) {
+      if (hasQs(ep) && D.preps.some(x => !x.test && x.code.toUpperCase() === ep.code.toUpperCase() && !hasQs(x))) {
+        const x = D.preps.find(y => !y.test && y.code.toUpperCase() === ep.code.toUpperCase());
+        x.questions = ep.questions; x.outOf = ep.outOf; n++; continue;
+      }
+      D.preps.push(ep); D.scores[ep.id] = ext.scores[ep.id] || {}; if (ext.qscores[ep.id]) D.qscores[ep.id] = ext.qscores[ep.id]; n++;
+    } else if (hasQs(ep) && JSON.stringify(ep.questions) !== JSON.stringify(dp.questions || null)) {
+      dp.questions = ep.questions; dp.outOf = ep.outOf; n++;
+    }
+  }
+  return n;
+}
+async function checkExternal() {
+  if (!D || !fileHandle || saving) return;
+  try {
+    if (await fileHandle.queryPermission({ mode: 'readwrite' }) !== 'granted') return;
+    const f = await fileHandle.getFile();
+    if (!knownMod || f.lastModified <= knownMod) { if (!knownMod) knownMod = f.lastModified; return; }
+    const ext = normalise(JSON.parse(await f.text()));
+    knownMod = f.lastModified;
+    if (!dirty) { D = ext; calc(); writeBackup(); renderAll(); toast('Updated from the file'); }
+    else if (mergeExternal(ext)) { changed(); renderAll(); toast('Added the new prep from the file'); }
+  } catch {}
+}
+window.addEventListener('focus', checkExternal);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkExternal(); });
+
+/* ========================= TERMS VIEW ========================= */
+function renderTerms() {
+  const el = $('#tab-terms');
+  if (!D.pupils.length || !S.preps.length) { el.innerHTML = `<div class="panel empty"><h3>Nothing to summarise yet</h3>Add pupils and some preps first.</div>`; return; }
+  const terms = TERM_ORDER.filter(t => S.preps.some(k => termOf(k) === t));
+  const classTerm = t => mean(S.preps.filter(k => termOf(k) === t).map(k => S.prepStats[k.id].avg).filter(v => v != null));
+  const withData = TERM_ORDER.filter(t => D.pupils.some(p => S.per[p.id].term[t] != null));
+  const [tPrev, tCur] = withData.slice(-2);
+  const improve = tPrev && tCur ? D.pupils.map(p => [p, S.per[p.id].term[tCur] - S.per[p.id].term[tPrev]]).filter(e => !isNaN(e[1]) && S.per[e[0].id].term[tCur] != null && S.per[e[0].id].term[tPrev] != null).sort((a, b) => b[1] - a[1]) : [];
+  // within-term momentum: first half vs second half of the current term (useful before a second term exists)
+  const curT = withData[withData.length - 1];
+  const curPreps = S.preps.filter(k => termOf(k) === curT && S.prepStats[k.id].avg != null);
+  const momentum = curPreps.length >= 2 ? D.pupils.map(p => {
+    const vals = curPreps.map(k => pctOf(k, getScore(k.id, p.id))).filter(v => v != null);
+    if (vals.length < 2) return null;
+    const h = Math.floor(vals.length / 2); return [p, mean(vals.slice(-h)) - mean(vals.slice(0, h))];
+  }).filter(Boolean).sort((a, b) => b[1] - a[1]) : [];
+  const consistent = D.pupils.map(p => [p, S.per[p.id].sd]).filter(e => e[1] != null && S.per[e[0].id].pts.length >= 3).sort((a, b) => a[1] - b[1]);
+  const top = D.pupils.filter(p => S.rank[p.id]).sort((a, b) => S.rank[a.id] - S.rank[b.id]);
+  const li = (arr, f) => arr.slice(0, 3).map(e => `<li>${esc(fullName(e[0] || e))}<span>${f(e)}</span></li>`).join('') || '<li style="list-style:none;margin-left:-18px;color:var(--faint);font-weight:700">Not enough data yet</li>';
+  const sortKey = ui.termSort || 'year';
+  const rows = [...D.pupils].sort((a, b) => {
+    if (sortKey === 'name') return (a.surname || '').localeCompare(b.surname || '');
+    const va = sortKey === 'year' ? S.per[a.id].avg : sortKey === 'change' ? (improve.find(e => e[0].id === a.id)?.[1] ?? null) : S.per[a.id].term[sortKey];
+    const vb = sortKey === 'year' ? S.per[b.id].avg : sortKey === 'change' ? (improve.find(e => e[0].id === b.id)?.[1] ?? null) : S.per[b.id].term[sortKey];
+    return (vb ?? -999) - (va ?? -999);
+  });
+  const th = (k, l) => `<th class="n"><button class="btn ghost sm" data-tsort="${k}" style="padding:0 4px;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;${sortKey === k ? 'color:var(--pop-d)' : ''}">${l}${sortKey === k ? ' ▾' : ''}</button></th>`;
+  el.innerHTML = `<div class="stack">
+    <div class="tiles">${TERM_ORDER.map(t => { const v = classTerm(t), n = S.preps.filter(k => termOf(k) === t).length; return `<div class="tile ${rag(v)}"><div class="k"><span class="termtag t-${t}">${t}</span>${TERMS[t]}</div><div class="v">${r0(v)}</div><div class="s">${n ? `class average · ${n} prep${n === 1 ? '' : 's'}` : 'no preps yet'}</div></div>`; }).join('')}
+      <div class="tile feature"><div class="k">Whole year</div><div class="v">${r0(mean(S.preps.map(k => S.prepStats[k.id].avg).filter(v => v != null)))}</div><div class="s">${S.preps.length} preps</div></div></div>
+    <div class="awards">
+      <div class="award"><div class="badge">1</div><div><div class="k">Top of the year</div><ol>${li(top.map(p => [p]), e => r0(S.per[e[0].id].avg))}</ol></div></div>
+      ${improve.length ? `<div class="award"><div class="badge c">▲</div><div><div class="k">Most improved · ${tPrev} → ${tCur}</div><ol>${li(improve.filter(e => e[1] > 0), e => '+' + Math.round(e[1]))}</ol></div></div>` : ''}
+      <div class="award"><div class="badge c">↗</div><div><div class="k">On the up · ${esc(TERMS[curT] || '')}</div><ol>${li(momentum.filter(e => e[1] > 0), e => '+' + Math.round(e[1]))}</ol><div class="hint">later preps vs earlier ones this term</div></div></div>
+      <div class="award"><div class="badge n">≈</div><div><div class="k">Most consistent</div><ol>${li(consistent, e => '±' + Math.round(e[1]))}</ol><div class="hint">smallest spread of percentages</div></div></div>
+    </div>
+    <div class="panel"><h3>Term summary</h3><table class="list"><thead><tr><th><button class="btn ghost sm" data-tsort="name" style="padding:0 4px;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em">Pupil${sortKey === 'name' ? ' ▾' : ''}</button></th>${TERM_ORDER.map(t => th(t, TERMS[t])).join('')}${th('year', 'Year')}${tPrev ? th('change', `${tPrev}→${tCur}`) : ''}</tr></thead><tbody>
+      ${rows.map(p => { const st = S.per[p.id], ch = improve.find(e => e[0].id === p.id)?.[1];
+        return `<tr class="click" data-gopupil="${p.id}"><td>${esc(fullName(p))}</td>${TERM_ORDER.map(t => `<td class="n"><span class="chip ${rag(st.term[t])}">${r0(st.term[t])}</span>${S.termRank[t][p.id] ? `<span class="hint"> #${S.termRank[t][p.id]}</span>` : ''}</td>`).join('')}<td class="n"><b>${r0(st.avg)}</b>${S.rank[p.id] ? `<span class="hint"> #${S.rank[p.id]}</span>` : ''}</td>${tPrev ? `<td class="n ${ch == null ? '' : ch >= 0 ? 'up' : 'down'}"><b>${ch == null ? '' : (ch >= 0 ? '+' : '') + Math.round(ch)}</b></td>` : ''}</tr>`; }).join('')}
+    </tbody></table></div></div>`;
+}
+$('#tab-terms').addEventListener('click', e => {
+  const b = e.target.closest('[data-tsort],[data-gopupil]'); if (!b) return;
+  if (b.dataset.tsort) { ui.termSort = b.dataset.tsort; renderTerms(); }
+  else { ui.pupil = b.dataset.gopupil; showTab('pupils'); renderAll(); }
+});
+
+/* ========================= IMPORT / EXPORT (SheetJS, loaded on demand) ========================= */
+let xlsxLoading = null;
+function loadXLSX() {
+  if (window.XLSX) return Promise.resolve();
+  return xlsxLoading ||= new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload = res; s.onerror = () => { xlsxLoading = null; rej(new Error('Couldn’t load the spreadsheet library. Check the internet connection.')); }; document.head.appendChild(s); });
+}
+function importDialog() {
+  openDialog(`${dlgHead('Import from a spreadsheet')}
+  <div class="dlg-b"><p style="margin:0;font-weight:600;color:var(--muted)">Pick an .xlsx with a header row containing <b>First Name</b> / <b>Surname</b> (and optionally School Name and Form), then one column per prep. Columns can be headed with codes (M1, L3), dates, or a test title. Grades (a+ to y), raw marks and fractions like =56/60 are all read. Your Y6 tracker and old Y7 sheets work as they are.</p>
+  ${D ? `<div class="warn">This replaces the class currently open. Save it first if you need it.</div>` : ''}</div>
+  <div class="dlg-f"><span class="grow"></span><button class="btn ghost" data-close>Cancel</button><button class="btn pop" id="impPick">Choose spreadsheet…</button></div>`);
+  $('#impPick').onclick = () => pickFile('.xlsx,.xls,.csv', async f => {
+    try { await loadXLSX(); const wb = XLSX.read(await f.arrayBuffer(), { cellDates: true }); const data = parseWorkbook(wb); dlg.close(); loadData(data, null, ''); dirty = true; setStatus(); toast(`Imported ${data.pupils.length} pupil${data.pupils.length === 1 ? '' : 's'} and ${data.preps.length} prep${data.preps.length === 1 ? '' : 's'}. Now Save to a file.`); }
+    catch (e) { toast(e.message || String(e)); }
+  });
+}
+function parseWorkbook(wb) {
+  const name = wb.SheetNames.find(n => /raw/i.test(n)) || wb.SheetNames[0];
+  const ws = wb.Sheets[name], rng = XLSX.utils.decode_range(ws['!ref']);
+  const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null });
+  const cellAt = (r, c) => ws[XLSX.utils.encode_cell({ r: r + rng.s.r, c: c + rng.s.c })];
+  const low = v => String(v ?? '').trim().toLowerCase();
+  const hi = rows.findIndex(r => r && r.some(c => /^(first ?name|surname)/.test(low(c))));
+  if (hi < 0) throw new Error('Couldn’t find a header row with “First Name” or “Surname”.');
+  const H = rows[hi];
+  const col = re => H.findIndex(c => re.test(low(c)));
+  const cF = col(/^first ?name/), cK = col(/^(school name|known as|preferred)/), cS = col(/^surname/), cFo = col(/^form$/);
+  const cMeta = Math.max(cF, cK, cS, cFo, col(/^rank/), col(/^average/));
+  const isCode = v => /^[mls]\s*\d{1,2}$/i.test(String(v ?? '').trim());
+  const ay = (() => { const t = new Date(); return t.getMonth() >= 8 ? t.getFullYear() : t.getFullYear() - 1; })(); // academic year start
+  const dm = (d, m) => isoOf(new Date(m >= 8 ? ay : ay + 1, m, d));
+  const MONS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+  const dateText = t => { // "08-Sep", "17-10", "17/10"
+    let m = /^(\d{1,2})[-\/ ]([a-z]{3})/i.exec(t); if (m && MONS.includes(m[2].toLowerCase())) return dm(+m[1], MONS.indexOf(m[2].toLowerCase()));
+    m = /^(\d{1,2})[-\/.](\d{1,2})$/.exec(t); if (m && +m[2] >= 1 && +m[2] <= 12) return dm(+m[1], +m[2] - 1);
+    return '';
+  };
+  const toISO = v => { if (v instanceof Date) return isoOf(new Date(v.getFullYear(), v.getMonth(), v.getDate() + (v.getHours() >= 12 ? 1 : 0))); if (typeof v === 'number' && v > 30000 && v < 80000) { const d = new Date(Date.UTC(1899, 11, 30) + v * 864e5); return isoOf(new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())); } if (typeof v === 'string') return dateText(v.trim()); return ''; };
+  // where the pupil rows stop
+  let end = rows.length;
+  for (let r = hi + 1; r < rows.length; r++) if (rows[r] && rows[r].map(low).some(x => /^(totals?|class avg|class average)$/.test(x))) { end = r; break; }
+  const preps = [];
+  const width = Math.max(...rows.slice(0, end).map(r => (r || []).length));
+  for (let c = cMeta + 1; c < width; c++) {
+    const head = String(H[c] ?? '');
+    let code = null, date = toISO(H[c]), title = '';
+    if (isCode(head)) code = head;
+    for (const line of head.split(/\n/).map(x => x.trim()).filter(Boolean)) { if (isCode(line)) code = line; else if (dateText(line)) date = date || dateText(line); else if (!/^column\d+$/i.test(line)) title = title || line; }
+    for (let r = hi - 1; r >= 0 && r >= hi - 3; r--) { const v = rows[r]?.[c]; if (!code && isCode(v)) code = v; if (!date) date = toISO(v); }
+    let outOf = null;
+    for (let r = hi - 1; r >= 0 && r >= hi - 3; r--) if ((rows[r] || []).slice(0, c).some(x => /^out of$/.test(low(x))) && +rows[r][c] > 0) outOf = +rows[r][c];
+    // read the column
+    const vals = [];
+    let grades = 0, nums = 0;
+    for (let r = hi + 1; r < end; r++) {
+      const cell = cellAt(r, c), v = rows[r]?.[c];
+      if (v == null || v === '') { vals.push(null); continue; }
+      const f = cell && cell.f ? /^\s*(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)\s*$/.exec(cell.f) : null;
+      if (f) { vals.push({ n: +f[1], d: +f[2] }); nums++; continue; }
+      if (typeof v === 'number') { vals.push({ v }); nums++; continue; }
+      const t = String(v).trim();
+      if (/^(abs|absent|c)$/i.test(t)) { vals.push('abs'); continue; }
+      if (/^x$/i.test(t)) { vals.push('nhi'); continue; }
+      if (GVAL[normGrade(t)] != null) { vals.push(normGrade(t)); grades++; continue; }
+      vals.push(null);
+    }
+    if (!grades && !nums && !outOf) continue; // empty week
+    if (!code && !title && !date && !nums && !grades) continue;
+    const scale = grades >= nums && grades ? 'grade' : 'pct';
+    if (scale === 'pct') {
+      const ds = vals.filter(x => x && x.d).map(x => x.d);
+      if (!outOf && ds.length) { const cnt = {}; ds.forEach(d => cnt[d] = (cnt[d] || 0) + 1); outOf = +Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0]; }
+      const fr = vals.filter(x => x && x.v != null);
+      if (!outOf && fr.length && fr.every(x => x.v <= 1)) outOf = 100; // stored as fractions, e.g. 0.47
+    }
+    preps.push({ id: uid(), code: code ? parseCode(code).t + parseCode(code).n : title, test: !code && !!title, date, outOf, scale, c, vals });
+  }
+  if (!preps.length) throw new Error('Couldn’t find any prep columns with scores in them.');
+  // number preps that have no code by term and date (tests keep their title)
+  const byDate = [...preps].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+  const counters = { M: 0, L: 0, S: 0 }, usedCodes = new Set(preps.filter(k => !k.test && k.code).map(k => k.code));
+  for (const k of byDate) if (!k.code) { const t = monthTerm(k.date) || 'M'; do { counters[t]++; } while (usedCodes.has(t + counters[t])); k.code = t + counters[t]; usedCodes.add(k.code); }
+  for (const k of byDate) if (!k.test && TERMS[parseCode(k.code).t]) counters[parseCode(k.code).t] = Math.max(counters[parseCode(k.code).t], parseCode(k.code).n);
+  const pupils = [], scores = {};
+  preps.forEach(k => scores[k.id] = {});
+  let unnamed = 0;
+  for (let r = hi + 1, i = 0; r < end; r++, i++) {
+    const row = rows[r] || [];
+    if (row.map(low).some(x => /^out of$/.test(x))) continue;
+    const first = cF >= 0 ? String(row[cF] ?? '').trim() : '', surname = cS >= 0 ? String(row[cS] ?? '').trim() : '';
+    const hasScore = preps.some(k => k.vals[i] != null);
+    if (!first && !surname && !hasScore) continue;
+    const p = { id: uid(), first: first || (surname ? '' : 'Pupil ' + (++unnamed)), known: cK >= 0 ? String(row[cK] ?? '').trim() : '', surname, form: cFo >= 0 ? String(row[cFo] ?? '').trim() : '' };
+    pupils.push(p);
+    for (const k of preps) {
+      const x = k.vals[i]; if (x == null) continue;
+      if (typeof x === 'string') { if (x === 'abs' || x === 'nhi' || k.scale === 'grade') scores[k.id][p.id] = x; continue; }
+      if (k.scale !== 'pct') continue;
+      let raw = x.d ? (k.outOf && x.d !== k.outOf ? x.n / x.d * k.outOf : x.n) : (k.outOf === 100 && x.v <= 1 ? x.v * 100 : x.v);
+      scores[k.id][p.id] = Math.round(raw * 100) / 100;
+    }
+  }
+  for (const k of preps) { delete k.c; delete k.vals; if (k.scale === 'grade') k.outOf = null; }
+  const d = blank(); d.pupils = pupils; d.preps = preps; d.scores = scores;
+  d.settings.defaultScale = preps.filter(k => k.scale === 'grade').length > preps.length / 2 ? 'grade' : 'pct';
+  return d;
+}
+async function exportXLSX() {
+  try { await loadXLSX(); } catch (e) { toast(e.message); return; }
+  const preps = S.preps, pupils = sortedPupils();
+  const head = ['First Name', 'School Name', 'Surname', 'Form', 'Rank', 'Average (%)'];
+  const pad7 = (a, b) => ['', '', '', '', a, b];
+  const raw = [pad7('', 'Date').concat(preps.map(k => k.date ? dateOf(k.date) : '')), pad7('', 'Out of').concat(preps.map(k => isGrade(k) ? 'grades' : k.outOf ?? '')), head.concat(preps.map(k => k.code))];
+  const pct = [pad7('', 'Date').concat(preps.map(k => k.date ? dateOf(k.date) : '')), pad7('', 'Out of').concat(preps.map(k => isGrade(k) ? 'grades' : k.outOf ?? '')), head.concat(preps.map(k => k.code))];
+  for (const p of pupils) {
+    const base = [p.first, p.known, p.surname, p.form, S.rank[p.id] ?? '', S.per[p.id].avg == null ? '' : S.per[p.id].avg / 100];
+    raw.push(base.concat(preps.map(k => { const v = getScore(k.id, p.id); return v === undefined ? '' : v === 'nhi' ? 'X' : v; })));
+    pct.push(base.concat(preps.map(k => { const v = pctOf(k, getScore(k.id, p.id)); const r = getScore(k.id, p.id); return v == null ? (r === 'abs' ? 'abs' : r === 'nhi' ? 'X' : '') : v / 100; })));
+  }
+  pct.push([], pad7('', 'Class avg').concat(preps.map(k => S.prepStats[k.id].avg == null ? '' : S.prepStats[k.id].avg / 100)));
+  const terms = [['First Name', 'Surname', 'Michaelmas', 'Lent', 'Summer', 'Year', 'Rank']];
+  for (const p of pupils) { const t = S.per[p.id].term; terms.push([pupilName(p), p.surname, ...['M', 'L', 'S'].map(x => t[x] == null ? '' : t[x] / 100), S.per[p.id].avg == null ? '' : S.per[p.id].avg / 100, S.rank[p.id] ?? '']); }
+  const wb = XLSX.utils.book_new();
+  const mk = (aoa, pctCols) => {
+    const ws = XLSX.utils.aoa_to_sheet(aoa, { cellDates: true });
+    const rng = XLSX.utils.decode_range(ws['!ref']);
+    for (let R = 0; R <= rng.e.r; R++) for (let C = 0; C <= rng.e.c; C++) {
+      const c = ws[XLSX.utils.encode_cell({ r: R, c: C })]; if (!c) continue;
+      if (c.t === 'd') c.z = 'dd-mmm';
+      else if (c.t === 'n' && pctCols(R, C)) c.z = '0%';
+    }
+    ws['!cols'] = aoa[2] ? aoa[2].map((_, i) => ({ wch: i < 4 ? 13 : 8 })) : undefined;
+    return ws;
+  };
+  XLSX.utils.book_append_sheet(wb, mk(raw, (R, C) => R >= 3 && C === 5), 'Raw');
+  XLSX.utils.book_append_sheet(wb, mk(pct, (R, C) => R >= 3 && C >= 5), '%');
+  XLSX.utils.book_append_sheet(wb, mk(terms, (R, C) => R >= 1 && C >= 2 && C <= 5), 'Terms');
+  XLSX.writeFile(wb, (D.className || 'Prep scores') + '.xlsx');
+}
+function exportCSV() {
+  const preps = S.preps, q = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const lines = [['First Name', 'School Name', 'Surname', 'Form', ...preps.map(k => k.code)], ['', '', '', 'Date', ...preps.map(k => k.date)], ['', '', '', 'Out of', ...preps.map(k => isGrade(k) ? 'grades' : k.outOf ?? '')]];
+  for (const p of sortedPupils()) lines.push([p.first, p.known, p.surname, p.form, ...preps.map(k => fmtRaw(getScore(k.id, p.id)))]);
+  downloadBlob(new Blob([lines.map(l => l.map(q).join(',')).join('\r\n')], { type: 'text/csv' }), (D.className || 'prep tracker') + ' raw.csv');
+}
+
+/* ---------- file menu ---------- */
+$('#saveBtn').addEventListener('click', () => save(true));
+$('#menuBtn').addEventListener('click', e => { e.stopPropagation(); $('#menuList').hidden = !$('#menuList').hidden; });
+document.addEventListener('click', e => { const m = e.target.closest('.menu'); $$('.menu-list').forEach(l => { if (!m || !m.contains(l)) l.hidden = true; }); });
+$('#menuList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b) return; $('#menuList').hidden = true;
+  const a = b.dataset.act;
+  if (a === 'open') { if (dirty && !confirm('Open another file? Unsaved changes here will be lost (a browser backup is kept).')) return; openWithPicker(); }
+  if (a === 'saveas') { const old = fileHandle; fileHandle = null; await save(true); if (!fileHandle) fileHandle = old; setStatus(); }
+  if (a === 'download') downloadJSON();
+  if (a === 'import') importDialog();
+  if (a === 'xlsx') exportXLSX();
+  if (a === 'csv') exportCSV();
+  if (a === 'pupils') classDialog();
+  if (a === 'settings') settingsDialog();
+  if (a === 'close') closeFile();
+});
+
+let toastT;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 3800); }
+
+$('#build').textContent = $('#build2').textContent = 'Last build: ' + BUILD;
+renderWelcome();
+</script>
+</body>
+</html>

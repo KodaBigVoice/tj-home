@@ -18,7 +18,8 @@ Small pages without their own site live here in their own folders:
 | `timetable-maker/` | Timetable Maker |
 | `mysams/` | mySAMS (prototype; `reportbook/` redirects here) |
 | `register/` | Register (prototype: morning register with pre-filled home-time plans, Home Time board, one-off changes, weekly patterns; sample data only, saved in this browser) |
-| `prep-scores/` | Prep Scores (prep marks with live percentages and graphs; holds no data itself — opens and saves the user’s own .json file) |
+| `prep-tracker/` | Prep Tracker, formerly Prep Scores (prep marks with live percentages, question marks and topic tracking; holds no data itself — opens and saves the user’s own .json file) |
+| `prep-scores/` | Redirect to `prep-tracker/` |
 | `prep-generator/` | Prep Generator (weekly retrieval preps + answer copy) |
 | `find/` | Find… (live pupil/staff/room lookup and free rooms; holds no data itself — staff sign in or open a timetable file) |
 | `where-is/` | Forwards old links to `find/` |
