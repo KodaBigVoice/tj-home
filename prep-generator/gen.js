@@ -191,7 +191,7 @@ function decSub(r) {
   }
   assert(a > b);
   const work = W(colSub(fmtDec(a, 2), fmtDec(b, 2), 2), TAGS('M1 A1'));
-  return { marks: 2, parts: [part(`Work out${calc(`${tidy(a, 2)} ${M} ${tidy(b, 2)}`)}`, 40, work)] };
+  return { marks: 2, parts: [part(`Work out${calc(`${tidy(a, 2)} ${M} ${tidy(b, 2)}`)}`, 36, work)] };
 }
 
 function decMul(r) {
@@ -229,7 +229,8 @@ function fracPair(r, kind) {
 }
 
 function fracAddSub(r, opts) {
-  const kind = (opts && opts.kind) || 'coprime';
+  let kind = (opts && opts.kind) || 'either';
+  if (kind === 'either') kind = r.random() < 0.5 ? 'coprime' : 'multiple';
   let f1, f2, op;
   for (;;) {
     [f1, f2] = fracPair(r, kind); op = r.choice(['+', '-']);
@@ -242,7 +243,7 @@ function fracAddSub(r, opts) {
   assert(new Fr(n, D).eq(op === '+' ? f1.add(f2) : f1.sub(f2)));
   const sym = op === '+' ? '+' : M;
   const { steps } = tidySteps(n, D);
-  const three = kind === 'coprime', mt = three ? 'M2' : 'M1';
+  const three = true, mt = 'M2';
   const work = steps.length
     ? W(L(`${F(n1, D)} ${sym} ${F(n2, D)} = ${F(n, D)}`, mt), ANS(steps.length === 1 ? steps[0] : `${steps[0]} = ${steps[steps.length - 1]}`, 'A1'))
     : W(L(`${F(n1, D)} ${sym} ${F(n2, D)}`, mt), ANS(F(n, D), 'A1'));
@@ -260,10 +261,15 @@ function mixedSub(r) {
   if (gcd(n1 - n2, D) > 1) fline2 += ` = ${show(fr)}`;
   const work = W(L(`${w1} ${M} ${w2} = ${w1 - w2}`, 'M1'), L(`${Ff(f1)} ${M} ${Ff(f2)} = ${F(n1, D)} ${M} ${F(n2, D)}`, 'M1'),
     L(fline2, 'M1'), ANS(show(ans), 'A1'));
-  return { marks: 4, parts: [part(`Work out${calc(`${MX(w1, f1.n, f1.d)} ${M} ${MX(w2, f2.n, f2.d)}`)}`, 47, work)] };
+  return { marks: 4, parts: [part(`Work out${calc(`${MX(w1, f1.n, f1.d)} ${M} ${MX(w2, f2.n, f2.d)}`)}`, 44, work)] };
 }
 
-function fracXInt(r) {
+function fracXInt(r, opts) {
+  if (opts && opts.parts === 'one') {
+    const q = fracXInt(r, {});
+    const pick = r.random() < 0.5 ? 1 : 2, p = q.parts[pick];
+    return { marks: pick === 1 ? 2 : 3, parts: [part(`Work out, giving your answer as a mixed number${calc(p.prompt)}`, p.space + 4, p.work)] };
+  }
   let d, n, k;
   for (;;) { d = r.randint(3, 9); n = proper(r, d); k = r.randint(2, 9); if ((n * k) % d && n * k > d) break; }
   const { steps, final } = tidySteps(n * k, d);
@@ -354,7 +360,7 @@ function fracOfAmount(r) {
   return { marks, parts: [part(q, 34, W(...lines))] };
 }
 
-function percentOfAmount(r) {
+function percentOfAmount(r, opts) {
   const p = r.choice([10, 20, 25, 50, 75, 5]);
   const base = { 10: 10, 20: 5, 25: 4, 50: 2, 75: 4, 5: 20 }[p];
   const v = base * r.randint(3, 30), ans = v * p / 100;
@@ -373,6 +379,16 @@ function percentOfAmount(r) {
   const wb = p2 % 10
     ? W(L(`10% → ${v2} ÷ 10 = ${ten}, &nbsp;5% → ${ten / 2}`, 'M1'), L(`${p2}% → ${ten} × ${Math.floor(p2 / 10)} + ${ten / 2} = ${a2}`, 'A1'), ANS(`£${a2}`, 'U1'))
     : W(L(`10% → ${v2} ÷ 10 = ${ten}`, 'M1'), L(`${p2}% → ${ten} × ${p2 / 10} = ${a2}`, 'A1'), ANS(`£${a2}`, 'U1'));
+  if (opts && +opts.level >= 2 && r.random() < 0.6) {
+    if (r.random() < 0.5) {
+      const tot = r.choice([20, 25, 50]), sc = r.randint(3, tot - 1), pc = sc * 100 / tot;
+      return { marks: 3, parts: [part('Find'), pa, part(`${sc} out of ${tot} as a percentage`, 24,
+        W(L(`${F(sc, tot)} = ${F(pc, 100)}`, 'M1'), ANS(`${pc}%`, 'A1')), 'b')] };
+    }
+    const up = r.random() < 0.5, nw = up ? v2 + a2 : v2 - a2;
+    return { marks: 5, parts: [part('Find'), pa, part(`${up ? 'Increase' : 'Decrease'} £${v2} by ${p2}%`, 34,
+      W(L(`10% → ${ten}${p2 % 10 ? `, &nbsp;5% → ${ten / 2}` : ''}`, 'M1'), L(`${p2}% → ${a2}`, 'A1'), L(`${v2} ${up ? '+' : M} ${a2} = ${nw}`, 'M1 A1'), ANS(`£${nw}`, 'U1')), 'b')] };
+  }
   const pb = part(`${p2}% of £${v2}`, 30, wb, 'b');
   return { marks: 4, parts: [part('Find'), pa, pb] };
 }
@@ -459,7 +475,7 @@ function moneyQ(r) {
     work = W(L(`${n1} × ${pounds(p1)} = ${pounds(n1 * p1)}`, 'M1'), L(`${n2} × ${pounds(p2)} = ${pounds(n2 * p2)}`, 'M1'),
       L(`${pounds(n1 * p1)} + ${pounds(n2 * p2)} = ${pounds(n1 * p1 + n2 * p2)}`, 'A1'), ANS(money(n1 * p1 + n2 * p2), 'U1'));
   }
-  return { marks: 4, parts: [part(q, 46, work)] };
+  return { marks: 4, parts: [part(q, 40, work)] };
 }
 
 /* ================================================================ roman numerals */
@@ -512,8 +528,8 @@ function negatives(r, opts) {
 }
 
 /* ================================================================ problem solving */
-function problem(r) {
-  const t = r.choice(['spend', 'sale', 'class', 'recipe']), name = r.choice(NAMES);
+function problemOld(r, t) {
+  const name = r.choice(NAMES);
   if (t === 'spend') {
     const d = r.choice([3, 4, 5, 8, 10]), n = proper(r, d), total = d * r.randint(4, 10), spent = total / d * n;
     let lunch = r.randint(3, 9) * 50 + r.choice([0, 25]);
@@ -549,25 +565,565 @@ function problem(r) {
   }
   const people = r.choice([2, 4, 4, 6]), k = r.randint(2, 4), d = r.choice([2, 3, 4, 5, 8]), n = proper(r, d);
   const am = new Fr(r.choice([0, 0, 1])).add(new Fr(n, d)), res = am.mul(k);
-  const [unit, ing] = r.choice([['kg', 'flour'], ['kg', 'potatoes'], ['litres', 'milk'], ['kg', 'rice']]);
+  const [unit, ing] = r.choice([['kg', 'flour'], ['kg', 'sugar'], ['litres', 'milk'], ['kg', 'rice']]);
   const q = `A recipe for ${people} people uses ${show(am)} ${unit} of ${ing}. How much ${ing} is needed for ${people * k} people?`;
   return { marks: 3, parts: [part(q, 46, W(L(`${people * k} ÷ ${people} = ${k}`), L(`${show(am)} × ${k} = ${show(res)}`, 'M1 A1'), ANS(`${show(res)} ${unit}`, 'U1')))] };
+}
+
+/* ================================================================ diagrams */
+const INK = '#000237';
+const svgText = (x, y, t, o = {}) => `<text x="${x}" y="${y}" font-size="${o.size || 13}" font-family="Literata" fill="${INK}" text-anchor="${o.anchor || 'middle'}"${o.bold ? ' font-weight="700"' : ''}>${t}</text>`;
+const NDA = '<div class="nda">Not drawn accurately</div>';
+
+/* L-shape: outer W×H with a w×h notch cut from the top-right corner.
+   labels: which sides to label, keys W,H,top,rightLow,notchW,notchH */
+function lShapeSvg(W, H, w, h, labels, unit = 'cm') {
+  const S = 128 / Math.max(W, H * 1.45), pw = W * S, ph = H * S, nw = w * S, nh = h * S;
+  const ox = 34, oy = 14, mx = ox + pw, my = oy + ph;
+  const pts = [[ox, oy], [ox + pw - nw, oy], [ox + pw - nw, oy + nh], [mx, oy + nh], [mx, my], [ox, my]];
+  const lab = (t) => `${t} ${unit}`;
+  const p = [`<svg class="dia" viewBox="0 0 ${mx + 58} ${my + 26}" width="${mx + 58}" height="${my + 26}">`,
+    `<polygon points="${pts.map(q => q.join(',')).join(' ')}" fill="#E8F8FF" stroke="${INK}" stroke-width="1.6"/>`];
+  if (labels.W) p.push(svgText(ox + pw / 2, my + 17, lab(W)));
+  if (labels.H) p.push(svgText(ox - 5, oy + ph / 2 + 4, lab(H), { anchor: 'end' }));
+  if (labels.top) p.push(svgText(ox + (pw - nw) / 2, oy - 4, lab(W - w)));
+  if (labels.rightLow) p.push(svgText(mx + 5, oy + nh + (ph - nh) / 2 + 4, lab(H - h), { anchor: 'start' }));
+  if (labels.notchW) p.push(svgText(ox + pw - nw / 2, oy + nh - 5, lab(w)));
+  if (labels.notchH) p.push(svgText(ox + pw - nw + 5, oy + nh / 2 + 4, lab(h), { anchor: 'start' }));
+  p.push('</svg>');
+  return p.join('');
+}
+function rectSvg(L, Wd, labels, unit = 'cm') {
+  const S = 120 / Math.max(L, Wd * 1.8), pw = L * S, ph = Wd * S, ox = 30, oy = 10;
+  return `<svg class="dia" viewBox="0 0 ${ox + pw + 60} ${oy + ph + 24}" width="${ox + pw + 60}" height="${oy + ph + 24}">
+    <rect x="${ox}" y="${oy}" width="${pw}" height="${ph}" fill="#E8F8FF" stroke="${INK}" stroke-width="1.6"/>
+    ${labels.L ? svgText(ox + pw / 2, oy + ph + 17, labels.L) : ''}${labels.W ? svgText(ox + pw + 6, oy + ph / 2 + 4, labels.W, { anchor: 'start' }) : ''}
+    ${labels.inside ? svgText(ox + pw / 2, oy + ph / 2 + 5, labels.inside) : ''}</svg>`;
+}
+function triSvg(b, hgt, kind) {          // kind 'tri' or 'para'
+  const S = 115 / Math.max(b, hgt * 1.6), pb = Math.max(b * S, 90), ph = Math.min(Math.max(hgt * S, 40), 72), ox = 20, oy = 10, sl = kind === 'para' ? pb * 0.35 : pb * 0.3;
+  const shape = kind === 'para'
+    ? `<polygon points="${ox + sl},${oy} ${ox + sl + pb},${oy} ${ox + pb},${oy + ph} ${ox},${oy + ph}" fill="#E8F8FF" stroke="${INK}" stroke-width="1.6"/>`
+    : `<polygon points="${ox + sl},${oy} ${ox + pb},${oy + ph} ${ox},${oy + ph}" fill="#E8F8FF" stroke="${INK}" stroke-width="1.6"/>`;
+  const hx = ox + sl;
+  return `<svg class="dia" viewBox="0 0 ${ox + pb + sl + 60} ${oy + ph + 24}" width="${ox + pb + sl + 60}" height="${oy + ph + 24}">${shape}
+    <line x1="${hx}" y1="${oy}" x2="${hx}" y2="${oy + ph}" stroke="${INK}" stroke-width="1.1" stroke-dasharray="4 3"/>
+    <polyline points="${hx},${oy + ph - 8} ${hx + 8},${oy + ph - 8} ${hx + 8},${oy + ph}" fill="none" stroke="${INK}" stroke-width="1"/>
+    ${svgText(ox + pb / 2, oy + ph + 17, `${b} cm`)}${svgText(hx + 6, oy + ph / 2 + 4, `${hgt} cm`, { anchor: 'start' })}</svg>`;
+}
+function cuboidSvg(l, w, h) {
+  const ox = 16, oy = 30, L = 96, H = 52, d = 30;
+  return `<svg class="dia" viewBox="0 0 ${ox + L + d + 62} ${oy + H + 26}" width="${ox + L + d + 62}" height="${oy + H + 26}">
+    <polygon points="${ox},${oy} ${ox + L},${oy} ${ox + L},${oy + H} ${ox},${oy + H}" fill="#E8F8FF" stroke="${INK}" stroke-width="1.6"/>
+    <polygon points="${ox},${oy} ${ox + d},${oy - d * .7} ${ox + L + d},${oy - d * .7} ${ox + L},${oy}" fill="#D4F2FF" stroke="${INK}" stroke-width="1.6"/>
+    <polygon points="${ox + L},${oy} ${ox + L + d},${oy - d * .7} ${ox + L + d},${oy + H - d * .7} ${ox + L},${oy + H}" fill="#BFEBFF" stroke="${INK}" stroke-width="1.6"/>
+    ${svgText(ox + L / 2, oy + H + 17, `${l} cm`)}${svgText(ox + L + d / 2 + 6, oy + H - d * .35 + 14, `${w} cm`, { anchor: 'start' })}${svgText(ox + L + d + 6, oy + H / 2 - d * .35 + 4, `${h} cm`, { anchor: 'start' })}</svg>`;
+}
+
+/* angle diagrams: rays from a centre; angles in degrees measured anticlockwise from east */
+function rad(a) { return a * Math.PI / 180; }
+function arcLabel(cx, cy, a1, a2, r, label, rl) {
+  const m = (a1 + a2) / 2, x1 = cx + r * Math.cos(rad(a1)), y1 = cy - r * Math.sin(rad(a1)), x2 = cx + r * Math.cos(rad(a2)), y2 = cy - r * Math.sin(rad(a2));
+  const big = a2 - a1 > 180 ? 1 : 0;
+  const lx = cx + rl * Math.cos(rad(m)), ly = cy - rl * Math.sin(rad(m)) + 4;
+  return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} A${r} ${r} 0 ${big} 0 ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${INK}" stroke-width="1.1"/>` + svgText(lx.toFixed(1), ly.toFixed(1), label, { size: 12 });
+}
+function raysSvg(dirs, arcs, w = 200, h = 106, cx = 100, cy = 82, R = 74) {
+  const p = [`<svg class="dia" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">`];
+  for (const a of dirs) p.push(`<line x1="${cx}" y1="${cy}" x2="${(cx + R * Math.cos(rad(a))).toFixed(1)}" y2="${(cy - R * Math.sin(rad(a))).toFixed(1)}" stroke="${INK}" stroke-width="1.6"/>`);
+  arcs.forEach(([a1, a2, lab], i) => {
+    const span = a2 - a1, r = (span < 40 ? 28 : 16) + (arcs.length > 2 ? (i % 3) * 5 : 0);
+    p.push(arcLabel(cx, cy, a1, a2, r, lab, r + (span < 40 ? 14 : 15)));
+  });
+  p.push('</svg>');
+  return p.join('');
+}
+function triangleAnglesSvg(A, B, labels, isoMarks) {    // base angles A (left) and B (right); drawn to a sensible height, not to scale
+  const base = 150, ox = 20, oy = 98;
+  const tA = Math.tan(rad(A)), tB = Math.tan(rad(B));
+  const xr = base * tB / (tA + tB), yr = xr * tA;
+  const ph = Math.max(48, Math.min(80, yr)), px = ox + xr, py = oy - ph;
+  const ang = (x1, y1, x2, y2) => (Math.atan2(-(y2 - y1), x2 - x1) * 180 / Math.PI + 360) % 360;
+  const p = [`<svg class="dia" viewBox="0 0 ${ox + base + 22} ${oy + 10}" width="${ox + base + 22}" height="${oy + 10}">`,
+    `<polygon points="${ox},${oy} ${ox + base},${oy} ${px.toFixed(1)},${py.toFixed(1)}" fill="#E8F8FF" stroke="${INK}" stroke-width="1.6"/>`];
+  const aL = ang(ox, oy, px, py), aR = ang(ox + base, oy, px, py), aT1 = ang(px, py, ox + base, oy), aT2 = ang(px, py, ox, oy);
+  if (labels[0]) p.push(arcLabel(ox, oy, 0, aL, 20, labels[0], 34));
+  if (labels[1]) p.push(arcLabel(ox + base, oy, aR, 180, 20, labels[1], 34));
+  if (labels[2]) p.push(arcLabel(px, py, aT1, aT2, 16, labels[2], 31));
+  if (isoMarks) {
+    for (const [xa, ya, xb, yb] of [[ox, oy, px, py], [ox + base, oy, px, py]]) {
+      const mxp = (xa + xb) / 2, myp = (ya + yb) / 2, dx = xb - xa, dy = yb - ya, Ln = Math.hypot(dx, dy), nx = -dy / Ln * 5, ny = dx / Ln * 5;
+      p.push(`<line x1="${(mxp - nx).toFixed(1)}" y1="${(myp - ny).toFixed(1)}" x2="${(mxp + nx).toFixed(1)}" y2="${(myp + ny).toFixed(1)}" stroke="${INK}" stroke-width="1.4"/>`);
+    }
+  }
+  p.push('</svg>');
+  return p.join('');
+}
+const withDia = (text, svg) => `<div class="withdia"><div>${text}</div>${svg}${NDA}</div>`;
+
+/* ================================================================ shape */
+function areaPerim(r, opts) {
+  const level = +((opts && opts.level) || 1);
+  const styles = ['lperim', 'larea', 'rectmiss'].concat(level >= 2 ? ['tri', 'para'] : []);
+  const style = r.choice(styles);
+  if (style === 'lperim' || style === 'larea') {
+    let OW, OH, w, h;
+    for (;;) { OW = r.randint(6, 16); OH = r.randint(5, 14); w = r.randint(2, OW - 3); h = r.randint(2, OH - 3); if (OW * OH < 200) break; }
+    if (style === 'lperim') {
+      const svg = lShapeSvg(OW, OH, w, h, { W: 1, H: 1, top: 1, rightLow: 1 });
+      const work = W(L(`missing sides: ${OW} ${M} ${OW - w} = ${w}, &nbsp;${OH} ${M} ${OH - h} = ${h}`, 'M1'),
+        L(`${OW} + ${OH} + ${OW - w} + ${OH - h} + ${w} + ${h} = ${2 * (OW + OH)}`, 'M1'), L(`${2 * (OW + OH)}`, 'A1'), ANS(`${2 * (OW + OH)} cm`, 'U1'));
+      return { marks: 4, parts: [part(withDia('Work out the perimeter of this shape.', svg), 26, work)] };
+    }
+    const svg = lShapeSvg(OW, OH, w, h, { W: 1, H: 1, top: 1, rightLow: 1 });
+    const a1 = (OW - w) * OH, a2 = w * (OH - h);
+    const work = W(L(`${OW - w} × ${OH} = ${a1}`, 'M1'), L(`${w} × ${OH - h} = ${a2}`, 'M1'), L(`${a1} + ${a2} = ${a1 + a2}`, 'A1'), ANS(`${a1 + a2} cm²`, 'U1'));
+    assert(a1 + a2 === OW * OH - w * h);
+    return { marks: 4, parts: [part(withDia('Work out the area of this shape.', svg), 26, work)] };
+  }
+  if (style === 'rectmiss') {
+    const Wd = r.randint(3, 9), Ln = r.randint(Wd + 2, 15), A = Wd * Ln;
+    const svg = rectSvg(Ln, Wd, { W: `${Wd} cm`, L: '?', inside: `Area = ${A} cm²` });
+    const per = r.random() < 0.5;
+    const work = per
+      ? W(L(`length = ${A} ÷ ${Wd} = ${Ln}`, 'M1'), L(`${Ln} + ${Wd} + ${Ln} + ${Wd} = ${2 * (Ln + Wd)}`, 'M1'), L(`${2 * (Ln + Wd)}`, 'A1'), ANS(`${2 * (Ln + Wd)} cm`, 'U1'))
+      : W(L(`${A} ÷ ${Wd} = ${Ln}`, 'M1'), L(`${Ln}`, 'A1'), ANS(`${Ln} cm`, 'U1'));
+    return { marks: per ? 4 : 3, parts: [part(withDia(per ? 'The rectangle has an area of ' + A + ' cm². Work out its perimeter.' : 'The rectangle has an area of ' + A + ' cm². How long is it?', svg), 24, work)] };
+  }
+  let b = r.randint(4, 14), hgt = r.randint(3, 10);
+  if (style === 'tri' && (b * hgt) % 2) b++;
+  const A = style === 'tri' ? b * hgt / 2 : b * hgt;
+  const work = style === 'tri'
+    ? W(L(`${F(1, 2)} × ${b} × ${hgt}`, 'M1'), L(`= ${A}`, 'A1'), ANS(`${A} cm²`, 'U1'))
+    : W(L(`${b} × ${hgt}`, 'M1'), L(`= ${A}`, 'A1'), ANS(`${A} cm²`, 'U1'));
+  return { marks: 3, parts: [part(withDia(`Work out the area of this ${style === 'tri' ? 'triangle' : 'parallelogram'}.`, triSvg(b, hgt, style)), 22, work)] };
+}
+
+function angles(r) {
+  const style = r.choice(['line2', 'line3', 'point', 'tri', 'iso', 'vert']);
+  const deg = v => `${v}°`;
+  if (style === 'line2' || style === 'line3') {
+    let a, b = 0;
+    if (style === 'line2') a = r.randint(25, 155);
+    else { a = r.randint(25, 80); b = r.randint(25, 150 - a); }
+    const x = 180 - a - b;
+    const dirs = style === 'line2' ? [0, 180, 180 - a] : [0, 180, a, a + x];
+    const arcs = style === 'line2' ? [[0, 180 - a, 'x'], [180 - a, 180, deg(a)]] : [[0, a, deg(a)], [a, a + x, 'x'], [a + x, 180, deg(b)]];
+    const svg = raysSvg(dirs, arcs);
+    const work = W(L(style === 'line2' ? `180 ${M} ${a} = ${x}` : `180 ${M} ${a} ${M} ${b} = ${x}`, 'M1'), ANS(`x = ${x}°`, 'A1 U1'));
+    return { marks: 3, parts: [part(withDia('The line is straight. Work out the size of angle <i>x</i>.', svg), 18, work)] };
+  }
+  if (style === 'point') {
+    let a, b;
+    for (;;) { a = r.randint(60, 160); b = r.randint(60, 160); const x0 = 360 - a - b; if (x0 >= 50 && Math.abs(x0 - 180) > 15 && Math.abs(a + b - 180) > 15 && Math.abs(a - 180) > 15 && Math.abs(b - 180) > 15) break; }
+    const x = 360 - a - b, s = r.randint(0, 40);
+    const svg = raysSvg([s, s + a, s + a + b], [[s, s + a, deg(a)], [s + a, s + a + b, deg(b)], [s + a + b, s + 360, 'x']], 190, 128, 95, 64, 54);
+    return { marks: 3, parts: [part(withDia('Work out the size of angle <i>x</i>.', svg), 18, W(L(`360 ${M} ${a} ${M} ${b} = ${x}`, 'M1'), ANS(`x = ${x}°`, 'A1 U1')))] };
+  }
+  if (style === 'tri') {
+    let A, B; for (;;) { A = r.randint(35, 85); B = r.randint(35, 85); if (180 - A - B >= 25) break; }
+    const C = 180 - A - B;
+    const svg = triangleAnglesSvg(A, B, [deg(A), deg(B), 'x'], false);
+    return { marks: 3, parts: [part(withDia('Work out the size of angle <i>x</i>.', svg), 18, W(L(`180 ${M} ${A} ${M} ${B} = ${C}`, 'M1'), ANS(`x = ${C}°`, 'A1 U1')))] };
+  }
+  if (style === 'iso') {
+    const giveTop = r.random() < 0.5;
+    let base, top;
+    if (giveTop) { top = r.choice(range(10, 50).map(v => v * 2)).valueOf(); top = Math.min(top, 100); base = (180 - top) / 2; }
+    else { base = r.randint(40, 75); top = 180 - 2 * base; }
+    const svg = triangleAnglesSvg(base, base, giveTop ? ['x', '', deg(top)] : [deg(base), '', 'x'], true);
+    const work = giveTop ? W(L(`180 ${M} ${top} = ${180 - top}`, 'M1'), L(`${180 - top} ÷ 2 = ${base}`), ANS(`x = ${base}°`, 'A1 U1'))
+      : W(L(`${base} + ${base} = ${2 * base}`, 'M1'), L(`180 ${M} ${2 * base} = ${top}`), ANS(`x = ${top}°`, 'A1 U1'));
+    return { marks: 3, parts: [part(withDia('The triangle is isosceles. Work out the size of angle <i>x</i>.', svg), 22, work)] };
+  }
+  // vertically opposite + straight line
+  const a = r.randint(30, 75), t = r.randint(0, 20);
+  const svg = raysSvg([t, t + 180, t + a, t + a + 180], [[t, t + a, deg(a)], [t + 180, t + 180 + a, 'x'], [t + a, t + 180, 'y']], 190, 128, 95, 64, 56);
+  const work = W(L(`x = ${a}° (vertically opposite)`, 'M1'), L(`y = 180 ${M} ${a} = ${180 - a}`, 'M1'), ANS(`x = ${a}°, y = ${180 - a}°`, 'A1 U1'));
+  return { marks: 4, parts: [part(withDia('Two straight lines cross. Work out angles <i>x</i> and <i>y</i>.', svg), 22, work)] };
+}
+
+function volume(r) {
+  const l = r.randint(3, 12), w = r.randint(2, 8), h = r.randint(2, 9);
+  if (r.random() < 0.6) {
+    return { marks: 3, parts: [part(withDia('Work out the volume of this cuboid.', cuboidSvg(l, w, h)), 22,
+      W(L(`${l} × ${w} × ${h}`, 'M1'), L(`= ${l * w * h}`, 'A1'), ANS(`${l * w * h} cm³`, 'U1')))] };
+  }
+  return { marks: 3, parts: [part(withDia(`A cuboid has a volume of ${l * w * h} cm³. It is ${l} cm long and ${w} cm wide. How tall is it?`, cuboidSvg(l, w, '?')), 22,
+    W(L(`${l} × ${w} = ${l * w}`, 'M1'), L(`${l * w * h} ÷ ${l * w} = ${h}`, 'A1'), ANS(`${h} cm`, 'U1')))] };
+}
+
+/* ================================================================ arithmetic */
+function longMultGrid(a, b) {
+  const t = Math.floor(b / 10) * 10, u = b % 10, p1 = a * u, p2 = a * t, tot = a * b;
+  const w = String(tot).length + 1;
+  const row = (s, cls = '', op = '') => `<tr class="${cls}"><td class="op">${op}</td>${[...String(s).padStart(w)].map(c => `<td>${c.trim()}</td>`).join('')}</tr>`;
+  return `<table class="colsum lm">${row(a)}${row(b, 'bot', '×')}${row(p1)}${row(p2, 'bot', '+')}${row(tot, 'res')}</table>`;
+}
+function longMult(r) {
+  const a = r.random() < 0.6 ? r.randint(123, 899) : r.randint(1023, 2899), b = r.randint(13, 89);
+  if (b % 10 === 0) return longMult(r);
+  const u = b % 10, t = b - u;
+  const work = W(longMultGrid(a, b), TAGS('M1 M1 A1'));
+  return { marks: 3, parts: [part(`Work out${calc(`${a} × ${b}`)}`, 46, work)] };
+}
+
+function busStopInt(n, d) {      // integer short division with remainder
+  const digits = [...String(n)], q = [], carries = [];
+  let r = 0, started = false;
+  for (const ch of digits) { const v = r * 10 + +ch, qd = Math.floor(v / d); r = v % d; carries.push(r); if (qd === 0 && !started) q.push(''); else { q.push(String(qd)); started = true; } }
+  let prev = 0;
+  const cq = q.map(x => `<td>${x}</td>`).join('') + (r ? `<td class="rem" colspan="2">r ${r}</td>` : '');
+  const cd = digits.map((ch, i) => { const c = `<td class="in${i === 0 ? ' first' : ''}">${prev ? `<span class="one">${prev}</span>` : ''}${ch}</td>`; prev = carries[i]; return c; }).join('');
+  return `<table class="bus"><tr><td></td>${cq}</tr><tr><td class="dv">${d}</td>${cd}</tr></table>`;
+}
+function shortDiv(r) {
+  const style = r.choice(['exact', 'rem', 'context']);
+  const d = r.randint(3, 9);
+  if (style === 'exact') {
+    const q = r.randint(151, 1499), n = q * d;
+    return { marks: 2, parts: [part(`Work out${calc(`${n} ÷ ${d}`)}`, 30, W(busStopInt(n, d), TAGS('M1 A1')))] };
+  }
+  if (style === 'rem') {
+    let n; do { n = r.randint(301, 4999); } while (n % d === 0);
+    return { marks: 2, parts: [part(`Work out ${n} ÷ ${d}. Give the remainder.`, 30, W(busStopInt(n, d), ANS(`${Math.floor(n / d)} r ${n % d}`, 'M1 A1')))] };
+  }
+  const up = r.random() < 0.5, size = r.randint(6, 12);
+  let n; do { n = r.randint(60, 400); } while (n % size === 0);
+  const q = Math.floor(n / size), rem = n % size;
+  if (up) {
+    const [items, one, many, verb] = r.choice([['pupils', 'minibus', 'minibuses', 'seats'], ['eggs', 'box', 'boxes', 'holds'], ['people', 'table', 'tables', 'seats']]);
+    return { marks: 3, parts: [part(`${n} ${items} need ${many}. Each ${one} ${verb} ${size}. How many ${many} are needed?`, 30,
+      W(L(`${n} ÷ ${size} = ${q} r ${rem}`, 'M1 A1'), ANS(`${q + 1} ${many}`, 'A1')))] };
+  }
+  const ticket = r.random() < 0.5;
+  const qtext = ticket ? `Cinema tickets cost £${size} each. How many tickets can you buy with £${n}?`
+    : `A ribbon is ${n} cm long. How many pieces ${size} cm long can be cut from it?`;
+  return { marks: 3, parts: [part(qtext, 30, W(L(`${n} ÷ ${size} = ${q} r ${rem}`, 'M1 A1'), ANS(`${q} ${ticket ? 'tickets' : 'pieces'}`, 'A1')))] };
+}
+
+const commas = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+function rounding(r) {
+  const n = r.randint(1000000, 9999999), places = [[10, 'ten'], [100, 'hundred'], [1000, 'thousand'], [10000, 'ten thousand'], [100000, 'hundred thousand']];
+  const [p, name] = r.choice(places), rd = Math.round(n / p) * p;
+  const pa = part(`Round ${commas(n)} to the nearest ${name}.`, 16, W(ANS(commas(rd), 'A1')), 'a');
+  let pb;
+  if (r.random() < 0.5) {
+    let m, i, s;
+    for (;;) { m = r.randint(1000000, 9999999); s = String(m); i = r.randint(0, 5); if (s[i] !== '0' && s.indexOf(s[i]) === s.lastIndexOf(s[i])) break; }
+    pb = part(`What is the value of the digit ${s[i]} in ${commas(m)}?`, 16, W(ANS(commas(+s[i] * 10 ** (6 - i)), 'A1')), 'b');
+  } else {
+    const x = r.randint(1001, 99999), dp = r.choice([1, 2]), shown = tidy(x, 3);
+    if (shown.split('.')[1]?.length !== 3) return rounding(r);
+    const rounded = fmtDec(Math.round(x / 10 ** (3 - dp)), dp);
+    pb = part(`Round ${shown} to ${dp} decimal place${dp > 1 ? 's' : ''}.`, 16, W(ANS(rounded, 'A1')), 'b');
+  }
+  return { marks: 2, parts: [pa, pb] };
+}
+
+function factorsQ(r) {
+  const n = r.choice([24, 30, 36, 40, 42, 48, 54, 56, 60, 64, 72, 45, 32, 28]);
+  const fs = range(1, n).filter(x => n % x === 0);
+  const pairs = fs.filter(x => x * x <= n).map(x => `${x} × ${n / x}`);
+  const pa = part(`List all the factors of ${n}.`, 22, W(L(pairs.join(', '), 'M1'), ANS(fs.join(', '), 'A1')), 'a');
+  const kind = r.choice(['prime', 'lcm', 'sqcube', 'hcf']);
+  let pb;
+  if (kind === 'prime') {
+    const pool = [21, 23, 27, 29, 31, 33, 37, 39, 41, 45, 47, 49, 51, 53, 57, 59, 61, 63, 67, 69, 71, 73, 77, 79, 83, 87, 89, 91];
+    const list = r.sample(pool, 5).sort((x, y) => x - y), isP = x => x > 1 && range(2, Math.floor(Math.sqrt(x))).every(d => x % d);
+    if (!list.some(isP)) return factorsQ(r);
+    pb = part(`Which of these numbers are prime? &nbsp;${list.join(', &nbsp;')}`, 16, W(ANS(list.filter(isP).join(', '), 'A1')), 'b');
+  } else if (kind === 'lcm') {
+    const [x, y] = r.choice([[4, 6], [6, 8], [6, 9], [8, 12], [4, 10], [6, 10], [9, 12], [10, 15], [8, 10], [12, 18]]);
+    pb = part(`What is the lowest common multiple of ${x} and ${y}?`, 16, W(ANS(String(lcm(x, y)), 'A1')), 'b');
+  } else if (kind === 'hcf') {
+    const [x, y] = r.choice([[12, 18], [16, 24], [18, 27], [20, 30], [24, 36], [15, 25], [28, 42], [30, 45]]);
+    pb = part(`What is the highest common factor of ${x} and ${y}?`, 16, W(ANS(String(gcd(x, y)), 'A1')), 'b');
+  } else {
+    const c = r.randint(2, 5), s = r.randint(6, 12);
+    pb = part(`Work out ${s}² + ${c}³`, 16, W(L(`${s * s} + ${c ** 3}`), ANS(String(s * s + c ** 3), 'A1')), 'b');
+  }
+  return { marks: 3, parts: [pa, pb] };
+}
+
+/* ================================================================ Y6: order of operations */
+function bidmasItem(r, kind) {
+  const R = (a, b) => r.randint(a, b);
+  switch (kind) {
+    case 'a+bc': { const a = R(2, 20), b = R(2, 9), c = R(2, 9); return [`${a} + ${b} × ${c}`, [`${b} × ${c} = ${b * c}`], a + b * c]; }
+    case 'a-b/c': { const c = R(2, 9), q = R(2, 9), b = c * q, a = R(q + 1, q + 30); return [`${a} ${M} ${b} ÷ ${c}`, [`${b} ÷ ${c} = ${q}`], a - q]; }
+    case 'ab-cd': { const a = R(3, 9), b = R(3, 9), c = R(2, 6), d = R(2, 6); if (a * b <= c * d) return bidmasItem(r, kind); return [`${a} × ${b} ${M} ${c} × ${d}`, [`${a * b} ${M} ${c * d}`], a * b - c * d]; }
+    case '(a+b)c': { const a = R(2, 12), b = R(2, 12), c = R(2, 6); return [`(${a} + ${b}) × ${c}`, [`${a + b} × ${c}`], (a + b) * c]; }
+    case 'a/(b-c)': { const d = R(2, 6), q = R(2, 9), b = R(d + 2, d + 12), c = b - d, a = d * q; return [`${a} ÷ (${b} ${M} ${c})`, [`${a} ÷ ${d}`], q]; }
+    case 'a-(b+c)d': { const b = R(1, 5), c = R(1, 5), d = R(2, 4), a = R((b + c) * d + 1, (b + c) * d + 25); return [`${a} ${M} (${b} + ${c}) × ${d}`, [`${a} ${M} ${b + c} × ${d}`, `${a} ${M} ${(b + c) * d}`], a - (b + c) * d]; }
+    case 'a^2+bc': { const a = R(2, 9), b = R(2, 6), c = R(2, 6); return [`${a}² + ${b} × ${c}`, [`${a * a} + ${b * c}`], a * a + b * c]; }
+    case '(a-b)^2': { const b = R(1, 8), a = b + R(2, 7), c = R(1, 9); return [`(${a} ${M} ${b})² + ${c}`, [`${a - b}² + ${c}`, `${(a - b) ** 2} + ${c}`], (a - b) ** 2 + c]; }
+    case 'a^3/b': { const a = r.choice([2, 4, 6]), b = r.choice([2, 4, 8].filter(x => (a ** 3) % x === 0)), c = R(2, 9); return [`${a}³ ÷ ${b} ${M} ${c}`, [`${a ** 3} ÷ ${b} ${M} ${c}`, `${a ** 3 / b} ${M} ${c}`], a ** 3 / b - c]; }
+  }
+}
+function bidmas(r, opts) {
+  const level = +((opts && opts.level) || 2);
+  const pools = { 1: ['a+bc', 'a-b/c', 'ab-cd'], 2: ['(a+b)c', 'a/(b-c)', 'a-(b+c)d'], 3: ['a^2+bc', '(a-b)^2', 'a^3/b'] };
+  const kinds = level === 1 ? r.sample(pools[1], 3) : level === 2 ? [r.choice(pools[1])].concat(r.sample(pools[2], 2)) : [r.choice(pools[1]), r.choice(pools[2]), r.choice(pools[3])];
+  const parts = [part('Work out')], check2 = [];
+  kinds.forEach((k, i) => {
+    let it; do { it = bidmasItem(r, k); } while (it[2] < 0);
+    const [q, steps, ans] = it;
+    check2.push([q, ans]);
+    parts.push(part(inl(q), 18, W(...steps.map(s => L(s)), ANS(String(ans), 'A1')), 'abc'[i]));
+  });
+  return { marks: 3, parts, check2 };
+}
+
+/* ================================================================ Y6: fractions, decimals, percentages */
+const FDP = [[1, 2], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5], [1, 10], [3, 10], [7, 10], [9, 10], [1, 20], [3, 20], [7, 20], [1, 25], [6, 25], [12, 25], [1, 8], [3, 8], [5, 8], [7, 8], [1, 50], [17, 50]];
+const fdpDec = (n, d) => { let s = (n / d).toFixed(3).replace(/0+$/, ''); return s.endsWith('.') ? s.slice(0, -1) : s; };
+const fdpPct = (n, d) => { const p = Math.round(n / d * 1000) / 10; return `${p}%`; };
+function fdp(r) {
+  const [n, d] = r.choice(FDP), given = r.choice(['f', 'd', 'p']);
+  const cells = { f: F(n, d), d: fdpDec(n, d), p: fdpPct(n, d) };
+  const blank = '<span class="fblank"></span>';
+  const row = given === 'f' ? `${cells.f} = ${blank} = ${blank}` : given === 'd' ? `${blank} = ${cells.d} = ${blank}` : `${blank} = ${blank} = ${cells.p}`;
+  const workA = given === 'f'
+    ? W(L(`${n} ÷ ${d} = ${cells.d}`, 'A1'), ANS(`${cells.d} = ${cells.p}`, 'A1'))
+    : given === 'd' ? W(L(`${cells.d} = ${(() => { const dp = (cells.d.split('.')[1] || '').length, den = 10 ** dp, num = Math.round(n / d * den), g = gcd(num, den); return g > 1 ? `${F(num, den)} = ${cells.f}` : cells.f; })()}`, 'A1'), ANS(`${cells.d} × 100 = ${cells.p}`, 'A1'))
+      : W(L(`${cells.p} = ${cells.d}`, 'A1'), ANS(`= ${cells.f}`, 'A1'));
+  const pa = part(`Fill in the gaps.<div class="calc fdprow">${row}</div><div class="fdphead"><span>fraction</span><span>decimal</span><span>percentage</span></div>`, 22, workA, 'a');
+  // b: order a mixed list
+  for (;;) {
+    const picks = r.sample(FDP, 4), vals = picks.map(([a, b]) => a / b);
+    if (new Set(vals.map(v => v.toFixed(4))).size < 4) continue;
+    const forms = picks.map(([a, b], i) => [['f', 'd', 'p'][(i + r.randint(0, 2)) % 3], a, b]);
+    const show = ([f, a, b]) => f === 'f' ? F(a, b) : f === 'd' ? fdpDec(a, b) : fdpPct(a, b);
+    const order = forms.map((x, i) => [x, vals[i]]).sort((x, y) => x[1] - y[1]);
+    const pb = part(`Write these in order, smallest first.<div class="calc">${forms.map(show).join(' &nbsp;&nbsp; ')}</div>`, 22,
+      W(L(forms.map((x, i) => x[0] === 'p' ? null : `${show(x)} → ${Math.round(vals[i] * 1000) / 10}%`).filter(Boolean).join(', '), 'M1'), ANS(order.map(([x]) => show(x)).join(', '), 'A1')), 'b');
+    return { marks: 4, parts: [pa, pb] };
+  }
+}
+
+/* ================================================================ measures, sequences, statistics, ratio */
+function metric(r) {
+  const convs = [
+    () => { const v = r.randint(11, 95) / 10; return [`${tidy(v * 10, 1)} kg`, 'g', `${Math.round(v * 1000)} g`]; },
+    () => { const v = r.randint(1250, 9750); return [`${v} g`, 'kg', `${tidy(v, 3)} kg`]; },
+    () => { const v = r.randint(105, 990); return [`${v} cm`, 'm', `${tidy(v, 2)} m`]; },
+    () => { const v = r.randint(11, 95) / 10; return [`${tidy(v * 10, 1)} km`, 'm', `${Math.round(v * 1000)} m`]; },
+    () => { const v = r.randint(125, 975) * 5; return [`${v} ml`, 'litres', `${tidy(v, 3)} litres`]; },
+    () => { const v = r.randint(15, 95); return [`${v} mm`, 'cm', `${tidy(v, 1)} cm`]; },
+    () => { const v = r.randint(105, 475) / 100; return [`${tidy(v * 100, 2)} litres`, 'ml', `${Math.round(v * 1000)} ml`]; },
+  ];
+  const [c1, c2] = r.sample(convs, 2).map(f => f());
+  return { marks: 2, parts: [part('Convert'), part(`${c1[0]} into ${c1[1]}`, 14, W(ANS(c1[2], 'A1')), 'a'), part(`${c2[0]} into ${c2[1]}`, 14, W(ANS(c2[2], 'A1')), 'b')] };
+}
+
+function sequences(r) {
+  const neg = r.random() < 0.35, d = neg ? -r.randint(2, 9) : r.randint(2, 12), a = neg ? r.randint(40, 90) : r.randint(-8, 20);
+  const t = i => a + (i - 1) * d, shown = [1, 2, 3, 4].map(t);
+  const n = r.choice([10, 12, 15, 20]);
+  const s = v => negTxt(v);
+  return { marks: 3, parts: [part(`Here is a sequence.<div class="calc">${shown.map(s).join(', &nbsp;')}, …</div>`),
+    part('Write down the next two terms.', 14, W(ANS(`${s(t(5))}, ${s(t(6))}`, 'A1')), 'a'),
+    part(`Work out the ${n}th term.`, 20, W(L(`${d > 0 ? 'add' : 'subtract'} ${Math.abs(d)} each time: ${s(a)} ${d > 0 ? '+' : M} ${n - 1} × ${Math.abs(d)}`, 'M1'), ANS(s(t(n)), 'A1')), 'b')] };
+}
+
+function mean(r) {
+  const k = r.randint(4, 6), m = r.randint(6, 30);
+  let vals; for (;;) { vals = range(1, k - 1).map(() => r.randint(Math.max(1, m - 10), m + 10)); const last = m * k - vals.reduce((a, b) => a + b, 0); if (last > 0 && last < m + 15) { vals.push(last); break; } }
+  const sum = vals.reduce((a, b) => a + b, 0);
+  const pa = part(`Work out the mean of &nbsp;${vals.join(', &nbsp;')}`, 18, W(L(`${vals.join(' + ')} = ${sum}`, 'M1'), ANS(`${sum} ÷ ${k} = ${m}`, 'A1')), 'a');
+  const k2 = r.randint(4, 5), m2 = r.randint(5, 20);
+  let v2; for (;;) { v2 = range(1, k2 - 1).map(() => r.randint(Math.max(1, m2 - 8), m2 + 8)); const mm = m2 * k2 - v2.reduce((a, b) => a + b, 0); if (mm > 0) { v2.push(mm); break; } }
+  const miss = v2[v2.length - 1], known = v2.slice(0, -1), ks = known.reduce((a, b) => a + b, 0);
+  const pb = part(`The mean of ${k2} numbers is ${m2}. ${k2 === 5 ? 'Four' : 'Three'} of them are ${known.join(', ')}. What is the other number?`, 22,
+    W(L(`${m2} × ${k2} = ${m2 * k2}`, 'M1'), L(`${known.join(' + ')} = ${ks}`), ANS(`${m2 * k2} ${M} ${ks} = ${miss}`, 'A1')), 'b');
+  return { marks: 4, parts: [pa, pb] };
+}
+
+function ratio(r) {
+  const a = r.randint(1, 5), b = r.randint(2, 7);
+  if (gcd(a, b) > 1 || a === b) return ratio(r);
+  if (r.random() < 0.5) {
+    const one = r.randint(3, 12), tot = (a + b) * one, name1 = r.choice(NAMES), name2 = r.choice(NAMES.filter(x => x !== name1));
+    return { marks: 4, parts: [part(`${name1} and ${name2} share £${tot} in the ratio ${a} : ${b}. How much does ${name2} get?`, 34,
+      W(L(`${a} + ${b} = ${a + b} parts`, 'M1'), L(`${tot} ÷ ${a + b} = ${one}`, 'M1'), L(`${one} × ${b} = ${one * b}`, 'A1'), ANS(`£${one * b}`, 'U1')))] };
+  }
+  const k = r.randint(3, 9), [c1, c2] = r.sample(['red', 'blue', 'green', 'yellow', 'white'], 2);
+  return { marks: 2, parts: [part(`In a bag, for every ${a} ${c1} bead${a > 1 ? 's' : ''} there are ${b} ${c2} beads. There are ${a * k} ${c1} beads. How many ${c2} beads are there?`, 26,
+    W(L(`${a * k} ÷ ${a} = ${k}`, 'M1'), ANS(`${k} × ${b} = ${k * b}`, 'A1')))] };
+}
+
+/* ================================================================ problem solving pool */
+const PROBLEMS = [];
+const prob = (key, name, needs, fn) => PROBLEMS.push({ key, name, needs, fn });
+
+prob('backwards', 'Working backwards', [], r => {
+  if (r.random() < 0.5) {
+    const d = r.choice([3, 4, 5, 8]), n = proper(r, d), left = (d - n) * r.randint(2, 9), start = left / (d - n) * d, name = r.choice(NAMES);
+    return { marks: 3, parts: [part(`${name} spends ${F(n, d)} of their pocket money and has £${left} left. How much did ${name} have to start with?`, 40,
+      W(L(`${F(d - n, d)} is left, so ${F(1, d)} → ${left} ÷ ${d - n} = ${left / (d - n)}`, 'M1'), L(`${left / (d - n)} × ${d} = ${start}`, 'A1'), ANS(`£${start}`, 'U1')))] };
+  }
+  let x, m, s; do { x = r.randint(3, 15); m = r.randint(3, 6); s = r.randint(4, 15); } while (x * m - s < 5);
+  const res = x * m - s;
+  return { marks: 2, parts: [part(`I think of a number. I multiply it by ${m}, then subtract ${s}. The answer is ${res}. What was my number?`, 40,
+    W(L(`${res} + ${s} = ${res + s}`, 'M1'), ANS(`${res + s} ÷ ${m} = ${x}`, 'A1')))] };
+});
+prob('value', 'Better value', [], r => {
+  const [it, its] = r.choice([['yoghurt', 'yoghurts'], ['pen', 'pens'], ['roll', 'rolls'], ['juice carton', 'juice cartons'], ['bar', 'bars']]);
+  let n1, n2, u1, u2;
+  for (;;) { n1 = r.randint(3, 8); n2 = r.randint(3, 10); u1 = r.randint(18, 75); u2 = u1 + r.choice([-6, -5, -4, -3, -2, 2, 3, 4, 5, 6]); if (n1 !== n2 && u2 > 10) break; }
+  const p1 = n1 * u1, p2 = n2 * u2, better = u1 < u2 ? 'A' : 'B';
+  return { marks: 3, parts: [part(`Pack A has ${n1} ${its} for ${money(p1)}. Pack B has ${n2} ${its} for ${money(p2)}. Which pack is better value? Show how you know.`, 40,
+    W(L(`A: ${p1}p ÷ ${n1} = ${u1}p each`, 'M1'), L(`B: ${p2}p ÷ ${n2} = ${u2}p each`, 'M1'), ANS(`Pack ${better}, ${Math.abs(u1 - u2)}p cheaper per ${it}`, 'A1')))] };
+});
+prob('timetable', 'Timetables', [], r => {
+  const stops = r.sample(['Lambourne', 'Ashby', 'Crowthorne', 'Mill Lane', 'High Street', 'Station', 'Park Road', 'Bridge End'], 4);
+  const gaps = [r.randint(6, 18), r.randint(7, 22), r.randint(5, 15)];
+  const starts = [], first = r.randint(7 * 12 + 2, 8 * 12) * 5, every = r.choice([20, 25, 30, 35]);
+  for (let i = 0; i < 4; i++) starts.push(first + i * every);
+  const times = starts.map(s => { const t = [s]; gaps.forEach(g => t.push(t[t.length - 1] + g)); return t; });
+  const table = `<table class="tt"><tbody>${stops.map((s, i) => `<tr><th>${s}</th>${times.map(t => `<td>${hm(t[i])}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  const target = times[2][3] + r.randint(1, every - 1), arriveBy = target;
+  const ok = times.filter(t => t[3] <= arriveBy).pop();
+  const pa = part(`I need to be at ${stops[3]} by ${hm(arriveBy)}. What is the latest bus I can catch from ${stops[0]}?`, 14,
+    W(L(`arrives ${hm(ok[3])}, before ${hm(arriveBy)}`, 'M1'), ANS(hm(ok[0]), 'A1')), 'a');
+  const i1 = r.randint(0, 1), i2 = r.randint(2, 3), j = r.randint(0, 3);
+  const pb = part(`How long does the journey from ${stops[i1]} to ${stops[i2]} take?`, 14, W(L(`${hm(times[j][i1])} → ${hm(times[j][i2])}`), ANS(`${times[j][i2] - times[j][i1]} minutes`, 'A1 U1')), 'b');
+  return { marks: 4, parts: [part(`Here is part of a bus timetable.${table}`), pa, pb] };
+});
+prob('measures', 'Measures', [], r => {
+  if (r.random() < 0.5) {
+    const cap = r.choice([1.5, 2, 2.5, 3]) * 1000, g = r.choice([150, 175, 200, 225, 250, 125]), n = Math.min(Math.floor(cap / g) - 1, r.randint(3, 8));
+    const left = cap - n * g;
+    return { marks: 4, parts: [part(`A jug holds ${tidy(cap, 3)} litres of juice. ${n} glasses of ${g} ml are poured from it. How much juice is left? Give your answer in ml.`, 40,
+      W(L(`${tidy(cap, 3)} litres = ${cap} ml`, 'M1'), L(`${n} × ${g} = ${n * g}`, 'M1'), ANS(`${cap} ${M} ${n * g} = ${left} ml`, 'A1 U1')))] };
+  }
+  const len = r.randint(3, 9), piece = r.choice([35, 40, 45, 60, 65, 75, 80, 85]);
+  let n = Math.floor(len * 100 / piece) - r.randint(0, 2); if (len * 100 - n * piece === 0) n--;
+  const left = len * 100 - n * piece;
+  return { marks: 4, parts: [part(`A rope is ${len} m long. ${n} pieces, each ${piece} cm long, are cut from it. How much rope is left?`, 40,
+    W(L(`${len} m = ${len * 100} cm`, 'M1'), L(`${n} × ${piece} = ${n * piece}`, 'M1'), ANS(`${len * 100} ${M} ${n * piece} = ${left} cm`, 'A1 U1')))] };
+});
+prob('multiples', 'Multiples in context', [], r => {
+  const [a, b] = r.choice([[6, 8], [4, 6], [8, 12], [10, 15], [6, 9], [12, 18], [9, 12], [15, 20]]);
+  if (r.random() < 0.5) {
+    return { marks: 2, parts: [part(`One lighthouse flashes every ${a} seconds and another flashes every ${b} seconds. They flash together. How many seconds until they next flash together?`, 34,
+      W(L(`${a}: ${range(1, lcm(a, b) / a).map(i => a * i).join(', ')}`), L(`${b}: ${range(1, lcm(a, b) / b).map(i => b * i).join(', ')}`, 'M1'), ANS(`${lcm(a, b)} seconds`, 'A1')))] };
+  }
+  const start = r.randint(8 * 4, 10 * 4) * 15;
+  return { marks: 2, parts: [part(`Buses to the zoo leave every ${a} minutes and buses to the beach leave every ${b} minutes. Both leave together at ${hm(start)}. When do they next leave together?`, 34,
+    W(L(`lowest common multiple of ${a} and ${b} = ${lcm(a, b)}`, 'M1'), ANS(hm(start + lcm(a, b)), 'A1')))] };
+});
+prob('mystery', 'Mystery number', [], r => {
+  for (let tries = 0; tries < 200; tries++) {
+    const lo = r.randint(2, 8) * 10, hi = lo + r.choice([20, 30]), m = r.choice([3, 4, 6, 7, 9]);
+    const clue2 = r.choice(['sq+1', 'odd', 'digits', 'even']);
+    const tests = { 'sq+1': x => Number.isInteger(Math.sqrt(x - 1)), odd: x => x % 2 === 1, even: x => x % 2 === 0, digits: x => String(x).split('').reduce((a, b) => a + +b, 0) === 9 };
+    const words = { 'sq+1': 'I am one more than a square number.', odd: 'I am odd.', even: 'I am even.', digits: 'My digits add up to 9.' };
+    const c = range(lo + 1, hi - 1).filter(x => x % m === 0 && tests[clue2](x));
+    if (c.length !== 1) continue;
+    return { marks: 2, parts: [part(`I am a number between ${lo} and ${hi}. I am a multiple of ${m}. ${words[clue2]} What number am I?`, 32,
+      W(L(`multiples of ${m}: ${range(lo + 1, hi - 1).filter(x => x % m === 0).join(', ')}`, 'M1'), ANS(String(c[0]), 'A1')))] };
+  }
+  return null;
+});
+prob('consecutive', 'Number puzzles', [], r => {
+  if (r.random() < 0.5) {
+    const k = r.choice([3, 3, 4]), a = r.randint(8, 60), nums = range(a, a + k - 1), s = nums.reduce((x, y) => x + y, 0);
+    return { marks: 2, parts: [part(`${k === 3 ? 'Three' : 'Four'} consecutive numbers add up to ${s}. What is the largest of the numbers?`, 32,
+      W(L(k === 3 ? `${s} ÷ 3 = ${a + 1} (the middle one)` : `${s} ÷ 4 = ${tidy((a + 1.5) * 10, 1)} (between the middle two)`, 'M1'), L(nums.join(' + ') + ` = ${s}`), ANS(String(a + k - 1), 'A1')))] };
+  }
+  const big = r.randint(9, 40), small = r.randint(3, big - 2), s = big + small, d = big - small, n1 = r.choice(NAMES), n2 = r.choice(NAMES.filter(x => x !== n1));
+  return { marks: 2, parts: [part(`${n1} and ${n2}’s ages add up to ${s}. ${n1} is ${d} years older than ${n2}. How old is ${n1}?`, 32,
+    W(L(`${s} ${M} ${d} = ${2 * small}, &nbsp;${2 * small} ÷ 2 = ${small}`, 'M1'), ANS(`${small} + ${d} = ${big}`, 'A1')))] };
+});
+prob('coins', 'Coins', [], r => {
+  const coins = [200, 100, 50, 20, 10, 5, 2, 1];
+  const amt = r.randint(1, 4) * 100 + r.randint(1, 99);
+  let left = amt; const used = [];
+  for (const c of coins) while (left >= c) { used.push(c); left -= c; }
+  const nm = c => c >= 100 ? `£${c / 100}` : `${c}p`;
+  return { marks: 2, parts: [part(`What is the smallest number of coins needed to make ${money(amt)}? Coins: 1p, 2p, 5p, 10p, 20p, 50p, £1, £2.`, 30,
+    W(L(used.map(nm).join(' + '), 'M1'), ANS(`${used.length} coins`, 'A1')))] };
+});
+prob('fencing', 'Composite shapes', [], r => {
+  let W_, H, w, h; for (;;) { W_ = r.randint(7, 16); H = r.randint(6, 14); w = r.randint(2, W_ - 3); h = r.randint(2, H - 3); if (W_ * H < 200) break; }
+  const per = 2 * (W_ + H), cost = r.choice([3, 4, 5, 6, 8, 12]);
+  const svg = lShapeSvg(W_, H, w, h, { W: 1, H: 1, top: 1, rightLow: 1 }, 'm');
+  return { marks: 4, parts: [part(withDia(`This is a plan of a garden. Fencing costs £${cost} per metre. How much does it cost to put fencing all the way round?`, svg), 30,
+    W(L(`missing sides: ${w} m and ${h} m`, 'M1'), L(`perimeter = ${per} m`, 'M1'), L(`${per} × ${cost} = ${per * cost}`, 'A1'), ANS(`£${per * cost}`, 'U1')))] };
+});
+prob('negctx', 'Negative numbers in context', ['negatives'], r => {
+  if (r.random() < 0.5) {
+    const cities = r.sample(['Oslo', 'Moscow', 'Cairo', 'London', 'Ottawa', 'Rome', 'Helsinki', 'Madrid'], 2);
+    const t1 = -r.randint(3, 18), t2 = r.randint(2, 25);
+    return { marks: 2, parts: [part(`At midnight it is ${negTxt(t1)}°C in ${cities[0]} and ${t2}°C in ${cities[1]}. What is the difference in temperature?`, 30,
+      W(L(`${negTxt(t1)} → 0 is ${-t1}, &nbsp;0 → ${t2} is ${t2}`, 'M1'), ANS(`${t2 - t1}°C`, 'A1 U1')))] };
+  }
+  const t = r.randint(-12, 6), drop = r.randint(5, 15), rise = r.randint(3, 12), end = t - drop + rise;
+  return { marks: 2, parts: [part(`The temperature at 6 pm is ${negTxt(t)}°C. By midnight it has fallen by ${drop}°C. By 8 am it has risen by ${rise}°C. What is the temperature at 8 am?`, 30,
+    W(L(`${negTxt(t)} ${M} ${drop} = ${negTxt(t - drop)}`, 'M1'), ANS(`${negTxt(t - drop)} + ${rise} = ${negTxt(end)}°C`, 'A1 U1')))] };
+});
+prob('amounts', 'Fractions and percentages of amounts', [], r => problemOld(r, r.choice(['spend', 'sale', 'class'])));
+prob('recipe', 'Scaling recipes', [], r => problemOld(r, 'recipe'));
+prob('ratio', 'Sharing in a ratio', ['ratio'], r => ratio(r));
+prob('meanp', 'Averages', ['mean'], r => {
+  const k = r.randint(4, 6), m = r.randint(20, 60), name = r.choice(NAMES);
+  let vals; for (;;) { vals = range(1, k - 1).map(() => r.randint(m - 15, m + 15)); const need = m * (k) - vals.reduce((a, b) => a + b, 0); if (need > 0 && need <= 100) { vals.push(need); break; } }
+  const known = vals.slice(0, -1), need = vals[vals.length - 1];
+  return { marks: 3, parts: [part(`${name} has scored ${known.join(', ')} in ${k - 1} spelling tests (out of 100). What must ${name} score in the next test for a mean of ${m}?`, 36,
+    W(L(`${m} × ${k} = ${m * k}`, 'M1'), L(`${known.join(' + ')} = ${known.reduce((a, b) => a + b, 0)}`, 'M1'), ANS(`${m * k} ${M} ${known.reduce((a, b) => a + b, 0)} = ${need}`, 'A1')))] };
+});
+prob('pctchange', 'Percentage change', ['percent_of_amount:2'], r => {
+  const p = r.choice([10, 15, 20, 25, 30, 35, 40]), base = r.randint(4, 18) * 20, up = r.random() < 0.5, ch = base * p / 100, nw = up ? base + ch : base - ch;
+  const what = up ? r.choice(['A gym membership costs', 'A bus fare is', 'A football club’s ticket costs']) : r.choice(['A games console costs', 'A coat costs', 'A bike costs']);
+  return { marks: 3, parts: [part(`${what} £${base}. The price ${up ? 'goes up' : 'goes down'} by ${p}%. What is the new price?`, 34,
+    W(L(`${p}% of ${base} = ${ch}`, 'M1'), L(`${base} ${up ? '+' : M} ${ch} = ${nw}`, 'A1'), ANS(`£${nw}`, 'U1')))] };
+});
+
+function problem(r, opts) {
+  const ctx = (opts && opts._ctx) || { n: 1, k: 0, topics: [] };
+  const has = need => need.includes(':')
+    ? ctx.topics.some(t => t.startsWith(need.split(':')[0]) && t.endsWith(':' + need.split(':')[1]))
+    : ctx.topics.some(t => t === need || t.startsWith(need + ':'));
+  const avail = PROBLEMS.filter(p => p.needs.every(has));
+  const order = avail.slice();                                     // fixed shuffle, so the cycle is the same each time
+  const o = rng('problem-order');
+  for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(o.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  for (let t = 0; t < order.length; t++) {
+    const fam = order[(((ctx.n - 1 + ctx.k + t) % order.length) + order.length) % order.length];
+    const q = fam.fn(r);
+    if (q) { q.family = fam.name; return q; }
+  }
 }
 
 /* ================================================================ catalogue */
 const TOPICS = {
   dec_sub:           { short: 'Decimal −', name: 'Decimal subtraction', fn: decSub },
-  frac_addsub:       { short: 'Fractions ±', name: 'Fraction + / −', fn: fracAddSub, opt: { key: 'kind', label: 'Denominators', values: [['coprime', 'Coprime'], ['multiple', 'One goes into the other']] } },
+  frac_addsub:       { short: 'Fractions ±', name: 'Fraction + / −', fn: fracAddSub, opt: { key: 'kind', label: 'Denominators', values: [['either', 'Either kind'], ['coprime', 'Coprime'], ['multiple', 'One goes into the other']] } },
   mixed_sub:         { short: 'Mixed −', name: 'Mixed number subtraction', fn: mixedSub },
-  frac_x_int:        { short: 'Fraction × int', name: 'Fraction × integer', fn: fracXInt },
+  frac_x_int:        { short: 'Fraction × int', name: 'Fraction × integer', fn: fracXInt, opt: { key: 'parts', label: 'Parts', values: [['one', 'One question'], ['two', 'a) fraction, b) mixed number']] } },
   frac_of_amount:    { short: 'Fraction of amount', name: 'Fraction of an amount', fn: fracOfAmount },
-  percent_of_amount: { short: '% of amount', name: 'Percentage of an amount', fn: percentOfAmount },
+  percent_of_amount: { short: '% of amount', name: 'Percentage of an amount', fn: percentOfAmount, opt: { key: 'level', label: 'Level', values: [['1', '1: 10%, 25%… of amounts'], ['2', '2: adds increase / decrease, “as a %”']] } },
   scale:             { short: 'Number line', name: 'Number line', fn: scale },
+  area_perim:        { short: 'Area & perimeter', name: 'Area and perimeter', fn: areaPerim, opt: { key: 'level', label: 'Shapes', values: [['1', 'Rectangles and L-shapes'], ['2', 'Adds triangles and parallelograms']] } },
+  angles:            { short: 'Angles', name: 'Angles', fn: angles },
+  volume:            { short: 'Volume', name: 'Volume of cuboids', fn: volume },
+  long_mult:         { short: 'Long ×', name: 'Long multiplication', fn: longMult },
+  short_div:         { short: 'Short ÷', name: 'Short division', fn: shortDiv },
+  rounding:          { short: 'Rounding', name: 'Rounding and place value', fn: rounding },
+  factors:           { short: 'Factors & primes', name: 'Factors, multiples and primes', fn: factorsQ },
   time_duration:     { short: 'Time: how long', name: 'Time: how long', fn: timeDuration },
   money:             { short: 'Money', name: 'Money', fn: moneyQ },
   time_end:          { short: 'Time: finish', name: 'Time: finishing time', fn: timeEnd },
   roman:             { short: 'Roman', name: 'Roman numerals', fn: romanQ },
   negatives:         { short: 'Negatives', name: 'Negative numbers', fn: negatives, opt: { key: 'level', label: 'Level', values: [['1', '1: + and −'], ['2', '2: adjacent signs'], ['3', '3: × and ÷ too']] } },
+  bidmas:            { short: 'BIDMAS', name: 'Order of operations', fn: bidmas, opt: { key: 'level', label: 'Level', values: [['1', '1: × ÷ before + −'], ['2', '2: brackets'], ['3', '3: squares and cubes too']] } },
+  fdp:               { short: 'FDP', name: 'Fractions, decimals and percentages', fn: fdp },
+  metric:            { short: 'Metric units', name: 'Metric conversions', fn: metric },
+  sequences:         { short: 'Sequences', name: 'Sequences', fn: sequences },
+  mean:              { short: 'Mean', name: 'The mean', fn: mean },
+  ratio:             { short: 'Ratio', name: 'Ratio', fn: ratio },
   problem:           { short: 'Problem', name: 'Problem solving', fn: problem },
   frac_x_frac:       { short: 'Fraction × fraction', name: 'Fraction × fraction', fn: fracXFrac },
   frac_div:          { short: 'Fraction ÷', name: 'Fraction ÷ fraction', fn: fracDiv },
@@ -576,6 +1132,6 @@ const TOPICS = {
   mixed_muldiv:      { short: 'Mixed × ÷', name: 'Mixed number × and ÷', fn: mixedMulDiv },
 };
 
-const api = { TOPICS, rng, roman, gcd, Fr, colSub };
+const api = { TOPICS, rng, roman, gcd, Fr, colSub, PROBLEMS };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.PrepGen = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -504,7 +504,7 @@ textarea.paste{width:100%;min-height:110px;border:1.5px solid var(--line2);borde
    (File System Access API where available), with a browser backup.
    Storage keys are prefixed "prepscores-" (shared origin with tj-home).
    ===================================================================== */
-const BUILD = '4 Dec 2026, 16:30';
+const BUILD = '4 Dec 2026, 23:59';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -550,7 +550,7 @@ function normalise(d) {
   d.className = d.className || '';
   d.pupils = d.pupils.map(p => ({ id: p.id || uid(), first: p.first || '', known: p.known || '', surname: p.surname || '', form: p.form || '' }));
   d.preps = d.preps.map(p => ({ id: p.id || uid(), code: p.code || '?', date: p.date || '', outOf: +p.outOf > 0 ? +p.outOf : null, scale: p.scale === 'grade' ? 'grade' : 'pct', test: !!p.test,
-    ...(Array.isArray(p.questions) && p.questions.length ? { questions: p.questions.map((q, i) => ({ n: q.n || i + 1, topic: String(q.topic || 'other'), name: q.name || '', short: q.short || '', marks: +q.marks > 0 ? +q.marks : 1 })) } : {}) }));
+    ...(Array.isArray(p.questions) && p.questions.length ? { questions: p.questions.map((q, i) => ({ n: q.n || i + 1, topic: String(q.topic || 'other'), name: q.name || '', short: q.short || '', marks: +q.marks > 0 ? +q.marks : 1, ...(q.sub ? { sub: String(q.sub) } : {}) })) } : {}) }));
   d.qscores = d.qscores && typeof d.qscores === 'object' ? d.qscores : {};
   d.app = 'prep-scores'; d.version = 1;
   return d;
@@ -1736,7 +1736,7 @@ $('#tab-questions').addEventListener('focusin', e => { if (e.target.matches('#ta
 
 /* ========================= TOPICS ========================= */
 function topicStats() {
-  const topics = new Map(), per = {}, cls = {}, byPrep = {};
+  const topics = new Map(), per = {}, cls = {}, byPrep = {}, bySub = {};
   const add = (o, s, a) => { o.s += s; o.a += a; o.n++; };
   for (const p of D.pupils) per[p.id] = {};
   for (const k of S.preps) {
@@ -1752,15 +1752,16 @@ function topicStats() {
         add(per[p.id][q.topic] ||= { s: 0, a: 0, n: 0 }, v, q.marks);
         add(cls[q.topic] ||= { s: 0, a: 0, n: 0 }, v, q.marks);
         add((byPrep[q.topic] ||= {})[k.id] ||= { s: 0, a: 0, n: 0 }, v, q.marks);
+        if (q.sub) add(bySub[q.sub] ||= { s: 0, a: 0, n: 0, preps: new Set() }, v, q.marks), bySub[q.sub].preps.add(k.code);
       });
     }
   }
   const pc = o => o && o.a ? o.s / o.a * 100 : null;
-  return { topics: [...topics.values()], per, cls, byPrep, pc };
+  return { topics: [...topics.values()], per, cls, byPrep, bySub, pc };
 }
 function renderTopics() {
   const el = $('#tab-topics');
-  const T = topicStats(), { topics, per, cls, byPrep, pc } = T;
+  const T = topicStats(), { topics, per, cls, byPrep, bySub, pc } = T;
   if (!topics.length || !Object.keys(cls).length) {
     el.innerHTML = `<div class="panel empty"><h3>No topic data yet</h3>Topics appear once you’ve entered question marks for a prep from Prep Generator (in the <b>Questions</b> tab).</div>`;
     return;
@@ -1784,6 +1785,10 @@ function renderTopics() {
           .map(p => `<button class="chip ${rag(pc(per[p.id][sel.key]))}" data-tpupil="${p.id}">${esc(pupilName(p))} ${r0(pc(per[p.id][sel.key]))}</button>`).join('')}</div>
       </div>
     </div>
+    ${Object.keys(bySub).length ? `<div class="panel"><h3>Problem solving by type</h3>
+      <table class="list"><thead><tr><th>Type</th><th>Preps</th><th>Class</th><th class="n">%</th></tr></thead><tbody>
+      ${Object.entries(bySub).sort((a, b) => pc(a[1]) - pc(b[1])).map(([name, o]) => { const v = pc(o); return `<tr><td>${esc(name)}</td><td>${esc([...o.preps].join(', '))}</td><td><div class="meter"><i class="${rag(v)}" style="width:${Math.max(2, v)}%"></i></div></td><td class="n"><span class="chip ${rag(v)}">${r0(v)}</span></td></tr>`; }).join('')}
+      </tbody></table></div>` : ''}
     <div class="panel"><h3>Every pupil · every topic <span class="hint" style="text-transform:none;letter-spacing:0">· click a name for their profile</span></h3>
       <div class="twrap"><table class="tgrid"><thead><tr><th class="tn">Pupil</th>${shown.map(t => `<th title="${esc(t.name)}" class="${t.key === sel.key ? 'sel' : ''}" data-topic="${esc(t.key)}">${esc(t.short)}</th>`).join('')}</tr></thead>
       <tbody>${pupils.map(p => `<tr><td class="tn"><button data-tpupil="${p.id}">${esc(pupilName(p))} <span class="sur">${esc(p.surname)}</span></button></td>${shown.map(t => { const v = pc(per[p.id][t.key]); return `<td class="${rag(v)}" title="${esc(fullName(p))} · ${esc(t.name)}${per[p.id][t.key] ? ` · ${+per[p.id][t.key].s.toFixed(1)}/${per[p.id][t.key].a}` : ''}">${v == null ? '' : Math.round(v)}</td>`; }).join('')}</tr>`).join('')}</tbody>

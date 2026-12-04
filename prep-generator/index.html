@@ -68,6 +68,8 @@ input[type=number]{width:62px}
   cursor:pointer;font-size:15px;line-height:1;opacity:0;transition:opacity .15s;color:var(--ink)}
 .q:hover .reroll{opacity:1}
 .reroll:hover{border-color:var(--ink)}
+.upg{border:1.5px solid var(--pop);border-radius:10px;padding:10px 12px;margin:0 0 6px;display:flex;flex-direction:column;gap:6px;font-size:13px;background:#F0FBFF}
+.upg span{color:var(--muted);line-height:1.4}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 14px;border-radius:8px;font-weight:700;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 
@@ -121,7 +123,7 @@ input[type=number]{width:62px}
 .withscale>div{flex:1}
 .work.side{font-size:13pt}
 .scale{flex:none;margin:0 -2mm 0 0}
-.neg{margin-top:2mm;display:flex;flex-direction:column;gap:3.2mm}
+.neg{margin-top:1.5mm;display:flex;flex-direction:column;gap:2.4mm}
 .negrow{display:flex;align-items:flex-end;gap:2.5mm}
 .negrow b{width:3.5mm}
 .negrow .calc.in{min-width:34mm}
@@ -150,6 +152,17 @@ dialog#sendDlg::backdrop{background:rgba(0,2,55,.45)}
 .sd-f{display:flex;gap:8px;align-items:center;margin-top:18px}
 .sd a.btn{text-decoration:none;color:var(--ink)}
 .warn{background:#FDECEF;color:#A10F30;border-radius:9px;padding:9px 12px;font-weight:700}
+.withdia{display:flex;flex-direction:column}
+.withdia .dia{align-self:center;margin:2mm 0 0;max-width:100%;height:auto}
+.nda{font-size:7.5pt;color:#7a7f9e;font-style:italic;text-align:right;margin-top:-1mm}
+table.tt{border-collapse:collapse;margin:1.5mm 0 1mm;font-size:9.5pt}
+table.tt th{text-align:left;font-weight:800;padding:.8mm 2.5mm .8mm 0;border-bottom:1px solid #c9cde0;white-space:nowrap}
+table.tt td{font-family:'Literata';padding:.8mm 2mm;border-bottom:1px solid #c9cde0;text-align:center}
+.colsum.lm td{width:6mm;height:6.2mm}
+.bus td.rem{font-size:12pt;width:auto;padding-left:1.5mm;text-align:left;white-space:nowrap}
+.fdprow{display:flex;align-items:center;gap:2mm}
+.fblank{display:inline-block;width:18mm;border-bottom:1.2px solid #9a9eb8;height:7mm}
+.fdphead{display:none}
 @page{size:A4;margin:0}
 @media print{
   .tray,.bar,.reroll,.toast{display:none!important}
@@ -168,6 +181,11 @@ dialog#sendDlg::backdrop{background:rgba(0,2,55,.45)}
   <aside class="tray">
     <h1>Prep Generator</h1>
     <p class="sub">Retrieval preps with new numbers every time, plus a filled-in answer copy.</p>
+    <div class="upg" id="upg" hidden>
+      <b>New question list</b>
+      <span>Q3 one fraction × integer · Q5 shape (area and perimeter / angles in turns) · Q9 arithmetic in turns (long ×, short ÷, rounding, factors) · new problem-solving types · negatives level 3. Marks boxes are cleared. Preps already made will change if you rebuild them.</span>
+      <div class="row"><button class="btn small primary" id="upgGo">Update</button><button class="btn small" id="upgNo">Not now</button></div>
+    </div>
 
     <h2>Prep</h2>
     <div class="row">
@@ -227,19 +245,38 @@ const { TOPICS, rng } = window.PrepGen;
 const KEY = 'prepgen-6m-v1';
 const PX_MM = 25.4 / 96, PAGE_H = 297, PAD_TOP = 12, PAD_BOT = 9, GAP = 4, HEAD_MB = 4.5;
 
+/* default question list (v2, Dec 2026). Slot ids are kept stable: they seed the questions. */
 const DEFAULT_SLOTS = [
-  ['dec_sub'], ['frac_addsub', { kind: 'coprime' }], ['frac_addsub', { kind: 'multiple' }], ['mixed_sub'],
-  ['frac_x_int'], ['frac_of_amount'], ['percent_of_amount'], ['scale'], ['time_duration'], ['money'],
-  ['time_end'], ['roman'], ['negatives', { level: '1' }], ['problem'],
+  ['d1', 'dec_sub'], ['d2', 'frac_addsub', { kind: 'either' }], ['d3b', 'frac_x_int', { parts: 'one' }], ['d4', 'mixed_sub'],
+  ['d5a', 'area_perim', { level: '1' }, 'S'], ['d5b', 'angles', {}, 'S'],
+  ['d6', 'frac_of_amount'], ['d7', 'percent_of_amount', { level: '1' }], ['d8', 'scale'],
+  ['d9a', 'long_mult', {}, 'N'], ['d9b', 'short_div', {}, 'N'], ['d9c', 'rounding', {}, 'N'], ['d9d', 'factors', {}, 'N'],
+  ['d10', 'money'], ['d11', 'time_end'], ['d12', 'roman'], ['d13', 'negatives', { level: '3' }], ['d14', 'problem'],
 ];
+const mkSlot = ([id, topic, opts, group]) => ({ id, topic, opts: opts || {}, on: true, from: '', until: '', group: group || '', marks: '' });
 const uid = () => Math.random().toString(36).slice(2, 9);
 const defaults = () => ({
-  prefix: 'M', num: 1, numTo: '', heading: 'Y6 Prep', show: 'both', seed: '6M-2026', zoom: 80, rerolls: {},
-  slots: DEFAULT_SLOTS.map(([topic, opts], i) => ({ id: 'd' + (i + 1), topic, opts: opts || {}, on: true, from: '', until: '', group: '' })),
+  v: 2, prefix: 'M', num: 1, numTo: '', heading: 'Y6 Prep', show: 'both', seed: '6M-2026', zoom: 80, rerolls: {},
+  slots: DEFAULT_SLOTS.map(mkSlot),
 });
-let S;
-try { S = Object.assign(defaults(), JSON.parse(localStorage.getItem(KEY) || 'null') || {}); } catch (e) { S = defaults(); }
+let S, stored = null;
+try { stored = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+S = Object.assign(defaults(), stored || {});
+if (stored && !stored.v) S.v = 1;                 // saved before the v2 question list
 if (S.heading === 'Prep') S.heading = 'Y6 Prep';
+/* move v1 settings onto the v2 list, keeping the slots that carry over (same ids, so same questions) and any added topics */
+function upgradeSlots() {
+  const old = new Map(S.slots.map(x => [x.id, x]));
+  const out = DEFAULT_SLOTS.map(d => {
+    const o = old.get(d[0]);
+    if (!o) return mkSlot(d);
+    return Object.assign({}, o, { topic: d[1], opts: Object.assign({}, o.opts, d[2] || {}), group: d[3] || o.group || '', marks: '' });
+  });
+  const extra = S.slots.filter(x => !/^d\d/.test(x.id));
+  const pi = out.findIndex(x => x.topic === 'problem');
+  out.splice(pi, 0, ...extra);
+  S.slots = out; S.v = 2;
+}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -264,7 +301,8 @@ function makePrep(n) {
     name, n,
     qs: activeSlots(n).map(s => {
       const k = S.rerolls[`${name}|${s.id}`] || 0;
-      const q = TOPICS[s.topic].fn(rng(`${S.seed}|${name}|${s.id}|${k}|${all}`), s.opts || {});
+      const _ctx = { n, k: k + all, topics: activeSlots(n).map(x => x.topic + (x.opts && x.opts.level ? ':' + x.opts.level : '')) };
+      const q = TOPICS[s.topic].fn(rng(`${S.seed}|${name}|${s.id}|${k}|${all}`), Object.assign({}, s.opts || {}, { _ctx }));
       q.slot = s.id; q.topic = s.topic;
       if (s.marks !== '' && s.marks != null && +s.marks !== q.marks) { q.marks = +s.marks; q.custom = true; }
       return q;
@@ -337,7 +375,7 @@ function pack(qs, sz) {
   for (const first of [1, 0]) { const cap = PAGE_H - PAD_TOP - PAD_BOT - sz['h' + first] - HEAD_MB; caps.push(cap, cap); }
   const base = qs.map((_, i) => Math.max(sz[`q${i}_0`], sz[`q${i}_1`]));
   const spaces = qs.map(q => q.parts.reduce((a, p) => a + p.space, 0));
-  for (const shrink of [1, 0.95, 0.9, 0.85, 0.8]) {
+  for (const shrink of [1, 0.95, 0.9, 0.85, 0.8, 0.75, 0.7]) {
     const heights = base.map((b, i) => Math.max(b - (1 - shrink) * spaces[i], sz[`q${i}_2`] + 2));
     const parts = partition(heights, caps);
     if (!parts) continue;
@@ -554,7 +592,7 @@ function prepQuestions(prep) {
   if (res.error) throw new Error(res.error);
   return { total: res.total, questions: res.order.map((i, k) => {
     const q = prep.qs[i], t = TOPICS[q.topic];
-    return { n: k + 1, topic: q.topic, name: t.name, short: t.short || t.name, marks: q.marks };
+    return Object.assign({ n: k + 1, topic: q.topic, name: t.name, short: t.short || t.name, marks: q.marks }, q.family ? { sub: q.family } : {});
   }) };
 }
 const isoDay = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -642,6 +680,9 @@ async function sendDialog() {
   function msg(t, bad) { const m = $('sdMsg'); m.hidden = false; m.textContent = t; m.classList.toggle('bad', !!bad); }
 }
 $('send').addEventListener('click', sendDialog);
+if (S.v === 1 && !S.upgDismissed) $('upg').hidden = false;
+$('upgGo').addEventListener('click', () => { upgradeSlots(); $('upg').hidden = true; syncInputs(); update(); toast('Question list updated'); });
+$('upgNo').addEventListener('click', () => { S.upgDismissed = true; $('upg').hidden = true; save(); });
 
 syncInputs();
 document.fonts.ready.then(() => Promise.all(['16px Nunito', '800 16px Merriweather', '700 16px Merriweather', '16px Literata', '16px Kalam'].map(f => document.fonts.load(f))))
