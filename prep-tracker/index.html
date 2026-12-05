@@ -340,6 +340,8 @@ table.qgrid,table.tgrid{border-collapse:separate;border-spacing:0;font-size:14px
 .qgrid thead th,.tgrid thead th{position:sticky;top:0;background:var(--surface);z-index:3}
 .qgrid thead tr.qtopics th{top:34px;font-size:10.5px;font-weight:800;color:var(--muted);line-height:1.15;padding:3px 3px 5px;vertical-align:top;white-space:normal}
 .qgrid th.qh{height:34px;background:var(--pop);color:#fff;font-weight:900;min-width:52px}
+.qgrid thead tr.qtopics th.qtopic{cursor:pointer}
+.qgrid thead tr.qtopics th.qtopic:hover{color:var(--pop-d);text-decoration:underline}
 .qgrid thead tr.qtopics th .qtm{display:block;margin-top:3px;font-size:11px;font-weight:900;color:var(--ink)}
 .qgrid th.qh .qn{font-size:15px}.qgrid th.qh .qn.long{font-size:12px;letter-spacing:-.02em}.qgrid th.qh .qmk.below{display:block;margin:0;line-height:1}.qgrid th.qh .qmk{font-size:11px;opacity:.85;margin-left:2px}
 .qgrid .qname{position:sticky;left:0;background:var(--surface);z-index:2;text-align:left;padding:0 10px;min-width:180px;font-weight:800;white-space:nowrap}
@@ -507,7 +509,7 @@ textarea.paste{width:100%;min-height:110px;border:1.5px solid var(--line2);borde
    (File System Access API where available), with a browser backup.
    Storage keys are prefixed "prepscores-" (shared origin with tj-home).
    ===================================================================== */
-const BUILD = '5 Dec 2026, 18:01';
+const BUILD = '5 Dec 2026, 18:02';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -555,6 +557,7 @@ function normalise(d) {
   d.preps = d.preps.map(p => ({ id: p.id || uid(), code: p.code || '?', date: p.date || '', outOf: +p.outOf > 0 ? +p.outOf : null, scale: p.scale === 'grade' ? 'grade' : 'pct', test: !!p.test,
     ...(Array.isArray(p.questions) && p.questions.length ? { questions: p.questions.map((q, i) => ({ n: q.n || i + 1, topic: String(q.topic || 'other'), name: q.name || '', short: q.short || '', marks: +q.marks > 0 ? +q.marks : 1, ...(q.sub ? { sub: String(q.sub) } : {}) })) } : {}) }));
   d.qscores = d.qscores && typeof d.qscores === 'object' ? d.qscores : {};
+  d.topicNames = d.topicNames && typeof d.topicNames === 'object' ? d.topicNames : {}; // { topicKey: { short, name } } renamed by the user
   d.app = 'prep-scores'; d.version = 1;
   return d;
 }
@@ -1613,7 +1616,9 @@ const hasQs = k => !!(k && Array.isArray(k.questions) && k.questions.length);
 const qRow = (kid, pid) => D.qscores[kid]?.[pid];
 const rowMarked = row => !!(row && row.some(v => v != null));
 const qSum = row => Math.round(row.reduce((a, v) => a + (typeof v === 'number' ? v : 0), 0) * 100) / 100;
-const qName = q => q.short || q.name || q.topic;
+const TN = q => (D.topicNames || {})[q.topic] || {};
+const qName = q => TN(q).short || q.short || q.name || q.topic;   // short label (column headers)
+const qFull = q => TN(q).name || q.name || q.short || q.topic;    // full name
 function syncTotal(k, pid) {
   const row = qRow(k.id, pid);
   if (rowMarked(row)) { setScore(k.id, pid, qSum(row), false); return; }
@@ -1671,14 +1676,14 @@ function shareQuestionList(k) {
 async function exportTestXLSX(k) {
   try { await loadXLSX(); } catch (e) { toast(e.message); return; }
   const qs = k.questions, T = topicStats();
-  const topics = [...new Map(qs.map(q => [q.topic, q.name || q.short || q.topic])).entries()];
+  const topics = [...new Map(qs.map(q => [q.topic, qFull(q)])).entries()];
   const pupils = [...D.pupils].sort((a, b) => (a.surname || '').localeCompare(b.surname || '') || pupilName(a).localeCompare(pupilName(b)));
   const pc = (s, a) => a ? s / a : '';
   // Marks: one row per pupil, one column per question
   const marks = [[D.className || '', k.code, k.date ? dateOf(k.date) : ''], [],
     ['First Name', 'Surname', 'Form', ...qs.map(q => q.n), 'Total', '%'],
     ['', '', 'Marks', ...qs.map(q => q.marks), qTotal(qs), ''],
-    ['', '', 'Topic', ...qs.map(q => q.short || q.name || q.topic), '', '']];
+    ['', '', 'Topic', ...qs.map(q => qName(q)), '', '']];
   for (const p of pupils) {
     const v = getScore(k.id, p.id), row = qRow(k.id, p.id) || [];
     const code = v === 'abs' ? 'abs' : v === 'nhi' ? 'X' : '';
@@ -1689,7 +1694,7 @@ async function exportTestXLSX(k) {
   qs.forEach((q, i) => {
     let s = 0, a = 0, n = 0, na = 0;
     for (const p of D.pupils) { const row = qRow(k.id, p.id); if (!rowMarked(row)) continue; if (row[i] == null) na++; else { s += row[i]; a += q.marks; n++; } }
-    qsheet.push([q.n, q.name || q.short || q.topic, q.marks, pc(s, a), n, na]);
+    qsheet.push([q.n, qFull(q), q.marks, pc(s, a), n, na]);
   });
   // Topics: this test only, class and each pupil
   const tsum = (pid, key) => { let s = 0, a = 0; const row = qRow(k.id, pid); if (!rowMarked(row)) return null; qs.forEach((q, i) => { if (q.topic === key && row[i] != null) { s += row[i]; a += q.marks; } }); return a ? s / a : null; };
@@ -1736,12 +1741,13 @@ function renderQuestions() {
         </div></div>
     </div>
     <div class="qwrap"><table class="qgrid"><thead>
-      <tr><th class="qname">Pupil</th><th class="qc">abs/X</th>${k.questions.map(q => `<th class="qh" title="${esc(q.name || q.topic)}"><span class="qn${String(q.n).length > 3 ? ' long' : ''}">${esc(q.n)}</span></th>`).join('')}<th class="qt">Total</th><th class="qp">%</th></tr>
-      <tr class="qtopics"><th></th><th></th>${k.questions.map(q => `<th title="${esc(q.name || q.topic)}">${esc(qName(q))}<span class="qtm">${q.marks} mark${q.marks === 1 ? '' : 's'}</span></th>`).join('')}<th class="qt">/${k.outOf ?? '?'}</th><th></th></tr>
+      <tr><th class="qname">Pupil</th><th class="qc">abs/X</th>${k.questions.map(q => `<th class="qh" title="${esc(qFull(q))}"><span class="qn${String(q.n).length > 3 ? ' long' : ''}">${esc(q.n)}</span></th>`).join('')}<th class="qt">Total</th><th class="qp">%</th></tr>
+      <tr class="qtopics"><th></th><th></th>${k.questions.map(q => `<th title="${esc(qFull(q))} · click to rename" class="qtopic" data-rtopic="${esc(q.topic)}">${esc(qName(q))}<span class="qtm">${q.marks} mark${q.marks === 1 ? '' : 's'}</span></th>`).join('')}<th class="qt">/${k.outOf ?? '?'}</th><th></th></tr>
     </thead><tbody>${qPupils().map(p => qRowHTML(k, p)).join('')}</tbody><tfoot>${qFootHTML(k)}</tfoot></table></div>`;
   $('#qSort').value = ui.qsort || 'first';
 }
 $('#tab-questions').addEventListener('click', e => {
+  const rt = e.target.closest('[data-rtopic]'); if (rt) { topicDialog(rt.dataset.rtopic); return; }
   if (e.target.closest('#qExpBtn')) { e.stopPropagation(); $('#qExpList').hidden = !$('#qExpList').hidden; return; }
   const b = e.target.closest('[data-qx]'); if (!b) return;
   $('#qExpList').hidden = true;
@@ -1838,8 +1844,8 @@ function topicStats() {
   for (const k of S.preps) {
     if (!hasQs(k)) continue;
     for (const q of k.questions) {
-      const t = topics.get(q.topic) || { key: q.topic, name: q.name || q.topic, short: qName(q), qs: 0 };
-      t.name = q.name || t.name; t.short = qName(q); t.qs++; topics.set(q.topic, t);
+      const t = topics.get(q.topic) || { key: q.topic, name: qFull(q), short: qName(q), qs: 0 };
+      t.name = qFull(q); t.short = qName(q); t.qs++; topics.set(q.topic, t);
     }
     for (const p of D.pupils) {
       const row = qRow(k.id, p.id); if (!rowMarked(row)) continue;
@@ -1874,7 +1880,7 @@ function renderTopics() {
         <table class="list"><thead><tr><th>Topic</th><th class="n">Questions</th><th>Class</th><th class="n">%</th></tr></thead><tbody>
         ${shown.map(t => { const v = pc(cls[t.key]); return `<tr class="click${t.key === sel.key ? ' sel' : ''}" data-topic="${esc(t.key)}"><td>${esc(t.name)}</td><td class="n">${t.qs}</td><td><div class="meter"><i class="${rag(v)}" style="width:${Math.max(2, v)}%"></i></div></td><td class="n"><span class="chip ${rag(v)}">${r0(v)}</span></td></tr>`; }).join('')}
         </tbody></table></div>
-      <div class="panel"><h3>${esc(sel.name)} · class, prep by prep</h3>
+      <div class="panel"><h3>${esc(sel.name)} · class, prep by prep <button class="btn ghost sm" data-rtopic="${esc(sel.key)}" style="float:right;margin-top:-4px">✎ Rename</button></h3>
         ${tPreps.length ? lineChart(tPreps.map(k => k.code), [{ vals: tPreps.map(k => pc(byPrep[sel.key][k.id])), color: COL.ink, dots: true }], 250) : '<div class="empty">No marks yet.</div>'}
         <h3 style="margin-top:14px">Weakest on this topic</h3>
         <div class="tchips">${pupils.filter(p => per[p.id][sel.key]).sort((a, b) => pc(per[a.id][sel.key]) - pc(per[b.id][sel.key])).slice(0, 8)
@@ -1904,7 +1910,30 @@ function pupilTopicDialog(pid) {
       </tbody></table>` : '<div class="empty">No question marks for this pupil yet.</div>'}</div>
     <div class="dlg-f"><span class="grow"></span><button class="btn pop" data-close>Done</button></div>`, { wide: true });
 }
+function topicDialog(key) {
+  const q = D.preps.flatMap(k => k.questions || []).find(x => x.topic === key) || { topic: key };
+  const cur = TN(q);
+  openDialog(`${dlgHead('Rename topic')}
+  <form class="dlg-b" id="tnForm">
+    <label class="field">Full name<input name="name" value="${esc(qFull(q))}" autofocus autocomplete="off"><span class="hint">Used on the Topics page and in exports.</span></label>
+    <label class="field">Short name<input name="short" value="${esc(qName(q))}" autocomplete="off" maxlength="24"><span class="hint">Used in column headers. Keep it short.</span></label>
+    <span class="hint">Renames this topic everywhere in this class, in every prep and test that uses it.</span>
+  </form>
+  <div class="dlg-f">${cur.name || cur.short ? '<button class="btn ghost" id="tnReset">Back to original</button>' : ''}<span class="grow"></span><button class="btn ghost" data-close>Cancel</button><button class="btn pop" id="tnOk">Rename</button></div>`);
+  const f = $('#tnForm');
+  const ok = () => {
+    const name = f.name.value.trim(), short = f.short.value.trim() || name;
+    if (!name) { f.name.focus(); return; }
+    D.topicNames[key] = { name, short };
+    dlg.close(); changed(); renderAll();
+  };
+  $('#tnOk').onclick = ok;
+  f.addEventListener('submit', e => { e.preventDefault(); ok(); });
+  f.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ok(); } });
+  $('#tnReset')?.addEventListener('click', () => { delete D.topicNames[key]; dlg.close(); changed(); renderAll(); });
+}
 $('#tab-topics').addEventListener('click', e => {
+  const rt = e.target.closest('[data-rtopic]'); if (rt) { e.stopPropagation(); topicDialog(rt.dataset.rtopic); return; }
   const b = e.target.closest('[data-topic],[data-tpupil]'); if (!b) return;
   if (b.dataset.tpupil) { pupilTopicDialog(b.dataset.tpupil); return; }
   ui.topic = b.dataset.topic; renderTopics();
