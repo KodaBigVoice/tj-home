@@ -652,7 +652,7 @@ table.tt input:focus{outline:none;border-color:var(--ink)}
 
 <script>
 'use strict';
-const BUILD='5 Dec 2026, 18:06';
+const BUILD='5 Dec 2026, 18:24';
 /* ============================ basics ============================ */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2086,6 +2086,10 @@ function planImport(d){ const P=PACK, out={pup:[],tch:[],room:[],pNew:[],pMiss:[
     const sur=nameKey(x.surname||name.split(' ').pop()), f1=nameKey(x.first||name.split(' ')[0]), f2=dropKey(x.first||'');
     const fz=P.pupils.find(p=>!used.has(p.id)&&(!x.year||!p.year||p.year===x.year)&&nameKey(p.origName||p.name).endsWith(sur)&&(()=>{ const pf=nameKey((p.origName||p.name).split(' ')[0]); return pf&&f1&&(pf.startsWith(f1)||f1.startsWith(pf)||(f2&&pf.startsWith(f2))); })());
     if(fz){ used.add(fz.id); out.pclash.push({k:'pz:'+id,rec,m:fz,title:`${pName(fz)}${fz._form?' ('+fz._form+')':''}`,kind:'Probably the same pupil',detail:`Timetable Maker: “${name}” · matched by surname, year and a similar first name`,opts:['Same pupil','Different pupils']}); continue; }
+    // only "Maya J" came across (an old Timetable Maker save): same first name and year, surname starting with that letter
+    const sh=/^(.+?)\s+([A-Za-z])\.?$/.exec(x.surname?'':name);
+    if(sh){ const ff=nameKey(sh[1]), L=sh[2].toLowerCase(), cands=P.pupils.filter(p=>!used.has(p.id)&&(!x.year||!p.year||p.year===x.year)&&(()=>{ const w=(p.origName||p.name).split(/\s+/); return nameKey(w[0])===ff&&nameKey(w.slice(1).join(' ')).startsWith(L); })());
+      if(cands.length===1){ used.add(cands[0].id); out.pclash.push({k:'pz:'+id,rec:{...rec,id:cands[0].id},m:cands[0],title:`${pName(cands[0])}${cands[0]._form?' ('+cands[0]._form+')':''}`,kind:'Probably the same pupil',detail:`Timetable Maker only had “${name}” (no full surname) · same first name, year and initial`,opts:['Same pupil','Different pupils']}); continue; } }
     out.pNew.push(rec); }
   // a batch (e.g. one year group): only pupils in the years it covers can be "missing"
   out.years=[...new Set((d.pupils||[]).map(x=>x.year).filter(Boolean))].sort((a,b)=>a-b);
