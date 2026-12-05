@@ -172,6 +172,9 @@ table.tt td{font-family:'Literata';padding:.8mm 2mm;border-bottom:1px solid #c9c
   .page .marks[title]:hover{background:#E8F8FF}
 }
 .marks input.mk{width:7mm;font:inherit;font-weight:800;text-align:center;border:1px solid var(--pop);border-radius:3px;padding:0;margin:0 .3mm}
+.tb[hidden]{display:none!important}
+.tb button.tb-bin{display:inline-flex;align-items:center;justify-content:center}
+.tb button.tb-bin:hover{color:var(--red);border-color:var(--red)}
 .tb{position:absolute;z-index:20;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 40px -12px rgba(0,2,55,.35);padding:8px;display:flex;flex-direction:column;gap:6px;font-size:13px;max-width:520px}
 .tb-row{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
 .tb button{border:1px solid var(--line);background:#fff;border-radius:7px;min-width:30px;height:30px;padding:0 8px;cursor:pointer;font-weight:800;font-size:14px;color:var(--ink)}
@@ -628,7 +631,7 @@ function toolbarHTML() {
       <button data-tb="reroll" title="New numbers (this prep only)">↻</button>
       <button data-tb="up" title="Move up">↑</button><button data-tb="down" title="Move down">↓</button>
       <button data-tb="add" title="Add a question after this one">＋</button>
-      <button data-tb="del" title="Remove this question">✕</button>
+      <button data-tb="del" class="tb-bin" title="Remove this question" aria-label="Remove this question"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>
     </div>${turns}${prob}
     <div class="tb-note">Changes apply to ${esc(name)} and every prep after it · click [${q ? q.marks : ''}] on the sheet to change marks</div>`;
 }
@@ -699,6 +702,11 @@ $('tb').addEventListener('click', e => {
   if (t === 'types') { typesOpen = !typesOpen; placeToolbar(); }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && sel && !e.target.matches('input.mk')) { sel = null; placeToolbar(); } });
+// clicking anywhere that isn't the toolbar or a question closes the toolbar
+document.addEventListener('pointerdown', e => {
+  if (!sel || e.target.closest('#tb') || e.target.closest('#pages .q[data-slot]')) return;
+  sel = null; typesOpen = false; placeToolbar();
+});
 document.querySelector('.main').addEventListener('scroll', () => { if (sel && !$('tb').hidden) { /* toolbar scrolls with the page */ } });
 
 /* ---------------------------------------------------------- send to Prep Tracker
