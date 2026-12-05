@@ -635,7 +635,7 @@ table.tt input:focus{outline:none;border-color:var(--ink)}
 
 <script>
 'use strict';
-const BUILD='5 Dec 2026, 15:24';
+const BUILD='5 Dec 2026, 15:38';
 /* ============================ basics ============================ */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1534,10 +1534,11 @@ function dutiesHtml(){ const D=PACK.duties, F=dutyFlags();
       const place=it.src?`${esc(it.src.sh)} · column ${colL(it.src.col)}${rows.length?`, rows ${Math.min(...rows)+1}–${Math.max(...rows)+1}`:''}`:DAYNAME[it.d];
       return `<div class="dgrp"><div class="dfx"><span><b>${place}</b> · time cell says “${esc(it.t||'nothing')}” · ${ix.length} dut${ix.length>1?'ies':'y'}</span><select data-dmapg="${esc(k)}"><option value="">Which duty time is it?</option>${opts}</select></div>
         <div class="dlst">${ix.map(i=>`${esc(D.items[i].loc||'—')} <b>${esc(D.items[i].staff.join(' / ')||'no staff')}</b>`).join(' · ')}</div></div>`; }).join('')+'<span class="note">Not listed? Add a duty time above first.</span>']);
-  const tl=PACK.teachers.filter(t=>!t.hidden).map(t=>`<option value="${esc(t.name+(t.code?' ('+t.code+')':''))}">`).join('');
+  const added=[...new Set(Object.values(PACK.settings.dutyStaff||{}))].sort();
+  const tl=PACK.teachers.filter(t=>!t.hidden).map(t=>`<option value="${esc(t.name+(t.code?' ('+t.code+')':''))}">`).join('')+added.map(n=>`<option value="${esc(n)} (added)">`).join('');
   if(F.codes.size) fl.push([F.codes.size,`set${F.codes.size>1?'s':''} of initials Find… doesn’t recognise (${F.unk.length} dut${F.unk.length>1?'ies':'y'})`,`<datalist id="dtl">${tl}</datalist>`+[...F.codes.entries()].sort((a,b)=>b[1].length-a[1].length).map(([C,ix])=>{ const sug=suggestTeachers(C);
       return `<div class="dsr"><span class="dsc"><b>${esc(C)}</b><span>${ix.length} dut${ix.length>1?'ies':'y'} · ${ix.slice(0,3).map(i=>`${D.items[i].d} ${esc(D.items[i].loc)}`).join(', ')}${ix.length>3?'…':''}</span></span>
-        <span class="dsa">${sug.map(t=>`<button class="chip" data-salias="${esc(C)}" data-tid="${esc(t.id)}">${esc(t.name)}?</button>`).join('')}<input class="in" list="dtl" placeholder="Match to a teacher…" data-sfind="${esc(C)}" aria-label="Match ${esc(C)} to a teacher"><button class="btn ghost" data-snew="${esc(C)}">Add as new person</button></span></div>`; }).join('')+'<span class="note">Matching links their duties to that teacher’s timetable. “Add as new” is for staff with no timetable in the file (they appear in On duty, but not in Staff search). Saved in the file and remembered for next time.</span>']);
+        <span class="dsa">${sug.map(t=>`<button class="chip" data-salias="${esc(C)}" data-tid="${esc(t.id)}">${esc(t.name)}?</button>`).join('')}<input class="in" list="dtl" placeholder="Match to a teacher or someone added…" data-sfind="${esc(C)}" aria-label="Match ${esc(C)} to a teacher"><button class="btn ghost" data-snew="${esc(C)}">Add as new person</button></span></div>`; }).join('')+'<span class="note">Matching links their duties to that teacher’s timetable. “Add as new” is for staff with no timetable in the file (they appear in On duty, but not in Staff search). Saved in the file and remembered for next time.</span>']);
   if(F.nostaff.length) fl.push([F.nostaff.length,`place${F.nostaff.length>1?'s have':' has'} no staff`,F.nostaff.map(i=>`<div class="dfx"><span>${where(i)}</span><input class="tin wide" value="" placeholder="Initials" data-dstaff="${i}" aria-label="Initials"></div>`).join('')]);
   if(F.done.size) fl.push(['✓',`set${F.done.size>1?'s':''} of initials you’ve matched or added`,[...F.done.entries()].map(([C,{r,n}])=>`<div class="dfx"><span><b>${esc(C)}</b> → ${esc(r.name)}${r.via==='new'?' <span class="note">(added)</span>':''} · ${n} dut${n>1?'ies':'y'}</span><button class="lk" data-sundo="${esc(C)}">undo</button></div>`).join('')]);
   if(fl.length) h+=`<div class="ckl">${fl.map(([n,t,body])=>{ const k=t.replace(/[^a-z]/gi,'').slice(0,14); return `<details class="ck"${A_DOPEN.has(k)?' open':''} data-dopen="${k}"><summary class="ckh"><span class="n">${n}</span><b>${t}</b><span class="arr">Show ▾</span></summary><div class="ckb">${body}</div></details>`; }).join('')}</div>`;
@@ -1574,7 +1575,10 @@ function wireDuties(ap){ const D=PACK.duties, on=(id,fn)=>{ const el=$('#'+id); 
   ap.querySelectorAll('[data-salias]').forEach(b=>b.onclick=()=>alias(b.dataset.salias,b.dataset.tid));
   ap.querySelectorAll('[data-sfind]').forEach(i=>i.onchange=()=>{ const v=i.value.trim().toLowerCase(); if(!v) return;
     const t=PACK.teachers.find(t=>(t.name+(t.code?' ('+t.code+')':'')).toLowerCase()===v)||PACK.teachers.find(t=>t.name.toLowerCase()===v||String(t.code||'').toLowerCase()===v||(t.full||'').toLowerCase()===v);
-    if(!t){ toast('Pick a teacher from the list'); return; } alias(i.dataset.sfind,t.id); });
+    if(!t){ const nm=Object.values(S.dutyStaff||{}).find(n=>n.toLowerCase()===v.replace(/\s*\(added\)$/,''));
+      if(nm){ const C=i.dataset.sfind; (S.dutyStaff??={})[C]=nm; if(S.staffAlias) delete S.staffAlias[C]; keep(); re(); return; }
+      toast('Pick someone from the list'); return; }
+    alias(i.dataset.sfind,t.id); });
   ap.querySelectorAll('[data-snew]').forEach(b=>b.onclick=()=>{ const C=b.dataset.snew, n=prompt(`Name for ${C} (e.g. Mrs Smith):`,/^[A-Z]{2,4}$/.test(C)?'':C); if(!n||!n.trim()) return;
     (S.dutyStaff??={})[C]=n.trim(); if(S.staffAlias) delete S.staffAlias[C]; keep(); re(); });
   ap.querySelectorAll('[data-sundo]').forEach(b=>b.onclick=()=>{ const C=b.dataset.sundo; if(S.staffAlias) delete S.staffAlias[C]; if(S.dutyStaff) delete S.dutyStaff[C]; keep(); re(); });
