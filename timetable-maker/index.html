@@ -1206,8 +1206,20 @@ function undo(){ clearTimeout(snap.t); const st=stateNow(); if(H.stack[H.i]!==st
 function redo(){ if(H.i<H.stack.length-1){ H.i++; restore(H.stack[H.i]); toast('Redone'); } }
 function updUndo(){ const u=document.getElementById('undo'), r=document.getElementById('redo'); if(u) u.disabled=H.i<=0; if(r) r.disabled=H.i>=H.stack.length-1; }
 const baseName = n => n.split(/[\\/]/).pop();
-function fileMeta(file){ const m=/^([A-Z][A-Z' ]*(?:-[A-Z][A-Z' ]*)*)-([A-Z][^_]*?)_\(?(\d{1,2})\)?$/.exec(baseName(file).replace(/\.xlsx$/i,''));
-  if(!m) return null; const year=+m[3]; return {first:m[2].trim(),surname:m[1].trim(),year,section:year<=4?'LS':year<=6?'MS':'US'}; }
+function fileMeta(file,title){
+  const b=baseName(file).replace(/\.xlsx$/i,'').replace(/(_\s*\(?\d{1,2}\)?)\s+\(\d+\)$/,'$1').replace(/[‐-―]/g,'-').trim();
+  const m=/^(.+?)[_\s]+\(?(\d{1,2})\)?$/.exec(b); if(!m) return null;
+  const stem=m[1].trim(), year=+m[2]; if(year<1||year>13) return null;
+  const opts=[...stem.matchAll(/-/g)].map(x=>({surname:stem.slice(0,x.index).trim(),first:stem.slice(x.index+1).trim()})).filter(o=>o.surname&&o.first);
+  const sq=x=>String(x||'').toLowerCase().replace(/[^\p{L}']/gu,''), t=sq(String(title||'').replace(/^(mr|mrs|miss|ms|mx|master|dr)\.?\s+/i,''));
+  // 1) the name inside the file shows where the surname ends; 2) iSAMS writes surnames in capitals; 3) otherwise the first hyphen
+  const pick=(t && opts.find(o=>t.startsWith(sq(o.first)) && t.endsWith(sq(o.surname))))
+    || [...opts].reverse().find(o=>o.surname===o.surname.toUpperCase() && /\p{Ll}/u.test(o.first))
+    || opts.find(o=>o.surname===o.surname.toUpperCase()) || opts[0];
+  if(!pick) return null;
+  const tidy=x=>(x===x.toUpperCase()||x===x.toLowerCase())?x.toLowerCase().replace(/(^|[\s'-])\p{L}/gu,c=>c.toUpperCase()):x;
+  return {first:tidy(pick.first),surname:pick.surname,year,section:year<=4?'LS':year<=6?'MS':'US'}; }
+const surInit = s => String(s).split('-').map(w=>w.trim()[0]||'').filter(Boolean).join('-').toUpperCase();
 async function addFiles(files){
   const js=files.find(f=>/\.json$/i.test(f.name)); if(js){ await openSession(js); files=files.filter(f=>f!==js); if(!files.length) return; }
   const jobs=[], bad=[];
@@ -1224,7 +1236,7 @@ async function addFiles(files){
   const ok=[], okBy={p:[],t:[]}; let dup=0; syncL();
   for(const j of jobs){
     try{ const parsed=parseTimetable(await readXlsx(await j.get()),j.name), m=parsed.kind==='p'?'p':'t';
-      const p=m==='p'?makePupil(parsed,fileMeta(j.name)):makeTeacher(parsed); if(m==='p') p.file=baseName(j.name).replace(/\.xlsx$/i,'');
+      const p=m==='p'?makePupil(parsed,fileMeta(j.name,parsed.name)):makeTeacher(parsed); if(m==='p') p.file=baseName(j.name).replace(/\.xlsx$/i,'');
       const gj=JSON.stringify(p.grid); if(!EXS[m] && LISTS[m].concat(okBy[m]).some(q=>q.name===p.name && JSON.stringify(q.grid)===gj)){ dup++; continue; }
       ok.push(p); okBy[m].push(p); }
     catch(e){ bad.push(`${j.name}: ${e.message}`); } }
@@ -1257,7 +1269,7 @@ const sortList = L => isT(L[0]) ? L.sort((a,b)=>(a.kind===b.kind?0:a.kind==='t'?
 const sortP = () => sortList(P);
 function makePupil({name,grid},meta){ const d=detect(grid), id=++uid; GRIDS.set(id,grid);
   const p={id,name,grid,tutor:d.tutor,form:d.form,section:d.section,patches:{}};
-  if(meta){ p.name=`${meta.first} ${meta.surname[0]}`; p.sort=`${meta.surname} ${meta.first}`; p.year=meta.year;
+  if(meta){ p.name=`${meta.first} ${surInit(meta.surname)}`; p.sort=`${meta.surname} ${meta.first}`; p.year=meta.year;
     if(!d.form || (parseInt(d.form,10)||meta.year)!==meta.year){ p.section=meta.section; if(d.form && parseInt(d.form,10)!==meta.year) p.form=''; } }
   return p; }
 const curP = () => P.find(p=>p.id===cur);
