@@ -21,8 +21,8 @@ Small pages without their own site live here in their own folders:
 | `prep-tracker/` | Prep Tracker, formerly Prep Scores (prep marks with live percentages, question marks and topic tracking; holds no data itself — opens and saves the user’s own .json file) |
 | `prep-scores/` | Redirect to `prep-tracker/` |
 | `prep-generator/` | Prep Generator (weekly retrieval preps + answer copy) |
-| `find/` | Find… (live pupil/staff/room lookup and free rooms; holds no data itself — staff sign in or open a timetable file) |
-| `where-is/` | Forwards old links to `find/` |
+| `find/` | Forwards to Find…, which now lives in the **ls-tools** repo at https://ls-find.netlify.app/find/ |
+| `where-is/` | Forwards old links to Find… on Netlify |
 
 Apps with their own site (PMU, Morning Slide, Crooket, MusicLAMDA, Simple Track Builder, Vobiscum Configurator) are only linked.
 
