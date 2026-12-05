@@ -54,6 +54,10 @@ button{cursor:pointer}
 .tg input:checked{background:var(--acc)}.tg input:checked::after{left:19px}
 .btn{border:1px solid var(--line);background:var(--panel);padding:9px 14px;border-radius:9px;font-weight:700;font-size:14px;min-height:40px}
 .btn:hover{background:var(--soft)}
+.btn.findx{border:2px solid var(--acc);color:var(--acc);display:flex;align-items:center;gap:8px;justify-content:center;width:100%;margin-top:8px}
+.fq{display:inline-grid;place-items:center;width:20px;height:20px;background:#94B7BB;color:#041E42;font-family:Georgia,serif;font-weight:800;font-size:14px;border-radius:3px}
+.fxrow{display:grid;grid-template-columns:24px 1fr auto;gap:10px;align-items:center;padding:9px 14px;border-top:1px solid var(--line)}
+.fxwarn{background:light-dark(#fff7e6,#3a2f12);border:1px solid light-dark(#f3d9a4,#6b5420);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;font-size:14px}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}.btn.pri:hover{filter:brightness(1.08)}
 .btn.sm{padding:5px 10px;min-height:32px;font-size:13px}
 .btn:disabled{opacity:.45;cursor:default}
@@ -227,6 +231,7 @@ body.tmode .ponly{display:none}
     <button class="btn pri" id="dlall">Download timetables…</button>
     <button class="btn" id="dl1">Just this pupil</button>
     <div class="work"><button class="btn sm" id="savework" title="Save the loaded timetables and all your edits to a file">Save my work</button><label class="btn sm" title="Open a file saved with Save my work">Open saved work<input type="file" id="openwork" accept=".json" hidden></label></div>
+    <button class="btn sm findx" id="exportfind" title="Make one file with everything Find… needs"><span class="fq">?</span>Export for Find…</button>
    </div>
   </aside>
   <div class="stage">
@@ -1219,7 +1224,7 @@ async function addFiles(files){
   const ok=[], okBy={p:[],t:[]}; let dup=0; syncL();
   for(const j of jobs){
     try{ const parsed=parseTimetable(await readXlsx(await j.get()),j.name), m=parsed.kind==='p'?'p':'t';
-      const p=m==='p'?makePupil(parsed,fileMeta(j.name)):makeTeacher(parsed);
+      const p=m==='p'?makePupil(parsed,fileMeta(j.name)):makeTeacher(parsed); if(m==='p') p.file=baseName(j.name).replace(/\.xlsx$/i,'');
       const gj=JSON.stringify(p.grid); if(!EXS[m] && LISTS[m].concat(okBy[m]).some(q=>q.name===p.name && JSON.stringify(q.grid)===gj)){ dup++; continue; }
       ok.push(p); okBy[m].push(p); }
     catch(e){ bad.push(`${j.name}: ${e.message}`); } }
@@ -1618,6 +1623,66 @@ function confirmDlg(msg,ok){ return new Promise(res=>{ const d=$('#confirmdlg');
   d.hidden=false; d.querySelector('[data-cf="0"]').focus();
   const done=v=>{ d.hidden=true; d.onclick=null; res(v); };
   d.onclick=e=>{ const b=e.target.closest('[data-cf]'); if(b){ e.stopPropagation(); done(b.dataset.cf==='1'); } else if(e.target===d) done(false); }; }); }
+/* ========================== export for Find… ========================== */
+// One file for Find…'s Admin page: timetables with edits applied, forms, staff initials, sections and bell times.
+// Same lock as Find…'s own files (gzip + AES-GCM, key from the password with PBKDF2).
+const fxB64=u=>{ let s=''; for(let i=0;i<u.length;i+=0x8000) s+=String.fromCharCode(...u.subarray(i,i+0x8000)); return btoa(s); };
+async function fxGz(u){ return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()); }
+async function fxKey(pw,salt){ const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt']); }
+function fxPupilGrid(q){ const out={};
+  for(const d of DAYS){ const g=q.grid[d]||{}, ids=new Set([...Object.keys(g),...Object.keys(q.patches||{}).filter(k=>k.startsWith(d+'|')).map(k=>k.split('|')[1])]);
+    for(const id of ids){ const pt=(q.patches||{})[d+'|'+id]; let es=(g[id]||[]).map(e=>({s:e.raw,t:e.teacher||'',r:e.room||''}));
+      if(pt){ if(pt.clear) es=[]; else if(pt.subj!=null) es=pt.subj?[{s:pt.subj,t:pt.teacher||'',r:pt.room||''}]:[];
+        else if(pt.choice&&pt.choice!=='both'){ const k=es.filter(e=>canon(e.s)===pt.choice); if(k.length) es=k; } }
+      if(es.length) (out[d]??={})[id]=es; } }
+  return out; }
+function fxTeacherGrid(q){ const out={}, hid=new Map(), room=new Map();
+  for(const [k,e] of Object.entries(q.tedit||{})){ if(e.hide) hid.set(k,1); if(e.room) room.set(k,e.room); }
+  for(const d of DAYS){ const g=q.grid[d]||{}; let carry=null;
+    for(const id of ['REG',...PSLOTS,...Object.keys(g).filter(x=>/^G\d/.test(x)),'PREP']){ const raw=g[id]; if(!raw) { carry=null; continue; }
+      const k=d+'|'+id, sig=raw.map(e=>e.code||e.raw).join('|');
+      if(hid.has(k)||room.has(k)) carry={sig,hide:hid.has(k),room:room.get(k)}; else if(!carry||carry.sig!==sig) carry=null;
+      if(carry&&carry.hide) continue;
+      (out[d]??={})[id]=raw.map(e=>q.kind==='r'?{s:e.raw,c:e.code||'',t:e.teacher||'',r:carry?.room||e.room||''}:{s:e.raw,c:e.code||'',r:carry?.room||e.room||''}); } }
+  return out; }
+function fxPupilFile(q){ if(q.file) return q.file; const toks=String(q.sort||'').split(/\s+/); const sur=[]; while(toks.length&&toks[0]===toks[0].toUpperCase()&&/[A-Z]/.test(toks[0])) sur.push(toks.shift());
+  return sur.length&&toks.length&&q.year?`${sur.join(' ')}-${toks.join(' ')}_(${q.year})`:''; }
+function fxPayload(){ syncL(); const pu=EXS.p?[]:LISTS.p, te=LISTS.t;
+  return {type:'find-import',v:1,from:'timetable-maker',made:new Date().toISOString(),
+    pupils:pu.map(q=>{ const f=fxPupilFile(q), toks=String(q.sort||'').split(/\s+/), sur=[]; while(toks.length&&toks[0]===toks[0].toUpperCase()&&/[A-Z]/.test(toks[0])) sur.push(toks.shift());
+      return {file:f,first:toks.join(' ')||'',surname:sur.join(' ')||'',name:q.name,year:q.year||parseInt(q.form,10)||null,form:q.form||'',tutor:q.tutor||'',section:q.section||'',grid:fxPupilGrid(q)}; }),
+    teachers:te.filter(q=>q.kind!=='r').map(q=>({name:q.name,code:q.code||'',grid:fxTeacherGrid(q)})),
+    rooms:te.filter(q=>q.kind==='r').map(q=>({name:q.name,code:q.code||'',grid:fxTeacherGrid(q)})),
+    settings:{bells:S.bells,sections:S.sections,forms:S.forms,staff:S.staff,notTutors:S.notTutors||[],aliases:S.aliases||{}}}; }
+function openFindExport(){ syncL(); const pu=EXS.p?[]:LISTS.p, te=LISTS.t.filter(q=>q.kind!=='r');
+  if(!pu.length&&!te.length){ toast('Load some timetables first'); return; }
+  const noIni=[...new Set(pu.flatMap(q=>Object.values(q.grid).flatMap(d=>Object.values(d).flat().map(e=>e.teacher))).filter(t=>t&&!S.staff[t]))];
+  const noForm=pu.filter(q=>!q.form);
+  const d=$('#confirmdlg');
+  d.innerHTML=`<div class="exbox" role="dialog" aria-label="Export for Find…" style="width:min(680px,100%);display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;align-items:center;gap:12px"><span class="fq" style="width:32px;height:32px;font-size:22px">?</span><h3 style="margin:0">Export for Find…</h3><button class="btn sm" data-fx="0" style="margin-left:auto" aria-label="Close">×</button></div>
+    <p style="margin:0;color:var(--mute)">Makes one file for Find…’s Admin page (Import from Timetable Maker). Find… treats it as the truth, then shows you anything that doesn’t match what it already has. The file is made on this computer — nothing goes online.</p>
+    <div style="border:1px solid var(--line);border-radius:12px;overflow:hidden"><div style="padding:9px 14px;font-size:12px;font-weight:800;letter-spacing:1.2px;color:var(--mute)">WHAT’S IN IT</div>
+      ${[['Pupil timetables, with your edits',pu.length+' pupils'],['Staff timetables, with your edits',te.length+' staff'],['Forms and tutors',S.forms.length+' forms'],['Staff names and initials',Object.keys(S.staff).length+' known'],['Sections, bell times and lunch times','LS · MS · US']].map(([a,b])=>`<div class="fxrow"><b style="color:var(--acc)">✓</b><b>${a}</b><span style="color:var(--mute);font-size:14px">${b}</span></div>`).join('')}</div>
+    ${noIni.length||noForm.length?`<div class="fxwarn"><b>Worth fixing first (optional)</b>${noIni.length?`<span>${noIni.length} teacher${noIni.length>1?'s':''} in the timetables ha${noIni.length>1?'ve':'s'} no initials yet (${noIni.slice(0,4).map(esc).join(', ')}${noIni.length>4?'…':''}) — Find… will ask about them.</span>`:''}${noForm.length?`<span>${noForm.length} pupil${noForm.length>1?'s have':' has'} no form (${noForm.slice(0,4).map(q=>esc(q.name)).join(', ')}${noForm.length>4?'…':''}).</span>`:''}</div>`:''}
+    <div style="display:flex;flex-direction:column;gap:6px"><b style="font-size:14px">Password</b><div style="display:flex;gap:10px"><input class="in" type="password" id="fxpw1" placeholder="Password" autocomplete="new-password"><input class="in" type="password" id="fxpw2" placeholder="Same again" autocomplete="new-password"></div>
+      <span style="font-size:13px;color:var(--mute)">The file has every pupil’s timetable in it, so it’s locked the same way as Find…’s own file. You’ll type this password when you add it in Find….</span></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn" data-fx="0">Cancel</button><button class="btn pri" data-fx="1">Export file</button></div></div>`;
+  d.hidden=false; $('#fxpw1').focus();
+  d.onclick=async e=>{ const b=e.target.closest('[data-fx]'); if(!b){ if(e.target===d){ d.hidden=true; d.onclick=null; } return; }
+    if(b.dataset.fx==='0'){ d.hidden=true; d.onclick=null; return; }
+    const a=$('#fxpw1').value, c=$('#fxpw2').value;
+    if(a!==c){ toast('The two passwords don’t match'); return; }
+    if(a.length<8){ toast('Use a password of at least 8 characters'); return; }
+    b.disabled=true; b.textContent='Making the file…';
+    try{ const z=await fxGz(new TextEncoder().encode(JSON.stringify(fxPayload()))), salt=crypto.getRandomValues(new Uint8Array(16)), iv=crypto.getRandomValues(new Uint8Array(12));
+      const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await fxKey(a,salt),z));
+      const text=JSON.stringify({app:'where-is-import',v:1,enc:true,salt:fxB64(salt),iv:fxB64(iv),data:fxB64(ct)});
+      const now=new Date(), stamp=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}${String(now.getMinutes()).padStart(2,'0')}`;
+      await saveFile(new Blob([text],{type:'application/json'}),`For Find ${stamp}.json`); d.hidden=true; d.onclick=null; toast('Exported — add it in Find… › Admin › Import from Timetable Maker'); }
+    catch(er){ toast('Couldn’t make the file: '+(er.message||er)); b.disabled=false; b.textContent='Export file'; } }; }
+
 /* ========================== export ========================== */
 let EXSEL=new Set();
 function openExport(){ if(!EXSEL.size || [...EXSEL].some(id=>!P.find(q=>q.id===id))) EXSEL=new Set(P.map(q=>q.id)); renderExport(); $('#exportdlg').hidden=false; }
@@ -1906,6 +1971,7 @@ document.addEventListener('click',async e=>{
   if(t.id==='edundo' && ED && p){ for(const id of ED.slots) delete p.patches[ED.day+'|'+id]; closeEditor(); rerender(); return; }
   if(t.id==='undoall' && p){ p.patches={}; closeEditor(); rerender(); toast('Edits undone'); return; }
   if(t.id==='savework'){ await saveSession(); return; }
+  if(t.id==='exportfind'||t.closest?.('#exportfind')){ openFindExport(); return; }
   if(t.id==='tundoall' && p){ p.tedit={}; p.cls={}; closeEditor(); renderPreview(); toast('Edits undone'); return; }
   if(t.id==='dl1' && p){ t.disabled=true; try{ await saveFile(pdfFor([p]),safe(`${!isT(p)&&p.form?p.form+' - ':''}${p.name}.pdf`)); } finally{ t.disabled=false; } return; }
   if(t.id==='dlall' && P.length){ openExport(); return; }
