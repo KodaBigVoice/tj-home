@@ -229,6 +229,7 @@ td.sc.abs.nhi .pct,.v-both td.sc.abs.nhi .pct,.v-pct td.sc.abs.nhi .pct{color:va
 .gridwrap .grid .ph.test b{font-size:12px}
 .grid tfoot .cag{font-size:.82em;opacity:.75;margin-right:4px}
 .typepick{display:flex;gap:8px}
+.qlrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .typepick button{flex:1;border:1.5px solid var(--line2);background:#fff;border-radius:12px;padding:9px 10px;font-weight:900;text-align:left}
 .typepick button small{display:block;font-weight:700;color:var(--faint);font-size:12px}
 .typepick button.on{border-color:var(--pop);background:var(--tint2);box-shadow:0 0 0 3px rgba(0,189,255,.15)}
@@ -339,7 +340,7 @@ table.qgrid,table.tgrid{border-collapse:separate;border-spacing:0;font-size:14px
 .qgrid thead th,.tgrid thead th{position:sticky;top:0;background:var(--surface);z-index:3}
 .qgrid thead tr.qtopics th{top:34px;font-size:10.5px;font-weight:800;color:var(--muted);line-height:1.15;padding:3px 3px 5px;vertical-align:top;white-space:normal}
 .qgrid th.qh{height:34px;background:var(--pop);color:#fff;font-weight:900;min-width:52px}
-.qgrid th.qh .qn{font-size:15px}.qgrid th.qh .qmk{font-size:11px;opacity:.85;margin-left:2px}
+.qgrid th.qh .qn{font-size:15px}.qgrid th.qh .qn.long{font-size:12px;letter-spacing:-.02em}.qgrid th.qh .qmk.below{display:block;margin:0;line-height:1}.qgrid th.qh .qmk{font-size:11px;opacity:.85;margin-left:2px}
 .qgrid .qname{position:sticky;left:0;background:var(--surface);z-index:2;text-align:left;padding:0 10px;min-width:180px;font-weight:800;white-space:nowrap}
 .qgrid thead .qname{z-index:4}
 .qgrid .qname .sur,.tgrid .sur{color:var(--faint);font-weight:700}
@@ -505,7 +506,7 @@ textarea.paste{width:100%;min-height:110px;border:1.5px solid var(--line2);borde
    (File System Access API where available), with a browser backup.
    Storage keys are prefixed "prepscores-" (shared origin with tj-home).
    ===================================================================== */
-const BUILD = '5 Dec 2026, 12:54';
+const BUILD = '5 Dec 2026, 17:56';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1236,6 +1237,7 @@ function helpDialog() {
     <li><b><span class="kbd">Ctrl</span>+<span class="kbd">S</span></b><span>Save. Once linked to a file, it also saves by itself a moment after each change.</span></li>
     <li><b>Out of</b><span>For percentage preps, type the total in the blue row under the prep names. Click a prep name to change its code, title, date or type, or delete it.</span></li>
     <li><b>Tests</b><span>Add prep ▸ Test gives a column with a title instead of a number (shown in navy). It counts like any other prep.</span></li>
+    <li><b>Question lists</b><span>For a test (like the L.I.S.T.), Add prep ▸ Test ▸ <b>Load a question list…</b> brings in its questions, marks and topics. Questions tab ▸ Export gives the results as Excel, or the question list to share.</span></li>
     <li><b>From Prep Generator</b><span>Press <b>Send to Prep Tracker</b> there and the prep arrives here with its questions, topics and marks.</span></li>
     <li><b>Questions</b><span>Type each pupil’s mark for each question: <b>0</b> = wrong, <b>blank</b> = not attempted (scores 0, but is left out of topic strengths). abs / X go in the first box. The total in Scores (marked Q) adds itself up.</span></li>
     <li><b>Topics</b><span>Class and pupil strengths by topic from all the question marks so far. Click a topic for its trend, or a name for that pupil’s strongest and weakest topics.</span></li>
@@ -1272,6 +1274,8 @@ function prepDialog(id) {
   const date = k ? k.date : suggestDate();
   const n = k ? Object.keys(D.scores[k.id] || {}).length : 0;
   const lockScale = k && n > 0; // scores already typed in one format
+  const qLocked = !!(k && hasQs(k) && Object.values(D.qscores[k.id] || {}).some(rowMarked));
+  let qs = hasQs(k) ? k.questions : null;
   openDialog(`${dlgHead(k ? 'Edit ' + esc(k.code) : 'Add a prep or test')}
   <form class="dlg-b" id="prepForm">
     <div class="field">What is it?<div class="typepick" id="kindPick">
@@ -1288,6 +1292,9 @@ function prepDialog(id) {
       <label class="field">Date<input type="date" name="date" value="${esc(date)}"><span class="hint" id="dayHint">${esc(date ? DAYS[dateOf(date).getDay()] : '')}${k ? '' : ` · defaults to ${DAYS[D.settings.defaultDay]}s`}</span></label>
       <label class="field" id="outOfField">Out of<input name="outOf" value="${k?.outOf ?? ''}" inputmode="decimal" placeholder="e.g. 45"><span class="hint">You can fill this in later</span></label>
     </div>
+    <div class="field" id="qlField">Question list <span class="hint">(optional)</span>
+      <div class="qlrow"><button type="button" class="btn sm" id="qlPick" ${qLocked ? 'disabled' : ''}>📄 Load a question list…</button><span class="hint" id="qlInfo">${hasQs(k) ? `${k.questions.length} questions · ${qTotal(k.questions)} marks` : 'For marking question by question, with topics (.json)'}</span>${hasQs(k) && !qLocked ? '<button type="button" class="btn ghost sm" id="qlClear">Remove</button>' : ''}</div>
+      ${qLocked ? '<span class="hint">Question marks are already typed in, so the list can’t change.</span>' : ''}</div>
     <div class="warn" id="prepWarn" hidden></div>
   </form>
   <div class="dlg-f">${k ? `<button class="btn danger" id="delPrep">Delete</button>` : ''}<span class="grow"></span><button class="btn ghost" data-close>Cancel</button><button class="btn pop" id="prepOk">${k ? 'Save' : 'Add'}</button></div>`);
@@ -1300,6 +1307,8 @@ function prepDialog(id) {
     f.code.placeholder = isTest ? 'e.g. Algebra' : 'e.g. M3';
     $('#codeChips').hidden = isTest || !!k;
     $('#outOfField').hidden = scale === 'grade';
+    $('#qlField').hidden = scale === 'grade';
+    f.outOf.readOnly = !!qs; f.outOf.title = qs ? 'Set by the question list' : '';
     $('#prepOk').textContent = k ? 'Save' : (isTest ? 'Add test' : 'Add prep');
   };
   $('#kindPick').addEventListener('click', e => {
@@ -1319,6 +1328,19 @@ function prepDialog(id) {
     const w = $('#prepWarn'); w.hidden = !dup; w.textContent = dup ? `There’s already one called ${f.code.value.trim()}.` : '';
   };
   f.code.addEventListener('input', check);
+  $('#qlPick').onclick = () => pickFile('.json,application/json', async file => {
+    try {
+      const ql = parseQuestionList(JSON.parse(await file.text()));
+      qs = ql.questions; scale = 'pct';
+      if (ql.test != null && !k) { isTest = ql.test; }
+      if (ql.title && (!k || !f.code.value.trim() || isTest)) f.code.value = ql.title;
+      if (ql.date && !k) f.date.value = ql.date;
+      f.outOf.value = qTotal(qs);
+      $('#qlInfo').textContent = `✓ ${qs.length} questions · ${qTotal(qs)} marks · ${new Set(qs.map(q => q.topic)).size} topics`;
+      sync(); check();
+    } catch (er) { $('#prepWarn').hidden = false; $('#prepWarn').textContent = er.message; }
+  });
+  $('#qlClear')?.addEventListener('click', () => { qs = null; $('#qlInfo').textContent = 'Removed. Save to confirm.'; $('#qlClear').remove(); sync(); });
   sync();
   const ok = () => {
     const c = f.code.value.trim(); if (!c) { f.code.focus(); return; }
@@ -1329,8 +1351,9 @@ function prepDialog(id) {
     }
     if (D.preps.some(p => p.id !== k?.id && p.code.toUpperCase() === c.toUpperCase()) && !confirm(`There’s already one called ${c}. Use it anyway?`)) return;
     const pc = parseCode(c), code = isTest ? c : (pc.n ? pc.t + pc.n : c);
-    const fields = { code, date: f.date.value, outOf: ov, scale, test: isTest };
-    if (k) Object.assign(k, fields);
+    const fields = { code, date: f.date.value, outOf: qs && scale === 'pct' ? qTotal(qs) : ov, scale, test: isTest };
+    if (qs && scale === 'pct') fields.questions = qs;
+    if (k) { Object.assign(k, fields); if (!qs || scale !== 'pct') { delete k.questions; delete D.qscores[k.id]; } }
     else { const nk = { id: uid(), ...fields }; D.preps.push(nk); ui.activePrep = nk.id; }
     dlg.close(); changed(); renderAll();
     if (!k && ui.tab === 'scores') { const rows = visibleRows(); if (rows[0]) focusCell(rows[0], ui.activePrep); }
@@ -1627,6 +1650,65 @@ function qFootHTML(k) {
   return `<tr><td class="qname lbl">Average (attempted)</td><td></td>${att.map(t => { const pc = t.a ? t.s / t.a * 100 : null; return `<td class="qavg ${rag(pc)}">${pc == null ? '' : Math.round(pc) + '%'}</td>`; }).join('')}<td></td><td></td></tr>
     <tr><td class="qname lbl">Not attempted</td><td></td>${att.map(t => `<td class="qna-n">${t.na || ''}</td>`).join('')}<td></td><td></td></tr>`;
 }
+const qTotal = qs => Math.round(qs.reduce((a, q) => a + (+q.marks || 0), 0) * 100) / 100;
+/* A question list file: { app: 'prep-tracker-questions', title, test, date?, questions: [{ n, topic, name, short, marks, sub? }] }.
+   A bare array of questions, or a whole prep object, also works. */
+function parseQuestionList(d) {
+  const src = Array.isArray(d) ? { questions: d } : d && Array.isArray(d.questions) ? d : null;
+  if (!src || !src.questions.length) throw new Error('That file doesn’t contain a question list.');
+  const questions = src.questions.map((q, i) => {
+    const marks = +q.marks;
+    if (!(marks > 0)) throw new Error(`Question ${q.n || i + 1} needs a number of marks.`);
+    return { n: String(q.n || i + 1), topic: String(q.topic || 'other'), name: String(q.name || q.topic || ''), short: String(q.short || ''), marks, ...(q.sub ? { sub: String(q.sub) } : {}) };
+  });
+  return { title: String(src.title || src.code || '').trim(), test: src.test == null ? null : !!src.test, date: /^\d{4}-\d{2}-\d{2}$/.test(src.date || '') ? src.date : '', questions };
+}
+function shareQuestionList(k) {
+  const out = { app: 'prep-tracker-questions', version: 1, title: k.code, test: !!k.test, total: qTotal(k.questions), questions: k.questions };
+  downloadBlob(new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' }), `${k.code.replace(/[\\/:*?"<>|]+/g, '').replace(/[.\s]+$/, '')} question list.json`);
+}
+async function exportTestXLSX(k) {
+  try { await loadXLSX(); } catch (e) { toast(e.message); return; }
+  const qs = k.questions, T = topicStats();
+  const topics = [...new Map(qs.map(q => [q.topic, q.name || q.short || q.topic])).entries()];
+  const pupils = [...D.pupils].sort((a, b) => (a.surname || '').localeCompare(b.surname || '') || pupilName(a).localeCompare(pupilName(b)));
+  const pc = (s, a) => a ? s / a : '';
+  // Marks: one row per pupil, one column per question
+  const marks = [[D.className || '', k.code, k.date ? dateOf(k.date) : ''], [],
+    ['First Name', 'Surname', 'Form', ...qs.map(q => q.n), 'Total', '%'],
+    ['', '', 'Marks', ...qs.map(q => q.marks), qTotal(qs), ''],
+    ['', '', 'Topic', ...qs.map(q => q.short || q.name || q.topic), '', '']];
+  for (const p of pupils) {
+    const v = getScore(k.id, p.id), row = qRow(k.id, p.id) || [];
+    const code = v === 'abs' ? 'abs' : v === 'nhi' ? 'X' : '';
+    marks.push([pupilName(p), p.surname, p.form, ...qs.map((q, i) => code ? (i === 0 ? code : '') : row[i] == null ? '' : row[i]), typeof v === 'number' ? v : code, typeof v === 'number' && k.outOf ? v / k.outOf : '']);
+  }
+  // Questions: class performance per question
+  const qsheet = [['Question', 'Topic', 'Marks', 'Class average (%)', 'Attempted', 'Not attempted']];
+  qs.forEach((q, i) => {
+    let s = 0, a = 0, n = 0, na = 0;
+    for (const p of D.pupils) { const row = qRow(k.id, p.id); if (!rowMarked(row)) continue; if (row[i] == null) na++; else { s += row[i]; a += q.marks; n++; } }
+    qsheet.push([q.n, q.name || q.short || q.topic, q.marks, pc(s, a), n, na]);
+  });
+  // Topics: this test only, class and each pupil
+  const tsum = (pid, key) => { let s = 0, a = 0; const row = qRow(k.id, pid); if (!rowMarked(row)) return null; qs.forEach((q, i) => { if (q.topic === key && row[i] != null) { s += row[i]; a += q.marks; } }); return a ? s / a : null; };
+  const tsheet = [['First Name', 'Surname', ...topics.map(t => t[1])]];
+  const classRow = ['Class', ''];
+  topics.forEach(([key]) => { let s = 0, a = 0; qs.forEach((q, i) => { if (q.topic !== key) return; for (const p of D.pupils) { const row = qRow(k.id, p.id); if (rowMarked(row) && row[i] != null) { s += row[i]; a += q.marks; } } }); classRow.push(a ? s / a : ''); });
+  tsheet.push(classRow, []);
+  for (const p of pupils) tsheet.push([pupilName(p), p.surname, ...topics.map(([key]) => { const v = tsum(p.id, key); return v == null ? '' : v; })]);
+  const wb = XLSX.utils.book_new();
+  const mk = (aoa, isPct, widths) => {
+    const ws = XLSX.utils.aoa_to_sheet(aoa, { cellDates: true }), rng = XLSX.utils.decode_range(ws['!ref']);
+    for (let r = 0; r <= rng.e.r; r++) for (let c = 0; c <= rng.e.c; c++) { const cell = ws[XLSX.utils.encode_cell({ r, c })]; if (!cell) continue; if (cell.t === 'd') cell.z = 'dd-mmm-yyyy'; else if (cell.t === 'n' && isPct(r, c)) cell.z = '0%'; }
+    ws['!cols'] = widths; return ws;
+  };
+  const last = 3 + qs.length + 1;
+  XLSX.utils.book_append_sheet(wb, mk(marks, (r, c) => r >= 5 && c === last, [{ wch: 13 }, { wch: 13 }, { wch: 7 }, ...qs.map(() => ({ wch: 6 })), { wch: 7 }, { wch: 7 }]), 'Marks');
+  XLSX.utils.book_append_sheet(wb, mk(qsheet, (r, c) => r >= 1 && c === 3, [{ wch: 9 }, { wch: 28 }, { wch: 7 }, { wch: 16 }, { wch: 10 }, { wch: 13 }]), 'Questions');
+  XLSX.utils.book_append_sheet(wb, mk(tsheet, (r, c) => r >= 1 && c >= 2, [{ wch: 13 }, { wch: 13 }, ...topics.map(() => ({ wch: 14 }))]), 'Topics');
+  XLSX.writeFile(wb, `${k.code.replace(/[\\/:*?"<>|]+/g, '').replace(/[.\s]+$/, '')}${D.className ? ' – ' + D.className.replace(/[\\/:*?"<>|]+/g, '') : ''}.xlsx`);
+}
 function renderQuestions() {
   const el = $('#tab-questions');
   const qpreps = S.preps.filter(hasQs);
@@ -1646,13 +1728,25 @@ function renderQuestions() {
       <label class="selwrap">Order <select id="qSort"><option value="first">First name</option><option value="surname">Surname</option><option value="form">Form</option></select></label>
       <span class="qhint">Type each question’s mark · <b>0</b> = wrong · <b>blank</b> = not attempted · abs / X in the first box</span>
       <span class="qdone" id="qDone">${done}/${D.pupils.length} marked</span>
+      <div class="menu"><button class="btn" id="qExpBtn" aria-haspopup="true">Export ▾</button>
+        <div class="menu-list" id="qExpList" hidden>
+          <button data-qx="xlsx">Results for ${esc(k.code)} (.xlsx)</button>
+          <button data-qx="list">Question list only (.json)</button>
+        </div></div>
     </div>
     <div class="qwrap"><table class="qgrid"><thead>
-      <tr><th class="qname">Pupil</th><th class="qc">abs/X</th>${k.questions.map(q => `<th class="qh" title="${esc(q.name || q.topic)}"><span class="qn">${q.n}</span><span class="qmk">/${q.marks}</span></th>`).join('')}<th class="qt">Total</th><th class="qp">%</th></tr>
+      <tr><th class="qname">Pupil</th><th class="qc">abs/X</th>${k.questions.map(q => `<th class="qh" title="${esc(q.name || q.topic)}"><span class="qn${String(q.n).length > 3 ? ' long' : ''}">${esc(q.n)}</span><span class="qmk${String(q.n).length > 4 ? ' below' : ''}">/${q.marks}</span></th>`).join('')}<th class="qt">Total</th><th class="qp">%</th></tr>
       <tr class="qtopics"><th></th><th></th>${k.questions.map(q => `<th title="${esc(q.name || q.topic)}">${esc(qName(q))}</th>`).join('')}<th class="qt">/${k.outOf ?? '?'}</th><th></th></tr>
     </thead><tbody>${qPupils().map(p => qRowHTML(k, p)).join('')}</tbody><tfoot>${qFootHTML(k)}</tfoot></table></div>`;
   $('#qSort').value = ui.qsort || 'first';
 }
+$('#tab-questions').addEventListener('click', e => {
+  if (e.target.closest('#qExpBtn')) { e.stopPropagation(); $('#qExpList').hidden = !$('#qExpList').hidden; return; }
+  const b = e.target.closest('[data-qx]'); if (!b) return;
+  $('#qExpList').hidden = true;
+  const k = prepById(ui.qprep);
+  if (b.dataset.qx === 'xlsx') exportTestXLSX(k); else shareQuestionList(k);
+});
 function qRefreshRow(tr) {
   const k = prepById(ui.qprep), p = pupilById(tr.dataset.qp);
   const f = document.activeElement, fi = f && tr.contains(f) ? (f.dataset.qi ?? 'code') : null;
