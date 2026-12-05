@@ -218,6 +218,7 @@ td.sc:focus-within .pct{display:none}
 .v-both td.sc.abs input:not(:focus),.v-pct td.sc.abs input:not(:focus){color:transparent}
 .v-both td.sc.abs .pct,.v-pct td.sc.abs .pct{top:50%;bottom:auto;transform:translateY(-50%);font-size:13px;color:var(--faint)}
 .v-raw td.sc.abs input:not(:focus){font-size:14px}
+td.sc.abs.nhi .pct,.v-both td.sc.abs.nhi .pct,.v-pct td.sc.abs.nhi .pct{color:var(--crim)} /* missed = should have done it, unlike absent */
 .v-both td.sc.gr input:not(:focus){color:transparent}
 .v-both td.sc.gr .pct,.v-pct td.sc.gr .pct{top:50%;bottom:auto;transform:translateY(-50%);left:0;right:0;width:auto;text-align:center}
 .dense.v-both td.sc.gr .pct{width:auto;right:0;text-align:center;font-size:15px}
@@ -504,7 +505,7 @@ textarea.paste{width:100%;min-height:110px;border:1.5px solid var(--line2);borde
    (File System Access API where available), with a browser backup.
    Storage keys are prefixed "prepscores-" (shared origin with tj-home).
    ===================================================================== */
-const BUILD = '4 Dec 2026, 23:59';
+const BUILD = '5 Dec 2026, 12:54';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -988,7 +989,7 @@ function cellState(k, v) {
   const cls = ['sc'];
   let pctText = '';
   if (v === 'abs') { cls.push('abs'); pctText = 'absent'; }
-  else if (v === 'nhi') { if (D.settings.countX) { cls.push('nhi', rag(0)); pctText = '0%'; } else { cls.push('abs', 'nhi'); pctText = 'not in'; } }
+  else if (v === 'nhi') { if (D.settings.countX) { cls.push('nhi', rag(0)); pctText = '0%'; } else { cls.push('abs', 'nhi'); pctText = 'missed'; } }
   else if (isGrade(k) && GVAL[v] != null) { cls.push(rag(pc), 'gr'); pctText = ui.view === 'pct' ? Math.round(pc) + '%' : gl(v); }
   else if (typeof v === 'number') {
     if (!(k.outOf > 0)) { cls.push('noout'); pctText = 'no total'; }
@@ -1035,7 +1036,7 @@ function parseEntry(s, k) {
   s = String(s).trim();
   if (s === '') return null;
   if (/^(abs|absent|c)$/i.test(s)) return 'abs';
-  if (/^(x|nhi|not in)$/i.test(s)) return 'nhi';
+  if (/^(x|nhi|not in|missed)$/i.test(s)) return 'nhi';
   if (isGrade(k)) { const g = normGrade(s); return GVAL[g] != null ? g : undefined; }
   if (/^(a|ab)$/i.test(s)) return 'abs';
   if (/^\d+(\.\d+)?$/.test(s)) return +s;
@@ -1557,7 +1558,7 @@ function renderPreps() {
       <div class="tile"><div class="k">Median</div><div class="v">${r0(ps.med)}</div><div class="s">${ps.med == null ? '' : isGrade(k) ? '≈ ' + gl(gradeFor(ps.med)) : k.outOf ? `≈ ${+(ps.med * k.outOf / 100).toFixed(1)} / ${k.outOf}` : ''}</div></div>
       <div class="tile ${rag(ps.hi?.[1])}"><div class="k">Highest</div><div class="v">${ps.hi ? Math.round(ps.hi[1]) + '%' : '–'}</div><div class="s">${ps.hi ? esc(fullName(ps.hi[0])) : ''}</div></div>
       <div class="tile ${rag(ps.lo?.[1])}"><div class="k">Lowest</div><div class="v">${ps.lo ? Math.round(ps.lo[1]) + '%' : '–'}</div><div class="s">${ps.lo ? esc(fullName(ps.lo[0])) : ''}</div></div>
-      <div class="tile"><div class="k">Marked</div><div class="v">${ps.entered}<small> / ${D.pupils.length}</small></div><div class="s">${[absent.length && absent.length + ' absent', ps.nhi && ps.nhi + ' not in', missing.length && missing.length + ' to do'].filter(Boolean).join(' · ')}</div></div>
+      <div class="tile"><div class="k">Marked</div><div class="v">${ps.entered}<small> / ${D.pupils.length}</small></div><div class="s">${[absent.length && absent.length + ' absent', ps.nhi && ps.nhi + ' missed', missing.length && missing.length + ' to do'].filter(Boolean).join(' · ')}</div></div>
     </div>
     <div class="cols2">
       <div class="panel"><h3>Spread of scores</h3>${barChart(bins.map(b => ({ label: b.label, value: b.n, color: ragCol(b.mid), text: b.n || '', ink: COL.ink, tip: `${b.label}%: ${b.n} pupil${b.n === 1 ? '' : 's'}` })), { H: 260, max: maxN, pctAxis: false })}</div>
@@ -1614,7 +1615,7 @@ function qRowHTML(k, p) {
   return `<tr data-qp="${p.id}" class="${isCode ? 'qcoded' : ''}"><td class="qname">${esc(pupilName(p))} <span class="sur">${esc(p.surname)}</span></td>
     <td class="qc"><input data-qcode value="${isCode ? fmtRaw(code) : ''}" placeholder="" autocomplete="off" spellcheck="false" title="abs = absent, X = not handed in" aria-label="${esc(fullName(p))} absent or not in"></td>
     ${k.questions.map((q, i) => { const v = row ? row[i] : null; return `<td class="qm ${qCellClass(q, v, marked)}"><input data-qi="${i}" value="${v == null ? '' : +v}" inputmode="decimal" autocomplete="off" spellcheck="false" ${isCode ? 'disabled' : ''} aria-label="${esc(fullName(p))} question ${q.n}"></td>`; }).join('')}
-    <td class="qt">${isCode ? (code === 'abs' ? 'absent' : 'not in') : tot == null ? '' : `<b>${+tot}</b><small>/${k.outOf ?? '?'}</small>`}</td>
+    <td class="qt">${isCode ? (code === 'abs' ? 'absent' : 'missed') : tot == null ? '' : `<b>${+tot}</b><small>/${k.outOf ?? '?'}</small>`}</td>
     <td class="qp ${rag(pc)}">${pc == null ? '' : Math.round(pc) + '%'}</td></tr>`;
 }
 function qFootHTML(k) {
@@ -1665,7 +1666,7 @@ function qCommit(inp) {
   const tr = inp.closest('tr[data-qp]'); if (!tr) return;
   const k = prepById(ui.qprep), pid = tr.dataset.qp, s = inp.value.trim();
   if (inp.dataset.qcode !== undefined) {
-    const v = s === '' ? null : /^(abs|absent|a|c)$/i.test(s) ? 'abs' : /^(x|nhi|not in)$/i.test(s) ? 'nhi' : undefined;
+    const v = s === '' ? null : /^(abs|absent|a|c)$/i.test(s) ? 'abs' : /^(x|nhi|not in|missed)$/i.test(s) ? 'nhi' : undefined;
     if (v === undefined) { toast('Type abs (absent) or X (not handed in), or leave it empty.'); inp.value = ''; return; }
     const cur = getScore(k.id, pid);
     if (v) {
