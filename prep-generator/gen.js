@@ -484,7 +484,7 @@ function romanQ(r) {
   const a = tricky(), b = tricky(), pa = romanParts(a), pb = romanParts(b);
   const wa = W(L(pa.map(x => x[0]).join(' + ') + ' = ' + pa.map(x => x[1]).join(' ')), ANS(roman(a), 'A1'));
   const wb = W(L(pb.map(x => x[1]).join(' + ') + ' = ' + pb.map(x => x[0]).join(' + ')), ANS(String(b), 'A1'));
-  return { marks: 2, parts: [part(`Write ${a} in Roman numerals.`, 16, wa, 'a'), part(`What number is ${roman(b)}?`, 18, wb, 'b')] };
+  return { marks: 2, parts: [part(`Write ${a} in Roman numerals.`, 17, wa, 'a'), part(`What number is ${roman(b)}?`, 17, wb, 'b')] };
 }
 
 /* ================================================================ negatives */
