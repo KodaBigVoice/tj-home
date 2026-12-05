@@ -878,7 +878,7 @@ function bidmas(r, opts) {
     check2.push([q, ans]);
     // set out down the page: each line equal to the one before with one thing worked out.
     // M1 for each step done in the right order, A1 for the answer
-    parts.push(part(inl(q), 16 + 7 * steps.length, W(L(q), ...steps.map(s => L(`= ${s}`, 'M1')), ANS(`= ${ans}`, 'A1')), 'abc'[i]));
+    parts.push(part(inl(q), 9 + 7 * steps.length, W(...steps.map(s => L(`= ${s}`, 'M1')), ANS(`= ${ans}`, 'A1')), 'abc'[i]));
     marks += steps.length + 1;
   });
   return { marks, parts, check2 };
