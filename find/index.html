@@ -131,6 +131,10 @@ main{padding:26px 48px 18px;max-width:1800px;margin:0 auto}
 .mslot .w{font-size:22px;font-weight:700;white-space:nowrap}
 .mslot .l{font-size:14px;font-weight:800}
 .mslot .l span{font-weight:600;color:var(--mute)}
+.dweek{border-top:2px solid var(--ink);padding-top:8px;display:flex;flex-direction:column}
+.dweek>b{font-size:17px;margin-bottom:4px}
+.dweek>div{display:flex;justify-content:space-between;gap:10px;padding:6px 2px;border-bottom:1px solid #EEF2F3;font-size:14px;font-weight:700}
+.dweek>div>span:first-child{font-weight:800;white-space:nowrap}
 .dutynow{background:#FFF3D6;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;color:#7A4E00}
 .dutynow .k{display:block;font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase}
 .dutynow b{font-size:24px;font-weight:700;color:var(--ink)}
@@ -635,7 +639,7 @@ table.tt input:focus{outline:none;border-color:var(--ink)}
 
 <script>
 'use strict';
-const BUILD='5 Dec 2026, 15:38';
+const BUILD='5 Dec 2026, 17:34';
 /* ============================ basics ============================ */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1061,6 +1065,10 @@ const subjSize=t=>{ const n=String(t).length; return n<=7?50:n<=10?42:n<=14?34:2
 const dur=m=>m<60?`${m} min`:`${Math.floor(m/60)} hr${m%60?` ${m%60} min`:''}`;
 
 function card(rec){
+  if(rec._dutyOnly){ const at=nowAt(), du=dutiesOf(rec);
+    return `<div class="res"><div class="nowbox off"><div class="nb-top"><span class="nb-who">${esc(recLabel(rec))}${recSub(rec)?` <span>· ${esc(recSub(rec))}</span>`:''}</span><span class="nb-now">Now</span></div><span class="nb-free fr" style="font-size:24px">No timetable in the file</span><span class="nb-sub">Showing their duties from the rota</span></div>
+      ${dutyCardHtml(rec,at,'now')}${dutyCardHtml(rec,at,'next')}
+      <div class="dweek"><b class="fr">Duties this week</b>${du.map(x=>`<div><span>${DAYNAME[x.d].slice(0,3)} ${fmt(x.a)}–${fmt(x.b)}</span><span>${esc(x.name)} · <b>${esc(x.loc)}</b></span></div>`).join('')||'<span class="note">None</span>'}</div></div>`; }
   const st=status(rec), {cur,next,at}=st, who=`<span class="nb-who">${esc(recLabel(rec))}${recSub(rec)?` <span>· ${esc(recSub(rec))}</span>`:''}</span>`;
   let h='<div class="res">';
   if(cur&&!isHalfDay(cur)){
@@ -1356,7 +1364,7 @@ function renderMeet(){
 function wireMeet(){
   const inp=$('#q-m'), box=$('#s-m'); let hits=[], on=0;
   const draw=()=>{ const q=inp.value.trim(); if(!q){ box.hidden=true; return; }
-    hits=search('t',q).filter(r=>!MEET.ids.includes(r.id)); on=Math.min(on,Math.max(0,hits.length-1));
+    hits=search('t',q).filter(r=>!MEET.ids.includes(r.id)&&!r._dutyOnly); on=Math.min(on,Math.max(0,hits.length-1));
     box.innerHTML=hits.length?hits.map((r,i)=>`<div class="sug${i===on?' on':''}" data-i="${i}"><span>${hl(recLabel(r),q)}</span><small>${esc(recSub(r))}</small></div>`).join(''):`<div class="nores">No match</div>`; box.hidden=false; };
   const pick=i=>{ const r=hits[i]; if(!r) return; meetAdd(r.id); inp.value=''; box.hidden=true; inp.focus(); };
   inp.addEventListener('input',()=>{ on=0; draw(); });
@@ -1436,10 +1444,11 @@ function setDuties(parsed,file){
   PACK.duties={file:file||'',blocks,items,bad:parsed.bad||[]};
   const S=PACK.settings; try{ S.staffAlias={...JSON.parse(ls.get('staffalias')||'{}'),...(S.staffAlias||{})}; S.dutyStaff={...JSON.parse(ls.get('dutystaff')||'{}'),...(S.dutyStaff||{})}; }catch(e){} }
 const colL=n=>{ let s=''; n++; while(n){ const m=(n-1)%26; s=String.fromCharCode(65+m)+s; n=Math.floor((n-1)/26); } return s; };
+const dsName=v=>v&&typeof v==='object'?v.name:v, dsFull=v=>v&&typeof v==='object'?(v.full||''):'';
 function resolveStaff(code){ const C=String(code||'').trim().toUpperCase(), S=PACK.settings; if(!C) return null;
   const al=(S.staffAlias||{})[C]; if(al){ const t=PACK.teachers.find(x=>x.id===al); if(t) return {t,name:t.name,via:'match'}; }
   const t=IDX&&IDX.teacherByCode.get(C.toLowerCase()); if(t) return {t,name:t.name};
-  const n=(S.dutyStaff||{})[C]; if(n) return {name:n,via:'new'};
+  const n=(S.dutyStaff||{})[C]; if(n) return {name:dsName(n),full:dsFull(n),via:'new'};
   const tm=IDX&&IDX.staffName.get(C.toLowerCase()); if(tm) return {name:tm};
   return null; }
 function suggestTeachers(code){ const C=String(code).toUpperCase(); if(!/^[A-Z]{2,4}$/.test(C)) return [];
@@ -1447,11 +1456,18 @@ function suggestTeachers(code){ const C=String(code).toUpperCase(); if(!/^[A-Z]{
   return PACK.teachers.filter(t=>!t.hidden).map(t=>{ const w=words(t), ini=w.map(x=>x[0].toUpperCase()).join(''), sur=(t.name.split(/\s+/).pop()||'')[0]?.toUpperCase();
       let sc=0; if(ini===C) sc=3; else if(ini[0]===C[0]&&ini.slice(-1)===C.slice(-1)) sc=2; else if(sur===C.slice(-1)&&(ini[0]===C[0])) sc=2; else if(t.code&&String(t.code).toUpperCase().slice(0,2)===C.slice(0,2)) sc=1;
       return {t,sc}; }).filter(x=>x.sc>=2).sort((a,b)=>b.sc-a.sc).slice(0,3).map(x=>x.t); }
-function buildDuties(){ const D=PACK.duties, ix=IDX; ix.duty={byCode:new Map(),list:[]}; if(!D||!D.items) return;
+function buildDuties(){ const D=PACK.duties, ix=IDX, add2=(m,k,v)=>{ k=String(k||'').trim().toLowerCase(); if(k&&!m.has(k)) m.set(k,v); }; ix.duty={byCode:new Map(),list:[]}; if(!D||!D.items) return;
   const bk=new Map((D.blocks||[]).map(b=>[b.id,b]));
   for(const it of D.items){ const b=bk.get(it.bid); if(!b||b.a==null||b.b==null||!it.loc) continue;
     const e={d:it.d,a:b.a,b:b.b,name:b.name||'Duty',bid:b.id,loc:it.loc,staff:it.staff||[]}; ix.duty.list.push(e);
-    for(const s of e.staff){ const r=resolveStaff(s), k=r&&r.t?'t:'+r.t.id:'c:'+s.toUpperCase(); (ix.duty.byCode.get(k)||ix.duty.byCode.set(k,[]).get(k)).push(e); } }
+    for(const s of e.staff){ const r=resolveStaff(s);
+      let k; if(r&&r.t) k='t:'+r.t.id;
+      else if(r&&/^[A-Z]{2,4}$/i.test(s)){ const id='t:duty:'+norm(r.name).replace(/\s+/g,'-'); let rec=ix.byId.get(id);
+        if(!rec){ rec={id,name:r.name,full:r.full||'',code:s.toUpperCase(),codes:[],grid:{},_dutyOnly:true}; ix.byId.set(id,rec); ix.view.teachers.push(rec); }
+        if(!rec.codes.includes(s.toUpperCase())) rec.codes.push(s.toUpperCase()); if(!rec.full&&r.full) rec.full=r.full; k='t:'+id; }
+      else k='c:'+s.toUpperCase();
+      (ix.duty.byCode.get(k)||ix.duty.byCode.set(k,[]).get(k)).push(e); } }
+  for(const t of ix.view.teachers) if(t._dutyOnly) t.code=t.codes.join(' / ');
   for(const v of ix.duty.byCode.values()) v.sort((p,q)=>DAYS.indexOf(p.d)-DAYS.indexOf(q.d)||p.a-q.a); }
 const hasDuties=()=>!!(IDX&&IDX.duty&&IDX.duty.list.length);
 const dutiesOf=t=>t&&IDX.duty?(IDX.duty.byCode.get('t:'+t.id)||[]):[];
@@ -1534,7 +1550,7 @@ function dutiesHtml(){ const D=PACK.duties, F=dutyFlags();
       const place=it.src?`${esc(it.src.sh)} · column ${colL(it.src.col)}${rows.length?`, rows ${Math.min(...rows)+1}–${Math.max(...rows)+1}`:''}`:DAYNAME[it.d];
       return `<div class="dgrp"><div class="dfx"><span><b>${place}</b> · time cell says “${esc(it.t||'nothing')}” · ${ix.length} dut${ix.length>1?'ies':'y'}</span><select data-dmapg="${esc(k)}"><option value="">Which duty time is it?</option>${opts}</select></div>
         <div class="dlst">${ix.map(i=>`${esc(D.items[i].loc||'—')} <b>${esc(D.items[i].staff.join(' / ')||'no staff')}</b>`).join(' · ')}</div></div>`; }).join('')+'<span class="note">Not listed? Add a duty time above first.</span>']);
-  const added=[...new Set(Object.values(PACK.settings.dutyStaff||{}))].sort();
+  const added=[...new Set(Object.values(PACK.settings.dutyStaff||{}).map(dsName))].sort();
   const tl=PACK.teachers.filter(t=>!t.hidden).map(t=>`<option value="${esc(t.name+(t.code?' ('+t.code+')':''))}">`).join('')+added.map(n=>`<option value="${esc(n)} (added)">`).join('');
   if(F.codes.size) fl.push([F.codes.size,`set${F.codes.size>1?'s':''} of initials Find… doesn’t recognise (${F.unk.length} dut${F.unk.length>1?'ies':'y'})`,`<datalist id="dtl">${tl}</datalist>`+[...F.codes.entries()].sort((a,b)=>b[1].length-a[1].length).map(([C,ix])=>{ const sug=suggestTeachers(C);
       return `<div class="dsr"><span class="dsc"><b>${esc(C)}</b><span>${ix.length} dut${ix.length>1?'ies':'y'} · ${ix.slice(0,3).map(i=>`${D.items[i].d} ${esc(D.items[i].loc)}`).join(', ')}${ix.length>3?'…':''}</span></span>
@@ -1575,7 +1591,7 @@ function wireDuties(ap){ const D=PACK.duties, on=(id,fn)=>{ const el=$('#'+id); 
   ap.querySelectorAll('[data-salias]').forEach(b=>b.onclick=()=>alias(b.dataset.salias,b.dataset.tid));
   ap.querySelectorAll('[data-sfind]').forEach(i=>i.onchange=()=>{ const v=i.value.trim().toLowerCase(); if(!v) return;
     const t=PACK.teachers.find(t=>(t.name+(t.code?' ('+t.code+')':'')).toLowerCase()===v)||PACK.teachers.find(t=>t.name.toLowerCase()===v||String(t.code||'').toLowerCase()===v||(t.full||'').toLowerCase()===v);
-    if(!t){ const nm=Object.values(S.dutyStaff||{}).find(n=>n.toLowerCase()===v.replace(/\s*\(added\)$/,''));
+    if(!t){ const nm=Object.values(S.dutyStaff||{}).find(n=>dsName(n).toLowerCase()===v.replace(/\s*\(added\)$/,''));
       if(nm){ const C=i.dataset.sfind; (S.dutyStaff??={})[C]=nm; if(S.staffAlias) delete S.staffAlias[C]; keep(); re(); return; }
       toast('Pick someone from the list'); return; }
     alias(i.dataset.sfind,t.id); });
@@ -1900,7 +1916,7 @@ function ckItems(items){ return `<div class="cki">${items.map(([a,b,go])=>`<div>
 function peopleHtml(){
   const P=PACK, kind=A_PT, list=kind==='p'?P.pupils:kind==='t'?P.teachers:P.rooms, q=norm(A_PQ);
   const matched=new Set((P.members||[]).map(m=>m._pid).filter(Boolean));
-  const rows=list.filter(r=>{ if(A_PF==='hidden'&&!r.hidden) return false; if(A_PF==='edited'&&!r.nameEdited) return false; if(A_PF==='nomatch'&&(kind!=='p'||matched.has(r.id))) return false;
+  const rows=A_PF==='added'?[]:list.filter(r=>{ if(A_PF==='hidden'&&!r.hidden) return false; if(A_PF==='edited'&&!r.nameEdited) return false; if(A_PF==='nomatch'&&(kind!=='p'||matched.has(r.id))) return false;
     return !q||norm([r.name,r._disp,r.full,r.code,r._form,r.id].filter(Boolean).join(' ')).includes(q); });
   const shown=A_PMORE?rows:rows.slice(0,150);
   const head=kind==='p'?['Name (click to edit)','From the file name','Form','Set list']:kind==='t'?['Full name (click to edit)','Name in iSAMS','Code','']:['Room name (click to edit)','Code','',''];
@@ -1908,11 +1924,12 @@ function peopleHtml(){
   return `<h2 class="fr">People and rooms</h2><p>Everyone and everywhere in the file. Rename anything iSAMS got wrong, or hide it — hidden records stay in the file and come back when you show them.</p>
     <div class="flex" style="gap:14px"><div class="ptabs">${cnt('p','Pupils',P.pupils)}${cnt('t','Staff',P.teachers)}${cnt('r','Rooms',P.rooms)}</div>
       <label class="psrch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="pq" placeholder="Search names, forms, codes…" value="${esc(A_PQ)}" aria-label="Search"></label>
-      <div class="flex" style="gap:6px">${[['all','All'],['hidden','Hidden'],...(kind==='p'?[['nomatch','No set list']]:[]),['edited','Renamed']].map(([k,l])=>`<button class="chip${A_PF===k?' on':''}" data-pf="${k}">${l}</button>`).join('')}</div></div>
+      <div class="flex" style="gap:6px">${[['all','All'],['hidden','Hidden'],...(kind==='p'?[['nomatch','No set list']]:[]),['edited','Renamed'],...(kind==='t'&&Object.keys(P.settings.dutyStaff||{}).length?[['added','Added from the duty rota']]:[])].map(([k,l])=>`<button class="chip${A_PF===k?' on':''}" data-pf="${k}">${l}</button>`).join('')}</div></div>
     <div class="ptbl"><div class="prow ph"><span>${head[0]}</span><span>${head[1]}</span><span>${head[2]}</span><span>${head[3]}</span><span style="text-align:right">Shown</span></div>
     ${shown.map(r=>{ const val=kind==='p'?pName(r):kind==='t'?(r.full||''):r.name||'';
-      const c2=kind==='p'?r.id.slice(2):kind==='t'?r.name:r.code, c3=kind==='p'?(r._form||(r.year?'Y'+r.year:'')):kind==='t'?r.code:'', c4=kind==='p'?(matched.has(r.id)?'<span class="ok">✓ matched</span>':(P.members||[]).length?'<span class="warn">not in set lists</span>':''):'';
-      return `<div class="prow${r.hidden?' hid':''}" data-rid="${esc(r.id)}"><span class="pn"><input value="${esc(val)}" data-pedit="${esc(r.id)}" aria-label="Name"${kind==='t'?' placeholder="e.g. Michael Andrew"':''}>${r.nameEdited?`<em>renamed</em><button class="lk" data-prev="${esc(r.id)}" title="Back to the original name">↺</button>`:kind==='p'&&r._disp&&r._disp!==r.name?'<em class="sl">set list name</em>':''}</span><span class="mono">${esc(c2||'')}</span><span><b>${esc(c3||'')}</b></span><span>${c4}</span><span style="text-align:right"><button class="sw${r.hidden?'':' on'}" data-phide="${esc(r.id)}" aria-label="${r.hidden?'Show':'Hide'} ${esc(val)}"><i></i></button></span></div>`; }).join('')||'<div class="fempty">Nothing matches.</div>'}
+      const c2=kind==='p'?r.id.slice(2):kind==='t'?r.name:r.code, c3=kind==='p'?(r._form||(r.year?'Y'+r.year:'')):kind==='t'?(r.code||`<input class="tin" data-tcode="${esc(r.id)}" placeholder="add" aria-label="Initials">`):'', c4=kind==='p'?(matched.has(r.id)?'<span class="ok">✓ matched</span>':(P.members||[]).length?'<span class="warn">not in set lists</span>':''):'';
+      return `<div class="prow${r.hidden?' hid':''}" data-rid="${esc(r.id)}"><span class="pn"><input value="${esc(val)}" data-pedit="${esc(r.id)}" aria-label="Name"${kind==='t'?' placeholder="e.g. Michael Andrew"':''}>${r.nameEdited?`<em>renamed</em><button class="lk" data-prev="${esc(r.id)}" title="Back to the original name">↺</button>`:kind==='p'&&r._disp&&r._disp!==r.name?'<em class="sl">set list name</em>':''}</span><span class="mono">${esc(c2||'')}</span><span><b>${kind==='t'&&!r.code?c3:esc(c3||'')}</b></span><span>${c4}</span><span style="text-align:right"><button class="sw${r.hidden?'':' on'}" data-phide="${esc(r.id)}" aria-label="${r.hidden?'Show':'Hide'} ${esc(val)}"><i></i></button></span></div>`; }).join('')||(A_PF==='added'?'':'<div class="fempty">Nothing matches.</div>')}
+    ${kind==='t'&&(A_PF==='all'||A_PF==='added')?Object.entries(P.settings.dutyStaff||{}).filter(([C,v])=>!q||norm(C+' '+dsName(v)+' '+dsFull(v)).includes(q)).sort((a,b)=>dsName(a[1]).localeCompare(dsName(b[1]))).map(([C,v])=>`<div class="prow"><span class="pn"><input value="${esc(dsFull(v))}" data-dsfull="${esc(C)}" placeholder="Full name, e.g. Jane Smith" aria-label="Full name for ${esc(C)}"><em class="sl">added</em></span><span class="pn"><input value="${esc(dsName(v))}" data-dsname="${esc(C)}" aria-label="Name for ${esc(C)}" style="font-weight:700"></span><span><b>${esc(C)}</b></span><span class="note">Duty rota only · no timetable</span><span></span></div>`).join(''):''}
     <div class="note" style="padding:10px 16px">Showing ${shown.length} of ${rows.length}${rows.length>shown.length?` · <button class="lk" id="pmore">show all</button>`:''} · ${list.filter(r=>r.hidden).length} hidden · ${list.filter(r=>r.nameEdited).length} renamed</div></div>`;
 }
 function wireAdmin(P,S,sec){
@@ -1964,6 +1981,10 @@ function wireAdmin(P,S,sec){
     i.onchange=()=>{ const r=find(i.dataset.pedit); if(!r) return; const v=i.value.trim(); const k=r.id[0];
       if(k==='t'){ r.full=v; } else { if(!v){ i.value=i.defaultValue; return; } if(!r.nameEdited) r.origName=r.name; r.name=v; r.nameEdited=true; }
       markDirty(); buildIndex(); renderAdmin(); }; });
+  const dsSet=(C,k,v)=>{ const D=(S.dutyStaff??={}), cur=D[C]; if(cur==null) return; const o={name:dsName(cur),full:dsFull(cur)}; o[k]=v.trim(); if(!o.name) return toast('The name can’t be empty'); D[C]=o.full?o:o.name; try{ ls.set('dutystaff',JSON.stringify(D)); }catch(e){} markDirty(); buildIndex(); renderAdmin(); };
+  ap.querySelectorAll('[data-dsfull]').forEach(i=>i.onchange=()=>dsSet(i.dataset.dsfull,'full',i.value));
+  ap.querySelectorAll('[data-dsname]').forEach(i=>i.onchange=()=>dsSet(i.dataset.dsname,'name',i.value));
+  ap.querySelectorAll('[data-tcode]').forEach(i=>i.onchange=()=>{ const r=PACK.teachers.find(x=>x.id===i.dataset.tcode), v=i.value.trim().toUpperCase(); if(!r||!v) return; r.code=v; markDirty(); buildIndex(); renderAdmin(); });
   ap.querySelectorAll('[data-prev]').forEach(b=>b.onclick=()=>{ const r=find(b.dataset.prev); if(!r) return; if(r.origName) r.name=r.origName; delete r.origName; delete r.nameEdited; markDirty(); buildIndex(); renderAdmin(); });
   // school day + save
   on('ttm','onsubmit',async e=>{ e.preventDefault(); await pullTTM($('#ttmpw').value); markDirty(); });
