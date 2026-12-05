@@ -669,7 +669,7 @@ table.tt input:focus{outline:none;border-color:var(--ink)}
 
 <script>
 'use strict';
-const BUILD='5 Dec 2026, 20:33';
+const BUILD='5 Dec 2026, 21:16';
 /* ============================ basics ============================ */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -884,6 +884,11 @@ function parseCode(raw,isStaff){
   if(/^dr$/i.test(subjTok)&&!years.length) subj='Drums'; // "Dr JB" = drums lesson; "8Dr" = a drama class
   return {key:label.toLowerCase(),label,teacher,kind,group,subjTok,subj,years};
 }
+// each pupil's lessons, read once and reused (cached per timetable object; a new timetable gets a new object)
+const PE_CACHE=new WeakMap();
+function pupilEnts(p){ let c=PE_CACHE.get(p.grid); if(c) return c; c=[];
+  for(const d in p.grid) for(const id in p.grid[d]) for(const e of p.grid[d][id]) if(!e._m) c.push([d,id,e,subjName(e.s).toLowerCase(),String(e.t||'').toLowerCase()]);
+  PE_CACHE.set(p.grid,c); return c; }
 function buildSets(){
   const ix=IDX, P={...PACK,...ix.view}, S=PACK.settings;
   const staffCodes=new Set([...P.teachers.map(t=>String(t.code||'').toUpperCase()),...Object.values(S.staff||{}).map(c=>String(c).toUpperCase())].filter(Boolean));
@@ -943,8 +948,8 @@ function buildSets(){
   for(const x of sets.values()){ if(Object.keys(x.grid).length||!x.members.length) continue;
     const pups=x.members.map(m=>m._pid&&ix.byId.get(m._pid)).filter(Boolean); if(!pups.length) continue;
     const want=x.subj.toLowerCase(), names=new Set([...x.teachers].map(c=>(ix.teacherByCode.get(c.toLowerCase())?.name||ix.staffName.get(c.toLowerCase())||'').toLowerCase()).filter(Boolean)), cnt=new Map();
-    for(const p of pups) for(const d in p.grid) for(const id in p.grid[d]) for(const e of p.grid[d][id]){ const sn=subjName(e.s).toLowerCase();
-      const byT=names.size&&names.has(String(e.t||'').toLowerCase()), byS=sn===want||(want.length>=3&&sn.startsWith(want.slice(0,3)));
+    for(const p of pups) for(const [d,id,e,sn,tl] of pupilEnts(p)){
+      const byT=names.size&&names.has(tl), byS=sn===want||(want.length>=3&&sn.startsWith(want.slice(0,3)));
       if(byT||(!names.size&&byS)||(byS&&!names.size)){ const k=d+'|'+id+'|'+e.s+'|'+(e.t||'')+'|'+(e.r||''); cnt.set(k,(cnt.get(k)||0)+1); } }
     const need=pups.length<=2?1:Math.max(2,pups.length*0.4), seen=new Set();
     for(const [k,n] of [...cnt].sort((a,b)=>b[1]-a[1])){ if(n<need) continue; const [d,id,es,et,er]=k.split('|'); if(seen.has(d+id)) continue; seen.add(d+id);
@@ -1862,7 +1867,7 @@ function closeAdmin(){ if(A_DIRTY&&!confirm('You have unsaved changes. Go back t
 
 // Each check: {ok, title, help, items:[[label, detail, action?]]}
 function checks(){
-  buildIndex(); const P={...PACK,...IDX.view}, out=[];
+  if(!IDX) buildIndex(); if(IDX._checks) return IDX._checks; const P={...PACK,...IDX.view}, out=[]; IDX._checks=out;
   const noForm=P.pupils.filter(p=>!p._form);
   if(P.pupils.length) out.push(noForm.length?{title:`${noForm.length} pupil${noForm.length>1?'s':''} without a form`,help:'They’re shown with their year instead. Adding their year’s set list usually fixes this.',items:noForm.map(p=>[pName(p),'Year '+(p.year||'?'),'p:'+p.id])}:{ok:1,title:'Every pupil has a form'});
   const tn=new Map(), rn=new Map();
@@ -1976,7 +1981,7 @@ function wireAdmin(P,S,sec){
     ['dragover','dragenter'].forEach(ev=>dr.addEventListener(ev,e=>{ e.preventDefault(); dr.classList.add('over'); }));
     ['dragleave','drop'].forEach(ev=>dr.addEventListener(ev,e=>{ e.preventDefault(); dr.classList.remove('over'); }));
     dr.addEventListener('drop',e=>addFiles(e.dataTransfer.files)); }
-  ap.querySelectorAll('[data-clear]').forEach(b=>b.onclick=()=>{ const k=b.dataset.clear; if(confirmClear(k)){ PACK[k]=[]; markDirty(); renderAdmin(); } });
+  ap.querySelectorAll('[data-clear]').forEach(b=>b.onclick=()=>{ const k=b.dataset.clear; if(confirmClear(k)){ PACK[k]=[]; markDirty(); buildIndex(); renderAdmin(); } });
   ap.querySelectorAll('[data-asec]').forEach(b=>b.onclick=()=>{ ASEC=b.dataset.asec; renderAdmin(); });
   ap.querySelectorAll('[data-bell],[data-lunch],[data-prep]').forEach(i=>i.addEventListener('change',()=>{
     let v=i.value.trim().replace('.',':'); if(/^\d{3,4}$/.test(v)) v=v.slice(0,-2)+':'+v.slice(-2);
@@ -2081,7 +2086,7 @@ async function pullTTM(pw){
   const msg=$('#ttmmsg'); if(!pw){ msg.textContent='Enter the staff password first.'; return; } msg.textContent='Fetching…';
   try{ const r=await fetch(`${TTM.url}/rest/v1/rpc/tt_get`,{method:'POST',headers:{apikey:TTM.key,'Content-Type':'application/json'},body:JSON.stringify({pw})});
     const j=await r.json().catch(()=>null); if(!r.ok) throw new Error(/password/i.test(j?.message||'')||j?.code==='28P01'?'Wrong password.':(j?.message||r.statusText));
-    const d=j?.data||{}, S=PACK.settings; applyTTMSettings(d);
+    const d=j?.data||{}, S=PACK.settings; applyTTMSettings(d); buildIndex();
     renderAdmin(); $('#ttmmsg').textContent=`Pulled: bell times, lunch, prep, ${S.forms.length} forms, ${Object.keys(S.staff).length} staff initials.`;
   }catch(e){ msg.textContent='Couldn’t pull settings: '+e.message; }
 }
