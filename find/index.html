@@ -626,7 +626,7 @@ table.tt input:focus{outline:none;border-color:var(--ink)}
 
 <script>
 'use strict';
-const BUILD='5 Dec 2026, 10:37';
+const BUILD='5 Dec 2026, 14:38';
 /* ============================ basics ============================ */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -685,10 +685,10 @@ async function readXlsx(buf){
   const read=await unzip(buf), X=s=>new DOMParser().parseFromString(s,'application/xml');
   const ss=[]; const sst=await read('xl/sharedStrings.xml');
   if(sst) for(const si of tags(X(sst),'si')) ss.push(tags(si,'t').filter(t=>t.parentNode.localName!=='rPh').map(t=>t.textContent).join(''));
-  let paths=[];
+  let paths=[], names=[];
   try{ const wb=X(await read('xl/workbook.xml')), rels=X(await read('xl/_rels/workbook.xml.rels'));
     for(const sh of tags(wb,'sheet')){ const rid=attr(sh,'id'); const rel=tags(rels,'Relationship').find(r=>r.getAttribute('Id')===rid);
-      if(rel){ const t=rel.getAttribute('Target'); paths.push(t.startsWith('/')?t.slice(1):'xl/'+t.replace(/^\.\//,'')); } } }catch(e){}
+      if(rel){ const t=rel.getAttribute('Target'); paths.push(t.startsWith('/')?t.slice(1):'xl/'+t.replace(/^\.\//,'')); names.push(sh.getAttribute('name')||''); } } }catch(e){}
   if(!paths.length) paths=['xl/worksheets/sheet1.xml'];
   const sheets=[];
   for(const path of paths){ const xml=await read(path); if(!xml) continue; const rows={}; let ri=-1;
@@ -697,7 +697,7 @@ async function readXlsx(buf){
         const t=c.getAttribute('t'), v=tags(c,'v')[0];
         const val=t==='s'?(v?ss[+v.textContent]??'':''):t==='inlineStr'?tags(c,'t').map(x=>x.textContent).join(''):(v?v.textContent:'');
         if(val!=='') (rows[ri]??={})[ci]=val; } }
-    sheets.push(rows); }
+    Object.defineProperty(rows,'_name',{value:names[paths.indexOf(path)]||''}); sheets.push(rows); }
   return sheets;
 }
 const dayOf=v=>{ const s=String(v).replace(/\s+/g,' ').trim().toLowerCase().replace(/\.$/,'');
@@ -1380,30 +1380,36 @@ function parseTimeRange(raw){
   const a=cv(m[1],m[2],ap1,+m[4]), b=cv(m[4],m[5],m[6],+m[1]);
   return a!=null&&b!=null&&b>a?[a,b]:null; }
 const isTimeCell=v=>{ const s=cellS(v); return !!parseTimeRange(s)&&(/\d[.:]\d{2}/.test(s)||/\d\s*[ap]\.?m/i.test(s)); };
-const isHead=(a,b)=>/^location:?$/i.test(cellS(a))&&/^staff:?$/i.test(cellS(b));
+const isLocH=v=>/^(duty\s+)?(location|place|area|post)s?\s*:?$/i.test(cellS(v)), isStaffH=v=>/^(staff|teachers?|initials|staff\s+(on\s+duty|members?|initials)|on\s+duty|name)s?\s*:?$/i.test(cellS(v));
+const isHead=(a,b)=>isLocH(a)&&isStaffH(b);
+const dayIn=v=>{ const m=/\b(mon|tue|tues|wed|weds|thu|thur|thurs|fri|sat)(day|nesday|sday|urday|rsday)?\b/i.exec(cellS(v)); if(!m) return null; const k=m[1].slice(0,3).toLowerCase(); return DAYS.find(d=>d.toLowerCase()===k)||null; };
 function splitStaff(s){ s=cellS(s); if(!s) return [];
   const tok=s.split(/\s*(?:[\/,&+;]|\band\b|\s)\s*/i).filter(Boolean);
   return tok.every(t=>/^[A-Za-z]{2,4}$/.test(t))?tok.map(t=>t.toUpperCase()):s.split(/\s*(?:[\/,&+;]|\band\b)\s*/i).filter(Boolean); }
 function parseDuties(sheets){
-  const items=[], bad=[]; let found=0;
+  const items=[], bad=[], notes=[]; let found=0;
   sheets.forEach((rows,si)=>{
     const R=Object.keys(rows).map(Number).sort((a,b)=>a-b); if(!R.length) return;
-    const heads=[]; for(const r of R) for(const [c,v] of Object.entries(rows[r])) if(isHead(v,rows[r][+c+1])) heads.push([r,+c]);
-    if(!heads.length) return; found++;
-    let day=null; for(const r of R.slice(0,8)){ for(const v of Object.values(rows[r])){ const d=dayOf(v); if(d){ day=d; break; } } if(day) break; }
-    if(!day){ bad.push(`Sheet ${si+1}: couldn’t tell which day it is (expected the day in cell B2)`); return; }
+    const heads=[]; for(const r of R) for(const [c,v] of Object.entries(rows[r])){ if(!isLocH(v)) continue;
+      const sc=isStaffH(rows[r][+c+1])?+c+1:(!cellS(rows[r][+c+1])&&isStaffH(rows[r][+c+2]))?+c+2:null; if(sc!=null) heads.push([r,+c,sc]); }
+    const nm=rows._name||`Sheet ${si+1}`;
+    if(!heads.length){ const seen=R.slice(0,10).flatMap(r=>Object.values(rows[r])).map(cellS).filter(v=>/locat|staff|place|duty/i.test(v)&&v.length<30); notes.push(`${nm}: no “Location” + “Staff” headings side by side${seen.length?` (saw: ${[...new Set(seen)].slice(0,4).map(v=>'“'+v+'”').join(', ')})`:''}`); return; }
+    found++;
+    let day=dayIn(rows[1]?.[1]); if(!day) for(const r of R.slice(0,8)){ for(const v of Object.values(rows[r])){ day=dayIn(v); if(day) break; } if(day) break; }
+    if(!day) day=dayIn(rows._name);
+    if(!day){ bad.push(`${nm}: couldn’t tell which day it is (cell B2 says “${cellS(rows[1]?.[1]).slice(0,30)}”)`); return; }
     const maxR=R[R.length-1];
-    for(const [hr,c] of heads){
+    for(const [hr,c,sc] of heads){
       let t=cellS(rows[hr-1]?.[c])||cellS(rows[hr-1]?.[c+1]), blank=0, lastLoc='';
       if(!t) bad.push(`${DAYNAME[day]}: a Location/Staff block with no time above it`);
       for(let r=hr+1;r<=maxR;r++){
-        const L=cellS(rows[r]?.[c]), S=cellS(rows[r]?.[c+1]);
+        const L=cellS(rows[r]?.[c]), S=cellS(rows[r]?.[sc]);
         if(!L&&!S){ if(++blank>=2) break; continue; } blank=0;
         if(isHead(L,S)) break;
         if(L&&!S&&isTimeCell(L)){ t=L; lastLoc=''; continue; }          // the stacked times (merged across both columns)
         const loc=L||lastLoc; if(L) lastLoc=L;
         items.push({d:day,t,loc,staff:splitStaff(S),raw:S}); } } });
-  return found?{items,bad}:null; }
+  return found?{items,bad:bad.concat(found<sheets.length?notes:[])}:{items:[],bad:[],notes}; }
 function dutyPreset(){ try{ return JSON.parse(ls.get('dutynames')||'{}'); }catch(e){ return {}; } }
 function saveDutyPreset(){ const p=dutyPreset(); for(const b of PACK.duties?.blocks||[]) if(b.name&&b.a!=null&&b.b!=null) p[b.a+'-'+b.b]=b.name; ls.set('dutynames',JSON.stringify(p)); }
 function autoDutyName(a,b){ const B=PACK.settings.bells, br=[T(B.P6?.[1]||'11:00'),T(B.P7?.[0]||'11:30')];
@@ -1511,7 +1517,7 @@ function dutiesHtml(){ const D=PACK.duties, F=dutyFlags();
     <div class="dprev">${cols.map(({b,rows})=>`<div class="dpc"><div class="dph"><b class="fr">${b?esc(b.name):'No duty time'}</b><span>${b&&b.a!=null?fmt(b.a)+'–'+fmt(b.b):''}</span></div>${rows.map(([it,i])=>`<div class="dpr${bad.has(i)?' bad':''}"><span>${esc(it.loc||'—')}</span><input value="${esc(it.staff.join(' / '))}" data-dstaff="${i}" aria-label="Initials for ${esc(it.loc)}"></div>`).join('')}</div>`).join('')}</div></section>`;
   return h; }
 async function loadDutyFile(f){ try{ const sh=await readXlsx(await f.arrayBuffer()), du=parseDuties(sh);
-    if(!du||!du.items.length){ toast('Couldn’t find any “Location / Staff” headings in that spreadsheet'); return; }
+    if(!du||!du.items.length){ const why=(du&&(du.bad.length?du.bad:du.notes)||[]).slice(0,3).join(' · '); toast('No duties found'+(why?': '+why:'')); if(why) $('#aprog')&&($('#aprog').textContent=why); return; }
     setDuties(du,f.name); markDirty(); buildIndex(); A_SEC='duties'; renderAdmin(); toast(`Read ${du.items.length} duties`); }
   catch(e){ toast('Couldn’t read that file: '+(e.message||e)); } }
 function wireDuties(ap){ const D=PACK.duties, on=(id,fn)=>{ const el=$('#'+id); if(el) el.onclick=fn; };
@@ -1948,6 +1954,7 @@ async function addFiles(list){
     for(let i=0;i<files.length;i++){ const [name,buf]=files[i]; if(i%20===0){ prog.textContent=`Reading ${i+1} of ${files.length}…`; await new Promise(r=>setTimeout(r)); }
       try{ const sh=await readXlsx(buf), du=parseDuties(sh);
         if(du&&du.items.length){ setDuties(du,name.split('/').pop()); n.du=du.items.length; continue; }
+        if(du&&(du.bad.length||/dut(y|ies)|rota/i.test(name))&&!parseSetList(sh)){ bad.push(`${name.split('/').pop()} looks like a duty rota but no duties could be read — ${(du.bad.length?du.bad:du.notes||[]).slice(0,3).join('; ')||'no Location/Staff headings found'}`); continue; }
         const sl=parseSetList(sh);
         if(sl){ const yrs=new Set(sl.map(m=>parseInt(m.form,10)).filter(Boolean));
           PACK.members=(PACK.members||[]).filter(m=>!yrs.has(parseInt(m.form,10))).concat(sl); n.s=(n.s||0)+sl.length; continue; } }
