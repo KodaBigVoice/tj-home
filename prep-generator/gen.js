@@ -806,14 +806,15 @@ function shortDiv(r) {
 
 const commas = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 function rounding(r) {
-  const n = r.randint(1000000, 9999999), places = [[10, 'ten'], [100, 'hundred'], [1000, 'thousand'], [10000, 'ten thousand'], [100000, 'hundred thousand']];
-  const [p, name] = r.choice(places), rd = Math.round(n / p) * p;
+  // numbers go up to the hundred thousands column (6 digits)
+  const places = [[10, 'ten'], [100, 'hundred'], [1000, 'thousand'], [10000, 'ten thousand'], [100000, 'hundred thousand']];
+  const [p, name] = r.choice(places), n = r.randint(Math.max(10000, p * 2), 999999), rd = Math.round(n / p) * p;
   const pa = part(`Round ${commas(n)} to the nearest ${name}.`, 14, W(ANS(commas(rd), 'A1')), 'a');
   let pb;
   if (r.random() < 0.5) {
     let m, i, s;
-    for (;;) { m = r.randint(1000000, 9999999); s = String(m); i = r.randint(0, 5); if (s[i] !== '0' && s.indexOf(s[i]) === s.lastIndexOf(s[i])) break; }
-    pb = part(`What is the value of the digit ${s[i]} in ${commas(m)}?`, 14, W(ANS(commas(+s[i] * 10 ** (6 - i)), 'A1')), 'b');
+    for (;;) { m = r.randint(100000, 999999); s = String(m); i = r.randint(0, 4); if (s[i] !== '0' && s.indexOf(s[i]) === s.lastIndexOf(s[i])) break; }
+    pb = part(`What is the value of the digit ${s[i]} in ${commas(m)}?`, 14, W(ANS(commas(+s[i] * 10 ** (5 - i)), 'A1')), 'b');
   } else {
     const x = r.randint(1001, 99999), dp = r.choice([1, 2]), shown = tidy(x, 3);
     if (shown.split('.')[1]?.length !== 3) return rounding(r);
