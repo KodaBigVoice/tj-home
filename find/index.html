@@ -652,7 +652,7 @@ table.tt input:focus{outline:none;border-color:var(--ink)}
 
 <script>
 'use strict';
-const BUILD='5 Dec 2026, 18:24';
+const BUILD='5 Dec 2026, 20:05';
 /* ============================ basics ============================ */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -987,11 +987,13 @@ const SLOT_ORDER=['REG','P0',...Array.from({length:20},(_,i)=>['P'+(i+1),'G'+(i+
 function entSec(rec,e){ if(rec._sec) return rec._sec; const y=yearOfCode(e.c); return y?secForYear(y):'MS'; }
 const entKey=e=>[subjName(e.s),e.t||'',e.r||'',e.c||''].join('|');
 // One day for one person/room -> merged blocks [{a,b,ents}]
+const staffRegFrom=()=>T(PACK.settings.staffReg||'8:00');
 function dayBlocks(rec,d){
   const g=rec.grid[d]; if(!g) return [];
   const slots=[];
   for(const id of SLOT_ORDER){ const ents=g[id]; if(!ents||!ents.length) continue;
-    const tm=slotTimes(id,entSec(rec,ents[0])); if(!tm||tm[1]<=tm[0]) continue;
+    let tm=slotTimes(id,entSec(rec,ents[0])); if(!tm||tm[1]<=tm[0]) continue;
+    if(id==='REG'&&rec.id[0]==='t') tm=[Math.min(tm[0],staffRegFrom()),tm[1]]; // staff are in for registration earlier than pupils
     slots.push({id,a:tm[0],b:tm[1],ents}); }
   slots.sort((x,y)=>x.a-y.a);
   const out=[];
@@ -1294,7 +1296,7 @@ const isReg=e=>/^registration$/i.test(String(e.s).trim()), isPrep=e=>/^(evening\
 function teacherBusy(t,d){
   const bl=DAYS.includes(d)?dayBlocks(t,d):[], regStart=T(PACK.settings.bells.REG?.[0]||'8:20');
   // registration shows as 8:20 in iSAMS but tutors are needed from 8:00
-  const out=bl.map(b=>[b.ents.some(isReg)&&b.a<=regStart?Math.min(b.a,M0):b.a,b.b,isHalfDay(b)?'half':'']);
+  const out=bl.map(b=>[b.ents.some(isReg)&&b.a<=regStart?Math.min(b.a,staffRegFrom()):b.a,b.b,isHalfDay(b)?'half':'']);
   if((d==='Wed'||d==='Sat')&&bl.some(b=>b.ents.some(isGames))) out.push([MATCH_FROM,M1,'match']);
   // on prep duty: unavailable for the rest of the day, whenever their prep ends
   const prep=bl.filter(b=>b.ents.some(isPrep)); if(prep.length){ const end=Math.max(...prep.map(b=>b.b)); if(end<M1) out.push([end,M1,'prep']); }
@@ -1911,6 +1913,7 @@ function renderAdmin(){
     <div class="note" id="ttmmsg" style="margin:6px 0 4px">${S.forms?.length?`Forms known: ${S.forms.length} · staff initials known: ${Object.keys(S.staff||{}).length}`:''}</div>
     <h4 style="margin-top:16px;font-size:15px">Bell times</h4>
     <div class="bells"><table class="tt"><tr><th>Period</th><th>Starts</th><th>Ends</th></tr>${bellRows(BELL_IDS.slice(0,half))}</table><table class="tt"><tr><th>Period</th><th>Starts</th><th>Ends</th></tr>${bellRows(BELL_IDS.slice(half))}</table></div>
+    <div class="flex" style="margin-top:12px;gap:10px"><label for="staffreg" style="font-weight:800;font-size:15px">Staff registration starts at</label>${timeIn(S.staffReg||'08:00','id="staffreg" aria-label="Staff registration start"')}<span class="note">Pupils’ registration keeps the bell time (${esc(B.REG?.[0]||'')}–${esc(B.REG?.[1]||'')}); staff timetables show registration from this time.</span></div>
     <h4 style="margin-top:18px;font-size:15px">Lunch and prep by section</h4>
     <div class="secTabs">${SECTIONS.map(s=>`<button data-asec="${s}" class="${s===ASEC?'on':''}">${SECNAME[s]}</button>`).join('')}</div>
     <table class="tt"><tr><th>Day</th><th>Lunch from</th><th>to</th></tr>${DAYS.map(d=>`<tr><td><b>${DAYNAME[d]}</b></td><td>${timeIn(sec.lunch[d]?.[0],`data-lunch="${d}|0"`)}</td><td>${timeIn(sec.lunch[d]?.[1],`data-lunch="${d}|1"`)}</td></tr>`).join('')}
@@ -2001,6 +2004,8 @@ function wireAdmin(P,S,sec){
   ap.querySelectorAll('[data-dsname]').forEach(i=>i.onchange=()=>dsSet(i.dataset.dsname,'name',i.value));
   ap.querySelectorAll('[data-tcode]').forEach(i=>i.onchange=()=>{ const r=PACK.teachers.find(x=>x.id===i.dataset.tcode), v=i.value.trim().toUpperCase(); if(!r||!v) return; r.code=v; markDirty(); buildIndex(); renderAdmin(); });
   ap.querySelectorAll('[data-prev]').forEach(b=>b.onclick=()=>{ const r=find(b.dataset.prev); if(!r) return; if(r.origName) r.name=r.origName; delete r.origName; delete r.nameEdited; markDirty(); buildIndex(); renderAdmin(); });
+  const sr=$('#staffreg'); if(sr) sr.onchange=()=>{ let v=sr.value.trim().replace('.',':'); if(/^\d{3,4}$/.test(v)) v=v.slice(0,-2)+':'+v.slice(-2);
+    if(!/^\d{1,2}:\d{2}$/.test(v)){ toast('Use times like 08:00'); sr.value=S.staffReg||'08:00'; return; } S.staffReg=fmt(T(v)); sr.value=S.staffReg; markDirty(); };
   // school day + save
   on('ttm','onsubmit',async e=>{ e.preventDefault(); await pullTTM($('#ttmpw').value); markDirty(); });
   on('asave','onsubmit',async e=>{ e.preventDefault(); const a=$('#apw1').value, b=$('#apw2').value;
