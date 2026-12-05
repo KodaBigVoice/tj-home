@@ -192,6 +192,8 @@ table.tt td{font-family:'Literata';padding:.8mm 2mm;border-bottom:1px solid #c9c
 .tb-types label{display:flex;gap:6px;align-items:center;font-weight:700;cursor:pointer}
 .tb-types label.off{color:#b4b8cc;cursor:default}
 .tb-note{font-size:11px;color:var(--muted)}
+.tb-sp{font-weight:800;font-size:12px;min-width:46px;text-align:center}
+.tb-gap{flex:1;min-width:6px}
 .err-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .err-list button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 8px;font-weight:700;cursor:pointer;color:var(--ink)}
 @media print{.tb{display:none!important}}
@@ -291,7 +293,8 @@ const DEFAULT_SLOTS = [
 const mkMember = ([id, topic, opts]) => ({ id, topic, opts: opts || {}, marks: '' });
 const mkSlot = members => ({ id: members[0][0], from: '', until: '', members: members.map(mkMember) });
 const uid = () => Math.random().toString(36).slice(2, 9);
-const defaultOpts = topic => { const t = TOPICS[topic]; return t.opt ? { [t.opt.key]: t.opt.values[0][0] } : {}; };
+const optList = t => !t.opt ? [] : Array.isArray(t.opt) ? t.opt : [t.opt];
+const defaultOpts = topic => Object.fromEntries(optList(TOPICS[topic]).map(o => [o.key, o.values[0][0]]));
 const defaults = () => ({
   v: 3, prefix: 'M', num: 1, numTo: '', heading: 'Y6 Prep', show: 'both', seed: '6M-2026', zoom: 80, rerolls: {}, ptype: {},
   slots: DEFAULT_SLOTS.map(mkSlot),
@@ -356,6 +359,11 @@ function makePrep(n) {
       const q = TOPICS[m.topic].fn(rng(`${S.seed}|${name}|${m.id}|${k}|${all}`), o);
       q.slot = slot.id; q.member = m.id; q.topic = m.topic;
       if (m.marks !== '' && m.marks != null && +m.marks !== q.marks) { q.marks = +m.marks; q.custom = true; }
+      if (m.extra) {          // working space changed with Space − / +: share it across the parts that have space
+        const sp = q.parts.filter(p => p.space > 0), tot = sp.reduce((a, p) => a + p.space, 0);
+        if (sp.length) sp.forEach(p => { p.space = Math.max(4, p.space + m.extra * p.space / tot); });
+        else if (m.extra > 0) q.pad = m.extra;
+      }
       return q;
     }),
   };
@@ -378,6 +386,7 @@ const edit = {
   },
   opt(slotId, memberId, key, val, n) { const v = versionFor(slotId, n); v.members.find(m => m.id === memberId).opts[key] = val; return v; },
   marks(slotId, memberId, val, n) { const v = versionFor(slotId, n); v.members.find(m => m.id === memberId).marks = val; return v; },
+  space(slotId, memberId, d, n) { const v = versionFor(slotId, n), m = v.members.find(x => x.id === memberId); m.extra = Math.max(-40, Math.min(80, (m.extra || 0) + d)); if (!m.extra) delete m.extra; return v; },
   types(slotId, memberId, types, n) { const v = versionFor(slotId, n); v.members.find(m => m.id === memberId).opts.types = types; return v; },
   addMember(slotId, topic, n) { const v = versionFor(slotId, n); v.members.push({ id: uid(), topic, opts: defaultOpts(topic), marks: '' }); return v; },
   dropMember(slotId, memberId, n) { const v = versionFor(slotId, n); if (v.members.length > 1) v.members = v.members.filter(m => m.id !== memberId); return v; },
@@ -413,6 +422,7 @@ function renderQ(num, q, answer, height, shrink = 1, nospace = false, tools = fa
     if (p.space) out.push(`<div class="work" style="min-height:${nospace ? 0 : (p.space * shrink).toFixed(1)}mm">${answer ? p.work : ''}</div>`);
   }
   const h = height ? ` style="height:${height.toFixed(1)}mm"` : '';
+  if (q.pad) out.push(`<div style="height:${q.pad}mm"></div>`);
   const da = tools ? ` data-slot="${q.slot}"` : '';
   return `<section class="q${q.custom ? ' custom' : ''}"${da}${h}><span class="num">${num}</span><div class="body">${out.join('')}</div><span class="marks"${tools ? ' title="Click to change the marks"' : ''}>[${q.marks}]</span></section>`;
 }
@@ -609,8 +619,10 @@ function toolbarHTML() {
   const prep = PREPS[sel.n], q = prep && prep.qs.find(x => x.slot === s.id);
   const name = `${S.prefix}${sel.n}`, topics = prep ? prep.qs.map(x => x.topic) : [];
   const tags = activeSlots(sel.n).map(a => topicTag(a.member));
-  const optSel = opt ? `<select data-tb="opt" title="${esc(opt.label)}">${opt.values.map(([v, l]) =>
-    `<option value="${v}"${String((m.opts || {})[opt.key] ?? opt.values[0][0]) === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>` : '';
+  const optSel = optList(t).map(o => `<select data-tb="opt" data-key="${o.key}" title="${esc(o.label)}">${o.values.map(([v, l]) =>
+    `<option value="${v}"${String((m.opts || {})[o.key] ?? o.values[0][0]) === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`).join('');
+  const ex = m.extra || 0;
+  const space = `<span class="tb-k">Space</span><button data-tb="space" data-d="-5" title="Less working space">−</button><span class="tb-sp">${ex ? (ex > 0 ? '+' : '') + ex + ' mm' : 'usual'}</span><button data-tb="space" data-d="5" title="More working space">+</button>`;
   const turns = s.members.length > 1
     ? `<div class="tb-row tb-turns"><span class="tb-k">Takes turns</span>${s.members.map(x => `<span class="chip${x.id === m.id ? ' on' : ''}">${esc(TOPICS[x.topic].short || TOPICS[x.topic].name)}<button data-tb="drop" data-m="${x.id}" title="Stop including this topic">✕</button></span>`).join('')}
        <select data-tb="addturn"><option value="">＋</option>${topicOptions('')}</select></div>`
@@ -628,10 +640,13 @@ function toolbarHTML() {
   }
   return `<div class="tb-row">
       <select data-tb="topic" class="tb-topic">${topicOptions(m.topic)}</select>${optSel}
+    </div>
+    <div class="tb-row">
       <button data-tb="reroll" title="New numbers (this prep only)">↻</button>
       <button data-tb="up" title="Move up">↑</button><button data-tb="down" title="Move down">↓</button>
-      <button data-tb="add" title="Add a question after this one">＋</button>
+      <button data-tb="add" title="Add a question after this one">＋ Add question</button>
       <button data-tb="del" class="tb-bin" title="Remove this question" aria-label="Remove this question"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>
+      <span class="tb-gap"></span>${space}
     </div>${turns}${prob}
     <div class="tb-note">Changes apply to ${esc(name)} and every prep after it · click [${q ? q.marks : ''}] on the sheet to change marks</div>`;
 }
@@ -680,7 +695,7 @@ $('tb').addEventListener('change', e => {
   const t = e.target.dataset.tb; if (!t || !sel) return;
   const s = slotById(sel.slot), m = memberAt(s, sel.n), n = sel.n;
   if (t === 'topic') applyEdit(() => edit.topic(s.id, m.id, e.target.value, n));
-  if (t === 'opt') applyEdit(() => edit.opt(s.id, m.id, TOPICS[m.topic].opt.key, e.target.value, n));
+  if (t === 'opt') applyEdit(() => edit.opt(s.id, m.id, e.target.dataset.key, e.target.value, n));
   if (t === 'addturn' && e.target.value) applyEdit(() => edit.addMember(s.id, e.target.value, n));
   if (t === 'ptype') { const k = `${S.prefix}${n}|${s.id}`; if (e.target.value) S.ptype[k] = e.target.value; else delete S.ptype[k]; save(); render(); }
   if (t === 'type') {
@@ -699,6 +714,7 @@ $('tb').addEventListener('click', e => {
   if (t === 'del') { if (confirm(`Remove “${TOPICS[m.topic].name}” from ${name} onwards?`)) applyEdit(() => edit.remove(s.id, n)); }
   if (t === 'add') { applyEdit(() => edit.addAfter(s.id, $('addTopic').value, n)); toast(`Added ${TOPICS[$('addTopic').value].name}: change it with the topic box`); }
   if (t === 'drop') applyEdit(() => edit.dropMember(s.id, b.dataset.m, n));
+  if (t === 'space') applyEdit(() => edit.space(s.id, m.id, +b.dataset.d, n));
   if (t === 'types') { typesOpen = !typesOpen; placeToolbar(); }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && sel && !e.target.matches('input.mk')) { sel = null; placeToolbar(); } });

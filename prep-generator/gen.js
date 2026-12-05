@@ -862,9 +862,11 @@ function bidmasItem(r, kind) {
   }
 }
 function bidmas(r, opts) {
-  const level = +((opts && opts.level) || 2);
+  const level = +((opts && opts.level) || 2), n = +((opts && opts.parts) || 3) === 2 ? 2 : 3;
   const pools = { 1: ['a+bc', 'a-b/c', 'ab-cd'], 2: ['(a+b)c', 'a/(b-c)', 'a-(b+c)d'], 3: ['a^2+bc', '(a-b)^2', 'a^3/b'] };
-  const kinds = level === 1 ? r.sample(pools[1], 3) : level === 2 ? [r.choice(pools[1])].concat(r.sample(pools[2], 2)) : [r.choice(pools[1]), r.choice(pools[2]), r.choice(pools[3])];
+  // the parts build up, ending at the chosen level
+  const ramp = n === 3 ? { 1: [1, 1, 1], 2: [1, 2, 2], 3: [1, 2, 3] }[level] : { 1: [1, 1], 2: [1, 2], 3: [2, 3] }[level];
+  const used = new Set(), kinds = ramp.map(lv => { const k = r.choice(pools[lv].filter(x => !used.has(x))); used.add(k); return k; });
   const parts = [part('Work out')], check2 = [];
   kinds.forEach((k, i) => {
     let it; do { it = bidmasItem(r, k); } while (it[2] < 0);
@@ -872,7 +874,7 @@ function bidmas(r, opts) {
     check2.push([q, ans]);
     parts.push(part(inl(q), 18, W(...steps.map(s => L(s)), ANS(String(ans), 'A1')), 'abc'[i]));
   });
-  return { marks: 3, parts, check2 };
+  return { marks: kinds.length, parts, check2 };
 }
 
 /* ================================================================ Y6: fractions, decimals, percentages */
@@ -1128,7 +1130,7 @@ const TOPICS = {
   time_end:          { short: 'Time: finish', name: 'Time: finishing time', fn: timeEnd },
   roman:             { short: 'Roman', name: 'Roman numerals', fn: romanQ },
   negatives:         { short: 'Negatives', name: 'Negative numbers', fn: negatives, opt: { key: 'level', label: 'Level', values: [['1', '1: + and −'], ['2', '2: adjacent signs'], ['3', '3: × and ÷ too']] } },
-  bidmas:            { short: 'BIDMAS', name: 'Order of operations', fn: bidmas, opt: { key: 'level', label: 'Level', values: [['1', '1: × ÷ before + −'], ['2', '2: brackets'], ['3', '3: squares and cubes too']] } },
+  bidmas:            { short: 'BIDMAS', name: 'Order of operations', fn: bidmas, opt: [{ key: 'parts', label: 'Parts', values: [['3', '3 parts'], ['2', '2 parts']] }, { key: 'level', label: 'Level', values: [['1', 'Up to × ÷ before + −'], ['2', 'Up to brackets'], ['3', 'Up to squares and cubes']] }] },
   fdp:               { short: 'FDP', name: 'Fractions, decimals and percentages', fn: fdp },
   metric:            { short: 'Metric units', name: 'Metric conversions', fn: metric },
   sequences:         { short: 'Sequences', name: 'Sequences', fn: sequences },
