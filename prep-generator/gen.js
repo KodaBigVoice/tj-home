@@ -484,7 +484,8 @@ function romanQ(r) {
   const a = tricky(), b = tricky(), pa = romanParts(a), pb = romanParts(b);
   const wa = W(L(pa.map(x => x[0]).join(' + ') + ' = ' + pa.map(x => x[1]).join(' ')), ANS(roman(a), 'A1'));
   const wb = W(L(pb.map(x => x[1]).join(' + ') + ' = ' + pb.map(x => x[0]).join(' + ')), ANS(String(b), 'A1'));
-  return { marks: 2, parts: [part(`Write ${a} in Roman numerals.`, 17, wa, 'a'), part(`What number is ${roman(b)}?`, 17, wb, 'b')] };
+  // compact: short answers, so the box doesn't grow to fill spare space in its column
+  return { marks: 2, compact: true, parts: [part(`Write ${a} in Roman numerals.`, 14, wa, 'a'), part(`What number is ${roman(b)}?`, 14, wb, 'b')] };
 }
 
 /* ================================================================ negatives */
@@ -807,19 +808,19 @@ const commas = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 function rounding(r) {
   const n = r.randint(1000000, 9999999), places = [[10, 'ten'], [100, 'hundred'], [1000, 'thousand'], [10000, 'ten thousand'], [100000, 'hundred thousand']];
   const [p, name] = r.choice(places), rd = Math.round(n / p) * p;
-  const pa = part(`Round ${commas(n)} to the nearest ${name}.`, 16, W(ANS(commas(rd), 'A1')), 'a');
+  const pa = part(`Round ${commas(n)} to the nearest ${name}.`, 14, W(ANS(commas(rd), 'A1')), 'a');
   let pb;
   if (r.random() < 0.5) {
     let m, i, s;
     for (;;) { m = r.randint(1000000, 9999999); s = String(m); i = r.randint(0, 5); if (s[i] !== '0' && s.indexOf(s[i]) === s.lastIndexOf(s[i])) break; }
-    pb = part(`What is the value of the digit ${s[i]} in ${commas(m)}?`, 16, W(ANS(commas(+s[i] * 10 ** (6 - i)), 'A1')), 'b');
+    pb = part(`What is the value of the digit ${s[i]} in ${commas(m)}?`, 14, W(ANS(commas(+s[i] * 10 ** (6 - i)), 'A1')), 'b');
   } else {
     const x = r.randint(1001, 99999), dp = r.choice([1, 2]), shown = tidy(x, 3);
     if (shown.split('.')[1]?.length !== 3) return rounding(r);
     const rounded = fmtDec(Math.round(x / 10 ** (3 - dp)), dp);
-    pb = part(`Round ${shown} to ${dp} decimal place${dp > 1 ? 's' : ''}.`, 16, W(ANS(rounded, 'A1')), 'b');
+    pb = part(`Round ${shown} to ${dp} decimal place${dp > 1 ? 's' : ''}.`, 14, W(ANS(rounded, 'A1')), 'b');
   }
-  return { marks: 2, parts: [pa, pb] };
+  return { marks: 2, compact: true, parts: [pa, pb] };
 }
 
 function factorsQ(r) {
@@ -922,7 +923,7 @@ function metric(r) {
     () => { const v = r.randint(105, 475) / 100; return [`${tidy(v * 100, 2)} litres`, 'ml', `${Math.round(v * 1000)} ml`]; },
   ];
   const [c1, c2] = r.sample(convs, 2).map(f => f());
-  return { marks: 2, parts: [part('Convert'), part(`${c1[0]} into ${c1[1]}`, 14, W(ANS(c1[2], 'A1')), 'a'), part(`${c2[0]} into ${c2[1]}`, 14, W(ANS(c2[2], 'A1')), 'b')] };
+  return { marks: 2, compact: true, parts: [part('Convert'), part(`${c1[0]} into ${c1[1]}`, 14, W(ANS(c1[2], 'A1')), 'a'), part(`${c2[0]} into ${c2[1]}`, 14, W(ANS(c2[2], 'A1')), 'b')] };
 }
 
 function sequences(r) {

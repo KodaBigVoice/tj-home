@@ -487,7 +487,10 @@ function pack(qs, sz) {
     cols.forEach((col, c) => {
       if (!col.length) return;
       const spare = caps[c] - col.reduce((a, [, h]) => a + h, 0) - GAP * (col.length - 1) - 0.5;
-      const w = col.map(([i]) => Math.max(spaces[i], 8)), tw = w.reduce((a, b) => a + b, 0);
+      // compact questions (short answers) keep their size; the spare goes to questions with working space
+      let w = col.map(([i]) => qs[i].compact ? 0 : Math.max(spaces[i], 8));
+      if (!w.some(Boolean)) w = col.map(() => 1);
+      const tw = w.reduce((a, b) => a + b, 0);
       col.forEach((it, j) => { it[2] = spare * w[j] / tw; it[1] += it[2]; });
     });
     return { cols, shrink };
