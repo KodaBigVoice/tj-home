@@ -808,7 +808,7 @@ const commas = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 function rounding(r) {
   // numbers go up to the hundred thousands column (6 digits)
   const places = [[10, 'ten'], [100, 'hundred'], [1000, 'thousand'], [10000, 'ten thousand'], [100000, 'hundred thousand']];
-  const [p, name] = r.choice(places), n = r.randint(Math.max(10000, p * 2), 999999), rd = Math.round(n / p) * p;
+  const [p, name] = r.choice(places), n = r.randint(Math.max(10000, p * 2), 1000000 - p / 2 - 1), rd = Math.round(n / p) * p;   // answer stays below 1,000,000
   const pa = part(`Round ${commas(n)} to the nearest ${name}.`, 14, W(ANS(commas(rd), 'A1')), 'a');
   let pb;
   if (r.random() < 0.5) {
