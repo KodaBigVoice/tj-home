@@ -850,13 +850,13 @@ function factorsQ(r) {
 function bidmasItem(r, kind) {
   const R = (a, b) => r.randint(a, b);
   switch (kind) {
-    case 'a+bc': { const a = R(2, 20), b = R(2, 9), c = R(2, 9); return [`${a} + ${b} × ${c}`, [`${b} × ${c} = ${b * c}`], a + b * c]; }
-    case 'a-b/c': { const c = R(2, 9), q = R(2, 9), b = c * q, a = R(q + 1, q + 30); return [`${a} ${M} ${b} ÷ ${c}`, [`${b} ÷ ${c} = ${q}`], a - q]; }
-    case 'ab-cd': { const a = R(3, 9), b = R(3, 9), c = R(2, 6), d = R(2, 6); if (a * b <= c * d) return bidmasItem(r, kind); return [`${a} × ${b} ${M} ${c} × ${d}`, [`${a * b} ${M} ${c * d}`], a * b - c * d]; }
+    case 'a+bc': { const a = R(2, 20), b = R(2, 9), c = R(2, 9); return [`${a} + ${b} × ${c}`, [`${a} + ${b * c}`], a + b * c]; }
+    case 'a-b/c': { const c = R(2, 9), q = R(2, 9), b = c * q, a = R(q + 1, q + 30); return [`${a} ${M} ${b} ÷ ${c}`, [`${a} ${M} ${q}`], a - q]; }
+    case 'ab-cd': { const a = R(3, 9), b = R(3, 9), c = R(2, 6), d = R(2, 6); if (a * b <= c * d) return bidmasItem(r, kind); return [`${a} × ${b} ${M} ${c} × ${d}`, [`${a * b} ${M} ${c} × ${d}`, `${a * b} ${M} ${c * d}`], a * b - c * d]; }
     case '(a+b)c': { const a = R(2, 12), b = R(2, 12), c = R(2, 6); return [`(${a} + ${b}) × ${c}`, [`${a + b} × ${c}`], (a + b) * c]; }
     case 'a/(b-c)': { const d = R(2, 6), q = R(2, 9), b = R(d + 2, d + 12), c = b - d, a = d * q; return [`${a} ÷ (${b} ${M} ${c})`, [`${a} ÷ ${d}`], q]; }
     case 'a-(b+c)d': { const b = R(1, 5), c = R(1, 5), d = R(2, 4), a = R((b + c) * d + 1, (b + c) * d + 25); return [`${a} ${M} (${b} + ${c}) × ${d}`, [`${a} ${M} ${b + c} × ${d}`, `${a} ${M} ${(b + c) * d}`], a - (b + c) * d]; }
-    case 'a^2+bc': { const a = R(2, 9), b = R(2, 6), c = R(2, 6); return [`${a}² + ${b} × ${c}`, [`${a * a} + ${b * c}`], a * a + b * c]; }
+    case 'a^2+bc': { const a = R(2, 9), b = R(2, 6), c = R(2, 6); return [`${a}² + ${b} × ${c}`, [`${a * a} + ${b} × ${c}`, `${a * a} + ${b * c}`], a * a + b * c]; }
     case '(a-b)^2': { const b = R(1, 8), a = b + R(2, 7), c = R(1, 9); return [`(${a} ${M} ${b})² + ${c}`, [`${a - b}² + ${c}`, `${(a - b) ** 2} + ${c}`], (a - b) ** 2 + c]; }
     case 'a^3/b': { const a = r.choice([2, 4, 6]), b = r.choice([2, 4, 8].filter(x => (a ** 3) % x === 0)), c = R(2, 9); return [`${a}³ ÷ ${b} ${M} ${c}`, [`${a ** 3} ÷ ${b} ${M} ${c}`, `${a ** 3 / b} ${M} ${c}`], a ** 3 / b - c]; }
   }
@@ -873,8 +873,9 @@ function bidmas(r, opts) {
     let it; do { it = bidmasItem(r, k); } while (it[2] < 0);
     const [q, steps, ans] = it;
     check2.push([q, ans]);
+    // set out down the page: each line equal to the one before with one thing worked out.
     // M1 for each step done in the right order, A1 for the answer
-    parts.push(part(inl(q), 18 + 5 * (steps.length - 1), W(...steps.map(s => L(s, 'M1')), ANS(String(ans), 'A1')), 'abc'[i]));
+    parts.push(part(inl(q), 16 + 7 * steps.length, W(L(q), ...steps.map(s => L(`= ${s}`, 'M1')), ANS(`= ${ans}`, 'A1')), 'abc'[i]));
     marks += steps.length + 1;
   });
   return { marks, parts, check2 };
