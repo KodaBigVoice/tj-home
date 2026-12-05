@@ -628,8 +628,9 @@ function arcLabel(cx, cy, a1, a2, r, label, rl) {
   const lx = cx + rl * Math.cos(rad(m)), ly = cy - rl * Math.sin(rad(m)) + 4;
   return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} A${r} ${r} 0 ${big} 0 ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${INK}" stroke-width="1.1"/>` + svgText(lx.toFixed(1), ly.toFixed(1), label, { size: 12 });
 }
-function raysSvg(dirs, arcs, w = 200, h = 106, cx = 100, cy = 82, R = 74) {
+function raysSvg(dirs, arcs, w = 200, h = 106, cx = 100, cy = 82, R = 74, ends = []) {
   const p = [`<svg class="dia" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">`];
+  for (const [a, t] of ends) p.push(svgText((cx + (R + 9) * Math.cos(rad(a))).toFixed(1), (cy - (R + 9) * Math.sin(rad(a)) + 4).toFixed(1), t, { size: 12, bold: true }));
   for (const a of dirs) p.push(`<line x1="${cx}" y1="${cy}" x2="${(cx + R * Math.cos(rad(a))).toFixed(1)}" y2="${(cy - R * Math.sin(rad(a))).toFixed(1)}" stroke="${INK}" stroke-width="1.6"/>`);
   arcs.forEach(([a1, a2, lab], i) => {
     const span = a2 - a1, r = (span < 40 ? 28 : 16) + (arcs.length > 2 ? (i % 3) * 5 : 0);
@@ -659,7 +660,7 @@ function triangleAnglesSvg(A, B, labels, isoMarks) {    // base angles A (left) 
   p.push('</svg>');
   return p.join('');
 }
-const withDia = (text, svg) => `<div class="withdia"><div>${text}</div>${svg}${NDA}</div>`;
+const withDia = (text, svg) => `<div class="withdia"><div>${text}</div>${svg}</div>`;
 
 /* ================================================================ shape */
 function areaPerim(r, opts) {
@@ -709,9 +710,9 @@ function angles(r) {
     const x = 180 - a - b;
     const dirs = style === 'line2' ? [0, 180, 180 - a] : [0, 180, a, a + x];
     const arcs = style === 'line2' ? [[0, 180 - a, 'x'], [180 - a, 180, deg(a)]] : [[0, a, deg(a)], [a, a + x, 'x'], [a + x, 180, deg(b)]];
-    const svg = raysSvg(dirs, arcs);
+    const svg = raysSvg(dirs, arcs, 214, 106, 107, 82, 74, [[180, 'A'], [0, 'B']]);
     const work = W(L(style === 'line2' ? `180 ${M} ${a} = ${x}` : `180 ${M} ${a} ${M} ${b} = ${x}`, 'M1'), ANS(`x = ${x}°`, 'A1 U1'));
-    return { marks: 3, parts: [part(withDia('The line is straight. Work out the size of angle <i>x</i>.', svg), 18, work)] };
+    return { marks: 3, parts: [part(withDia('AB is a straight line. Work out the size of angle <i>x</i>.', svg), 18, work)] };
   }
   if (style === 'point') {
     let a, b;
