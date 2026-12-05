@@ -868,13 +868,16 @@ function bidmas(r, opts) {
   const ramp = n === 3 ? { 1: [1, 1, 1], 2: [1, 2, 2], 3: [1, 2, 3] }[level] : { 1: [1, 1], 2: [1, 2], 3: [2, 3] }[level];
   const used = new Set(), kinds = ramp.map(lv => { const k = r.choice(pools[lv].filter(x => !used.has(x))); used.add(k); return k; });
   const parts = [part('Work out')], check2 = [];
+  let marks = 0;
   kinds.forEach((k, i) => {
     let it; do { it = bidmasItem(r, k); } while (it[2] < 0);
     const [q, steps, ans] = it;
     check2.push([q, ans]);
-    parts.push(part(inl(q), 18, W(...steps.map(s => L(s)), ANS(String(ans), 'A1')), 'abc'[i]));
+    // M1 for each step done in the right order, A1 for the answer
+    parts.push(part(inl(q), 18 + 5 * (steps.length - 1), W(...steps.map(s => L(s, 'M1')), ANS(String(ans), 'A1')), 'abc'[i]));
+    marks += steps.length + 1;
   });
-  return { marks: kinds.length, parts, check2 };
+  return { marks, parts, check2 };
 }
 
 /* ================================================================ Y6: fractions, decimals, percentages */
