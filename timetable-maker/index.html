@@ -1662,8 +1662,9 @@ function fxPupilFile(q){ if(q.file) return q.file; const toks=String(q.sort||'')
   return sur.length&&toks.length&&q.year?`${sur.join(' ')}-${toks.join(' ')}_(${q.year})`:''; }
 function fxPayload(){ syncL(); const pu=EXS.p?[]:LISTS.p, te=LISTS.t;
   return {type:'find-import',v:1,from:'timetable-maker',made:new Date().toISOString(),
-    pupils:pu.map(q=>{ const f=fxPupilFile(q), toks=String(q.sort||'').split(/\s+/), sur=[]; while(toks.length&&toks[0]===toks[0].toUpperCase()&&/[A-Z]/.test(toks[0])) sur.push(toks.shift());
-      return {file:f,first:toks.join(' ')||'',surname:sur.join(' ')||'',name:q.name,year:q.year||parseInt(q.form,10)||null,form:q.form||'',tutor:q.tutor||'',section:q.section||'',grid:fxPupilGrid(q)}; }),
+    pupils:pu.map(q=>{ const f=fxPupilFile(q), fm=f?fileMeta(f+'.xlsx'):null, toks=String(q.sort||'').split(/\s+/), sur=[]; while(toks.length&&toks[0]===toks[0].toUpperCase()&&/[A-Z]/.test(toks[0])) sur.push(toks.shift());
+      const first=fm?.first||toks.join(' ')||'', surname=fm?.surname||sur.join(' ')||'', tc=x=>x.toLowerCase().replace(/(^|[\s\-'’])([a-z])/g,(m,a,b)=>a+b.toUpperCase());
+      return {file:f,first,surname,name:first&&surname?`${tc(first)} ${tc(surname)}`:q.name,year:q.year||parseInt(q.form,10)||null,form:q.form||'',tutor:q.tutor||'',section:q.section||'',grid:fxPupilGrid(q)}; }),
     teachers:te.filter(q=>q.kind!=='r').map(q=>({name:q.name,code:q.code||'',grid:fxTeacherGrid(q)})),
     rooms:te.filter(q=>q.kind==='r').map(q=>({name:q.name,code:q.code||'',grid:fxTeacherGrid(q)})),
     settings:{bells:S.bells,sections:S.sections,forms:S.forms,staff:S.staff,notTutors:S.notTutors||[],aliases:S.aliases||{}}}; }
