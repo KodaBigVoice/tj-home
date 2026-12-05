@@ -870,8 +870,9 @@ function bidmas(r, opts) {
   const used = new Set(), kinds = ramp.map(lv => { const k = r.choice(pools[lv].filter(x => !used.has(x))); used.add(k); return k; });
   const parts = [part('Work out')], check2 = [];
   let marks = 0;
-  kinds.forEach((k, i) => {
-    let it; do { it = bidmasItem(r, k); } while (it[2] < 0);
+  const items = kinds.map((k, i) => { let it; do { it = bidmasItem(r, k); } while (it[2] < 0); return { it, lv: ramp[i] }; });
+  items.sort((x, y) => x.it[1].length - y.it[1].length || x.lv - y.lv);      // easiest first: fewest steps, then lower level
+  items.forEach(({ it }, i) => {
     const [q, steps, ans] = it;
     check2.push([q, ans]);
     // set out down the page: each line equal to the one before with one thing worked out.

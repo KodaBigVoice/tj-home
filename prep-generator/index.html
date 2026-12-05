@@ -413,13 +413,14 @@ const edit = {
 };
 
 /* ---------------------------------------------------------- HTML */
-function renderQ(num, q, answer, height, shrink = 1, nospace = false, tools = false) {
-  const out = [];
+function renderQ(num, q, answer, height, shrink = 1, nospace = false, tools = false, spread = 0) {
+  const out = [], totSpace = q.parts.reduce((a, p) => a + p.space, 0);
   for (const p of q.parts) {
     const pr = answer && p.promptAns ? p.promptAns : p.prompt;
     if (p.promptAns) out.push(pr);
     else out.push(`<div class="prompt">${p.label ? `<b class="plabel">${p.label}</b> ` : ''}${pr}</div>`);
-    if (p.space) out.push(`<div class="work" style="min-height:${nospace ? 0 : (p.space * shrink).toFixed(1)}mm">${answer ? p.work : ''}</div>`);
+    // spare height in the column is shared between the parts' working spaces (not all left under the last part)
+    if (p.space) out.push(`<div class="work" style="min-height:${nospace ? 0 : (p.space * shrink + (spread && totSpace ? spread * p.space / totSpace : 0)).toFixed(1)}mm">${answer ? p.work : ''}</div>`);
   }
   const h = height ? ` style="height:${height.toFixed(1)}mm"` : '';
   if (q.pad) out.push(`<div style="height:${q.pad}mm"></div>`);
@@ -487,7 +488,7 @@ function pack(qs, sz) {
       if (!col.length) return;
       const spare = caps[c] - col.reduce((a, [, h]) => a + h, 0) - GAP * (col.length - 1) - 0.5;
       const w = col.map(([i]) => Math.max(spaces[i], 8)), tw = w.reduce((a, b) => a + b, 0);
-      col.forEach((it, j) => it[1] += spare * w[j] / tw);
+      col.forEach((it, j) => { it[2] = spare * w[j] / tw; it[1] += it[2]; });
     });
     return { cols, shrink };
   }
@@ -507,8 +508,8 @@ function buildPages(prep) {
     if (S.show === 'prep' && answer) continue;
     if (S.show === 'answers' && !answer) continue;
     for (const side of [0, 1]) {
-      const body = [0, 1].map(c => `<div class="col">${cols[2 * side + c].map(([i, h]) =>
-        renderQ(number[i], prep.qs[i], answer, h, shrink, false, true)).join('')}</div>`).join('');
+      const body = [0, 1].map(c => `<div class="col">${cols[2 * side + c].map(([i, h, extra = 0]) =>
+        renderQ(number[i], prep.qs[i], answer, h, shrink, false, true, answer ? 0 : Math.max(0, extra - 1))).join('')}</div>`).join('');
       pages.push(`<div class="page" data-name="${esc(prep.name)}" data-n="${prep.n}">${header(title, total, side === 0, answer)}<div class="cols">${body}</div></div>`);
     }
   }
