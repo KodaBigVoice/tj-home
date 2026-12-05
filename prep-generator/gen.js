@@ -1081,22 +1081,32 @@ prob('pctchange', 'Percentage change', ['percent_of_amount:2'], r => {
     W(L(`${p}% of ${base} = ${ch}`, 'M1'), L(`${base} ${up ? '+' : M} ${ch} = ${nw}`, 'A1'), ANS(`£${nw}`, 'U1')))] };
 });
 
+function probNeedsMet(p, topics) {
+  return p.needs.every(need => need.includes(':')
+    ? topics.some(t => t.startsWith(need.split(':')[0]) && t.endsWith(':' + need.split(':')[1]))
+    : topics.some(t => t === need || t.startsWith(need + ':')));
+}
+function problemOrder() {                       // fixed shuffle of every type, so the cycle is the same each time
+  const order = PROBLEMS.slice(), o = rng('problem-order');
+  for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(o.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  return order;
+}
+/* opts.types: keys allowed in the rotation (all if missing); opts._ptype: a type chosen for this prep only */
 function problem(r, opts) {
   const ctx = (opts && opts._ctx) || { n: 1, k: 0, topics: [] };
-  const has = need => need.includes(':')
-    ? ctx.topics.some(t => t.startsWith(need.split(':')[0]) && t.endsWith(':' + need.split(':')[1]))
-    : ctx.topics.some(t => t === need || t.startsWith(need + ':'));
-  const avail = PROBLEMS.filter(p => p.needs.every(has));
-  const order = avail.slice();                                     // fixed shuffle, so the cycle is the same each time
-  const o = rng('problem-order');
-  for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(o.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  const allowed = opts && Array.isArray(opts.types) && opts.types.length ? opts.types : null;
+  const met = PROBLEMS.filter(p => probNeedsMet(p, ctx.topics));
+  let avail = met.filter(p => !allowed || allowed.includes(p.key));
+  if (!avail.length) avail = met;
+  const forced = opts && opts._ptype && PROBLEMS.find(p => p.key === opts._ptype);
+  if (forced) { const q = forced.fn(r); if (q) { q.family = forced.name; q.familyKey = forced.key; q.forced = true; return q; } }
+  const order = problemOrder().filter(p => avail.includes(p));
   for (let t = 0; t < order.length; t++) {
     const fam = order[(((ctx.n - 1 + ctx.k + t) % order.length) + order.length) % order.length];
     const q = fam.fn(r);
-    if (q) { q.family = fam.name; return q; }
+    if (q) { q.family = fam.name; q.familyKey = fam.key; return q; }
   }
 }
-
 /* ================================================================ catalogue */
 const TOPICS = {
   dec_sub:           { short: 'Decimal −', name: 'Decimal subtraction', fn: decSub },
@@ -1132,6 +1142,6 @@ const TOPICS = {
   mixed_muldiv:      { short: 'Mixed × ÷', name: 'Mixed number × and ÷', fn: mixedMulDiv },
 };
 
-const api = { TOPICS, rng, roman, gcd, Fr, colSub, PROBLEMS };
+const api = { TOPICS, rng, roman, gcd, Fr, colSub, PROBLEMS, probNeedsMet };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.PrepGen = api;
 })(typeof window !== 'undefined' ? window : globalThis);
