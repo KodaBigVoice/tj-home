@@ -339,7 +339,8 @@ table.qgrid,table.tgrid{border-collapse:separate;border-spacing:0;font-size:14px
 .qgrid th,.qgrid td,.tgrid th,.tgrid td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);text-align:center;padding:0}
 .qgrid thead th,.tgrid thead th{position:sticky;top:0;background:var(--surface);z-index:3}
 .qgrid thead tr.qtopics th{top:34px;font-size:10.5px;font-weight:800;color:var(--muted);line-height:1.15;padding:3px 3px 5px;vertical-align:top;white-space:normal}
-.qgrid th.qh{height:34px;background:var(--pop);color:#fff;font-weight:900;min-width:52px}
+.qgrid th.qh{height:34px;background:var(--pop);color:#fff;font-weight:900;min-width:52px;cursor:pointer}
+.qgrid th.qh:hover{background:var(--pop-d)}
 .qgrid thead tr.qtopics th.qtopic{cursor:pointer}
 .qgrid thead tr.qtopics th.qtopic:hover{color:var(--pop-d);text-decoration:underline}
 .qgrid thead tr.qtopics th.renamed{color:var(--pop-d)}
@@ -513,7 +514,7 @@ textarea.paste{width:100%;min-height:110px;border:1.5px solid var(--line2);borde
    (File System Access API where available), with a browser backup.
    Storage keys are prefixed "prepscores-" (shared origin with tj-home).
    ===================================================================== */
-const BUILD = '5 Dec 2026, 18:05';
+const BUILD = '5 Dec 2026, 18:14';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1738,6 +1739,7 @@ function renderQuestions() {
       <label class="selwrap">Order <select id="qSort"><option value="first">First name</option><option value="surname">Surname</option><option value="form">Form</option></select></label>
       <span class="qhint">Type each question’s mark · <b>0</b> = wrong · <b>blank</b> = not attempted · abs / X in the first box</span>
       <span class="qdone" id="qDone">${done}/${D.pupils.length} marked</span>
+      <button class="btn" id="qAddQ" title="Add a question to the end of this list">＋ Question</button>
       <div class="menu"><button class="btn" id="qExpBtn" aria-haspopup="true">Export ▾</button>
         <div class="menu-list" id="qExpList" hidden>
           <button data-qx="xlsx">Results for ${esc(k.code)} (.xlsx)</button>
@@ -1745,8 +1747,8 @@ function renderQuestions() {
         </div></div>
     </div>
     <div class="qwrap"><table class="qgrid"><thead>
-      <tr><th class="qname">Pupil</th><th class="qc">abs/X</th>${k.questions.map(q => `<th class="qh" title="${esc(qFull(q))}"><span class="qn${String(q.n).length > 3 ? ' long' : ''}">${esc(q.n)}</span></th>`).join('')}<th class="qt">Total</th><th class="qp">%</th></tr>
-      <tr class="qtopics"><th></th><th></th>${k.questions.map((q, i) => `<th title="${esc(qFull(q))} · click to rename" class="qtopic${q.label ? ' renamed' : ''}" data-rq="${i}">${esc(qName(q))}</th>`).join('')}<th class="qt"></th><th></th></tr>
+      <tr><th class="qname">Pupil</th><th class="qc">abs/X</th>${k.questions.map((q, i) => `<th class="qh" title="Edit question ${esc(q.n)}" data-rq="${i}"><span class="qn${String(q.n).length > 3 ? ' long' : ''}">${esc(q.n)}</span></th>`).join('')}<th class="qt">Total</th><th class="qp">%</th></tr>
+      <tr class="qtopics"><th></th><th></th>${k.questions.map((q, i) => `<th title="${esc(qFull(q))} · click to edit" class="qtopic${q.label ? ' renamed' : ''}" data-rq="${i}">${esc(qName(q))}</th>`).join('')}<th class="qt"></th><th></th></tr>
     
       <tr class="qmarks"><th class="qname lbl">Marks</th><th></th>${k.questions.map((q, i) => `<th><input data-qmk="${i}" value="${q.marks}" inputmode="decimal" autocomplete="off" aria-label="Marks for question ${esc(q.n)}"></th>`).join('')}<th class="qt">/${qTotal(k.questions)}</th><th></th></tr>
     </thead><tbody>${qPupils().map(p => qRowHTML(k, p)).join('')}</tbody><tfoot>${qFootHTML(k)}</tfoot></table></div>`;
@@ -1756,7 +1758,8 @@ function renderQuestions() {
   $$('#tab-questions tr.qmarks th').forEach(th => th.style.top = (h1 + h2) + 'px');
 }
 $('#tab-questions').addEventListener('click', e => {
-  const rq = e.target.closest('[data-rq]'); if (rq) { questionLabelDialog(prepById(ui.qprep), +rq.dataset.rq); return; }
+  const rq = e.target.closest('[data-rq]'); if (rq) { questionDialog(prepById(ui.qprep), +rq.dataset.rq); return; }
+  if (e.target.closest('#qAddQ')) { questionDialog(prepById(ui.qprep), null); return; }
   if (e.target.closest('#qExpBtn')) { e.stopPropagation(); $('#qExpList').hidden = !$('#qExpList').hidden; return; }
   const b = e.target.closest('[data-qx]'); if (!b) return;
   $('#qExpList').hidden = true;
@@ -1925,26 +1928,75 @@ function pupilTopicDialog(pid) {
       </tbody></table>` : '<div class="empty">No question marks for this pupil yet.</div>'}</div>
     <div class="dlg-f"><span class="grow"></span><button class="btn pop" data-close>Done</button></div>`, { wide: true });
 }
-function questionLabelDialog(k, i) {
-  const q = k.questions[i];
-  openDialog(`${dlgHead('Rename question ' + esc(q.n))}
-  <form class="dlg-b" id="tnForm">
-    <label class="field">Short name<input name="short" value="${esc(qName(q))}" autofocus autocomplete="off" maxlength="24"><span class="hint">Shown above the column.</span></label>
-    <label class="field">Full name<input name="name" value="${esc(qFull(q))}" autocomplete="off"><span class="hint">Used in this test’s export.</span></label>
-    <span class="hint">Only changes ${esc(k.code)}. It still counts towards the ${esc(q.name || q.short || q.topic)} topic.</span>
+// every topic used in this class, for the topic picker
+function classTopics() {
+  const m = new Map();
+  for (const k of D.preps) for (const q of k.questions || []) if (!m.has(q.topic)) m.set(q.topic, { key: q.topic, name: q.name || q.short || q.topic, short: q.short || q.name || q.topic });
+  return [...m.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
+function nextQNum(prev) {
+  const m = /^(\d+)([a-z]?)(.*)$/i.exec(String(prev || '')); if (!m) return String((+prev || 0) + 1);
+  return m[2] && !m[3] ? m[1] + String.fromCharCode(m[2].charCodeAt(0) + 1) : String(+m[1] + 1);
+}
+function questionDialog(k, i) {
+  const isNew = i == null, q = isNew ? { n: nextQNum(k.questions[k.questions.length - 1]?.n), topic: '', marks: 1 } : k.questions[i];
+  const tops = classTopics();
+  const markedHere = isNew ? 0 : D.pupils.filter(p => qRow(k.id, p.id)?.[i] != null).length;
+  openDialog(`${dlgHead(isNew ? 'Add a question to ' + esc(k.code) : 'Edit question ' + esc(q.n))}
+  <form class="dlg-b" id="qeForm">
+    <div class="row2">
+      <label class="field">Question number<input name="n" value="${esc(q.n)}" autocomplete="off" ${isNew ? '' : 'autofocus'}><span class="hint">e.g. 3d, 5b(ii), 7b,c</span></label>
+      <label class="field">Marks<input name="marks" value="${q.marks}" inputmode="decimal" autocomplete="off"></label>
+    </div>
+    <label class="field">Topic<select name="topic">${isNew ? '<option value="">Choose a topic…</option>' : ''}${tops.map(t => `<option value="${esc(t.key)}"${t.key === q.topic ? ' selected' : ''}>${esc(t.name)}</option>`).join('')}<option value="__new">＋ New topic…</option></select>
+      <span class="hint">The topic it counts towards on the Topics page.</span></label>
+    <label class="field" id="qeNewWrap" hidden>New topic name<input name="newTopic" autocomplete="off" placeholder="e.g. Ratio problems"></label>
+    <label class="field">Label for this prep <span class="hint">(optional)</span><input name="label" value="${esc(q.label?.short || '')}" placeholder="${esc(q.short || q.name || 'Same as the topic')}" autocomplete="off" maxlength="24" ${isNew ? '' : ''}>
+      <span class="hint">Shown above the column instead of the topic name, for this prep only.</span></label>
+    <div class="warn" id="qeWarn" hidden></div>
   </form>
-  <div class="dlg-f">${q.label ? '<button class="btn ghost" id="tnReset">Back to original</button>' : ''}<span class="grow"></span><button class="btn ghost" data-close>Cancel</button><button class="btn pop" id="tnOk">Rename</button></div>`);
-  const f = $('#tnForm');
+  <div class="dlg-f">${isNew ? '' : '<button class="btn danger" id="qeDel">Delete question</button>'}<span class="grow"></span><button class="btn ghost" data-close>Cancel</button><button class="btn pop" id="qeOk">${isNew ? 'Add question' : 'Save'}</button></div>`);
+  const f = $('#qeForm');
+  if (isNew) setTimeout(() => f.n.select(), 0), f.n.focus();
+  f.topic.addEventListener('change', () => { $('#qeNewWrap').hidden = f.topic.value !== '__new'; if (f.topic.value === '__new') f.newTopic.focus(); });
+  const warn = m => { $('#qeWarn').hidden = false; $('#qeWarn').textContent = m; };
   const ok = () => {
-    const short = f.short.value.trim(), name = f.name.value.trim() || short;
-    if (!short) { f.short.focus(); return; }
-    if (short === (q.short || q.name || q.topic) && name === (q.name || q.short || q.topic)) delete q.label; else q.label = { short, name };
+    const n = f.n.value.trim(), marks = +f.marks.value.trim();
+    if (!n) return warn('Give the question a number.');
+    if (!(marks > 0)) return warn('Marks need to be a number above 0.');
+    if (k.questions.some((x, j) => j !== i && String(x.n).toLowerCase() === n.toLowerCase())) return warn(`There’s already a question ${n} in ${k.code}.`);
+    if (!isNew) { const over = D.pupils.filter(p => (qRow(k.id, p.id)?.[i] ?? -1) > marks); if (over.length) return warn(`${over.map(fullName).join(', ')} already ha${over.length === 1 ? 's' : 've'} more than ${marks} on this question.`); }
+    let topic = f.topic.value, name, short;
+    if (topic === '__new') {
+      name = f.newTopic.value.trim(); if (!name) return warn('Type a name for the new topic.');
+      topic = 'u_' + name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''); short = name.length > 18 ? name.slice(0, 17) + '…' : name;
+      const ex = tops.find(t => t.key === topic); if (ex) { name = ex.name; short = ex.short; }
+    } else {
+      if (!topic) return warn('Choose a topic.');
+      const t = tops.find(x => x.key === topic); name = t.name; short = t.short;
+    }
+    const label = f.label.value.trim();
+    const nq = { n, topic, name, short, marks, ...(q.sub && topic === q.topic ? { sub: q.sub } : {}), ...(label && label !== short ? { label: { short: label, name: label } } : {}) };
+    if (isNew) {
+      k.questions.push(nq);
+      for (const pid in (D.qscores[k.id] || {})) D.qscores[k.id][pid].push(null);
+    } else k.questions[i] = nq;
+    k.outOf = qTotal(k.questions);
+    for (const p of D.pupils) if (rowMarked(qRow(k.id, p.id))) syncTotal(k, p.id);
     dlg.close(); changed(); renderAll();
   };
-  $('#tnOk').onclick = ok;
+  $('#qeOk').onclick = ok;
   f.addEventListener('submit', e => { e.preventDefault(); ok(); });
-  f.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ok(); } });
-  $('#tnReset')?.addEventListener('click', () => { delete q.label; dlg.close(); changed(); renderAll(); });
+  $$('input', f).forEach(x => x.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ok(); } }));
+  if (!isNew) $('#qeDel').onclick = () => {
+    if (k.questions.length === 1) return warn('A question list needs at least one question.');
+    if (!confirm(`Delete question ${q.n}${markedHere ? ` and the marks typed for ${markedHere} pupil${markedHere === 1 ? '' : 's'}` : ''}? Totals will be worked out again without it.`)) return;
+    k.questions.splice(i, 1);
+    for (const pid in (D.qscores[k.id] || {})) D.qscores[k.id][pid].splice(i, 1);
+    k.outOf = qTotal(k.questions);
+    for (const pid in (D.qscores[k.id] || {})) syncTotal(k, pid); // only pupils marked question by question
+    dlg.close(); changed(); renderAll(); toast(`Deleted question ${q.n}`);
+  };
 }
 $('#tab-questions').addEventListener('focusin', e => { if (e.target.dataset?.qmk !== undefined) e.target.select(); });
 function setQuestionMarks(k, i, inp) {
