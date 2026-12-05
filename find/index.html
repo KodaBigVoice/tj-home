@@ -203,6 +203,16 @@ details.ck>summary::-webkit-details-marker{display:none}
 .dsa{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .dsa .in{width:220px;padding:6px 8px;font-size:14px}
 .dsa .btn{padding:6px 12px;font-size:13px}
+.itiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.itile{background:var(--card);border:2px solid var(--line);padding:12px 14px;display:flex;flex-direction:column;gap:3px}
+.itile.w{background:#FFF8E8;border-color:#E8B44C}
+.itile b{font-size:30px;line-height:1}.itile span{font-size:14px;font-weight:800}.itile small{font-size:12px;font-weight:600;color:var(--mute)}
+.irow{display:grid;grid-template-columns:240px minmax(0,1fr) auto;gap:16px;align-items:center;padding:10px 4px;border-top:1px solid #EEF2F3}
+.irow b{font-size:15px}.irow small{display:block;font-size:12px;font-weight:700;color:#7A4E00}
+.idt{font-size:14px;font-weight:600;color:var(--soft)}
+.iop{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.ikeep{background:#F1F5F5;padding:12px 16px;display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;color:var(--soft)}
+.ikeep b{color:var(--ink)}
 .dprev{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
 .dpc{border:2px solid var(--line)}
 .dph{background:var(--popl);padding:8px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
@@ -574,6 +584,9 @@ table.tt input:focus{outline:none;border-color:var(--ink)}
   .prow{grid-template-columns:minmax(0,1fr) 70px 60px;gap:8px}
   .prow>span:nth-child(2),.prow>span:nth-child(4){display:none}
   .cki{grid-template-columns:1fr}
+  .itiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .irow{grid-template-columns:1fr}
+  .iop{justify-content:flex-start}
   .dlist2{grid-template-columns:1fr}
   .dlist2.wk .drow{grid-template-columns:1fr auto}
   .dlist2.wk .drow .dw{grid-column:1/-1}
@@ -634,12 +647,12 @@ table.tt input:focus{outline:none;border-color:var(--ink)}
 
 <div class="week" id="week" hidden><div class="wpanel" id="wpanel"></div></div>
 <div class="admin" id="admin" hidden><div class="apanel" id="apanel"></div></div>
-<input type="file" id="ttfiles" accept=".zip,.xlsx" multiple hidden>
+<input type="file" id="ttfiles" accept=".zip,.xlsx,.json" multiple hidden>
 <div class="toast" id="toast"></div>
 
 <script>
 'use strict';
-const BUILD='5 Dec 2026, 17:34';
+const BUILD='5 Dec 2026, 18:03';
 /* ============================ basics ============================ */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1862,7 +1875,7 @@ function renderAdmin(){
   const half=Math.ceil(BELL_IDS.length/2), bellRows=ids=>ids.map(id=>`<tr><td><b>${id==='REG'?'Reg':id}</b></td><td>${timeIn(B[id]?.[0],`data-bell="${id}|0"`)}</td><td>${timeIn(B[id]?.[1],`data-bell="${id}|1"`)}</td></tr>`).join('');
   const years=[...new Set((P.members||[]).map(m=>parseInt(m.form,10)).filter(Boolean))].sort();
   const hidCount=[...P.pupils,...P.teachers,...P.rooms].filter(r=>r.hidden).length;
-  const NAV=[['start','Start from',''],['files','Files',years.length?years.length+' set lists':''],['people','People and rooms',hidCount?hidCount+' hidden':''],['checks','Checks',warn?String(warn):'',warn?'w':''],['sets','Sets to include',(S.hiddenSets||[]).length?(S.hiddenSets||[]).length+' off':''],['duties','Duties',(()=>{ const f=dutyFlags(); return f?(f.n?String(f.n):'✓'):''; })(),(dutyFlags()?.n)?'w':''],['rooms','Free rooms',''],['day','School day',''],['save','Save file','']];
+  const NAV=[['start','Start from',''],['files','Files',years.length?years.length+' set lists':''],['import','Import from Timetable Maker',IMP?'ready':'',IMP?'w':''],['people','People and rooms',hidCount?hidCount+' hidden':''],['checks','Checks',warn?String(warn):'',warn?'w':''],['sets','Sets to include',(S.hiddenSets||[]).length?(S.hiddenSets||[]).length+' off':''],['duties','Duties',(()=>{ const f=dutyFlags(); return f?(f.n?String(f.n):'✓'):''; })(),(dutyFlags()?.n)?'w':''],['rooms','Free rooms',''],['day','School day',''],['save','Save file','']];
   const SECS={
   start:`<h2 class="fr">Start from</h2><p>Open the current file to change it, or start an empty one.</p>
     <div class="flex"><button class="startb on" id="aopen"><b>Open an existing file to edit</b><span>Add new exports, change settings, then save it again</span></button><button class="startb" id="anew"><b>Start a new file</b><span>Empty, with your remembered hidden rooms and sets</span></button></div>
@@ -1877,6 +1890,7 @@ function renderAdmin(){
     <div id="aprog" class="note"></div>
     ${warn?`<button class="lk" data-asecgo="checks" style="margin-top:6px">${warn} check${warn>1?'s':''} to look at ▸</button>`:''}`,
   people:peopleHtml(),
+  import:importHtml(),
   duties:dutiesHtml(),
   checks:`<h2 class="fr">Checks</h2><p>Anything that didn’t join up between the files. Open a check to see every item.</p><div class="ckl">${ch.map((c,i)=>c.ok?`<div class="ck ok"><span>✓</span><b>${esc(c.title)}</b>${c.help?`<span class="note">${esc(c.help)}</span>`:''}</div>`:
     `<div class="ck${c.info?' info':''}"><button class="ckh" data-ck="${i}"><span class="n">${(c.items||c.groups||[]).length?((c.groups?c.groups.reduce((a,g)=>a+g.items.length,0):c.items.length)):'!'}</span><b>${esc(c.title)}</b><span class="arr">${A_OPEN===i?'Hide ▴':'Show all ▾'}</span></button>${A_OPEN===i?`<div class="ckb"><span class="note">${esc(c.help||'')}</span>${c.groups?c.groups.map(g=>`<details class="ckg"><summary>${esc(g.title)}</summary>${ckItems(g.items)}</details>`).join(''):ckItems(c.items)}</div>`:''}</div>`).join('')}</div>`,
@@ -1934,7 +1948,7 @@ function peopleHtml(){
 }
 function wireAdmin(P,S,sec){
   const ap=$('#apanel'), on=(id,ev,fn)=>{ const el=$('#'+id); if(el) el[ev]=fn; };
-  on('aclose','onclick',closeAdmin); wireDuties(ap);
+  on('aclose','onclick',closeAdmin); wireDuties(ap); wireImport(ap);
   ap.querySelectorAll('[data-asecgo]').forEach(b=>b.onclick=()=>{ A_SEC=b.dataset.asecgo; renderAdmin(); scrollTo(0,0); });
   const dr=$('#adrop'); if(dr){ dr.onclick=()=>$('#ttfiles').click();
     ['dragover','dragenter'].forEach(ev=>dr.addEventListener(ev,e=>{ e.preventDefault(); dr.classList.add('over'); }));
@@ -1955,6 +1969,7 @@ function wireAdmin(P,S,sec){
   on('xrooms','onchange',()=>{ S.extraRooms=$('#xrooms').value; buildIndex(); markDirty(); });
   on('aopen','onclick',()=>$('#aopenf').click());
   on('aopenf','onchange',async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return; const text=await f.text();
+    if(/"app"\s*:\s*"where-is-import"/.test(text.slice(0,80))){ await loadImportFile(f); return; }
     try{ let r; try{ r=await openFile(text,null); }catch(er){ if(!er.needpw) throw er; const pw=prompt('Password for this file:'); if(pw==null) return; r=await openFile(text,pw); }
       PACK=r.pack; A_FILE=f.name; A_DIRTY=false; A_SEC='files'; buildIndex(); renderAdmin(); toast('Opened '+f.name); }
     catch(er){ toast(er.message||'Couldn’t open that file'); } });
@@ -2018,6 +2033,7 @@ function renderAdminNfCount(){ const e=$('#nfcount'); if(e) e.textContent=(PACK.
 function confirmClear(k){ return confirm(k==='members'?'Remove all the set lists?':`Remove all ${k==='teachers'?'staff':k} timetables?`); }
 $('#ttfiles').onchange=e=>{ const f=[...e.target.files]; e.target.value=''; addFiles(f); };
 async function addFiles(list){
+  { const js=[...list].find(f=>/\.json$/i.test(f.name)); if(js){ await loadImportFile(js); list=[...list].filter(f=>f!==js); if(!list.length) return; } }
   const prog=$('#aprog'); prog.textContent='Reading…'; let n={p:0,t:0,r:0}, bad=[];
   try{ const files=await filesFrom([...list]);
     for(let i=0;i<files.length;i++){ const [name,buf]=files[i]; if(i%20===0){ prog.textContent=`Reading ${i+1} of ${files.length}…`; await new Promise(r=>setTimeout(r)); }
@@ -2041,18 +2057,112 @@ async function pullTTM(pw){
   const msg=$('#ttmmsg'); if(!pw){ msg.textContent='Enter the staff password first.'; return; } msg.textContent='Fetching…';
   try{ const r=await fetch(`${TTM.url}/rest/v1/rpc/tt_get`,{method:'POST',headers:{apikey:TTM.key,'Content-Type':'application/json'},body:JSON.stringify({pw})});
     const j=await r.json().catch(()=>null); if(!r.ok) throw new Error(/password/i.test(j?.message||'')||j?.code==='28P01'?'Wrong password.':(j?.message||r.statusText));
-    const d=j?.data||{}, S=PACK.settings;
-    if(d.bells) for(const id of BELL_IDS) if(d.bells[id]?.[0]&&d.bells[id]?.[1]) S.bells[id]=[fmt(T(d.bells[id][0])),fmt(T(d.bells[id][1]))];
-    for(const s of SECTIONS){ const src=d.sections?.[s]; if(!src) continue; const dst=S.sections[s];
-      for(const day of DAYS){ const l=src.lunch?.[day]; dst.lunch[day]=l&&l[0]&&l[1]?[fmt(T(l[0])),fmt(T(l[1]))]:['','']; }
-      if(src.prep?.[0]) dst.prep=[fmt(T(src.prep[0])),fmt(T(src.prep[1]))]; }
-    if(Array.isArray(d.forms)) S.forms=d.forms.filter(f=>f&&f.form).map(f=>({form:f.form,tutor:f.tutor||'',section:f.section||''}));
-    if(d.staff&&typeof d.staff==='object') S.staff={...d.staff};
-    if(Array.isArray(d.notTutors)) S.notTutors=[...d.notTutors];
-    if(d.aliases) S.aliases={...d.aliases};
+    const d=j?.data||{}, S=PACK.settings; applyTTMSettings(d);
     renderAdmin(); $('#ttmmsg').textContent=`Pulled: bell times, lunch, prep, ${S.forms.length} forms, ${Object.keys(S.staff).length} staff initials.`;
   }catch(e){ msg.textContent='Couldn’t pull settings: '+e.message; }
 }
+
+/* ===================== import from Timetable Maker ===================== */
+// The export is the truth for timetables, forms and staff names; Find…'s own changes (renames, hidden, set lists, duties, matches) are kept.
+let IMP=null;
+async function readImport(text,pw){ let f; try{ f=JSON.parse(text); }catch(e){ throw new Error('That isn’t a Timetable Maker export.'); }
+  if(!f||f.app!=='where-is-import') throw new Error('That isn’t a Timetable Maker export.');
+  let z; if(f.enc){ if(!pw){ const e=new Error('needpw'); e.needpw=true; throw e; }
+    try{ z=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(f.iv)},await keyFrom(pw,unb64(f.salt)),unb64(f.data))); }catch(e){ throw new Error('Wrong password.'); } }
+  else z=unb64(f.data);
+  const d=JSON.parse(new TextDecoder().decode(await gz(z,false))); if(d.type!=='find-import') throw new Error('That isn’t a Timetable Maker export.'); return d; }
+async function loadImportFile(f){ const text=await f.text(); let d;
+  try{ try{ d=await readImport(text,null); }catch(e){ if(!e.needpw) throw e; const pw=prompt('Password for this Timetable Maker export:'); if(pw==null) return; d=await readImport(text,pw); } }
+  catch(e){ toast(e.message||'Couldn’t read that file'); return; }
+  IMP={file:f.name,d,dec:{},plan:planImport(d)}; A_SEC='import'; renderAdmin(); scrollTo(0,0); }
+const nTitle=s=>String(s||'').replace(/\./g,'').replace(/\s+/g,' ').trim().toLowerCase();
+function planImport(d){ const P=PACK, out={pup:[],tch:[],room:[],pNew:[],pMiss:[],tNew:[],tMiss:[],clash:[],pclash:[]};
+  // pupils
+  const used=new Set(), byId=new Map(P.pupils.map(p=>[p.id,p])), byName=new Map(); for(const p of P.pupils){ const k=nameKey(p.origName||p.name)+'|'+(p.year||''); if(!byName.has(k)) byName.set(k,p); }
+  for(const x of d.pupils||[]){ const name=x.first&&x.surname?`${titleCase(x.first)} ${titleCase(x.surname)}`:x.name, id='p:'+String(x.file||name).toLowerCase(), rec={...x,name,id};
+    let m=byId.get(id); if(m&&used.has(m.id)) m=null;
+    if(!m){ const c=byName.get(nameKey(name)+'|'+(x.year||'')); if(c&&!used.has(c.id)) m=c; }
+    if(m){ used.add(m.id); out.pup.push([rec,m]); continue; }
+    const sur=nameKey(x.surname||name.split(' ').pop()), f1=nameKey(x.first||name.split(' ')[0]), f2=dropKey(x.first||'');
+    const fz=P.pupils.find(p=>!used.has(p.id)&&(!x.year||!p.year||p.year===x.year)&&nameKey(p.origName||p.name).endsWith(sur)&&(()=>{ const pf=nameKey((p.origName||p.name).split(' ')[0]); return pf&&f1&&(pf.startsWith(f1)||f1.startsWith(pf)||(f2&&pf.startsWith(f2))); })());
+    if(fz){ used.add(fz.id); out.pclash.push({k:'pz:'+id,rec,m:fz,title:`${pName(fz)}${fz._form?' ('+fz._form+')':''}`,kind:'Probably the same pupil',detail:`Timetable Maker: “${name}” · matched by surname, year and a similar first name`,opts:['Same pupil','Different pupils']}); continue; }
+    out.pNew.push(rec); }
+  out.pMiss=P.pupils.filter(p=>!used.has(p.id)&&!p.hidden);
+  // staff
+  const T=(d.teachers||[]).filter(t=>t.name||t.code), tUsed=new Set(), byCode=new Map(P.teachers.map(t=>[String(t.code||'').toUpperCase(),t])), byTName=new Map(P.teachers.map(t=>[nTitle(t.name),t]));
+  const byExName=new Map(); for(const t of T){ const k=nTitle(t.name); byExName.set(k,[...(byExName.get(k)||[]),t]); }
+  for(const [k,arr] of byExName){ const codes=[...new Set(arr.map(t=>String(t.code||'').toUpperCase()).filter(Boolean))]; if(codes.length>1) out.clash.push({k:'tc:'+k,arr,codes,title:codes.join(' and '),kind:'One name, two sets of initials',detail:`Timetable Maker has both for ${arr[0].name} — probably a typo`,opts:codes.map(c=>'Use '+c)}); }
+  const dropped=t=>{ const c=out.clash.find(c=>c.k==='tc:'+nTitle(t.name)); return c&&String(t.code||'').toUpperCase()!==c.codes[IMP_dec(c.k)]; };
+  for(const t of T){ const C=String(t.code||'').toUpperCase(); let m=C&&byCode.get(C);
+    if(m&&!tUsed.has(m.id)){ tUsed.add(m.id); out.tch.push([t,m]);
+      if(nTitle(m.name)!==nTitle(t.name)) out.clash.push({k:'tn:'+m.id,t,m,title:C,kind:'Same initials, different names',detail:`Find…: ${m.name} · Timetable Maker: ${t.name}`,opts:['Use '+t.name,'Keep '+m.name]}); continue; }
+    m=byTName.get(nTitle(t.name));
+    if(m&&!tUsed.has(m.id)){ tUsed.add(m.id); out.tch.push([t,m]);
+      if(C&&String(m.code||'').toUpperCase()!==C) out.clash.push({k:'ti:'+m.id,t,m,title:m.name,kind:m.code?'Different initials':'Initials now known',detail:m.code?`Find…: ${m.code} · Timetable Maker: ${C}${dutiesOf(m).length?' (duties linked to '+m.code+' move with them)':''}`:`Timetable Maker gives ${C}`,opts:m.code?['Use '+C,'Keep '+m.code]:['Use '+C,'Leave blank']}); continue; }
+    const DS=PACK.settings.dutyStaff||{}, dc=Object.keys(DS).find(c=>c===C||nTitle(dsName(DS[c]))===nTitle(t.name));
+    if(dc) out.clash.push({k:'td:'+dc,t,dc,title:`${dsName(DS[dc])} (added)`,kind:'Added in Find…, now has a timetable',detail:`Your duty-only person ${dc} matches Timetable Maker’s ${t.name}${C?' ('+C+')':''}`,opts:['Link them','Keep separate']});
+    out.tNew.push(t); }
+  out.tMiss=P.teachers.filter(t=>!tUsed.has(t.id)&&!t.hidden);
+  out.isDropped=dropped;
+  // rooms (only if the export has them)
+  const byR=new Map(P.rooms.map(r=>[String(r.code||r.name).toUpperCase(),r]));
+  for(const r of d.rooms||[]){ const m=byR.get(String(r.code||r.name).toUpperCase()); out.room.push([r,m||null]); }
+  return out; }
+const IMP_dec=k=>IMP&&IMP.dec[k]!=null?IMP.dec[k]:0;
+function importHtml(){
+  let h=`<h2 class="fr">Import from Timetable Maker</h2><p>Use <b>Export for Find…</b> in Timetable Maker, then add the file here. It’s treated as the truth for timetables, forms and staff names. Your own Find… changes — renamed pupils, hidden records, set lists, duties and your duty matches — are kept. Nothing changes until you press Apply.</p>
+    <input type="file" id="impf" accept=".json" hidden>`;
+  if(!IMP) return h+`<div class="drop" id="idrop">Add the Timetable Maker export<small>The “For Find …json” file — you’ll need its password</small></div>`;
+  const L=IMP.plan, d=IMP.d, tNew=L.tNew.filter(t=>!L.isDropped(t)&&!L.clash.some(c=>c.k.startsWith('td:')&&c.t===t)), row=c=>`<div class="irow"><span><b>${esc(c.title)}</b><small>${esc(c.kind)}</small></span><span class="idt">${esc(c.detail)}</span><span class="iop">${c.opts.map((o,i)=>`<button class="chip${IMP_dec(c.k)===i?' on':''}" data-idec="${esc(c.k)}|${i}">${esc(o)}</button>`).join('')}</span></div>`;
+  const tile=(n,l,s,w)=>`<div class="itile${w&&n?' w':''}"><b class="fr">${n}</b><span>${l}</span><small>${s}</small></div>`;
+  const nChk=L.clash.length+L.pclash.length+(L.tMiss.length?1:0)+(L.pMiss.length?1:0);
+  h+=`<div class="dfile"><b class="fr">${esc(IMP.file)}</b><span>From Timetable Maker · ${new Date(d.made).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${(d.pupils||[]).length} pupils · ${(d.teachers||[]).length} staff · ${(d.settings?.forms||[]).length} forms</span><button class="lk" id="icancel" style="margin-left:auto">Cancel</button></div>
+    <div class="itiles">${tile(L.pup.length+L.tch.length,'timetables updated','pupils and staff already in Find…')}${tile(L.pNew.length+tNew.length,'new',`${L.pNew.length} pupils · ${tNew.length} staff`)}${tile(nChk,'to check','where the two disagree',1)}${tile(L.pMiss.length+L.tMiss.length,'not in the export','kept unless you say',1)}</div>`;
+  const tm=L.tMiss.length?[{k:'tmiss',title:`${L.tMiss.length} staff`,kind:'In Find… but not in the export',detail:L.tMiss.slice(0,6).map(t=>t.name+(t.code?' · '+t.code:'')).join(', ')+(L.tMiss.length>6?'…':'')+' — left, or not exported?',opts:['Keep','Hide']}]:[];
+  const pm=L.pMiss.length?[{k:'pmiss',title:`${L.pMiss.length} pupil${L.pMiss.length>1?'s':''}`,kind:'In Find… but not in the export',detail:L.pMiss.slice(0,6).map(p=>pName(p)).join(', ')+(L.pMiss.length>6?'…':'')+' — leavers? Their timetables stay unless you hide them',opts:['Keep','Hide']}]:[];
+  const staff=[...L.clash,...tm], pup=[...L.pclash,...pm];
+  h+=`<section class="asec2"><div class="ash"><h3 class="fr">Staff to check</h3><span>Where the export and Find… disagree. Timetable Maker’s version is picked unless you change it.</span></div>${staff.map(row).join('')||'<div class="note">Nothing to check — the staff match.</div>'}
+      ${tNew.length?`<div class="irow"><span><b>${tNew.length} new</b><small>In the export only</small></span><span class="idt">${esc(tNew.slice(0,8).map(t=>t.name+(t.code?' · '+t.code:'')).join(', '))}${tNew.length>8?'…':''}</span><span class="iop"><span class="chip on">Add them</span></span></div>`:''}</section>
+    <section class="asec2"><div class="ash"><h3 class="fr">Pupils to check</h3><span>Matched by file name, then by name and year — accents and preferred names are handled like the set lists.</span></div>${pup.map(row).join('')||'<div class="note">Nothing to check — the pupils match.</div>'}
+      ${L.pNew.length?`<div class="irow"><span><b>${L.pNew.length} new pupil${L.pNew.length>1?'s':''}</b><small>In the export only</small></span><span class="idt">${esc(L.pNew.slice(0,8).map(p=>p.name+(p.form?' ('+p.form+')':'')).join(', '))}${L.pNew.length>8?'…':''}</span><span class="iop"><span class="chip on">Add them</span></span></div>`:''}</section>
+    <section class="ikeep"><b>Kept from your Find… file</b><span>✓ ${PACK.pupils.filter(p=>p.nameEdited).length} renamed pupils &nbsp; ✓ ${[...PACK.pupils,...PACK.teachers,...PACK.rooms].filter(r=>r.hidden).length} hidden records &nbsp; ✓ set lists${(PACK.members||[]).length?'':' (none yet)'} &nbsp; ✓ duty rota${PACK.duties?'':' (none yet)'} and ${Object.keys(PACK.settings.staffAlias||{}).length+Object.keys(PACK.settings.dutyStaff||{}).length} duty matches &nbsp; ✓ room timetables and Free rooms settings &nbsp; ✓ unticked sets</span>
+      <span>Updated from the export: forms and tutors, staff initials, bell times, lunch and prep.</span></section>
+    <div class="flex" style="justify-content:flex-end;gap:12px"><span class="note" style="margin-right:auto">After applying, check the result, then Save file as usual.</span><button class="btn ghost" id="icancel2">Cancel</button><button class="btn" id="iapply">Apply import</button></div>`;
+  return h; }
+function applyTTMSettings(d){ const S=PACK.settings; if(!d) return;
+  if(d.bells) for(const id of BELL_IDS){ const b=d.bells[id]; const a=Array.isArray(b)?b:b&&[b.a??b[0],b.b??b[1]]; if(a&&a[0]&&a[1]) S.bells[id]=[fmt(T(String(a[0]))),fmt(T(String(a[1])))]; }
+  for(const s of SECTIONS){ const src=d.sections?.[s]; if(!src) continue; const dst=S.sections[s];
+    for(const day of DAYS){ const l=src.lunch?.[day]; dst.lunch[day]=l&&l[0]&&l[1]?[fmt(T(l[0])),fmt(T(l[1]))]:['','']; }
+    if(src.prep?.[0]) dst.prep=[fmt(T(src.prep[0])),fmt(T(src.prep[1]))]; }
+  if(Array.isArray(d.forms)&&d.forms.length) S.forms=d.forms.filter(f=>f&&f.form).map(f=>({form:f.form,tutor:f.tutor||'',section:f.section||''}));
+  if(d.staff&&typeof d.staff==='object'&&Object.keys(d.staff).length) S.staff={...(S.staff||{}),...d.staff};
+  if(Array.isArray(d.notTutors)&&d.notTutors.length) S.notTutors=[...d.notTutors];
+  if(d.aliases&&Object.keys(d.aliases).length) S.aliases={...d.aliases}; }
+function applyImport(){ const L=IMP.plan, S=PACK.settings, dec=IMP_dec, n={p:0,t:0,pn:0,tn:0,hid:0,r:0};
+  for(const [x,m] of L.pup){ m.grid=x.grid||{}; if(x.year) m.year=x.year; n.p++; }
+  for(const c of L.pclash){ if(dec(c.k)===0){ c.m.grid=c.rec.grid||{}; if(c.rec.year) c.m.year=c.rec.year; n.p++; } else { L.pNew.push(c.rec); } }
+  for(const x of L.pNew){ let id=x.id; while(PACK.pupils.some(p=>p.id===id)) id+='+'; PACK.pupils.push({id,name:x.name,year:x.year||null,grid:x.grid||{}}); n.pn++; }
+  if(dec('pmiss')===1) for(const p of L.pMiss){ p.hidden=true; n.hid++; }
+  const clash=k=>L.clash.find(c=>c.k===k);
+  for(const [t,m] of L.tch){ if(L.isDropped(t)) continue; m.grid=t.grid||{}; n.t++;
+    const cn=clash('tn:'+m.id); if(cn&&dec(cn.k)===0) m.name=t.name;
+    const ci=clash('ti:'+m.id), C=String(t.code||'').toUpperCase(); if(ci&&dec(ci.k)===0){ if(m.code&&m.code.toUpperCase()!==C) (S.staffAlias??={})[m.code.toUpperCase()]=m.id; m.code=C; } }
+  for(const t of L.tNew){ if(L.isDropped(t)) continue; const C=String(t.code||'').toUpperCase(); let id='t:'+(C||t.name).toLowerCase(); while(PACK.teachers.some(x=>x.id===id)) id+='+';
+    PACK.teachers.push({id,name:t.name,code:C,full:'',grid:t.grid||{}}); n.tn++;
+    const cd=L.clash.find(c=>c.k.startsWith('td:')&&c.t===t); if(cd&&dec(cd.k)===0){ const DS=S.dutyStaff||{}, full=dsFull(DS[cd.dc]); if(full) PACK.teachers[PACK.teachers.length-1].full=full; delete DS[cd.dc]; if(cd.dc!==C) (S.staffAlias??={})[cd.dc]=id; } }
+  if(dec('tmiss')===1) for(const t of L.tMiss){ t.hidden=true; n.hid++; }
+  for(const [r,m] of L.room){ if(m){ m.grid=r.grid||{}; } else PACK.rooms.push({id:'r:'+String(r.code||r.name).toLowerCase(),name:r.name,code:r.code||r.name,grid:r.grid||{}}); n.r++; }
+  applyTTMSettings(IMP.d.settings);
+  try{ ls.set('staffalias',JSON.stringify(S.staffAlias||{})); ls.set('dutystaff',JSON.stringify(S.dutyStaff||{})); }catch(e){}
+  IMP=null; markDirty(); buildIndex(); A_SEC='files'; renderAdmin(); scrollTo(0,0);
+  const msg=`Imported: ${n.p} pupil and ${n.t} staff timetables updated, ${n.pn} new pupils, ${n.tn} new staff${n.r?`, ${n.r} rooms`:''}${n.hid?`, ${n.hid} hidden`:''}. Forms, staff initials and bell times updated.`;
+  toast('Imported from Timetable Maker'); const ap=$('#aprog'); if(ap) ap.textContent=msg+' Check the Checks section, then save the file.'; }
+function wireImport(ap){ const fi=$('#impf'); if(fi) fi.onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(f) loadImportFile(f); };
+  const dr=$('#idrop'); if(dr){ dr.onclick=()=>fi.click(); ['dragover','dragenter'].forEach(ev=>dr.addEventListener(ev,e=>{ e.preventDefault(); dr.classList.add('over'); }));
+    ['dragleave','drop'].forEach(ev=>dr.addEventListener(ev,e=>{ e.preventDefault(); dr.classList.remove('over'); })); dr.addEventListener('drop',e=>{ const f=e.dataTransfer.files[0]; if(f) loadImportFile(f); }); }
+  ap.querySelectorAll('[data-idec]').forEach(b=>b.onclick=()=>{ const [k,i]=b.dataset.idec.split('|'); IMP.dec[k]=+i; if(k.startsWith('tc:')) IMP.plan=planImport(IMP.d); renderAdmin(); });
+  ['icancel','icancel2'].forEach(id=>{ const b=$('#'+id); if(b) b.onclick=()=>{ IMP=null; renderAdmin(); }; });
+  const a=$('#iapply'); if(a) a.onclick=()=>{ if(confirm('Apply the import? You can still close Admin without saving if something looks wrong.')) applyImport(); }; }
 
 /* =================== Microsoft sign-in (SharePoint) =================== */
 // Filled in once IT has registered the app. Leave tenant/clientId empty to switch sign-in off.
