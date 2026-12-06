@@ -42,6 +42,7 @@ input[type=number]{width:62px}
 .seg button{border:0;background:#fff;padding:6px 12px;font-weight:700;cursor:pointer;border-right:1px solid var(--line);font-size:13.5px}
 .seg button:last-child{border-right:0}
 .seg button.on{background:var(--pop);color:#fff}
+.seg a{background:#fff;padding:6px 12px;font-weight:700;border-right:1px solid var(--line);font-size:13.5px;text-decoration:none;color:var(--ink)}.seg a:last-child{border-right:0}.seg a.on{background:var(--pop);color:#fff}
 .hint{font-size:12px;color:var(--muted);margin:6px 0 0;line-height:1.4}
 .slots{display:flex;flex-direction:column;gap:6px}
 .slot{border:1px solid var(--line);border-radius:9px;padding:7px 8px;display:grid;grid-template-columns:auto 1fr auto;gap:5px 8px;align-items:center}
@@ -216,6 +217,7 @@ table.tt td{font-family:'Literata';padding:.8mm 2mm;border-bottom:1px solid #c9c
 <div class="app">
   <aside class="tray">
     <div class="titlerow"><h1>Prep Generator</h1><span class="build" id="build"></span></div>
+    <div class="row" style="margin:6px 0 8px"><div class="seg"><a class="on" href="./">Y6</a><a href="y8.html">Y8B · CE Core</a></div></div>
     <p class="sub">Retrieval preps with new numbers every time, plus a filled-in answer copy.</p>
     <div class="upg" id="upg" hidden style="display:none">
       <b>New question list</b>
@@ -277,7 +279,7 @@ table.tt td{font-family:'Literata';padding:.8mm 2mm;border-bottom:1px solid #c9c
 <script src="gen.js"></script>
 <script>
 'use strict';
-const BUILD = '5 Dec 2026, 12:58';
+const BUILD = '6 Dec 2026, 23:55';
 const { TOPICS, rng } = window.PrepGen;
 const KEY = 'prepgen-6m-v1';
 const PX_MM = 25.4 / 96, PAGE_H = 297, PAD_TOP = 12, PAD_BOT = 9, GAP = 4, HEAD_MB = 4.5;

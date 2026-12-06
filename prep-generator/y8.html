@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prep Generator · Y8B</title>
+<link rel="icon" type="image/svg+xml" href="../logo.svg">
+<style>
+/*
+VOICE   quiet staffroom tool: the printed prep is the colour
+LAYOUT  settings tray on the left, live A4 pages on the right (same chrome as the Y6 page)
+TYPE    sheets: Merriweather headings, Nunito text, Literata maths, Kalam for model working
+SHEETS  Common Entrance style: full-width questions, parts in boxes, [marks] bottom right, CALCULATOR tag
+*/
+@font-face{font-family:'Nunito';src:url(fonts/nunito-var.woff2) format('woff2');font-weight:200 1000}
+@font-face{font-family:'Merriweather';src:url(fonts/merriweather-700.woff2) format('woff2');font-weight:700}
+@font-face{font-family:'Merriweather';src:url(fonts/merriweather-800.woff2) format('woff2');font-weight:800}
+@font-face{font-family:'Literata';src:url(fonts/literata-400.woff2) format('woff2');font-weight:400}
+@font-face{font-family:'Kalam';src:url(fonts/kalam-400.woff2) format('woff2');font-weight:400}
+:root{--ink:#000237;--pop:#00bdff;--red:#dc143c;--line:#d9dce8;--muted:#6b7090;--bg:#eef0f5}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:'Nunito',system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+button,input,select{font:inherit;color:inherit}
+
+/* ---------------- app chrome ---------------- */
+.app{display:grid;grid-template-columns:350px 1fr;height:100vh}
+.tray{background:#fff;border-right:1px solid var(--line);overflow-y:auto;padding:18px 18px 40px;font-size:14px}
+.tray h1{font-family:'Merriweather';font-weight:800;font-size:19px;margin:0 0 2px}
+.titlerow{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.build{font-size:11px;font-weight:700;color:#9a9eb8;white-space:nowrap}
+.tray .sub{color:var(--muted);font-size:13px;margin:0 0 12px}
+.tray h2{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:22px 0 8px;font-weight:800}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;color:var(--muted)}
+input[type=text],input[type=number],select{border:1px solid var(--line);border-radius:7px;padding:5px 7px;background:#fff;min-width:0;font-size:13.5px}
+input[type=number]{width:62px}
+.w-s{width:54px}.w-m{width:96px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;font-weight:700;cursor:pointer;font-size:13.5px}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.small{padding:3px 8px;font-size:12px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button,.seg a{border:0;background:#fff;padding:6px 12px;font-weight:700;cursor:pointer;border-right:1px solid var(--line);font-size:13.5px;text-decoration:none;color:var(--ink)}
+.seg button:last-child,.seg a:last-child{border-right:0}
+.seg .on{background:var(--pop);color:#fff}
+.hint{font-size:12px;color:var(--muted);margin:6px 0 0;line-height:1.4}
+.blk{border:1px solid var(--line);border-radius:10px;margin-bottom:8px;overflow:hidden}
+.blk summary{cursor:pointer;padding:7px 10px;font-weight:800;font-size:13px;display:flex;justify-content:space-between;background:#f7f8fb}
+.blk summary small{color:var(--muted);font-weight:700}
+.trow{display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center;padding:4px 10px;border-top:1px solid #eef0f5;font-size:13px}
+.trow.off span{color:#b4b8cc}
+.trow select{padding:2px 4px;font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{display:inline-flex;align-items:center;gap:3px;background:#eef0f5;border-radius:7px;padding:3px 4px 3px 9px;font-weight:800;font-size:12.5px}
+.chip.on{background:var(--pop);color:#fff}
+.chip button{border:0;background:none;cursor:pointer;font-size:11px;color:inherit;padding:0 3px}
+.chip small{font-weight:700;opacity:.85}
+.sug{border:1px dashed var(--line);border-radius:9px;padding:8px;margin-top:8px}
+.sug .chip{cursor:pointer;background:#fff;border:1px solid var(--line)}
+.sug .chip:hover{border-color:var(--pop)}
+.prow{display:grid;grid-template-columns:90px 1fr 1fr 1fr auto;gap:4px;align-items:center;margin-top:4px}
+.prow input,.prow select{font-size:12px;padding:3px 4px;width:100%}
+.icon{border:0;background:none;cursor:pointer;width:22px;height:22px;border-radius:6px;font-size:13px;color:var(--muted);padding:0}
+.icon:hover{background:var(--bg);color:var(--ink)}
+.main{overflow:auto;position:relative}
+.bar{position:sticky;top:0;z-index:5;background:rgba(238,240,245,.94);backdrop-filter:blur(4px);padding:10px 22px;display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line)}
+.bar .status{font-weight:700;font-size:14px}
+.bar .sp{flex:1}
+#pages{display:flex;flex-direction:column;align-items:center;gap:22px;padding:24px 0 60px;zoom:var(--zoom,.8)}
+.page{box-shadow:0 2px 14px rgba(0,2,55,.12)}
+#measure{position:absolute;left:-9999px;top:0;visibility:hidden}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 14px;border-radius:8px;font-weight:700;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.frozen{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:800;color:#0E6B42;background:#E5F7EE;border-radius:7px;padding:3px 8px}
+
+/* ---------------- the printed sheets ---------------- */
+.page{width:210mm;height:297mm;padding:12mm 13mm 9mm;position:relative;overflow:hidden;background:#fff;display:flex;flex-direction:column;
+  font-size:11.5pt;-webkit-print-color-adjust:exact;print-color-adjust:exact;color:var(--ink)}
+.page header{display:flex;align-items:flex-end;justify-content:space-between;border-bottom:2.2px solid var(--ink);padding-bottom:3mm;margin-bottom:4mm;flex:none}
+.page h1,.mh h1{font-family:'Merriweather';font-weight:800;font-size:22pt;margin:0;letter-spacing:-.3px;line-height:1.2}
+.page h1 .ans{color:var(--red)}
+.meta{display:flex;gap:7mm;font-size:11pt;font-weight:600;align-items:flex-end}
+.meta .line{display:inline-block;border-bottom:1.2px solid var(--ink);margin:0 1.5mm;min-width:11mm;text-align:center;font-family:'Kalam';color:var(--red);font-size:13pt;line-height:1}
+.cont{font-family:'Merriweather';font-weight:700;font-size:12pt;line-height:1.2}
+.qs{flex:1;display:flex;flex-direction:column;gap:4mm;min-height:0}
+.q{display:flex;flex-direction:column;position:relative;flex:none}
+.qh{display:flex;align-items:flex-start;gap:2.5mm;margin-bottom:1.5mm}
+.num{background:var(--pop);color:#fff;font-weight:900;font-size:11pt;min-width:7mm;height:7mm;border-radius:1.6mm;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.calcl{display:inline-flex;align-items:center;gap:1.2mm;border:1.3px solid var(--ink);border-radius:1.3mm;padding:.4mm 1.8mm;font-size:8pt;font-weight:900;letter-spacing:.6px;flex:none;margin-top:.8mm}
+.stem{line-height:1.45;padding-top:.6mm;flex:1}
+.parts{flex:1;display:grid;gap:2.5mm;min-height:0}
+.part{border:1.2px solid #b8bcd0;position:relative;padding:2.2mm 3mm 6.5mm 10mm;display:flex;flex-direction:column;min-height:0;line-height:1.45}
+.part.solo{padding-left:3mm}
+.pl{position:absolute;left:3mm;top:2.2mm;font-weight:800}
+.mk{position:absolute;right:2.5mm;bottom:1.5mm;font-weight:700;font-size:10pt}
+.calc{font-family:'Literata';font-size:13.5pt}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-family:'Literata';line-height:1.05;margin:0 .6mm;font-size:.92em}
+.frac .den{border-top:1.3px solid currentColor;padding-top:.3mm}
+.mixed{white-space:nowrap;font-family:'Literata'}
+.mixed .frac{margin-left:.9mm}
+.sqrt{display:inline-flex;align-items:stretch;vertical-align:middle;line-height:1.2;white-space:nowrap}
+.sqrt .rt{width:.55em;height:auto;flex:none;align-self:stretch;overflow:visible}
+.sqrt .rad{border-top:1.3px solid currentColor;padding:.1em .15em 0 .08em}
+.work{margin-top:1.5mm;font-family:'Kalam';color:var(--red);font-size:13.5pt;line-height:1.3}
+.work .frac,.work .mixed,.work .calc{font-family:'Kalam'}
+.work .frac{font-size:.85em}
+.wl{display:flex;justify-content:space-between;align-items:center;min-height:7mm}
+.tag{font-family:'Nunito';font-size:7.5pt;font-weight:800;color:#9a9eb8;letter-spacing:.4px;white-space:nowrap;margin-left:2mm}
+.tags{text-align:right;margin-top:-5mm}
+.final{border-bottom:2px solid var(--red);padding:0 1mm}
+.colsum,.bus{border-collapse:collapse;margin:0 0 0 4mm;font-family:'Kalam';font-size:14pt}
+.colsum td,.bus td{width:6.5mm;height:6.5mm;text-align:center;padding:0;position:relative;line-height:1}
+.colsum td.pt,.bus td.pt{width:3mm}
+.colsum td.op{width:6mm}
+.colsum.lm td{width:6mm;height:6.2mm}
+.colsum td.new{font-size:10pt;height:4mm;vertical-align:bottom}
+.colsum .one,.bus .one{font-size:9pt;position:relative;top:-1.5mm;margin-right:.3mm}
+.colsum .x{text-decoration:line-through;text-decoration-thickness:1.5px}
+.colsum tr.bot td{border-bottom:1.6px solid var(--red)}
+.colsum tr.res td{border-bottom:1.6px solid var(--red);padding-top:1mm}
+.bus td.in{border-top:1.6px solid var(--red);height:8mm}
+.bus td.first{border-left:1.6px solid var(--red)}
+.bus td.dv{padding-right:1.5mm;text-align:right}
+.eqn{border-collapse:collapse;font-family:'Kalam';color:var(--red);font-size:13.5pt;margin:.5mm 0 0 2mm}
+.eqn td{padding:0 1.2mm;height:7mm;white-space:nowrap}.eqn td.l{text-align:right}.eqn td.e{text-align:center;width:4mm}.eqn td.r{text-align:left}
+.eqn tr.fin td.l,.eqn tr.fin td.e,.eqn tr.fin td.r{border-bottom:2px solid var(--red)}
+.eqn td.op{font-family:'Nunito';font-size:8.5pt;color:#9a9eb8;font-weight:700;padding-left:5mm}
+.eqn .frac,.eqn .mixed{font-family:'Kalam'}
+.rtabw{display:inline-flex;align-items:center;gap:3mm;margin:1mm 0 1mm 2mm;font-family:'Kalam';color:var(--red);font-size:13.5pt}
+.rtab{border-collapse:collapse}.rtab td{min-width:11mm;padding:.6mm 3mm;text-align:center;height:8mm}
+.rtab td.vl{border-left:1.6px solid var(--red)}.rtab tr.h td,.rtab tr.r1 td{border-bottom:1.6px solid var(--red)}
+.rk{font-size:12pt;margin-top:8mm;white-space:nowrap}
+.vt{border-collapse:collapse;margin:2mm 0 1mm;font-family:'Literata'}
+.vt td,.vt th{border:1.2px solid var(--ink);width:11mm;height:8mm;text-align:center;font-weight:400}
+.vt th{background:#f1f3f8}
+.ft td,.ft th{width:auto;min-width:11mm;padding:0 2mm}
+.hand{font-family:'Kalam';color:var(--red);font-size:13.5pt}
+.withdia{display:flex;gap:6mm;align-items:flex-start;justify-content:space-between}
+.withdia>div{flex:1;min-width:30mm}
+.withdia svg{flex:none}
+.dia{margin:1mm 0}
+div.dia{display:flex;justify-content:center}
+.mh{width:184mm}
+.mh header{display:flex;align-items:flex-end;justify-content:space-between;border-bottom:2.2px solid var(--ink);padding-bottom:3mm}
+.mq{width:184mm}
+.foot{flex:none;display:flex;justify-content:space-between;font-size:8.5pt;color:#9a9eb8;font-weight:700;margin-top:2.5mm}
+@media screen{
+  .page .q{cursor:pointer}
+  .page .q:hover{outline:2px solid rgba(0,189,255,.45);outline-offset:1.5mm;border-radius:1mm}
+  .page .q.sel{outline:3px solid var(--pop)}
+}
+.tb[hidden]{display:none!important}
+.tb{position:absolute;z-index:20;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 40px -12px rgba(0,2,55,.35);padding:8px;display:flex;flex-direction:column;gap:6px;font-size:13px;max-width:560px}
+.tb-row{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.tb button{border:1px solid var(--line);background:#fff;border-radius:7px;min-width:30px;height:30px;padding:0 8px;cursor:pointer;font-weight:800;font-size:14px;color:var(--ink)}
+.tb button:hover{border-color:var(--ink)}
+.tb button.bin:hover{color:var(--red);border-color:var(--red)}
+.tb select{height:30px;padding:0 6px;font-size:13px;max-width:240px}
+.tb-note{font-size:11px;color:var(--muted)}
+dialog#sendDlg{border:0;border-radius:16px;padding:0;width:min(520px,calc(100vw - 30px));box-shadow:0 30px 80px -30px rgba(0,2,55,.6);color:var(--ink)}
+dialog#sendDlg::backdrop{background:rgba(0,2,55,.45)}
+.sd{padding:20px 22px;font-size:14px}
+.sd h3{font-family:'Merriweather';font-weight:800;font-size:19px;margin:0 0 6px}
+.sd-sec{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px;font-weight:800}
+.sd-files{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.sd-file{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:9px;padding:8px 10px;width:100%;cursor:pointer}
+.sd-file:has(input:checked){border-color:var(--pop);box-shadow:0 0 0 3px rgba(0,189,255,.15)}
+.sd-file span{display:flex;flex-direction:column}.sd-file small{color:var(--muted);font-size:12px}
+.sd-msg{margin-top:12px;background:#E5F7EE;color:#0E6B42;border-radius:9px;padding:9px 12px;font-weight:700}
+.sd-msg.bad{background:#FDECEF;color:#A10F30}
+.sd-f{display:flex;gap:8px;align-items:center;margin-top:18px}
+.sd a.btn{text-decoration:none;color:var(--ink)}
+.warn{background:#FDECEF;color:#A10F30;border-radius:9px;padding:9px 12px;font-weight:700}
+@page{size:A4;margin:0}
+@media print{
+  .tray,.bar,.toast,.tb{display:none!important}
+  html,body{background:none}
+  .app{display:block;height:auto}
+  .main{overflow:visible}
+  #pages{zoom:1!important;padding:0;gap:0;display:block}
+  .page{box-shadow:none;break-after:page}
+  .page:last-child{break-after:auto}
+  .page .q{outline:none!important}
+}
+@media (max-width:860px){.app{grid-template-columns:1fr;height:auto}.tray{border-right:0;border-bottom:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="tray">
+    <div class="titlerow"><h1>Prep Generator</h1><span class="build" id="build"></span></div>
+    <div class="row" style="margin:6px 0 8px"><div class="seg"><a href="./">Y6</a><a class="on" href="y8.html">Y8B · CE Core</a></div></div>
+    <p class="sub">Common Entrance Core mini-exams (about 50 marks, 30 minutes) with a model-answer copy. Topics rotate by themselves; change anything you like.</p>
+
+    <h2>Prep</h2>
+    <div class="row">
+      <label class="f">Name<input type="text" id="prefix" class="w-s" title="Letters before the number, e.g. M"></label>
+      <label class="f">Number<input type="number" id="num" min="1"></label>
+      <label class="f">to (bulk)<input type="number" id="numTo" min="1" placeholder="—"></label>
+      <label class="f">Heading<input type="text" id="heading" class="w-m"></label>
+      <label class="f">Marks<input type="number" id="target" min="20" max="100" title="About how many marks each prep should have"></label>
+    </div>
+    <div id="frozenRow" class="row" style="margin-top:8px"></div>
+
+    <h2>Print</h2>
+    <div class="row">
+      <div class="seg" id="show"><button data-v="both">Both</button><button data-v="prep">Prep</button><button data-v="answers">Answers</button></div>
+      <button class="btn primary" id="print">Print / Save PDF</button>
+      <button class="btn" id="send">Send to Prep Tracker</button>
+    </div>
+    <p class="hint">Printing or sending a prep <b>locks</b> its questions, so it never changes later when you change the topics. Click a question on the sheet to change it.</p>
+    <div class="row" style="margin-top:8px"><button class="btn small" id="rerollAll">↻ New numbers for this prep</button></div>
+
+    <h2>Focus topics for this prep</h2>
+    <div class="chips" id="focusChips"></div>
+    <div class="row" style="margin-top:6px"><select id="focusAdd"></select><button class="btn small" id="focusGo">Add</button></div>
+    <div class="row" style="margin-top:6px"><button class="btn small" id="classData">Suggest from class data…</button></div>
+    <div id="sugBox"></div>
+    <p class="hint">Focus questions go in with their own block, on top of the usual rotation.</p>
+
+    <h2>Personal preps</h2>
+    <div class="row"><label class="row" style="gap:6px;font-weight:700"><input type="checkbox" id="personal"> Make a copy for each pupil</label></div>
+    <div id="pupilBox"></div>
+    <p class="hint">Everyone gets the same class questions (about 9 marks fewer, so the numbering lines up for marking), then questions on their own weak topics at the end. Names stay in this browser only.</p>
+
+    <h2>Topics</h2>
+    <p class="hint" style="margin-top:0">Untick a topic to leave it out of the rotation. <b>Auto</b> level works up through the levels each time the topic comes round.</p>
+    <div id="topics" style="margin-top:8px"></div>
+    <div class="row" style="margin-top:6px"><button class="btn small" id="tickAll">Tick all</button><button class="btn small" id="tickNone">Untick all</button></div>
+
+    <h2>More</h2>
+    <div class="row">
+      <label class="f">Seed<input type="text" id="seed" class="w-m"></label>
+      <label class="f">Preview size<input type="range" id="zoom" min="40" max="110" step="5"></label>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn small" id="export">Export settings</button>
+      <button class="btn small" id="import">Import settings</button>
+      <button class="btn small" id="reset">Reset to default</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+    </div>
+  </aside>
+  <main class="main">
+    <div class="bar"><span class="status" id="status">Loading…</span><span class="sp"></span></div>
+    <div id="pages"></div>
+    <div id="measure"></div>
+    <div id="tb" class="tb" hidden></div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<dialog id="sendDlg"></dialog>
+<script src="gen.js"></script>
+<script src="gen8.js"></script>
+<script>
+'use strict';
+const BUILD = '6 Dec 2026, 23:55';
+const { rng } = window.PrepGen;
+const T8 = window.PrepGen8.TOPICS8;
+const KEY = 'prepgen-y8b-v1';
+const PX_MM = 25.4 / 96, PAGE_H = 297, PAD_V = 12 + 9, HEAD_MB = 4, FOOT = 6.5, GAPQ = 4;
+
+/* ---------------------------------------------------------- the rotation
+   Each block is split into lanes. A lane is a list of related topics; each time the lane comes round it moves on
+   to its next ticked topic. Key topics are listed twice in their lane, so they come round more often.
+   Block D uses two of its three lanes each week, in turn. Negatives (practice) comes every other week for the
+   first ten preps, then every fourth. */
+const BLOCKS = [
+  { id: 'A', name: 'Arithmetic', lanes: [
+    { id: 'A1', list: ['decimals'] }, { id: 'A2', list: ['fractions'] }, { id: 'A3', list: ['order_ops'] },
+    { id: 'A4', list: ['negatives'], when: n => n <= 10 ? n % 2 === 1 : n % 4 === 1 }] },
+  { id: 'B', name: 'Number', lanes: [
+    { id: 'B1', list: ['percentages', 'ratio', 'fdp', 'percentages', 'pct_change'] }, { id: 'B2', list: ['hcf_lcm', 'use_fact', 'round_est', 'calc_use'] }] },
+  { id: 'C', name: 'Algebra', lanes: [
+    { id: 'C1', list: ['simplify', 'expand_factorise', 'substitution'] }, { id: 'C2', list: ['equations', 'sequences', 'equations', 'line_graphs'] }] },
+  { id: 'D', name: 'Shape and measure', lanes: [
+    { id: 'D1', list: ['area_perimeter', 'circles', 'volume_nets'], when: n => [0, 2].includes((n - 1) % 3) },
+    { id: 'D2', list: ['angles', 'transformations', 'polygon_angles', 'angles', 'coords_symmetry'], when: n => [0, 1].includes((n - 1) % 3) },
+    { id: 'D3', list: ['metric', 'time', 'money', 'speed'], when: n => [1, 2].includes((n - 1) % 3) }] },
+  { id: 'E', name: 'Data', lanes: [{ id: 'E1', list: ['averages', 'probability', 'charts'] }] },
+];
+const BLOCK_OF = {}; BLOCKS.forEach(b => b.lanes.forEach(l => l.list.forEach(t => BLOCK_OF[t] = b.id)));
+const VARIANTS = { decimals: ['mul', 'sub', 'div'], fractions: ['addsub', 'muldiv', 'addsub', 'muldiv', 'mixed'], ratio: ['share', 'part', 'diff'] };
+const VAR_NAMES = { mul: 'multiplication', sub: 'subtraction', div: 'division', addsub: 'add and subtract', muldiv: 'multiply and divide', mixed: 'mixed number − fraction', share: 'share', part: 'one part given', diff: 'difference' };
+
+const defaults = () => ({ v: 1, prefix: 'M', num: 1, numTo: '', heading: 'Y8B Prep', show: 'both', seed: 'Y8B-2026', zoom: 80,
+  target: 50, off: {}, level: {}, focus: {}, lists: {}, locked: {}, rr: {}, personal: false, pupils: [] });
+let S, stored = null;
+try { stored = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+S = Object.assign(defaults(), stored || {});
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ticked = t => !S.off[t];
+const nameOf = n => `${S.prefix}${n}`;
+const titleOf = name => (S.heading.trim() ? S.heading.trim() + ' ' : '') + name;
+
+/* lane choices for every prep 1..n (so the levels and variants can work up over time) */
+function rotation(upto) {
+  const weeks = [], laneCount = {}, seen = {};
+  for (let n = 1; n <= upto; n++) {
+    const list = [];
+    for (const b of BLOCKS) for (const lane of b.lanes) {
+      if (lane.when && !lane.when(n)) continue;
+      const c = laneCount[lane.id] || 0; laneCount[lane.id] = c + 1;
+      let topic = null;
+      for (let s = 0; s < lane.list.length; s++) { const t = lane.list[(c + s) % lane.list.length]; if (ticked(t)) { topic = t; break; } }
+      if (!topic || list.some(e => e.topic === topic)) continue;
+      const k = seen[topic] || 0; seen[topic] = k + 1;
+      list.push(entryFor(topic, k, lane.id));
+    }
+    weeks.push(list);
+  }
+  return { weeks, seen };
+}
+function entryFor(topic, k, key) {
+  const T = T8[topic], lv = S.level[topic];
+  const level = lv && lv !== 'auto' ? +lv : T.levels[k % T.levels.length];
+  const v = VARIANTS[topic] ? VARIANTS[topic][k % VARIANTS[topic].length] : undefined;
+  return { topic, level, variant: v, key, r: 0 };
+}
+/* the question list for prep n: the locked/edited list if there is one, otherwise the rotation plus focus topics */
+function listFor(n) {
+  const name = nameOf(n);
+  if (S.lists[name]) return S.lists[name];
+  const { weeks, seen } = rotation(n);
+  const list = weeks[n - 1].slice();
+  (S.focus[name] || []).forEach((t, i) => {
+    if (list.some(e => e.topic === t)) return;
+    list.push(entryFor(t, (seen[t] || 0), 'F' + i));
+  });
+  // top up to the target marks with the next topics from other lanes (the Block D lane resting this week first)
+  const target = (+S.target || 50) - (S.personal ? 9 : 0), marksOf = e => makeQ(e, name).marks;
+  let total = list.reduce((a, e) => a + marksOf(e), 0);
+  const restD = BLOCKS[3].lanes.filter(l => l.when && !l.when(n));
+  const fillLanes = [...restD, BLOCKS[1].lanes[0], BLOCKS[2].lanes[1], BLOCKS[1].lanes[1], BLOCKS[2].lanes[0], BLOCKS[4].lanes[0], ...BLOCKS[3].lanes];
+  for (const lane of fillLanes) {
+    if (total >= target - 2) break;
+    for (let s0 = 0; s0 < lane.list.length; s0++) {
+      const t = lane.list[(n + 1 + s0) % lane.list.length];
+      if (!ticked(t) || list.some(e => e.topic === t)) continue;
+      const e = entryFor(t, seen[t] || 0, 'T' + lane.id), m = marksOf(e);
+      if (total + m > target + 3) continue;
+      list.push(e); total += m; break;
+    }
+  }
+  return orderList(list);
+}
+function orderList(list) {
+  const rank = e => { const b = 'ABCDE'.indexOf(BLOCK_OF[e.topic]); return e.topic === 'metric' ? 0.5 : b; };   // metric 1-markers early
+  return list.map((e, i) => [e, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
+}
+function makeQ(e, name, extraSeed = '') {
+  const q = T8[e.topic].fn(rng(`${S.seed}|${name}|${e.key}|${e.topic}|${e.r || 0}|${S.rr[name] || 0}${extraSeed}`), { level: e.level, variant: e.variant });
+  q.topic = e.topic; q.entry = e; q.marks = q.parts.reduce((a, p) => a + p.m, 0);
+  return q;
+}
+function makePrep(n, pupil) {
+  const name = nameOf(n);
+  const list = listFor(n);
+  const qs = list.map(e => makeQ(e, name));
+  if (pupil) (pupil.weak || []).filter(Boolean).forEach((t, i) => {
+    const e = entryFor(t, (rotation(n).seen[t] || 0) + 1, 'P' + i);
+    qs.push(Object.assign(makeQ(e, name, '|' + pupil.name), { personal: true }));
+  });
+  return { name, n, qs, pupil, title: titleOf(name) + (pupil ? ' · ' + initials(pupil.name) : '') };
+}
+const initials = s => s.trim().split(/\s+/).map(w => w[0] ? w[0].toUpperCase() : '').join('');
+
+/* ---------------------------------------------------------- HTML */
+const CALC_ICON = `<svg width="9" height="11" viewBox="0 0 9 11"><rect x=".6" y=".6" width="7.8" height="9.8" rx="1" fill="none" stroke="#000237" stroke-width="1.1"/><rect x="2" y="2" width="5" height="2" fill="#000237"/><circle cx="2.8" cy="6.3" r=".7" fill="#000237"/><circle cx="6.2" cy="6.3" r=".7" fill="#000237"/><circle cx="2.8" cy="8.6" r=".7" fill="#000237"/><circle cx="6.2" cy="8.6" r=".7" fill="#000237"/></svg>`;
+const SPACE = m => 8 + 6 * m;      // working space in a part on the prep copy, mm
+function renderQ(num, q, answer, height, idx) {
+  const solo = q.parts.length === 1;
+  const rows = Math.ceil(q.parts.length / q.cols);
+  const parts = q.parts.map((p, j) => {
+    const pr = answer && p.pa ? p.pa : p.p;
+    const w = answer ? `<div class="work">${p.work}</div>` : `<div style="min-height:${SPACE(p.m)}mm"></div>`;
+    return `<div class="part${solo ? ' solo' : ''}">${solo ? '' : `<span class="pl">${'abcdefgh'[j]})</span>`}<div>${pr}</div>${w}<span class="mk">[${p.m}]</span></div>`;
+  }).join('');
+  const stem = answer && q.stemA ? q.stemA : q.stem;
+  const h = height ? ` style="height:${height.toFixed(1)}mm"` : '';
+  return `<section class="q" data-i="${idx}"${h}><div class="qh"><span class="num">${num}</span>${q.calc ? `<span class="calcl">${CALC_ICON}CALCULATOR</span>` : ''}<span class="stem">${stem || (solo ? '' : '')}</span></div>` +
+    `<div class="parts" style="grid-template-columns:repeat(${q.cols},minmax(0,1fr));grid-template-rows:repeat(${rows},1fr)">${parts}</div></section>`;
+}
+function header(title, total, first, answer) {
+  if (!first) return `<header><div class="cont">${esc(title)}${answer ? ' — Answers' : ''}</div></header>`;
+  if (answer) return `<header><h1>${esc(title)} <span class="ans">Answers</span></h1><div class="meta"><span><span class="line">${total}</span>/ ${total}</span></div></header>`;
+  return `<header><h1>${esc(title)}</h1><div class="meta"><span>Name<span class="line" style="width:52mm"></span></span><span><span class="line"></span>/ ${total}</span><span><span class="line"></span>%</span></div></header>`;
+}
+
+/* measure every question (prep copy with its working space, and answer copy), then fill the pages in order;
+   each page's spare height is shared out by marks so the working spaces fill the page */
+function measure(prep, total) {
+  const m = $('measure');
+  m.innerHTML = prep.qs.map((q, i) => [0, 1].map(a => `<div class="mq" data-m="q${i}_${a}">${renderQ(i + 1, q, !!a, null, i)}</div>`).join('')).join('') +
+    `<div class="mh" data-m="h1">${header(prep.title, total, true, false)}</div><div class="mh" data-m="h0">${header(prep.title, total, false, false)}</div>`;
+  const sz = {};
+  m.querySelectorAll('[data-m]').forEach(el => sz[el.dataset.m] = el.getBoundingClientRect().height * PX_MM);
+  m.innerHTML = '';
+  return sz;
+}
+function buildPages(prep) {
+  const total = prep.qs.reduce((a, q) => a + q.marks, 0), sz = measure(prep, total);
+  const hs = prep.qs.map((_, i) => Math.max(sz[`q${i}_0`], sz[`q${i}_1`]));
+  const cap = first => PAGE_H - PAD_V - sz['h' + (first ? 1 : 0)] - HEAD_MB - FOOT;
+  const pagesIdx = []; let cur = [], used = 0;
+  hs.forEach((h, i) => {
+    const c = cap(pagesIdx.length === 0), need = used + (cur.length ? GAPQ : 0) + h;
+    if (cur.length && need > c) { pagesIdx.push(cur); cur = []; used = 0; }
+    used += (cur.length ? GAPQ : 0) + h; cur.push(i);
+  });
+  if (cur.length) pagesIdx.push(cur);
+  if (pagesIdx.length % 2) pagesIdx.push([]);          // whole sheets: an even number of sides
+  const heights = {};
+  pagesIdx.forEach((idx, p) => {
+    if (!idx.length) return;
+    const c = cap(p === 0), base = idx.reduce((a, i) => a + hs[i], 0) + GAPQ * (idx.length - 1), spare = Math.max(0, c - base - 1);
+    const w = idx.map(i => prep.qs[i].marks), tw = w.reduce((a, b) => a + b, 0);
+    idx.forEach((i, j) => heights[i] = hs[i] + spare * w[j] / tw);
+  });
+  const out = [], nP = pagesIdx.length;
+  for (const answer of [false, true]) {
+    if (S.show === 'prep' && answer) continue;
+    if (S.show === 'answers' && !answer) continue;
+    pagesIdx.forEach((idx, p) => {
+      out.push(`<div class="page" data-n="${prep.n}" data-pupil="${prep.pupil ? esc(prep.pupil.name) : ''}">${header(prep.title, total, p === 0, answer)}<div class="qs">${idx.map(i => renderQ(i + 1, prep.qs[i], answer, heights[i], i)).join('')}</div>` +
+        `<div class="foot"><span>${esc(prep.title)}${answer ? ' · Answers' : ''}</span><span>${!answer && p === nP - 1 ? `Total: ${total} marks · ` : ''}Page ${p + 1} of ${nP}</span></div></div>`);
+    });
+  }
+  return { html: out.join(''), total, pages: nP };
+}
+function numbers() {
+  const a = Math.max(1, +S.num || 1), b = S.numTo === '' ? a : Math.max(a, +S.numTo);
+  const o = []; for (let i = a; i <= Math.min(b, a + 39); i++) o.push(i); return o;
+}
+let SHOWN = [];
+function render() {
+  const out = []; SHOWN = [];
+  for (const n of numbers()) {
+    const copies = S.personal && S.pupils.some(p => p.name.trim()) ? S.pupils.filter(p => p.name.trim()) : [null];
+    for (const pupil of copies) {
+      const prep = makePrep(n, pupil), res = buildPages(prep);
+      SHOWN.push(prep); out.push(res.html);
+      prep.total = res.total; prep.pages = res.pages;
+    }
+  }
+  $('pages').innerHTML = out.join('');
+  const p0 = SHOWN[0];
+  setStatus(SHOWN.length === 1 ? `${p0.title} · ${p0.qs.length} questions · ${p0.total} marks · ${p0.pages} sides` : `${SHOWN.length} preps`);
+  syncTray(); placeToolbar();
+}
+function setStatus(t) { $('status').textContent = t; }
+let timer;
+function update(saveToo = true) { if (saveToo) save(); clearTimeout(timer); timer = setTimeout(render, 120); }
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 1800); }
+
+/* ---------------------------------------------------------- locking: printed or sent preps never change */
+function lock(n) { const name = nameOf(n); if (!S.lists[name]) S.lists[name] = JSON.parse(JSON.stringify(listFor(n))); S.locked[name] = true; }
+function editable(n) { const name = nameOf(n); if (!S.lists[name]) S.lists[name] = JSON.parse(JSON.stringify(listFor(n))); return S.lists[name]; }
+
+/* ---------------------------------------------------------- tray */
+const topicOpts = sel => BLOCKS.map(b => `<optgroup label="${b.id}. ${b.name}">${[...new Set(b.lanes.flatMap(l => l.list))].map(t => `<option value="${t}"${t === sel ? ' selected' : ''}>${esc(T8[t].name)}</option>`).join('')}</optgroup>`).join('');
+function syncTray() {
+  $('prefix').value = S.prefix; $('num').value = S.num; $('numTo').value = S.numTo; $('heading').value = S.heading;
+  $('seed').value = S.seed; $('target').value = S.target; $('zoom').value = S.zoom; $('personal').checked = S.personal;
+  document.documentElement.style.setProperty('--zoom', S.zoom / 100);
+  document.querySelectorAll('#show button').forEach(b => b.classList.toggle('on', b.dataset.v === S.show));
+  const name = nameOf(+S.num || 1);
+  $('frozenRow').innerHTML = S.lists[name] ? `<span class="frozen">${S.locked[name] ? '🔒 Locked' : '✎ Edited'}: ${esc(name)} keeps its questions</span><button class="btn small" id="unlock">Back to the rotation</button>` : '';
+  const f = S.focus[name] || [];
+  $('focusChips').innerHTML = f.length ? f.map((t, i) => `<span class="chip on">${esc(T8[t].name)}<button data-fdel="${i}" title="Remove">✕</button></span>`).join('') : '<span class="hint" style="margin:0">None</span>';
+  if (!$('focusAdd').options.length) $('focusAdd').innerHTML = topicOpts();
+  $('topics').innerHTML = BLOCKS.map(b => {
+    const ts = [...new Set(b.lanes.flatMap(l => l.list))];
+    const on = ts.filter(ticked).length;
+    return `<details class="blk"${b.id === 'A' ? '' : ''}><summary>${b.id}. ${b.name}<small>${on}/${ts.length} ticked</small></summary>${ts.map(t => {
+      const lv = S.level[t] || 'auto';
+      return `<div class="trow${ticked(t) ? '' : ' off'}"><input type="checkbox" data-tick="${t}"${ticked(t) ? ' checked' : ''}><span>${esc(T8[t].name)}</span><select data-lv="${t}"><option value="auto">Auto</option>${T8[t].levels.map(l => `<option value="${l}"${String(lv) === String(l) ? ' selected' : ''}>Level ${l}</option>`).join('')}</select></div>`;
+    }).join('')}</details>`;
+  }).join('');
+  [...$('topics').querySelectorAll('select[data-lv]')].forEach(s => s.value = String(S.level[s.dataset.lv] || 'auto'));
+  $('pupilBox').innerHTML = S.personal ? `${S.pupils.map((p, i) => `<div class="prow"><input type="text" data-pn="${i}" value="${esc(p.name)}" placeholder="Name">${[0, 1, 2].map(k => `<select data-pw="${i}" data-k="${k}"><option value="">—</option>${topicOpts((p.weak || [])[k])}</select>`).join('')}<button class="icon" data-pdel="${i}" title="Remove">✕</button></div>`).join('')}
+    <div class="row" style="margin-top:6px"><button class="btn small" id="addPupil">Add pupil</button><button class="btn small" id="pupilData">Fill weak topics from class data…</button></div>` : '';
+}
+$('show').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.show = b.dataset.v; update(); });
+['prefix', 'heading', 'seed'].forEach(id => $(id).addEventListener('input', e => { S[id] = e.target.value; update(); }));
+$('num').addEventListener('input', e => { S.num = e.target.value; update(); });
+$('numTo').addEventListener('input', e => { S.numTo = e.target.value; update(); });
+$('target').addEventListener('input', e => { S.target = e.target.value; update(); });
+$('zoom').addEventListener('input', e => { S.zoom = +e.target.value; document.documentElement.style.setProperty('--zoom', S.zoom / 100); save(); });
+$('personal').addEventListener('change', e => { S.personal = e.target.checked; if (S.personal && !S.pupils.length) S.pupils.push({ name: '', weak: [] }); update(); });
+document.querySelector('.tray').addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.tick) { if (t.checked) delete S.off[t.dataset.tick]; else S.off[t.dataset.tick] = true; update(); }
+  if (t.dataset.lv) { if (t.value === 'auto') delete S.level[t.dataset.lv]; else S.level[t.dataset.lv] = +t.value; update(); }
+  if (t.dataset.pw !== undefined) { const p = S.pupils[+t.dataset.pw]; p.weak = p.weak || []; p.weak[+t.dataset.k] = t.value; update(); }
+});
+document.querySelector('.tray').addEventListener('input', e => { if (e.target.dataset.pn !== undefined) { S.pupils[+e.target.dataset.pn].name = e.target.value; update(); } });
+document.querySelector('.tray').addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  const name = nameOf(+S.num || 1);
+  if (t.id === 'unlock') { if (confirm(`Put ${name} back on the automatic rotation? Its locked or edited questions will be replaced.`)) { delete S.lists[name]; delete S.locked[name]; update(); } }
+  if (t.dataset.fdel !== undefined) { S.focus[name].splice(+t.dataset.fdel, 1); if (S.lists[name]) toast('This prep is locked: remove the question on the sheet instead.'); update(); }
+  if (t.dataset.pdel !== undefined) { S.pupils.splice(+t.dataset.pdel, 1); update(); }
+  if (t.id === 'addPupil') { S.pupils.push({ name: '', weak: [] }); update(); }
+  if (t.id === 'pupilData') pupilsFromData();
+  if (t.dataset.sug) addFocus(t.dataset.sug);
+});
+function addFocus(topic) {
+  const n = +S.num || 1, name = nameOf(n);
+  S.focus[name] = S.focus[name] || [];
+  if (S.focus[name].includes(topic)) return;
+  S.focus[name].push(topic);
+  if (S.lists[name]) { const l = S.lists[name]; if (!l.some(e => e.topic === topic)) { l.push(entryFor(topic, rotation(n).seen[topic] || 0, 'F' + Date.now())); S.lists[name] = orderList(l); } }
+  update();
+}
+$('focusGo').addEventListener('click', () => addFocus($('focusAdd').value));
+$('tickAll').addEventListener('click', () => { S.off = {}; update(); });
+$('tickNone').addEventListener('click', () => { Object.keys(T8).forEach(t => S.off[t] = true); update(); });
+$('rerollAll').addEventListener('click', () => { const name = nameOf(+S.num || 1); if (S.locked[name] && !confirm(`${name} is locked (printed or sent). Give it new numbers anyway?`)) return; S.rr[name] = (S.rr[name] || 0) + 1; update(); });
+$('reset').addEventListener('click', () => { if (confirm('Reset all Y8B settings, topics, locked preps and pupils?')) { S = defaults(); update(); } });
+$('export').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' })); a.download = 'prep-generator-y8b-settings.json'; a.click(); });
+$('import').addEventListener('click', () => $('importFile').click());
+$('importFile').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; try { S = Object.assign(defaults(), JSON.parse(await f.text())); update(); toast('Settings imported'); } catch (err) { toast('That file couldn’t be read'); } e.target.value = ''; });
+$('print').addEventListener('click', () => {
+  numbers().forEach(lock); save(); render();
+  const ns = numbers(), base = ns.length === 1 ? titleOf(nameOf(ns[0])) : `${titleOf(nameOf(ns[0]))}–${S.prefix}${ns[ns.length - 1]}`;
+  const suffix = S.show === 'answers' ? ' (answers only)' : S.show === 'prep' ? ' (questions only)' : '';
+  const old = document.title; document.title = base + (S.personal ? ' (personal)' : '') + suffix;
+  setTimeout(() => { window.print(); document.title = old; }, 150);
+});
+
+/* ---------------------------------------------------------- editing a question on the sheet */
+let sel = null;     // { n, i }
+$('pages').addEventListener('click', e => {
+  const q = e.target.closest('.q'), page = e.target.closest('.page');
+  if (!q || !page || page.dataset.pupil) return;
+  sel = { n: +page.dataset.n, i: +q.dataset.i };
+  placeToolbar(q);
+});
+function placeToolbar(qel) {
+  const tb = $('tb');
+  document.querySelectorAll('.q.sel').forEach(x => x.classList.remove('sel'));
+  if (!sel) { tb.hidden = true; return; }
+  const list = listFor(sel.n), e = list[sel.i];
+  if (!e) { sel = null; tb.hidden = true; return; }
+  const el = qel || [...document.querySelectorAll(`.page[data-n="${sel.n}"]:not([data-pupil$="x"]) .q[data-i="${sel.i}"]`)][0];
+  if (!el) { tb.hidden = true; return; }
+  el.classList.add('sel');
+  const T = T8[e.topic];
+  tb.innerHTML = `<div class="tb-row"><select data-tb="topic">${topicOpts(e.topic)}</select>
+    <select data-tb="level">${T.levels.map(l => `<option value="${l}"${l === e.level ? ' selected' : ''}>Level ${l}</option>`).join('')}</select>
+    ${VARIANTS[e.topic] ? `<select data-tb="variant">${[...new Set(VARIANTS[e.topic])].map(v => `<option value="${v}"${v === e.variant ? ' selected' : ''}>${VAR_NAMES[v]}</option>`).join('')}</select>` : ''}</div>
+    <div class="tb-row"><button data-tb="reroll" title="New numbers">↻</button><button data-tb="up" title="Move up">↑</button><button data-tb="down" title="Move down">↓</button>
+    <button data-tb="add" title="Add a question after this one">＋ Add question</button><button data-tb="del" class="bin" title="Remove this question"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div>
+    <div class="tb-note">Changes apply to ${esc(nameOf(sel.n))} only.</div>`;
+  tb.hidden = false;
+  const main = document.querySelector('.main'), r = el.getBoundingClientRect(), m = main.getBoundingClientRect();
+  tb.style.left = Math.max(8, r.left - m.left + main.scrollLeft) + 'px';
+  tb.style.top = (r.top - m.top + main.scrollTop - tb.offsetHeight - 6) + 'px';
+}
+function applyEdit(fn) {
+  const name = nameOf(sel.n);
+  if (S.locked[name] && !confirm(`${name} is locked (printed or sent). Change it anyway?`)) return;
+  const list = editable(sel.n);
+  fn(list); save(); render();
+}
+$('tb').addEventListener('change', e => {
+  const t = e.target.dataset.tb; if (!t || !sel) return;
+  applyEdit(list => {
+    const x = list[sel.i];
+    if (t === 'topic') { const k = rotation(sel.n).seen[e.target.value] || 0; list[sel.i] = Object.assign(entryFor(e.target.value, k, x.key + '+'), {}); }
+    if (t === 'level') x.level = +e.target.value;
+    if (t === 'variant') x.variant = e.target.value;
+  });
+});
+$('tb').addEventListener('click', e => {
+  const b = e.target.closest('button[data-tb]'); if (!b || !sel) return;
+  const t = b.dataset.tb;
+  applyEdit(list => {
+    const x = list[sel.i];
+    if (t === 'reroll') x.r = (x.r || 0) + 1;
+    if (t === 'up' && sel.i > 0) { [list[sel.i - 1], list[sel.i]] = [list[sel.i], list[sel.i - 1]]; sel.i--; }
+    if (t === 'down' && sel.i < list.length - 1) { [list[sel.i + 1], list[sel.i]] = [list[sel.i], list[sel.i + 1]]; sel.i++; }
+    if (t === 'del') { list.splice(sel.i, 1); sel = null; }
+    if (t === 'add') { list.splice(sel.i + 1, 0, entryFor(x.topic, 0, 'X' + Date.now().toString(36))); sel.i++; toast('Added: change its topic in the box'); }
+  });
+});
+document.addEventListener('pointerdown', e => { if (sel && !e.target.closest('#tb') && !e.target.closest('#pages .q')) { sel = null; placeToolbar(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && sel) { sel = null; placeToolbar(); } });
+
+/* ---------------------------------------------------------- Prep Tracker: class data and sending
+   Prep Tracker lives on the same site, so its remembered class files (IndexedDB "prepscores-v1", key "recent")
+   are visible here. Reading a file gives each topic's class score; sending writes the prep and its questions in. */
+const TRACKER_URL = '../prep-tracker/';
+function trackerDB() { return new Promise((res, rej) => { const r = indexedDB.open('prepscores-v1', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function trackerKV(k, v) {
+  try { const db = await trackerDB(); return await new Promise((res, rej) => { const t = db.transaction('kv', v === undefined ? 'readonly' : 'readwrite'), st = t.objectStore('kv'); const rq = v === undefined ? st.get(k) : st.put(v, k); rq.onsuccess = () => res(rq.result); rq.onerror = () => rej(rq.error); }); } catch (e) { return undefined; }
+}
+async function trackerFiles() {
+  const out = [];
+  const add = async (h, cls) => { if (!h || h.kind !== 'file') return; for (const o of out) { try { if (await o.h.isSameEntry(h)) return; } catch (e) {} } out.push({ h, cls: cls || '' }); };
+  const mine = await trackerKV('generatorTargetY8');
+  if (mine) await add(mine.h, mine.cls);
+  for (const x of (await trackerKV('recent')) || []) await add(x && x.h ? x.h : x, x && x.meta ? x.meta.cls : '');
+  return out;
+}
+async function chooseFile(title, cb) {
+  if (!('showOpenFilePicker' in window)) { toast('This needs Edge or Chrome on a computer.'); return; }
+  const files = await trackerFiles(), dlg = $('sendDlg');
+  dlg.innerHTML = `<form method="dialog" class="sd"><h3>${esc(title)}</h3><div class="sd-sec">Class file</div>
+    <div class="sd-files">${files.map((f, i) => `<label class="sd-file"><input type="radio" name="f" value="${i}"${i === 0 ? ' checked' : ''}><span><b>${esc(f.cls || f.h.name.replace(/\.json$/i, ''))}</b><small>${esc(f.h.name)}</small></span></label>`).join('')}
+    <button type="button" class="btn small" id="sdPick">${files.length ? 'Another file…' : 'Choose your Y8B tracker file…'}</button></div>
+    <div class="sd-msg" id="sdMsg" hidden></div>
+    <div class="sd-f"><a class="btn small" href="${TRACKER_URL}" target="_blank" rel="noopener">Open Prep Tracker ↗</a><span style="flex:1"></span><button class="btn" value="cancel" id="sdCancel">Close</button><button class="btn primary" type="button" id="sdGo">Continue</button></div></form>`;
+  dlg.showModal();
+  let picked = null;
+  $('sdPick').onclick = async () => { try { const [h] = await window.showOpenFilePicker({ types: [{ description: 'Prep Tracker file', accept: { 'application/json': ['.json'] } }] }); picked = h; $('sdPick').textContent = '✓ ' + h.name; dlg.querySelectorAll('input[name=f]').forEach(r => r.checked = false); } catch (e) {} };
+  $('sdGo').onclick = async () => {
+    const s0 = dlg.querySelector('input[name=f]:checked'), h = picked || (s0 ? files[+s0.value].h : null);
+    if (!h) { msg('Choose your tracker file first.', true); return; }
+    try { await cb(h, msg); } catch (e) { msg('Something went wrong: ' + (e.message || e), true); }
+  };
+  function msg(t, bad) { const m = $('sdMsg'); m.hidden = false; m.innerHTML = t; m.classList.toggle('bad', !!bad); }
+}
+async function readTracker(h, write) {
+  const mode = write ? 'readwrite' : 'read';
+  if (await h.queryPermission({ mode }) !== 'granted' && await h.requestPermission({ mode }) !== 'granted') throw new Error('permission to use the file was refused');
+  const d = JSON.parse((await (await h.getFile()).text()) || 'null');
+  if (!d || !Array.isArray(d.pupils) || !Array.isArray(d.preps)) throw new Error('that file isn’t a Prep Tracker file');
+  return d;
+}
+function topicScores(d) {           // class and per-pupil percentages for each Y8 topic (blank = not attempted, left out)
+  const cls = {}, per = {};
+  for (const k of d.preps) {
+    if (!Array.isArray(k.questions)) continue;
+    for (const p of d.pupils) {
+      const row = ((d.qscores || {})[k.id] || {})[p.id]; if (!row || !row.some(v => v != null)) continue;
+      k.questions.forEach((q, i) => { const v = row[i]; if (v == null || !T8[q.topic]) return;
+        const c = cls[q.topic] ||= { s: 0, a: 0 }; c.s += v; c.a += q.marks;
+        const pp = (per[p.id] ||= {})[q.topic] ||= { s: 0, a: 0 }; pp.s += v; pp.a += q.marks; });
+    }
+  }
+  const pc = o => o.a ? Math.round(o.s / o.a * 100) : null;
+  return { cls: Object.entries(cls).map(([t, o]) => ({ t, pc: pc(o), a: o.a })).sort((x, y) => x.pc - y.pc), per, pc };
+}
+$('classData').addEventListener('click', () => chooseFile('Suggest focus topics', async (h, msg) => {
+  const d = await readTracker(h, false), { cls } = topicScores(d);
+  if (!cls.length) { msg('No question marks for Y8B topics in that file yet. Send a prep, then type its question marks in the tracker.', true); return; }
+  $('sugBox').innerHTML = `<div class="sug"><div class="hint" style="margin:0 0 6px">Weakest topics for ${esc(d.className || h.name)} (click to add):</div><div class="chips">${cls.slice(0, 8).map(x => `<button class="chip" data-sug="${x.t}">${esc(T8[x.t].name)} <small>${x.pc}%</small></button>`).join('')}</div></div>`;
+  $('sendDlg').close();
+}));
+async function pupilsFromData() {
+  chooseFile('Fill weak topics from class data', async (h, msg) => {
+    const d = await readTracker(h, false), { per, pc } = topicScores(d);
+    const name = p => (p.known || p.first || '').trim() + (p.surname ? ' ' + p.surname.trim() : '');
+    let filled = 0;
+    S.pupils = d.pupils.map(p => {
+      const ts = Object.entries(per[p.id] || {}).filter(([, o]) => o.a >= 2).map(([t, o]) => [t, pc(o)]).sort((a, b) => a[1] - b[1]).slice(0, 3).map(x => x[0]);
+      if (ts.length) filled++;
+      const old = S.pupils.find(x => x.name.trim().toLowerCase() === name(p).toLowerCase());
+      return { name: name(p), weak: ts.length ? ts : (old ? old.weak : []) };
+    });
+    save(); render();
+    msg(`${d.pupils.length} pupils loaded; weak topics filled for ${filled} of them from their question marks. You can change any of them.`);
+  });
+}
+$('send').addEventListener('click', () => {
+  const ns = numbers();
+  if (ns.length > 12) { toast('Send up to 12 preps at a time.'); return; }
+  chooseFile('Send to Prep Tracker', async (h, msg) => {
+    ns.forEach(lock); save(); render();
+    const built = ns.map(n => { const prep = SHOWN.find(p => p.n === n && !p.pupil) || makePrep(n);
+      const qs = prep.qs.map((q, i) => ({ n: i + 1, topic: q.topic, name: T8[q.topic].name, short: T8[q.topic].name, marks: q.marks }));
+      return { code: prep.name, total: qs.reduce((a, q) => a + q.marks, 0), questions: qs }; });
+    const d = await readTracker(h, true);
+    d.scores = d.scores || {}; d.qscores = d.qscores || {};
+    const report = [], day = new Date(); day.setHours(12);
+    built.forEach((b, i) => {
+      const ex = d.preps.find(x => !x.test && String(x.code).toUpperCase() === b.code.toUpperCase());
+      if (!ex) { const id = Math.random().toString(36).slice(2, 10), dt = new Date(day); dt.setDate(dt.getDate() + 7 * i);
+        d.preps.push({ id, code: b.code, date: dt.toISOString().slice(0, 10), outOf: b.total, scale: 'pct', test: false, questions: b.questions }); d.scores[id] = {}; report.push(`${b.code} added`); return; }
+      if (JSON.stringify(ex.questions || null) === JSON.stringify(b.questions)) { report.push(`${b.code} already up to date`); return; }
+      if (Object.keys(d.qscores[ex.id] || {}).length && !confirm(`${b.code} already has question marks for a different question list. Replace it?`)) { report.push(`${b.code} left as it was`); return; }
+      delete d.qscores[ex.id]; ex.questions = b.questions; ex.outOf = b.total; report.push(`${b.code} question list updated`);
+    });
+    const w = await h.createWritable(); await w.write(JSON.stringify(d, null, 1)); await w.close();
+    await trackerKV('generatorTargetY8', { h, cls: d.className || '' });
+    msg(`Saved to ${esc(h.name)}: ${report.join(' · ')}.${S.personal ? ' (Personal copies: the shared questions were sent; each pupil’s extra focus questions aren’t tracked.)' : ''}`);
+    $('sdGo').hidden = true; $('sdCancel').textContent = 'Done';
+  });
+});
+
+$('build').textContent = 'Last build: ' + BUILD;
+syncTray();
+document.fonts.ready.then(() => Promise.all(['16px Nunito', '800 16px Merriweather', '700 16px Merriweather', '16px Literata', '16px Kalam'].map(f => document.fonts.load(f)))).then(render, render);
+</script>
+</body>
+</html>

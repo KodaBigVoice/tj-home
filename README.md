@@ -20,7 +20,7 @@ Small pages without their own site live here in their own folders:
 | `register/` | Register (prototype: morning register with pre-filled home-time plans, Home Time board, one-off changes, weekly patterns; sample data only, saved in this browser) |
 | `prep-tracker/` | Prep Tracker, formerly Prep Scores (prep marks with live percentages, question marks and topic tracking; holds no data itself — opens and saves the user’s own .json file) |
 | `prep-scores/` | Redirect to `prep-tracker/` |
-| `prep-generator/` | Prep Generator (weekly retrieval preps + answer copy) |
+| `prep-generator/` | Prep Generator (weekly retrieval preps + answer copy): Y6 (`index.html`) and Y8B CE Core mini-exams (`y8.html`, generators in `gen8.js`) |
 | `find/` | Forwards to Find…, which now lives in the **ls-tools** repo at https://ls-find.netlify.app/find/ |
 | `where-is/` | Forwards old links to Find… on Netlify |
 

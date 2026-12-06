@@ -1152,6 +1152,7 @@ const TOPICS = {
   mixed_muldiv:      { short: 'Mixed × ÷', name: 'Mixed number × and ÷', fn: mixedMulDiv },
 };
 
-const api = { TOPICS, rng, roman, gcd, Fr, colSub, PROBLEMS, probNeedsMet };
+const H = { M, gcd, lcm, range, assert, fmtDec, tidy, negTxt, money, Fr, F, Ff, MX, show, tidySteps, proper, L, ANS, W, TAGS, colSub, busStop, negItem, svgText, lShapeSvg, rectSvg, triSvg, cuboidSvg, raysSvg, triangleAnglesSvg, arcLabel, withDia };
+const api = { TOPICS, rng, roman, gcd, Fr, colSub, PROBLEMS, probNeedsMet, H };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.PrepGen = api;
 })(typeof window !== 'undefined' ? window : globalThis);
