@@ -200,6 +200,11 @@ dialog#sendDlg::backdrop{background:rgba(0,2,55,.45)}
       <label class="f">Heading<input type="text" id="heading" class="w-m"></label>
       <label class="f">Marks<input type="number" id="target" min="20" max="100" title="About how many marks each prep should have"></label>
     </div>
+    <div class="row" style="margin-top:8px">
+      <label class="f">Rotation week<input type="number" id="week" min="1" title="Which week of the topic rotation this prep uses"></label>
+      <button class="btn small" id="rename" style="align-self:flex-end" title="Give this prep a different name but keep exactly the same questions">Rename this prep…</button>
+    </div>
+    <p class="hint">M10 is week 1 of the rotation (the first prep made here). For Lent, set the week of L1 to carry on where Michaelmas left off.</p>
     <div id="frozenRow" class="row" style="margin-top:8px"></div>
 
     <h2>Print</h2>
@@ -253,7 +258,7 @@ dialog#sendDlg::backdrop{background:rgba(0,2,55,.45)}
 <script src="gen8.js"></script>
 <script>
 'use strict';
-const BUILD = '6 Dec 2026, 23:45';
+const BUILD = '7 Dec 2026, 00:05';
 const { rng } = window.PrepGen;
 const T8 = window.PrepGen8.TOPICS8;
 const KEY = 'prepgen-y8b-v2';
@@ -288,7 +293,7 @@ const ALL_ITEMS = [...new Set(BLOCKS.flatMap(b => b.lanes.flatMap(l => l.list)))
 const itemName = x => { const { topic, variant } = split(x); return T8[topic].name + (variant === 'sub' ? ' (subtraction)' : ''); };
 
 const defaults = () => ({ v: 1, prefix: 'M', num: 1, numTo: '', heading: 'Y8B Prep', show: 'both', seed: 'Y8B-2026', zoom: 80,
-  target: 50, off: {}, level: {}, focus: {}, lists: {}, locked: {}, rr: {}, personal: false, pupils: [] });
+  target: 50, offsets: {}, off: {}, level: {}, focus: {}, lists: {}, locked: {}, rr: {}, personal: false, pupils: [] });
 let S, stored = null;
 try { stored = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
 S = Object.assign(defaults(), stored || {});
@@ -297,6 +302,10 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ticked = x => !S.off[x];
 const nameOf = n => `${S.prefix}${n}`;
+/* rotation week: the generator started with M10, so M10 is week 1 unless changed; each term letter keeps its own offset */
+const OFFSET0 = { M: -9 };
+const offset = () => (S.offsets && S.offsets[S.prefix] !== undefined ? S.offsets[S.prefix] : (OFFSET0[S.prefix] ?? 0));
+const week = n => Math.max(1, n + offset());
 const titleOf = name => (S.heading.trim() ? S.heading.trim() + ' ' : '') + name;
 
 /* lane choices for every prep 1..n (so the levels and variants can work up over time) */
@@ -328,8 +337,8 @@ function entryFor(item, k, key) {
 function listFor(n) {
   const name = nameOf(n);
   if (S.lists[name]) return S.lists[name];
-  const { weeks, seen } = rotation(n);
-  const list = weeks[n - 1].slice();
+  const w = week(n), { weeks, seen } = rotation(w);
+  const list = weeks[w - 1].slice();
   (S.focus[name] || []).forEach((t, i) => {
     if (list.some(e => e.item === t)) return;
     list.push(entryFor(t, (seen[t] || 0), 'X' + i));
@@ -338,12 +347,12 @@ function listFor(n) {
   const target = (+S.target || 50) - (S.personal ? 9 : 0), marksOf = e => makeQ(e, name).marks;
   let total = list.reduce((a, e) => a + marksOf(e), 0);
   const BL = id => BLOCKS.find(b => b.id === id).lanes;
-  const restD = BL('D').filter(l => l.when && !l.when(n));
+  const restD = BL('D').filter(l => l.when && !l.when(w));
   const fillLanes = [...restD, BL('B')[0], BL('C')[0], BL('B')[1], BL('E')[0], ...BL('D')];
   for (const lane of fillLanes) {
     if (total >= target - 2) break;
     for (let s0 = 0; s0 < lane.list.length; s0++) {
-      const t = lane.list[(n + 1 + s0) % lane.list.length];
+      const t = lane.list[(w + 1 + s0) % lane.list.length];
       if (!ticked(t) || list.some(e => e.item === t)) continue;
       const e = entryFor(t, seen[t] || 0, 'T' + lane.id), m = marksOf(e);
       if (total + m > target + 3) continue;
@@ -358,7 +367,8 @@ function orderList(list) {
   return list.map((e, i) => [e, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
 }
 function makeQ(e, name, extraSeed = '') {
-  const q = T8[e.topic].fn(rng(`${S.seed}|${name}|${e.key}|${e.topic}|${e.r || 0}|${S.rr[name] || 0}${extraSeed}`), { level: e.level, variant: e.variant });
+  const sn = e.sn || name, rr = e.sn ? (e.srr || 0) : (S.rr[name] || 0);
+  const q = T8[e.topic].fn(rng(`${S.seed}|${sn}|${e.key}|${e.topic}|${e.r || 0}|${rr}${extraSeed}`), { level: e.level, variant: e.variant });
   q.topic = e.topic; q.entry = e; q.marks = q.parts.reduce((a, p) => a + p.m, 0);
   return q;
 }
@@ -367,7 +377,7 @@ function makePrep(n, pupil) {
   const list = listFor(n);
   const qs = list.map(e => makeQ(e, name));
   if (pupil) (pupil.weak || []).filter(Boolean).forEach((t, i) => {
-    const e = entryFor(t, (rotation(n).seen[t] || 0) + 1, 'P' + i);
+    const e = entryFor(t, (rotation(week(n)).seen[t] || 0) + 1, 'P' + i);
     qs.push(Object.assign(makeQ(e, name, '|' + pupil.name), { personal: true }));
   });
   return { name, n, qs, pupil, title: titleOf(name) + (pupil ? ' · ' + initials(pupil.name) : '') };
@@ -479,7 +489,7 @@ const topicOpts = sel => BLOCKS.map(b => `<optgroup label="${b.name}">${[...new 
   `<optgroup label="Other">${['order_ops', 'expand_factorise', 'decimals', 'fractions'].map(t => `<option value="${t}"${t === sel ? ' selected' : ''}>${esc(T8[t].name)}</option>`).join('')}</optgroup>`;
 function syncTray() {
   $('prefix').value = S.prefix; $('num').value = S.num; $('numTo').value = S.numTo; $('heading').value = S.heading;
-  $('seed').value = S.seed; $('target').value = S.target; $('zoom').value = S.zoom; $('personal').checked = S.personal;
+  $('seed').value = S.seed; $('target').value = S.target; $('week').value = week(+S.num || 1); $('zoom').value = S.zoom; $('personal').checked = S.personal;
   document.documentElement.style.setProperty('--zoom', S.zoom / 100);
   document.querySelectorAll('#show button').forEach(b => b.classList.toggle('on', b.dataset.v === S.show));
   const name = nameOf(+S.num || 1);
@@ -504,6 +514,25 @@ $('show').addEventListener('click', e => { const b = e.target.closest('button');
 $('num').addEventListener('input', e => { S.num = e.target.value; update(); });
 $('numTo').addEventListener('input', e => { S.numTo = e.target.value; update(); });
 $('target').addEventListener('input', e => { S.target = e.target.value; update(); });
+$('week').addEventListener('change', e => { const v = Math.max(1, +e.target.value || 1); S.offsets = S.offsets || {}; S.offsets[S.prefix] = v - (+S.num || 1); update(); });
+$('rename').addEventListener('click', () => {
+  const n = +S.num || 1, old = nameOf(n);
+  const ans = prompt(`Rename ${old} to… (e.g. M10 or L1). Its questions and numbers stay exactly the same.`, '');
+  if (!ans) return;
+  const m = ans.trim().toUpperCase().match(/^([A-Z]*)(\d+)$/);
+  if (!m) { toast('Type a name like M10'); return; }
+  const prefix = m[1] || S.prefix, num = +m[2], neu = prefix + num;
+  if (neu === old) return;
+  if (S.lists[neu] && !confirm(`${neu} already has its own questions. Replace them with ${old}’s?`)) return;
+  const list = JSON.parse(JSON.stringify(listFor(n)));
+  list.forEach(e => { if (!e.sn) { e.sn = old; e.srr = S.rr[old] || 0; } });
+  S.lists[neu] = list;
+  if (S.locked[old]) S.locked[neu] = true;
+  if (S.focus[old]) S.focus[neu] = S.focus[old];
+  delete S.lists[old]; delete S.locked[old]; delete S.focus[old]; delete S.rr[old];
+  S.prefix = prefix; S.num = num; S.numTo = '';
+  update(); toast(`${old} is now ${neu}, with the same questions`);
+});
 $('zoom').addEventListener('input', e => { S.zoom = +e.target.value; document.documentElement.style.setProperty('--zoom', S.zoom / 100); save(); });
 $('personal').addEventListener('change', e => { S.personal = e.target.checked; if (S.personal && !S.pupils.length) S.pupils.push({ name: '', weak: [] }); update(); });
 document.querySelector('.tray').addEventListener('change', e => {
@@ -528,7 +557,7 @@ function addFocus(topic) {
   S.focus[name] = S.focus[name] || [];
   if (S.focus[name].includes(topic)) return;
   S.focus[name].push(topic);
-  if (S.lists[name]) { const l = S.lists[name]; if (!l.some(e => e.item === topic)) { l.push(entryFor(topic, rotation(n).seen[topic] || 0, 'X' + Date.now())); S.lists[name] = orderList(l); } }
+  if (S.lists[name]) { const l = S.lists[name]; if (!l.some(e => e.item === topic)) { l.push(entryFor(topic, rotation(week(n)).seen[topic] || 0, 'X' + Date.now())); S.lists[name] = orderList(l); } }
   update();
 }
 $('focusGo').addEventListener('click', () => addFocus($('focusAdd').value));
@@ -586,7 +615,7 @@ $('tb').addEventListener('change', e => {
   const t = e.target.dataset.tb; if (!t || !sel) return;
   applyEdit(list => {
     const x = list[sel.i];
-    if (t === 'topic') { const k = rotation(sel.n).seen[e.target.value] || 0; list[sel.i] = entryFor(e.target.value, k, x.key + '+'); }
+    if (t === 'topic') { const k = rotation(week(sel.n)).seen[e.target.value] || 0; list[sel.i] = entryFor(e.target.value, k, x.key + '+'); }
     if (t === 'level') x.level = +e.target.value;
     if (t === 'variant') x.variant = e.target.value;
   });
