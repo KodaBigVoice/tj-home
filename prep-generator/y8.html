@@ -136,6 +136,8 @@ input[type=number]{width:62px}
 .withdia{display:flex;gap:6mm;align-items:flex-start;justify-content:space-between}
 .withdia>div{flex:1;min-width:30mm}
 .withdia svg{flex:none}
+.part svg.dia{zoom:1.4}
+.part div.dia svg.dia,.stem svg.dia{zoom:1.25}
 .dia{margin:1mm 0}
 div.dia{display:flex;justify-content:center}
 .mh{width:184mm}
@@ -251,34 +253,39 @@ dialog#sendDlg::backdrop{background:rgba(0,2,55,.45)}
 <script src="gen8.js"></script>
 <script>
 'use strict';
-const BUILD = '6 Dec 2026, 23:55';
+const BUILD = '6 Dec 2026, 23:45';
 const { rng } = window.PrepGen;
 const T8 = window.PrepGen8.TOPICS8;
-const KEY = 'prepgen-y8b-v1';
+const KEY = 'prepgen-y8b-v2';
 const PX_MM = 25.4 / 96, PAGE_H = 297, PAD_V = 12 + 9, HEAD_MB = 4, FOOT = 6.5, GAPQ = 4;
 
 /* ---------------------------------------------------------- the rotation
-   Each block is split into lanes. A lane is a list of related topics; each time the lane comes round it moves on
-   to its next ticked topic. Key topics are listed twice in their lane, so they come round more often.
-   Block D uses two of its three lanes each week, in turn. Negatives (practice) comes every other week for the
-   first ten preps, then every fourth. */
+   Five fixed questions come first in every prep: 1 decimals (× and ÷ by a whole number), 2 fractions (+/− and ×/÷),
+   3 order of operations with expanding or factorising, 4 fractions of amounts and FDP, 5 equations (two parts).
+   Then the blocks. Each block is split into lanes; each time a lane comes round it moves on to its next ticked topic.
+   Percentages and angles are listed twice in their lanes, so they come round more often. Block D uses two of its three
+   lanes each week, in turn. The warm-up lane (negatives / decimal subtraction) runs every other week for the first ten
+   preps, then every fourth. A list item "topic:variant" fixes the variant. */
+const FIXED = ['decimals:fixed', 'fractions:fixed', 'ops_alg', 'fdp', 'equations'];
 const BLOCKS = [
-  { id: 'A', name: 'Arithmetic', lanes: [
-    { id: 'A1', list: ['decimals'] }, { id: 'A2', list: ['fractions'] }, { id: 'A3', list: ['order_ops'] },
-    { id: 'A4', list: ['negatives'], when: n => n <= 10 ? n % 2 === 1 : n % 4 === 1 }] },
+  { id: 'F', name: 'Every prep', lanes: FIXED.map((t, i) => ({ id: 'F' + (i + 1), list: [t] })) },
+  { id: 'A', name: 'Warm-up', lanes: [{ id: 'A1', list: ['negatives', 'decimals:sub'], when: n => n <= 10 ? n % 2 === 1 : n % 4 === 1 }] },
   { id: 'B', name: 'Number', lanes: [
-    { id: 'B1', list: ['percentages', 'ratio', 'fdp', 'percentages', 'pct_change'] }, { id: 'B2', list: ['hcf_lcm', 'use_fact', 'round_est', 'calc_use'] }] },
-  { id: 'C', name: 'Algebra', lanes: [
-    { id: 'C1', list: ['simplify', 'expand_factorise', 'substitution'] }, { id: 'C2', list: ['equations', 'sequences', 'equations', 'line_graphs'] }] },
+    { id: 'B1', list: ['percentages', 'ratio', 'percentages', 'pct_change'] }, { id: 'B2', list: ['hcf_lcm', 'use_fact', 'round_est', 'calc_use'] }] },
+  { id: 'C', name: 'Algebra', lanes: [{ id: 'C1', list: ['simplify', 'substitution', 'sequences', 'line_graphs'] }] },
   { id: 'D', name: 'Shape and measure', lanes: [
     { id: 'D1', list: ['area_perimeter', 'circles', 'volume_nets'], when: n => [0, 2].includes((n - 1) % 3) },
     { id: 'D2', list: ['angles', 'transformations', 'polygon_angles', 'angles', 'coords_symmetry'], when: n => [0, 1].includes((n - 1) % 3) },
     { id: 'D3', list: ['metric', 'time', 'money', 'speed'], when: n => [1, 2].includes((n - 1) % 3) }] },
   { id: 'E', name: 'Data', lanes: [{ id: 'E1', list: ['averages', 'probability', 'charts'] }] },
 ];
-const BLOCK_OF = {}; BLOCKS.forEach(b => b.lanes.forEach(l => l.list.forEach(t => BLOCK_OF[t] = b.id)));
+const split = x => { const [topic, variant] = x.split(':'); return { topic, variant }; };
+const BLOCK_OF = {}; BLOCKS.forEach(b => b.lanes.forEach(l => l.list.forEach(x => { const t = split(x).topic; if (!BLOCK_OF[t] || b.id === 'F') BLOCK_OF[t] = b.id; })));
+const ITEM_BLOCK = {}; BLOCKS.forEach(b => b.lanes.forEach(l => l.list.forEach(x => ITEM_BLOCK[x] = b.id)));
 const VARIANTS = { decimals: ['mul', 'sub', 'div'], fractions: ['addsub', 'muldiv', 'addsub', 'muldiv', 'mixed'], ratio: ['share', 'part', 'diff'] };
-const VAR_NAMES = { mul: 'multiplication', sub: 'subtraction', div: 'division', addsub: 'add and subtract', muldiv: 'multiply and divide', mixed: 'mixed number − fraction', share: 'share', part: 'one part given', diff: 'difference' };
+const VAR_NAMES = { fixed: '× and ÷ (fixed Q1/Q2)', mul: 'multiplication', sub: 'subtraction', div: 'division', addsub: 'add and subtract', muldiv: 'multiply and divide', mixed: 'mixed number − fraction', share: 'share', part: 'one part given', diff: 'difference' };
+const ALL_ITEMS = [...new Set(BLOCKS.flatMap(b => b.lanes.flatMap(l => l.list)))];
+const itemName = x => { const { topic, variant } = split(x); return T8[topic].name + (variant === 'sub' ? ' (subtraction)' : ''); };
 
 const defaults = () => ({ v: 1, prefix: 'M', num: 1, numTo: '', heading: 'Y8B Prep', show: 'both', seed: 'Y8B-2026', zoom: 80,
   target: 50, off: {}, level: {}, focus: {}, lists: {}, locked: {}, rr: {}, personal: false, pupils: [] });
@@ -288,7 +295,7 @@ S = Object.assign(defaults(), stored || {});
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const ticked = t => !S.off[t];
+const ticked = x => !S.off[x];
 const nameOf = n => `${S.prefix}${n}`;
 const titleOf = name => (S.heading.trim() ? S.heading.trim() + ' ' : '') + name;
 
@@ -300,21 +307,22 @@ function rotation(upto) {
     for (const b of BLOCKS) for (const lane of b.lanes) {
       if (lane.when && !lane.when(n)) continue;
       const c = laneCount[lane.id] || 0; laneCount[lane.id] = c + 1;
-      let topic = null;
-      for (let s = 0; s < lane.list.length; s++) { const t = lane.list[(c + s) % lane.list.length]; if (ticked(t)) { topic = t; break; } }
-      if (!topic || list.some(e => e.topic === topic)) continue;
-      const k = seen[topic] || 0; seen[topic] = k + 1;
-      list.push(entryFor(topic, k, lane.id));
+      let item = null;
+      for (let s0 = 0; s0 < lane.list.length; s0++) { const x = lane.list[(c + s0) % lane.list.length]; if (ticked(x)) { item = x; break; } }
+      if (!item || list.some(e => e.item === item)) continue;
+      const k = seen[item] || 0; seen[item] = k + 1;
+      list.push(entryFor(item, k, lane.id));
     }
     weeks.push(list);
   }
   return { weeks, seen };
 }
-function entryFor(topic, k, key) {
-  const T = T8[topic], lv = S.level[topic];
-  const level = lv && lv !== 'auto' ? +lv : T.levels[k % T.levels.length];
-  const v = VARIANTS[topic] ? VARIANTS[topic][k % VARIANTS[topic].length] : undefined;
-  return { topic, level, variant: v, key, r: 0 };
+function entryFor(item, k, key) {
+  const { topic, variant: fixedV } = split(item), T = T8[topic], lv = S.level[item];
+  const levels = topic === 'decimals' || topic === 'fractions' ? [1, 2] : T.levels;
+  const level = lv && lv !== 'auto' ? +lv : levels[k % levels.length];
+  const v = fixedV || (VARIANTS[topic] ? VARIANTS[topic][k % VARIANTS[topic].length] : undefined);
+  return { item, topic, level, variant: v, key, r: 0 };
 }
 /* the question list for prep n: the locked/edited list if there is one, otherwise the rotation plus focus topics */
 function listFor(n) {
@@ -323,19 +331,20 @@ function listFor(n) {
   const { weeks, seen } = rotation(n);
   const list = weeks[n - 1].slice();
   (S.focus[name] || []).forEach((t, i) => {
-    if (list.some(e => e.topic === t)) return;
-    list.push(entryFor(t, (seen[t] || 0), 'F' + i));
+    if (list.some(e => e.item === t)) return;
+    list.push(entryFor(t, (seen[t] || 0), 'X' + i));
   });
   // top up to the target marks with the next topics from other lanes (the Block D lane resting this week first)
   const target = (+S.target || 50) - (S.personal ? 9 : 0), marksOf = e => makeQ(e, name).marks;
   let total = list.reduce((a, e) => a + marksOf(e), 0);
-  const restD = BLOCKS[3].lanes.filter(l => l.when && !l.when(n));
-  const fillLanes = [...restD, BLOCKS[1].lanes[0], BLOCKS[2].lanes[1], BLOCKS[1].lanes[1], BLOCKS[2].lanes[0], BLOCKS[4].lanes[0], ...BLOCKS[3].lanes];
+  const BL = id => BLOCKS.find(b => b.id === id).lanes;
+  const restD = BL('D').filter(l => l.when && !l.when(n));
+  const fillLanes = [...restD, BL('B')[0], BL('C')[0], BL('B')[1], BL('E')[0], ...BL('D')];
   for (const lane of fillLanes) {
     if (total >= target - 2) break;
     for (let s0 = 0; s0 < lane.list.length; s0++) {
       const t = lane.list[(n + 1 + s0) % lane.list.length];
-      if (!ticked(t) || list.some(e => e.topic === t)) continue;
+      if (!ticked(t) || list.some(e => e.item === t)) continue;
       const e = entryFor(t, seen[t] || 0, 'T' + lane.id), m = marksOf(e);
       if (total + m > target + 3) continue;
       list.push(e); total += m; break;
@@ -344,7 +353,8 @@ function listFor(n) {
   return orderList(list);
 }
 function orderList(list) {
-  const rank = e => { const b = 'ABCDE'.indexOf(BLOCK_OF[e.topic]); return e.topic === 'metric' ? 0.5 : b; };   // metric 1-markers early
+  const rank = e => { const it = e.item || e.topic, f = FIXED.indexOf(it); if (f >= 0) return f / 10;
+    if (e.topic === 'metric') return 1.5; return 'FABCDE'.indexOf(ITEM_BLOCK[it] || BLOCK_OF[e.topic] || 'E') + 1; };   // fixed questions first, metric 1-markers next
   return list.map((e, i) => [e, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
 }
 function makeQ(e, name, extraSeed = '') {
@@ -366,7 +376,7 @@ const initials = s => s.trim().split(/\s+/).map(w => w[0] ? w[0].toUpperCase() :
 
 /* ---------------------------------------------------------- HTML */
 const CALC_ICON = `<svg width="9" height="11" viewBox="0 0 9 11"><rect x=".6" y=".6" width="7.8" height="9.8" rx="1" fill="none" stroke="#000237" stroke-width="1.1"/><rect x="2" y="2" width="5" height="2" fill="#000237"/><circle cx="2.8" cy="6.3" r=".7" fill="#000237"/><circle cx="6.2" cy="6.3" r=".7" fill="#000237"/><circle cx="2.8" cy="8.6" r=".7" fill="#000237"/><circle cx="6.2" cy="8.6" r=".7" fill="#000237"/></svg>`;
-const SPACE = m => 8 + 6 * m;      // working space in a part on the prep copy, mm
+const SPACE = m => 6 + 4.5 * m;      // working space in a part on the prep copy, mm
 function renderQ(num, q, answer, height, idx) {
   const solo = q.parts.length === 1;
   const rows = Math.ceil(q.parts.length / q.cols);
@@ -397,43 +407,51 @@ function measure(prep, total) {
   m.innerHTML = '';
   return sz;
 }
-function buildPages(prep) {
-  const total = prep.qs.reduce((a, q) => a + q.marks, 0), sz = measure(prep, total);
-  const hs = prep.qs.map((_, i) => Math.max(sz[`q${i}_0`], sz[`q${i}_1`]));
-  const cap = first => PAGE_H - PAD_V - sz['h' + (first ? 1 : 0)] - HEAD_MB - FOOT;
-  const pagesIdx = []; let cur = [], used = 0;
+function paginate(hs, cap, even = true) {
+  const pages = []; let cur = [], used = 0;
   hs.forEach((h, i) => {
-    const c = cap(pagesIdx.length === 0), need = used + (cur.length ? GAPQ : 0) + h;
-    if (cur.length && need > c) { pagesIdx.push(cur); cur = []; used = 0; }
+    const c = cap(pages.length === 0), need = used + (cur.length ? GAPQ : 0) + h;
+    if (cur.length && need > c) { pages.push(cur); cur = []; used = 0; }
     used += (cur.length ? GAPQ : 0) + h; cur.push(i);
   });
-  if (cur.length) pagesIdx.push(cur);
-  if (pagesIdx.length % 2) pagesIdx.push([]);          // whole sheets: an even number of sides
-  const heights = {};
-  pagesIdx.forEach((idx, p) => {
-    if (!idx.length) return;
-    const c = cap(p === 0), base = idx.reduce((a, i) => a + hs[i], 0) + GAPQ * (idx.length - 1), spare = Math.max(0, c - base - 1);
-    const w = idx.map(i => prep.qs[i].marks), tw = w.reduce((a, b) => a + b, 0);
-    idx.forEach((i, j) => heights[i] = hs[i] + spare * w[j] / tw);
-  });
-  const out = [], nP = pagesIdx.length;
+  if (cur.length) pages.push(cur);
+  if (even && pages.length % 2) pages.push([]);  // whole sheets: an even number of sides
+  return pages;
+}
+/* the prep and the answer copy are paged separately: the prep only needs its working space, the answers their working */
+function buildPages(prep) {
+  const total = prep.qs.reduce((a, q) => a + q.marks, 0), sz = measure(prep, total);
+  const cap = first => PAGE_H - PAD_V - sz['h' + (first ? 1 : 0)] - HEAD_MB - FOOT;
+  const out = [];
+  let nPrep = 0;
   for (const answer of [false, true]) {
+    const hs = prep.qs.map((_, i) => sz[`q${i}_${answer ? 1 : 0}`]);
+    const pagesIdx = paginate(hs, cap, !answer || MULTI), nP = pagesIdx.length;
+    if (!answer) nPrep = nP;
     if (S.show === 'prep' && answer) continue;
     if (S.show === 'answers' && !answer) continue;
+    const heights = {};
+    pagesIdx.forEach((idx, p) => {
+      if (!idx.length) return;
+      const c = cap(p === 0), base = idx.reduce((a, i) => a + hs[i], 0) + GAPQ * (idx.length - 1), spare = Math.max(0, c - base - 1);
+      const w = idx.map(i => prep.qs[i].marks), tw = w.reduce((a, b) => a + b, 0);
+      idx.forEach((i, j) => heights[i] = hs[i] + (answer ? 0 : spare * w[j] / tw));
+    });
     pagesIdx.forEach((idx, p) => {
       out.push(`<div class="page" data-n="${prep.n}" data-pupil="${prep.pupil ? esc(prep.pupil.name) : ''}">${header(prep.title, total, p === 0, answer)}<div class="qs">${idx.map(i => renderQ(i + 1, prep.qs[i], answer, heights[i], i)).join('')}</div>` +
-        `<div class="foot"><span>${esc(prep.title)}${answer ? ' · Answers' : ''}</span><span>${!answer && p === nP - 1 ? `Total: ${total} marks · ` : ''}Page ${p + 1} of ${nP}</span></div></div>`);
+        `<div class="foot"><span></span><span>${!answer && p === nP - 1 ? `Total: ${total} marks · ` : ''}Page ${p + 1} of ${nP}</span></div></div>`);
     });
   }
-  return { html: out.join(''), total, pages: nP };
+  return { html: out.join(''), total, pages: nPrep };
 }
 function numbers() {
   const a = Math.max(1, +S.num || 1), b = S.numTo === '' ? a : Math.max(a, +S.numTo);
   const o = []; for (let i = a; i <= Math.min(b, a + 39); i++) o.push(i); return o;
 }
-let SHOWN = [];
+let SHOWN = [], MULTI = false;
 function render() {
   const out = []; SHOWN = [];
+  MULTI = numbers().length > 1 || (S.personal && S.pupils.filter(p => p.name.trim()).length > 1);
   for (const n of numbers()) {
     const copies = S.personal && S.pupils.some(p => p.name.trim()) ? S.pupils.filter(p => p.name.trim()) : [null];
     for (const pupil of copies) {
@@ -457,7 +475,8 @@ function lock(n) { const name = nameOf(n); if (!S.lists[name]) S.lists[name] = J
 function editable(n) { const name = nameOf(n); if (!S.lists[name]) S.lists[name] = JSON.parse(JSON.stringify(listFor(n))); return S.lists[name]; }
 
 /* ---------------------------------------------------------- tray */
-const topicOpts = sel => BLOCKS.map(b => `<optgroup label="${b.id}. ${b.name}">${[...new Set(b.lanes.flatMap(l => l.list))].map(t => `<option value="${t}"${t === sel ? ' selected' : ''}>${esc(T8[t].name)}</option>`).join('')}</optgroup>`).join('');
+const topicOpts = sel => BLOCKS.map(b => `<optgroup label="${b.name}">${[...new Set(b.lanes.flatMap(l => l.list))].map(t => `<option value="${t}"${t === sel ? ' selected' : ''}>${esc(itemName(t))}</option>`).join('')}</optgroup>`).join('') +
+  `<optgroup label="Other">${['order_ops', 'expand_factorise', 'decimals', 'fractions'].map(t => `<option value="${t}"${t === sel ? ' selected' : ''}>${esc(T8[t].name)}</option>`).join('')}</optgroup>`;
 function syncTray() {
   $('prefix').value = S.prefix; $('num').value = S.num; $('numTo').value = S.numTo; $('heading').value = S.heading;
   $('seed').value = S.seed; $('target').value = S.target; $('zoom').value = S.zoom; $('personal').checked = S.personal;
@@ -466,14 +485,14 @@ function syncTray() {
   const name = nameOf(+S.num || 1);
   $('frozenRow').innerHTML = S.lists[name] ? `<span class="frozen">${S.locked[name] ? '🔒 Locked' : '✎ Edited'}: ${esc(name)} keeps its questions</span><button class="btn small" id="unlock">Back to the rotation</button>` : '';
   const f = S.focus[name] || [];
-  $('focusChips').innerHTML = f.length ? f.map((t, i) => `<span class="chip on">${esc(T8[t].name)}<button data-fdel="${i}" title="Remove">✕</button></span>`).join('') : '<span class="hint" style="margin:0">None</span>';
+  $('focusChips').innerHTML = f.length ? f.map((t, i) => `<span class="chip on">${esc(itemName(t))}<button data-fdel="${i}" title="Remove">✕</button></span>`).join('') : '<span class="hint" style="margin:0">None</span>';
   if (!$('focusAdd').options.length) $('focusAdd').innerHTML = topicOpts();
   $('topics').innerHTML = BLOCKS.map(b => {
     const ts = [...new Set(b.lanes.flatMap(l => l.list))];
     const on = ts.filter(ticked).length;
-    return `<details class="blk"${b.id === 'A' ? '' : ''}><summary>${b.id}. ${b.name}<small>${on}/${ts.length} ticked</small></summary>${ts.map(t => {
-      const lv = S.level[t] || 'auto';
-      return `<div class="trow${ticked(t) ? '' : ' off'}"><input type="checkbox" data-tick="${t}"${ticked(t) ? ' checked' : ''}><span>${esc(T8[t].name)}</span><select data-lv="${t}"><option value="auto">Auto</option>${T8[t].levels.map(l => `<option value="${l}"${String(lv) === String(l) ? ' selected' : ''}>Level ${l}</option>`).join('')}</select></div>`;
+    return `<details class="blk"><summary>${b.name}<small>${on}/${ts.length} ticked</small></summary>${ts.map(t => {
+      const lv = S.level[t] || 'auto', tp = split(t).topic, lvs = tp === 'decimals' || tp === 'fractions' ? [1, 2] : T8[tp].levels;
+      return `<div class="trow${ticked(t) ? '' : ' off'}"><input type="checkbox" data-tick="${t}"${ticked(t) ? ' checked' : ''}><span>${esc(itemName(t))}</span><select data-lv="${t}"><option value="auto">Auto</option>${lvs.map(l => `<option value="${l}"${String(lv) === String(l) ? ' selected' : ''}>Level ${l}</option>`).join('')}</select></div>`;
     }).join('')}</details>`;
   }).join('');
   [...$('topics').querySelectorAll('select[data-lv]')].forEach(s => s.value = String(S.level[s.dataset.lv] || 'auto'));
@@ -509,12 +528,12 @@ function addFocus(topic) {
   S.focus[name] = S.focus[name] || [];
   if (S.focus[name].includes(topic)) return;
   S.focus[name].push(topic);
-  if (S.lists[name]) { const l = S.lists[name]; if (!l.some(e => e.topic === topic)) { l.push(entryFor(topic, rotation(n).seen[topic] || 0, 'F' + Date.now())); S.lists[name] = orderList(l); } }
+  if (S.lists[name]) { const l = S.lists[name]; if (!l.some(e => e.item === topic)) { l.push(entryFor(topic, rotation(n).seen[topic] || 0, 'X' + Date.now())); S.lists[name] = orderList(l); } }
   update();
 }
 $('focusGo').addEventListener('click', () => addFocus($('focusAdd').value));
 $('tickAll').addEventListener('click', () => { S.off = {}; update(); });
-$('tickNone').addEventListener('click', () => { Object.keys(T8).forEach(t => S.off[t] = true); update(); });
+$('tickNone').addEventListener('click', () => { ALL_ITEMS.forEach(t => S.off[t] = true); update(); });
 $('rerollAll').addEventListener('click', () => { const name = nameOf(+S.num || 1); if (S.locked[name] && !confirm(`${name} is locked (printed or sent). Give it new numbers anyway?`)) return; S.rr[name] = (S.rr[name] || 0) + 1; update(); });
 $('reset').addEventListener('click', () => { if (confirm('Reset all Y8B settings, topics, locked preps and pupils?')) { S = defaults(); update(); } });
 $('export').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' })); a.download = 'prep-generator-y8b-settings.json'; a.click(); });
@@ -546,9 +565,9 @@ function placeToolbar(qel) {
   if (!el) { tb.hidden = true; return; }
   el.classList.add('sel');
   const T = T8[e.topic];
-  tb.innerHTML = `<div class="tb-row"><select data-tb="topic">${topicOpts(e.topic)}</select>
+  tb.innerHTML = `<div class="tb-row"><select data-tb="topic">${topicOpts(e.item || e.topic)}</select>
     <select data-tb="level">${T.levels.map(l => `<option value="${l}"${l === e.level ? ' selected' : ''}>Level ${l}</option>`).join('')}</select>
-    ${VARIANTS[e.topic] ? `<select data-tb="variant">${[...new Set(VARIANTS[e.topic])].map(v => `<option value="${v}"${v === e.variant ? ' selected' : ''}>${VAR_NAMES[v]}</option>`).join('')}</select>` : ''}</div>
+    ${VARIANTS[e.topic] ? `<select data-tb="variant">${[...new Set((e.topic === 'ratio' ? [] : ['fixed']).concat(VARIANTS[e.topic]))].map(v => `<option value="${v}"${v === e.variant ? ' selected' : ''}>${VAR_NAMES[v]}</option>`).join('')}</select>` : ''}</div>
     <div class="tb-row"><button data-tb="reroll" title="New numbers">↻</button><button data-tb="up" title="Move up">↑</button><button data-tb="down" title="Move down">↓</button>
     <button data-tb="add" title="Add a question after this one">＋ Add question</button><button data-tb="del" class="bin" title="Remove this question"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div>
     <div class="tb-note">Changes apply to ${esc(nameOf(sel.n))} only.</div>`;
@@ -567,7 +586,7 @@ $('tb').addEventListener('change', e => {
   const t = e.target.dataset.tb; if (!t || !sel) return;
   applyEdit(list => {
     const x = list[sel.i];
-    if (t === 'topic') { const k = rotation(sel.n).seen[e.target.value] || 0; list[sel.i] = Object.assign(entryFor(e.target.value, k, x.key + '+'), {}); }
+    if (t === 'topic') { const k = rotation(sel.n).seen[e.target.value] || 0; list[sel.i] = entryFor(e.target.value, k, x.key + '+'); }
     if (t === 'level') x.level = +e.target.value;
     if (t === 'variant') x.variant = e.target.value;
   });
@@ -581,7 +600,7 @@ $('tb').addEventListener('click', e => {
     if (t === 'up' && sel.i > 0) { [list[sel.i - 1], list[sel.i]] = [list[sel.i], list[sel.i - 1]]; sel.i--; }
     if (t === 'down' && sel.i < list.length - 1) { [list[sel.i + 1], list[sel.i]] = [list[sel.i], list[sel.i + 1]]; sel.i++; }
     if (t === 'del') { list.splice(sel.i, 1); sel = null; }
-    if (t === 'add') { list.splice(sel.i + 1, 0, entryFor(x.topic, 0, 'X' + Date.now().toString(36))); sel.i++; toast('Added: change its topic in the box'); }
+    if (t === 'add') { list.splice(sel.i + 1, 0, entryFor(x.item || x.topic, 0, 'Y' + Date.now().toString(36))); sel.i++; toast('Added: change its topic in the box'); }
   });
 });
 document.addEventListener('pointerdown', e => { if (sel && !e.target.closest('#tb') && !e.target.closest('#pages .q')) { sel = null; placeToolbar(); } });
@@ -645,7 +664,7 @@ function topicScores(d) {           // class and per-pupil percentages for each 
 $('classData').addEventListener('click', () => chooseFile('Suggest focus topics', async (h, msg) => {
   const d = await readTracker(h, false), { cls } = topicScores(d);
   if (!cls.length) { msg('No question marks for Y8B topics in that file yet. Send a prep, then type its question marks in the tracker.', true); return; }
-  $('sugBox').innerHTML = `<div class="sug"><div class="hint" style="margin:0 0 6px">Weakest topics for ${esc(d.className || h.name)} (click to add):</div><div class="chips">${cls.slice(0, 8).map(x => `<button class="chip" data-sug="${x.t}">${esc(T8[x.t].name)} <small>${x.pc}%</small></button>`).join('')}</div></div>`;
+  $('sugBox').innerHTML = `<div class="sug"><div class="hint" style="margin:0 0 6px">Weakest topics for ${esc(d.className || h.name)} (click to add):</div><div class="chips">${cls.filter(x => ALL_ITEMS.some(it => split(it).topic === x.t)).slice(0, 8).map(x => { const it = ALL_ITEMS.find(i0 => split(i0).topic === x.t && !FIXED.includes(i0)) || ALL_ITEMS.find(i0 => split(i0).topic === x.t); return `<button class="chip" data-sug="${it}">${esc(itemName(it))} <small>${x.pc}%</small></button>`; }).join('')}</div></div>`;
   $('sendDlg').close();
 }));
 async function pupilsFromData() {
@@ -654,7 +673,7 @@ async function pupilsFromData() {
     const name = p => (p.known || p.first || '').trim() + (p.surname ? ' ' + p.surname.trim() : '');
     let filled = 0;
     S.pupils = d.pupils.map(p => {
-      const ts = Object.entries(per[p.id] || {}).filter(([, o]) => o.a >= 2).map(([t, o]) => [t, pc(o)]).sort((a, b) => a[1] - b[1]).slice(0, 3).map(x => x[0]);
+      const ts = Object.entries(per[p.id] || {}).filter(([, o]) => o.a >= 2).map(([t, o]) => [t, pc(o)]).sort((a, b) => a[1] - b[1]).slice(0, 3).map(x => ALL_ITEMS.find(i0 => split(i0).topic === x[0] && !FIXED.includes(i0)) || x[0]);
       if (ts.length) filled++;
       const old = S.pupils.find(x => x.name.trim().toLowerCase() === name(p).toLowerCase());
       return { name: name(p), weak: ts.length ? ts : (old ? old.weak : []) };

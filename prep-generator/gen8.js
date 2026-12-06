@@ -92,6 +92,12 @@ function decDivQ(r, hard) {                   // 25.68 ÷ 4  (hard: answer needs
 function decimals(r, opts = {}) {
   const variant = opts.variant || r.choice(['mul', 'sub', 'div']), hard = +(opts.level || 1) === 2;
   let it;
+  if (variant === 'fixed') {
+    const a = hard ? decMulLong(r) : (r.random() < 0.5 ? decMulShort(r) : decMulLong(r)), b = decDivQ(r, hard);
+    const q = Q('decimals', 'Work out', [P(C(a.q), a.m, a.work), P(C(b.q), b.m, b.work)]);
+    q.check.push({ kind: 'dec', q: a.q, ans: tidy(a.ans[0], a.ans[1]) }, { kind: 'dec', q: b.q, ans: tidy(b.ans[0], b.ans[1]) });
+    return q;
+  }
   if (variant === 'mul') it = hard ? decMulLong(r) : (r.random() < 0.5 ? decMulShort(r) : decMulLong(r));
   else if (variant === 'sub') it = decSubQ(r, hard);
   else it = decDivQ(r, hard);
@@ -153,7 +159,8 @@ function mixedMinusFrac(r) {                  // 3 1/4 − 2/3 (needs exchanging
 function fractions(r, opts = {}) {
   const variant = opts.variant || r.choice(['addsub', 'muldiv']), hard = +(opts.level || 1) === 2;
   let parts;
-  if (variant === 'addsub') parts = [fracAddSubPart(r, '+', hard), fracAddSubPart(r, '-', hard)];
+  if (variant === 'fixed') parts = [fracAddSubPart(r, r.random() < 0.5 ? '+' : '-', hard), r.random() < 0.5 ? fracMulPart(r) : fracDivPart(r)];
+  else if (variant === 'addsub') parts = [fracAddSubPart(r, '+', hard), fracAddSubPart(r, '-', hard)];
   else if (variant === 'muldiv') parts = [fracMulPart(r), fracDivPart(r)];
   else parts = [mixedMinusFrac(r)];
   const q = Q('fractions', parts.length > 1 ? 'Work out, giving each answer as a fraction in its simplest form.' : 'Work out, giving your answer in its simplest form.', parts.map(x => P(x.p, x.m, x.work)));
@@ -505,14 +512,14 @@ function hcfLcm(r, opts = {}) {
   parts.push(P(`Write ${a} and ${b} as products of their prime factors.`, 3,
     W(ANS(`${a} = ${pfIndex(a)}`, 'A1'), ANS(`${b} = ${pfIndex(b)}`, 'A1'), `<div class="wl"><span class="tag" style="margin:0">M1 for any valid method (e.g. a factor tree)</span></div>`)));
   check.push({ kind: 'pf', n: a }, { kind: 'pf', n: b });
-  const hcfW = W(L(`common prime factors: ${PF(g).join(' × ')}`, 'M1'), ANS(PF(g).length > 1 ? `HCF = ${pfIndex(g)} = ${g}` : `HCF = ${g}`, 'A1'));
-  const lcmW = W(L(`${pfIndex(l)}`, 'M1'), ANS(`LCM = ${sp(l)}`, 'A1'));
+  const hcfW = W(L(`common prime factors: ${PF(g).join(' × ')}`, 'M1'), ANS(PF(g).length > 1 ? `${pfIndex(g)} = ${g}` : `${g}`, 'A1'));
+  const lcmW = W(L(`${pfIndex(l)}`, 'M1'), ANS(`= ${sp(l)}`, 'A1'));
   if (level === 3) {
     if (r.random() < 0.5) parts.push(P(`Hence find the largest number that divides exactly into both ${a} and ${b}.`, 2, hcfW));
     else parts.push(P(`Hence find the smallest number that both ${a} and ${b} divide into exactly.`, 2, lcmW));
   } else {
-    parts.push(P(`Hence find the highest common factor (HCF) of ${a} and ${b}.`, 2, hcfW));
-    if (level === 2) parts.push(P(`Find the lowest common multiple (LCM) of ${a} and ${b}.`, 2, lcmW));
+    parts.push(P(`Hence find the highest common factor of ${a} and ${b}.`, 2, hcfW));
+    if (level === 2) parts.push(P(`Find the lowest common multiple of ${a} and ${b}.`, 2, lcmW));
   }
   check.push({ kind: 'num', what: 'hcf', got: g, want: gcd(a, b) }, { kind: 'num', what: 'lcm', got: l, want: a * b / gcd(a, b) });
   const q = Q('hcf_lcm', '', parts, { cols: 1 });
@@ -835,6 +842,18 @@ function expandFactorise(r, opts = {}) {
   return q;
 }
 function gcdPart(h) { const f = range(2, h - 1).filter(x => h % x === 0); return f.length ? f[0] : 1; }
+
+
+/* ---------- fixed question 3: (a) order of operations, (b) expand OR factorise fully */
+function opsAlg(r, opts = {}) {
+  const level = +(opts.level || 1);
+  const it = opsItem(r, level);
+  const pa = P(`Work out ${C(it.q)}`, 2, W(...it.lines.map((s0, i) => L(`= ${s0}`, i === 0 ? 'M1' : '')), ANS(`= ${negTxt(it.ans)}`, 'A1')));
+  const ef = expandFactorise(r, { level: 1 }), pb = ef.parts[r.random() < 0.5 ? 0 : 1];
+  const q = Q('ops_alg', '', [pa, pb], { cols: 2 });
+  q.check = [{ kind: 'ops', raw: it.raw, lines: it.lines, ans: it.ans }];
+  return q;
+}
 
 /* ---------- substitution
    level 1: linear terms with a double negative; level 2: also 3a² (or a negative squared) */
@@ -1361,7 +1380,7 @@ function money8(r) {
     W(L(`${gbp2(pa)} ÷ ${a} = ${ua}p each`, 'M1'), L(`${gbp2(pb)} ÷ ${b} = ${ub}p each`, 'M1'), ANS(`the pack of ${better} is better value`, 'A1')));
   let n1, c1, n2, c2, tot; for (;;) { n1 = r.randint(2, 6); c1 = r.randint(85, 495); n2 = r.randint(2, 4); c2 = r.randint(120, 750); tot = n1 * c1 + n2 * c2; if (tot < 4900) break; }
   const note = [1000, 2000, 5000].find(x => x > tot);
-  const p2 = P(`A teacher buys ${n1} notebooks at ${gbp2(c1)} each and ${n2} pens at ${gbp2(c2)} each. They pay with a £${note / 100} note. How much change should she get?`, 3,
+  const p2 = P(`A teacher buys ${n1} notebooks at ${gbp2(c1)} each and ${n2} pens at ${gbp2(c2)} each. They pay with a £${note / 100} note. How much change should they get?`, 3,
     W(L(`${n1} × ${gbp2(c1)} + ${n2} × ${gbp2(c2)} = ${gbp2(tot)}`, 'M1'), L(`£${note / 100} ${M} ${gbp2(tot)}`, 'M1'), ANS(`= ${gbp2(note - tot)}`, 'A1')));
   const q = Q('money', '', [p1, p2], { calc: true, cols: 1 });
   q.check = [{ kind: 'num', what: 'best', got: Math.min(ua, ub), want: Math.min(pa / a, pb / b) }, { kind: 'num', what: 'change', got: note - tot, want: note - n1 * c1 - n2 * c2 }];
@@ -1546,6 +1565,7 @@ const TOPICS8 = {
   round_est: { name: 'Rounding and estimation', block: 'B', fn: roundEst, levels: [1, 2] },
   calc_use:  { name: 'Use of calculator', block: 'B', fn: calcUse, levels: [1] },
   simplify:  { name: 'Simplify', block: 'C', fn: simplify, levels: [1, 2] },
+  ops_alg:   { name: 'Order of operations; expand or factorise', block: 'A', fn: opsAlg, levels: [1, 2, 3] },
   expand_factorise: { name: 'Expand and factorise', block: 'C', fn: expandFactorise, levels: [1, 2] },
   substitution: { name: 'Substitution', block: 'C', fn: substitution, levels: [1, 2] },
   equations: { name: 'Equations', block: 'C', fn: equations, levels: [1, 2, 3, 4] },
