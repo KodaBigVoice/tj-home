@@ -514,7 +514,7 @@ textarea.paste{width:100%;min-height:110px;border:1.5px solid var(--line2);borde
    (File System Access API where available), with a browser backup.
    Storage keys are prefixed "prepscores-" (shared origin with tj-home).
    ===================================================================== */
-const BUILD = '5 Dec 2026, 18:14';
+const BUILD = '6 Dec 2026, 23:49';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1435,7 +1435,7 @@ function classDialog(first = false) {
     <div style="display:flex;gap:8px;align-items:center"><button class="btn sm" id="clsAdd" type="button">＋ Add pupil</button><button class="btn sm" id="clsSort" type="button">Sort A–Z by surname</button><span class="hint" id="clsCount" style="margin-left:auto"></span></div>
     <label class="field">Paste names <span class="hint">One pupil per line: “First Surname”, or copy columns straight from Excel (First name, Surname, Form).</span>
       <textarea class="paste" id="clsPaste" placeholder="Ava Patel&#10;Ben Hughes&#10;…"></textarea></label>
-    <div><button class="btn sm" id="clsPasteBtn" type="button">Add pasted names</button></div>
+    <div style="display:flex;align-items:center;gap:10px"><button class="btn sm" id="clsPasteBtn" type="button">Add to the list above</button><span class="hint">Names left in this box are added when you save.</span></div>
   </div>
   <div class="dlg-f"><span class="hint">“School name” is the name they go by, if it’s different.</span><span class="grow"></span><button class="btn ghost" data-close>Cancel</button><button class="btn pop" id="clsOk">Save class list</button></div>`, { wide: true });
   draw();
@@ -1445,7 +1445,7 @@ function classDialog(first = false) {
   body.addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (b) { rows.splice(+b.dataset.del, 1); draw(); } });
   $('#clsAdd').onclick = () => { rows.push({ id: uid(), first: '', known: '', surname: '', form: '' }); draw(); $$('#clsBody tr:last-child input')[0]?.focus(); };
   $('#clsSort').onclick = () => { rows.sort((a, b) => (a.surname || '').localeCompare(b.surname || '') || (a.first || '').localeCompare(b.first || '')); draw(); };
-  $('#clsPasteBtn').onclick = () => {
+  const addPasted = () => {
     const lines = $('#clsPaste').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
     for (const l of lines) {
       let first = '', surname = '', form = '';
@@ -1456,8 +1456,11 @@ function classDialog(first = false) {
     }
     $('#clsPaste').value = ''; draw();
   };
+  $('#clsPasteBtn').onclick = addPasted;
   $('#clsOk').onclick = () => {
+    if ($('#clsPaste').value.trim()) addPasted(); // names typed in the box count without pressing "Add pasted names"
     rows = rows.filter(r => (r.first + r.known + r.surname).trim());
+    if (!rows.length && !confirm('There are no pupils in the list yet. Save the class with no pupils?')) return;
     const keep = new Set(rows.map(r => r.id));
     const gone = D.pupils.filter(p => !keep.has(p.id));
     const withScores = gone.filter(p => D.preps.some(k => getScore(k.id, p.id) !== undefined));
