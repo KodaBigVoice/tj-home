@@ -320,6 +320,13 @@ table.list tr.click:hover td{background:var(--tint)}
 .meter{height:10px;border-radius:5px;background:var(--tint);overflow:hidden;min-width:80px}
 .meter i{display:block;height:100%;border-radius:5px}
 .meter i.lo{background:var(--lo-h)} .meter i.mid{background:var(--mid-h)} .meter i.hi{background:var(--hi-h)}
+.tcards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.tcard{border-radius:12px;padding:10px 12px;border:1px solid var(--line)}
+.tcard.best{background:#F1FAF5;border-color:#CDEBDC} .tcard.worst{background:#FFF6F8;border-color:#F6D3DB}
+.tcard .k{font-size:11.5px;font-weight:900;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:4px}
+.tcard .trow{display:flex;width:100%;align-items:center;gap:8px;border:0;background:none;padding:5px 2px;text-align:left;font-weight:800;border-radius:7px}
+.tcard .trow:hover{background:rgba(255,255,255,.7)}
+.tcard .trow .tn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .awards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-bottom:16px}
 .award{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:flex;gap:12px;align-items:flex-start}
 .award .badge{flex:none;width:38px;height:38px;border-radius:50%;background:var(--pop);color:#FBFAF6;display:grid;place-items:center;font-weight:900;font-size:17px}
@@ -514,7 +521,7 @@ textarea.paste{width:100%;min-height:110px;border:1.5px solid var(--line2);borde
    (File System Access API where available), with a browser backup.
    Storage keys are prefixed "prepscores-" (shared origin with tj-home).
    ===================================================================== */
-const BUILD = '6 Dec 2026, 23:54';
+const BUILD = '7 Dec 2026, 14:13';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1546,6 +1553,7 @@ function renderPupils() {
         <div class="tile ${rag(worst?.[1])}"><div class="k">Lowest</div><div class="v">${worst ? Math.round(worst[1]) + '%' : '–'}</div><div class="s">${worst ? esc(worst[0].code) + ' · ' + esc(shortDate(worst[0].date)) : ''}</div></div>
         <div class="tile"><div class="k">Last 3 preps</div><div class="v">${r0(last3)}</div><div class="s">${trend == null ? 'needs 4+ preps for a trend' : `<span class="${trend >= 0 ? 'up' : 'down'}">${trend >= 0 ? '▲ +' : '▼ '}${Math.round(trend)}</span> vs earlier preps`}</div></div>
       </div>
+      ${pupilTopicsHTML(p)}
       <div class="panel"><h3>Percentage per prep</h3><div class="legend"><span><i style="background:${COL.ink}"></i>${esc(pupilName(p))}</span><span><i style="background:${COL.pop}"></i>Class average</span></div>
         ${chartPreps.length ? lineChart(chartPreps.map(k => k.code), [
           { vals: chartPreps.map(k => S.prepStats[k.id].avg), color: COL.pop, w: 2.5, dash: true },
@@ -1562,6 +1570,7 @@ function renderPupils() {
   $('#pq').addEventListener('input', filter); filter();
 }
 $('#tab-pupils').addEventListener('click', e => {
+  const gt = e.target.closest('[data-gotopic]'); if (gt) { ui.topic = gt.dataset.gotopic; showTab('topics'); renderAll(); return; }
   const b = e.target.closest('[data-pp],[data-pnav],[data-goprep]'); if (!b) return;
   if (b.dataset.pp) { ui.pupil = b.dataset.pp; renderPupils(); }
   if (b.dataset.pnav) { const l = [...D.pupils].sort((a, c) => (a.surname || '').localeCompare(c.surname || '') || pupilName(a).localeCompare(pupilName(c))); const i = l.findIndex(x => x.id === ui.pupil); ui.pupil = l[(i + +b.dataset.pnav + l.length) % l.length].id; renderPupils(); }
@@ -1881,6 +1890,22 @@ function topicStats() {
   }
   const pc = o => o && o.a ? o.s / o.a * 100 : null;
   return { topics: [...topics.values()], per, cls, byPrep, bySub, pc };
+}
+/* a pupil's strongest and weakest topics, from their question marks (not-attempted questions left out) */
+function pupilTopicsHTML(p) {
+  const T = topicStats(), mine = T.per[p.id] || {};
+  const rows = T.topics.filter(t => mine[t.key] && mine[t.key].a > 0).map(t => {
+    const v = T.pc(mine[t.key]), c = T.pc(T.cls[t.key]);
+    return { t, v, c, diff: c == null ? null : v - c, n: mine[t.key].n, marks: `${+mine[t.key].s.toFixed(1)}/${+mine[t.key].a.toFixed(1)}` };
+  }).sort((a, b) => b.v - a.v || (b.diff ?? 0) - (a.diff ?? 0));
+  if (!rows.length) return T.topics.length ? `<div class="panel"><h3>Topics</h3><div class="hint">No question marks for ${esc(pupilName(p))} yet. Topics appear once their marks are typed in the Questions tab.</div></div>` : '';
+  const k3 = Math.min(3, Math.floor(rows.length / 2));
+  const card = (list, title, cls) => `<div class="tcard ${cls}"><div class="k">${title}</div>${list.map(r => `<button class="trow" data-gotopic="${esc(r.t.key)}"><span class="tn">${esc(r.t.name)}</span><span class="chip ${rag(r.v)}">${Math.round(r.v)}%</span></button>`).join('')}</div>`;
+  return `<div class="panel"><h3>Topics <span class="hint" style="text-transform:none;letter-spacing:0">· from question marks · click a topic for the class view</span></h3>
+    ${k3 ? `<div class="tcards">${card(rows.slice(0, k3), 'Strongest', 'best')}${card(rows.slice(-k3).reverse(), 'To work on', 'worst')}</div>` : ''}
+    <table class="list"><thead><tr><th>Topic</th><th class="n">Marks</th><th></th><th class="n">${esc(pupilName(p))}</th><th class="n">Class</th><th class="n">vs class</th></tr></thead><tbody>
+    ${rows.map(r => `<tr class="click" data-gotopic="${esc(r.t.key)}"><td>${esc(r.t.name)}</td><td class="n hint">${r.marks}</td><td style="width:28%"><div class="meter"><i class="${rag(r.v)}" style="width:${Math.min(100, r.v)}%"></i></div></td><td class="n"><b>${Math.round(r.v)}%</b></td><td class="n">${r.c == null ? '–' : Math.round(r.c) + '%'}</td><td class="n ${r.diff == null ? '' : r.diff >= 0 ? 'up' : 'down'}"><b>${r.diff == null ? '' : (r.diff >= 0 ? '+' : '') + Math.round(r.diff)}</b></td></tr>`).join('')}
+    </tbody></table></div>`;
 }
 function renderTopics() {
   const el = $('#tab-topics');
