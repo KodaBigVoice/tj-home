@@ -1,0 +1,2349 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Assessment Tracker</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23000237'/%3E%3Crect x='14' y='30' width='8' height='22' rx='3' fill='%2300bdff'/%3E%3Crect x='10' y='38' width='16' height='8' rx='2' fill='none' stroke='%23fff' stroke-width='3'/%3E%3Crect x='34' y='18' width='8' height='34' rx='3' fill='%2300bdff'/%3E%3Crect x='30' y='26' width='16' height='12' rx='2' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FBFAF6; --surface:#FFFFFF; --ink:#000237; --muted:#5B6185; --faint:#8C91AE;
+  --line:#E4E6EF; --line2:#D2D6E5; --tint:#F3F4F9; --tint2:#EAF8FE;
+  --pop:#00BDFF; --pop-d:#0099D1; --crim:#DC143C; --lo-i:#A10F30;
+  --grid:#EDEEF4; --axis:#B9BDD2;
+  --font:"Nunito", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --r:14px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pop);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* ---------- top bar ---------- */
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:18px;padding:7px 20px;background:var(--ink);color:#fff}
+.brand{display:flex;align-items:center;gap:11px;min-width:0;cursor:pointer}
+.logo{width:36px;height:36px;flex:none}
+.brand h1{margin:0;font-size:19px;font-weight:900;letter-spacing:-.01em;line-height:1.1;white-space:nowrap}
+.brand .sub{font-size:12.5px;font-weight:700;color:#9FDFFF;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}
+.tabs{display:flex;gap:3px;margin-left:6px;background:rgba(255,255,255,.08);border-radius:999px;padding:4px}
+.tabs button{border:0;background:none;color:#C9CCE4;font-weight:800;padding:6px 14px;border-radius:999px;font-size:14px;white-space:nowrap}
+.tabs button:hover{color:#fff}
+.tabs button.on{background:var(--pop);color:#fff}
+.buildtop{font-size:12px;font-weight:700;color:#9FA4C8;margin-left:auto;white-space:nowrap}
+.filebar{display:flex;align-items:center;gap:8px}
+.status{font-size:12.5px;font-weight:700;color:#C9CCE4;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.status .dot{width:8px;height:8px;border-radius:50%;background:#6FE0A8}
+.status.unsaved .dot{background:#FFC24A}
+.status.nofile .dot{background:var(--crim)}
+.tbtn{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#fff;font-weight:800;border-radius:10px;padding:6px 13px;font-size:13.5px;white-space:nowrap}
+.tbtn:hover{background:rgba(255,255,255,.14)}
+.tbtn.primary{background:var(--pop);border-color:var(--pop)}
+.tbtn.primary:hover{background:var(--pop-d)}
+.menu{position:relative}
+.menu-list{position:absolute;right:0;top:calc(100% + 6px);background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 40px -16px rgba(0,2,55,.4);padding:6px;min-width:260px;z-index:40}
+.menu-list button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 12px;border-radius:8px;font-weight:700;font-size:14px}
+.menu-list button:hover{background:var(--tint)}
+.menu-list hr{border:0;border-top:1px solid var(--line);margin:5px 4px}
+.menu-list .mh{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);padding:6px 12px 2px}
+
+/* ---------- context bar ---------- */
+.ctx{position:sticky;top:50px;z-index:20;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:9px 20px;background:var(--bg);border-bottom:1px solid var(--line)}
+.ctx .lab{font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.ctx select{border:1.5px solid var(--line2);border-radius:10px;padding:6px 10px;font-weight:800;background:#fff;color:var(--ink);font-size:14.5px;max-width:330px}
+.setchips{display:flex;gap:6px;flex-wrap:wrap}
+.setchip{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--line2);background:#fff;border-radius:999px;padding:3px 12px 3px 8px;font-weight:900;font-size:13.5px;color:var(--ink)}
+.setchip i{width:12px;height:12px;border-radius:50%;flex:none}
+.setchip.off{opacity:.45;background:var(--tint)}
+.setchip.off i{background:var(--line2)!important}
+.ctx .meta{font-size:13px;font-weight:700;color:var(--faint);white-space:nowrap}
+.ctx .spacer{flex:1}
+
+main{padding:14px 20px 24px}
+.tab{display:none}
+.tab.on{display:block}
+
+/* ---------- buttons, fields ---------- */
+.btn{border:1px solid var(--line2);background:var(--surface);color:var(--ink);font-weight:800;border-radius:10px;padding:7px 14px;font-size:14px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:var(--ink)}
+.btn.pop{background:var(--pop);border-color:var(--pop);color:#fff}
+.btn.pop:hover{background:var(--pop-d);border-color:var(--pop-d)}
+.btn.ink{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.danger{color:var(--crim);border-color:#F2B8C4}
+.btn.danger:hover{border-color:var(--crim)}
+.btn.ghost{border-color:transparent;background:none}
+.btn.ghost:hover{background:var(--tint)}
+.btn.sm{padding:4px 10px;font-size:13px;border-radius:8px}
+.btn:disabled{opacity:.45;cursor:default}
+.field{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:800;color:var(--muted)}
+.field input,.field select,.field textarea{border:1.5px solid var(--line2);border-radius:10px;padding:8px 11px;background:#fff;font-weight:700;color:var(--ink);font-size:15px}
+.field textarea{font-family:ui-monospace,Consolas,monospace;font-size:13px;font-weight:500;min-height:110px}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--pop);box-shadow:0 0 0 3px rgba(0,189,255,.18)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.build{font-size:11.5px;font-weight:700;color:var(--faint);text-align:right;margin-top:10px}
+.hint{font-size:12.5px;color:var(--faint);font-weight:600}
+.seg{display:inline-flex;background:var(--tint);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{border:0;background:none;padding:4px 10px;border-radius:7px;font-weight:800;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,2,55,.15)}
+.check{display:inline-flex;align-items:center;gap:7px;font-weight:800;font-size:13px;color:var(--muted);cursor:pointer;user-select:none;white-space:nowrap}
+.check input{width:15px;height:15px;accent-color:var(--pop)}
+.kbd{font-size:11px;font-weight:900;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;color:var(--muted);background:#fff}
+.mini-sel{border:1px solid var(--line2);border-radius:8px;padding:3px 6px;font-weight:800;background:#fff;color:var(--ink);font-size:13px}
+.warn{background:#FFF4F6;color:var(--lo-i);border-radius:10px;padding:8px 12px;font-weight:700;font-size:13.5px}
+.note{background:var(--tint2);color:var(--muted);border-radius:10px;padding:8px 12px;font-weight:700;font-size:13.5px}
+.note b,.warn b{color:inherit}
+
+/* ---------- welcome ---------- */
+.welcome{max-width:980px;margin:5vh auto 0;padding:0 4px}
+.welcome h2{margin:0 0 4px;font-size:34px;font-weight:900;letter-spacing:-.02em}
+.welcome>p{margin:0 0 22px;color:var(--muted);font-weight:600;font-size:16px}
+.wsec{font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px}
+.recents{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:26px}
+.rcard{position:relative;display:flex;gap:18px;align-items:center;text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:20px;padding:22px 24px;box-shadow:0 18px 44px -32px rgba(0,2,55,.5);transition:border-color .15s,box-shadow .15s,transform .15s}
+.rcard:hover{border-color:var(--pop);transform:translateY(-2px)}
+.rcard .ico{flex:none;width:64px;height:64px;border-radius:18px;background:var(--pop);color:#fff;display:grid;place-items:center;font-size:26px;font-weight:900}
+.rcard .t{min-width:0}
+.rcard h3{margin:0;font-size:21px;font-weight:900;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rcard .f{font-size:13px;font-weight:700;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rcard .go{position:absolute;top:14px;right:16px;font-size:12px;font-weight:900;color:var(--pop-d)}
+.wtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.wtile{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:16px 16px 14px;transition:border-color .15s}
+.wtile:hover{border-color:var(--ink)}
+.wtile .ti{width:38px;height:38px;border-radius:11px;background:var(--tint2);display:grid;place-items:center;font-size:19px}
+.wtile b{font-size:15.5px;font-weight:900}
+.wtile small{font-size:12.5px;font-weight:700;color:var(--faint);line-height:1.3}
+.lock{display:flex;gap:10px;align-items:flex-start;margin-top:22px;background:var(--tint2);border-radius:12px;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--muted)}
+.lock b{color:var(--ink)}
+
+/* ---------- cards & layout ---------- */
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.cards.one{grid-template-columns:minmax(0,1fr)}
+.span2{grid-column:1/-1}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 18px 16px;min-width:0}
+.card-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.card-h h3{margin:0;font-size:16.5px;font-weight:900;letter-spacing:-.01em}
+.card-h .spacer{flex:1}
+.card .sub{font-size:12.5px;font-weight:700;color:var(--faint);margin:0 0 8px}
+.chart{position:relative;width:100%}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;font-weight:800;color:var(--muted);margin:2px 0 6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+.legend i.ln{height:3px;width:16px;border-radius:2px}
+.legend i.dash{height:0;width:16px;border-top:2px dashed var(--ink);border-radius:0;background:none!important}
+.empty{padding:50px 20px;text-align:center;color:var(--muted);font-weight:700}
+.empty h3{margin:0 0 6px;color:var(--ink);font-size:22px;font-weight:900}
+.empty .btn{margin:14px 4px 0}
+
+/* ---------- svg chart text ---------- */
+svg text{font-family:var(--font);fill:var(--muted);font-size:11.5px;font-weight:700}
+svg .tk{font-size:11px}
+svg .lbl{fill:var(--ink);font-weight:800;font-size:12px}
+svg .lblb{fill:var(--ink);font-weight:900;font-size:12.5px}
+svg .ax{stroke:var(--axis);stroke-width:1}
+svg .gl{stroke:var(--grid);stroke-width:1}
+svg [data-tip]{cursor:default}
+svg .hov:hover{filter:brightness(1.12)}
+
+/* ---------- tiles ---------- */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-bottom:14px}
+.stile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px 12px 18px;position:relative;overflow:hidden}
+.stile::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--c,var(--faint))}
+.stile .k{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.stile .v{font-size:34px;font-weight:900;letter-spacing:-.02em;line-height:1.1;margin-top:2px}
+.stile .v small{font-size:15px;color:var(--faint);font-weight:800;letter-spacing:0}
+.stile .s{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;column-gap:16px;white-space:nowrap;font-size:12.5px;font-weight:700;color:var(--faint);margin-top:4px}
+.stile .s b{color:var(--ink);font-weight:900}
+
+/* ---------- tables ---------- */
+table.st{border-collapse:collapse;width:100%;font-size:13.5px}
+.st th{font-size:11.5px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:right;padding:6px 10px;border-bottom:2px solid var(--line2);white-space:nowrap}
+.st th:first-child,.st td:first-child{text-align:left}
+.st th.sortable{cursor:pointer;user-select:none}
+.st th.sortable:hover{color:var(--ink)}
+.st th.sorted{color:var(--pop-d)}
+.st td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:right;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.st tr:last-child td{border-bottom:0}
+.st td.l{text-align:left}
+.st tr.all td{background:var(--tint);font-weight:900}
+.dotname{display:inline-flex;align-items:center;gap:7px;font-weight:900}
+.dotname i{width:10px;height:10px;border-radius:50%}
+.bcell{display:inline-block;vertical-align:middle;height:8px;border-radius:0 4px 4px 0;margin-left:6px}
+.flag{display:inline-block;font-size:11px;font-weight:900;border-radius:6px;padding:1px 6px;background:#FFF4F6;color:var(--lo-i);margin-left:6px}
+.flag.ok{background:#E3F6EC;color:#0E6B42}
+.flag.mid{background:#FFF3C9;color:#765600}
+
+/* ---------- marks grid ---------- */
+.toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.toolbar .spacer{flex:1}
+.selwrap{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:13.5px;color:var(--muted)}
+.selwrap select{border:1px solid var(--line2);border-radius:10px;padding:6px 8px;font-weight:800;background:#fff;color:var(--ink)}
+.gridwrap{overflow:auto;max-height:calc(100vh - 205px);background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+table.mg{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+.mg th,.mg td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:0;background:var(--surface);height:32px}
+.mg thead th{position:sticky;z-index:5}
+.mg thead tr.qn th{top:0;height:24px;font-size:11.5px;font-weight:900;color:#fff;background:var(--ink);text-align:center;letter-spacing:.03em}
+.mg thead tr.qt th{top:24px;height:54px;font-size:12px;font-weight:900;color:var(--ink);background:var(--tint2);text-align:center;line-height:1.15;padding:3px 4px;vertical-align:middle}
+.mg thead tr.qm th{top:78px;height:24px;font-size:11.5px;font-weight:800;color:var(--muted);background:var(--tint2);text-align:center}
+.mg thead tr.qt th button{border:0;background:none;font-weight:900;color:inherit;padding:0;line-height:1.15}
+.mg thead tr.qt th button:hover{color:var(--pop-d)}
+.mg thead tr th.lh{text-align:left;padding:0 10px;color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em}
+.mg .stick{position:sticky;z-index:3}
+.mg thead .stick{z-index:7}
+.mg td.nm{padding:0 12px;white-space:nowrap;font-weight:800;min-width:190px;max-width:240px;overflow:hidden;text-overflow:ellipsis}
+.mg td.nm .sur{color:var(--muted);font-weight:700}
+.mg td.nm button{border:0;background:none;padding:0;font-weight:800;text-align:left}
+.mg td.nm button:hover{color:var(--pop-d);text-decoration:underline}
+.mg td.setc{text-align:center;padding:0 8px;min-width:54px}
+.mg .sdot{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:900}
+.mg .sdot i{width:9px;height:9px;border-radius:50%}
+.mg td.ab{width:46px;min-width:46px}
+.mg td.ab input{width:100%;height:100%;border:0;background:transparent;text-align:center;font-weight:800;font-size:12.5px;color:var(--crim)}
+.mg td.q{width:52px;min-width:52px}
+.mg td.q input{width:100%;height:100%;border:0;background:transparent;text-align:center;font-weight:900;font-size:15px}
+.mg td input:focus{outline:2px solid var(--pop);outline-offset:-2px;background:#fff}
+.mg td.q.full{background:#E3F6EC} .mg td.q.part{background:#FFF7DD} .mg td.q.zero{background:#FDEBEF}
+.mg td.q.over{background:var(--crim)} .mg td.q.over input{color:#fff}
+.mg tr.absent td.q{background:repeating-linear-gradient(135deg,#F7F8FB 0 6px,#EFF1F6 6px 12px)}
+.mg tr.absent td.q input{color:transparent}
+.mg td.tot{text-align:center;font-weight:900;padding:0 10px;min-width:70px;font-size:15px}
+.mg td.tot small{color:var(--faint);font-weight:800;font-size:12px}
+.mg td.pc{text-align:center;font-weight:900;min-width:58px;padding:0 6px}
+.mg td.rk{text-align:center;font-weight:800;color:var(--muted);min-width:56px;font-size:13px}
+.mg tr.sethead td{height:26px;background:var(--tint);font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);padding:0 12px}
+.mg tbody tr:hover td.nm{background:var(--tint2)}
+.mg tfoot td{position:sticky;z-index:4;background:var(--tint);font-weight:900;text-align:center;height:26px;font-size:12.5px;border-bottom:0}
+.mg tfoot td.lbl{text-align:right;padding:0 10px;color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+.mg tfoot td.stick{z-index:6}
+.mg tfoot tr:first-child td{border-top:2px solid var(--line2)}
+.mg.heat td.q.full,.mg.heat td.q.part,.mg.heat td.q.zero{background:var(--hc)}
+
+/* ---------- pupils tab ---------- */
+.plist-wrap{display:grid;grid-template-columns:280px minmax(0,1fr);gap:14px;align-items:start}
+.plist{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:8px;max-height:calc(100vh - 170px);overflow:auto;position:sticky;top:110px}
+.plist input{width:100%;border:1.5px solid var(--line2);border-radius:10px;padding:7px 10px;font-weight:700;margin-bottom:6px}
+.plist button{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;text-align:left;padding:6px 8px;border-radius:8px;font-weight:800;font-size:14px}
+.plist button:hover{background:var(--tint)}
+.plist button.on{background:var(--tint2)}
+.plist button i{width:9px;height:9px;border-radius:50%;flex:none}
+.plist button .n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plist button .p{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.phead{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:12px}
+.phead h2{margin:0;font-size:30px;font-weight:900;letter-spacing:-.02em;line-height:1.1}
+.phead .sx{font-size:14px;font-weight:800;color:var(--muted)}
+.ptiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.ptile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.ptile .k{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.ptile .v{font-size:24px;font-weight:900;letter-spacing:-.01em;line-height:1.15}
+.ptile .v small{font-size:13px;color:var(--faint);font-weight:800}
+.ptile .s{font-size:12px;font-weight:700;color:var(--faint)}
+.terse{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.terse ul{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+.terse li{display:flex;justify-content:space-between;gap:10px;font-weight:800;font-size:14px;border-bottom:1px dashed var(--line);padding:3px 0}
+.terse li span{color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
+.terse h4{margin:0 0 6px;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+
+/* ---------- re-teach ---------- */
+.rt{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.rtc{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.rtc h4{margin:0 0 2px;font-size:15px;font-weight:900}
+.rtc .fx{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px}
+.rtc .fx span{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:900;background:var(--tint);border-radius:7px;padding:1px 7px}
+.rtc .fx span i{width:8px;height:8px;border-radius:50%}
+.rtc .zn{font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.4}
+
+/* ---------- dialog ---------- */
+dialog{border:0;border-radius:20px;padding:0;max-width:min(580px,calc(100vw - 30px));width:100%;color:var(--ink);box-shadow:0 30px 80px -30px rgba(0,2,55,.6)}
+dialog.wide{max-width:min(980px,calc(100vw - 30px))}
+dialog::backdrop{background:rgba(0,2,55,.45)}
+.dlg-h{display:flex;align-items:center;gap:10px;padding:18px 22px 6px}
+.dlg-h h3{margin:0;font-size:22px;font-weight:900;letter-spacing:-.01em}
+.dlg-h .x{margin-left:auto;border:0;background:none;font-size:24px;line-height:1;color:var(--faint);padding:4px 8px;border-radius:8px}
+.dlg-h .x:hover{background:var(--tint);color:var(--ink)}
+.dlg-b{padding:10px 22px 4px;display:grid;gap:14px;max-height:70vh;overflow:auto}
+.dlg-f{display:flex;gap:8px;padding:14px 22px 20px;align-items:center}
+.dlg-f .grow{flex:1}
+.help-list{margin:0;padding:0;list-style:none;display:grid;gap:9px;font-weight:700}
+.help-list li{display:flex;gap:10px;align-items:baseline}
+.help-list li b:first-child{min-width:150px;color:var(--ink)}
+table.ed{border-collapse:collapse;width:100%}
+.ed th{font-size:11.5px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:left;padding:4px 6px}
+.ed td{padding:3px 4px}
+.ed input,.ed select{width:100%;border:1.5px solid var(--line2);border-radius:8px;padding:5px 8px;font-weight:700;background:#fff}
+.ed input:focus,.ed select:focus{outline:none;border-color:var(--pop)}
+.ed td.tight{width:1%;white-space:nowrap}
+.ed .ib{border:0;background:none;color:var(--faint);font-weight:900;padding:4px 6px;border-radius:6px}
+.ed .ib:hover{background:var(--tint);color:var(--ink)}
+.ed .ib.del:hover{color:var(--crim)}
+.swatches{display:flex;gap:4px}
+.swatches button{width:20px;height:20px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line2);padding:0}
+.swatches button.on{box-shadow:0 0 0 2px var(--ink)}
+.imp-prev{overflow:auto;max-height:300px;border:1px solid var(--line);border-radius:10px}
+.imp-prev table{border-collapse:collapse;font-size:12.5px}
+.imp-prev th{position:sticky;top:0;background:var(--tint2);padding:4px}
+.imp-prev th select{font-size:12px;font-weight:800;border:1px solid var(--line2);border-radius:6px;padding:2px 4px;max-width:120px;background:#fff}
+.imp-prev td{padding:3px 8px;border-top:1px solid var(--line);white-space:nowrap;font-weight:700;color:var(--muted)}
+.imp-prev tr.hdr td{color:var(--faint);font-style:italic}
+
+/* ---------- tooltip & toast ---------- */
+#tip{position:fixed;z-index:70;pointer-events:none;background:var(--ink);color:#fff;border-radius:10px;padding:7px 11px;font-size:13px;font-weight:700;line-height:1.35;max-width:300px;box-shadow:0 12px 30px -12px rgba(0,2,55,.6);opacity:0;transition:opacity .08s}
+#tip.show{opacity:1}
+#tip b{font-weight:900}
+#tip .tsw{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0}
+#tip .tm{color:#C9CCE4;font-size:12px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;font-weight:800;padding:10px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.2s;z-index:80;font-size:14px;max-width:90vw}
+#toast.show{opacity:1;transform:translateX(-50%)}
+
+/* ---------- print ---------- */
+#printArea{display:none}
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  body{background:#fff;font-size:12px}
+  .top,.ctx,.toolbar,.no-print,#tip,#toast,.build,.plist{display:none!important}
+  main{padding:0}
+  .card{break-inside:avoid;border-color:#ccc}
+  .cards{gap:8px}
+  .plist-wrap{display:block}
+  body.print-pupils main{display:none}
+  body.print-pupils #printArea{display:block}
+  .onepager{break-after:page;padding:0}
+  .onepager:last-child{break-after:auto}
+}
+.onepager .ph1{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid var(--ink);padding-bottom:6px;margin-bottom:10px}
+.onepager h2{margin:0;font-size:24px;font-weight:900}
+.onepager .ph1 span{font-weight:800;color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand" id="brand" title="Back to the start page">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#00BDFF"/><line x1="18" y1="14" x2="18" y2="50" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><rect x="11" y="24" width="14" height="14" rx="2.5" fill="#00BDFF" stroke="#fff" stroke-width="3.5"/><line x1="11" y1="31" x2="25" y2="31" stroke="#fff" stroke-width="3"/><line x1="44" y1="18" x2="44" y2="52" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".8"/><rect x="37" y="28" width="14" height="16" rx="2.5" fill="#00BDFF" stroke="#fff" stroke-width="3.5"/><line x1="37" y1="35" x2="51" y2="35" stroke="#fff" stroke-width="3"/></svg>
+    <div><h1>Assessment Tracker</h1><div class="sub" id="fileLabel"></div></div>
+  </div>
+  <nav class="tabs" id="tabs" hidden>
+    <button data-tab="marks" class="on">Marks</button>
+    <button data-tab="overview">Overview</button>
+    <button data-tab="dist">Distribution</button>
+    <button data-tab="questions">Questions</button>
+    <button data-tab="pupils">Pupils</button>
+    <button data-tab="scatter">Scatter</button>
+    <button data-tab="progress">Progress</button>
+  </nav>
+  <span class="buildtop" id="build2"></span>
+  <div class="filebar" id="filebar" hidden>
+    <span class="status" id="status"><span class="dot"></span><span id="statusText"></span></span>
+    <button class="tbtn primary" id="saveBtn" title="Save (Ctrl+S)">Save</button>
+    <button class="tbtn" id="helpBtn" title="How it works" aria-label="Help">?</button>
+    <div class="menu">
+      <button class="tbtn" id="menuBtn" aria-haspopup="true">File ▾</button>
+      <div class="menu-list" id="menuList" hidden>
+        <button data-act="open">Open file…</button>
+        <button data-act="saveas">Save as a new file…</button>
+        <button data-act="download">Download a copy (.json)</button>
+        <hr><div class="mh">Set up</div>
+        <button data-act="pupils">Sets and pupils…</button>
+        <button data-act="newassess">New assessment…</button>
+        <button data-act="editassess">Edit this assessment…</button>
+        <button data-act="import">Import marks from a spreadsheet…</button>
+        <hr><div class="mh">Prep Tracker</div>
+        <button data-act="linkprep">Bring in prep averages…</button>
+        <button data-act="sendprep">Send this assessment to Prep Tracker…</button>
+        <button data-act="qlist">Download the question list (.json)</button>
+        <hr><div class="mh">Export</div>
+        <button data-act="xlsx">Export to Excel (.xlsx)</button>
+        <button data-act="csv">Export marks (.csv)</button>
+        <button data-act="print">Print this page / save as PDF</button>
+        <hr>
+        <button data-act="settings">Settings…</button>
+        <button data-act="close">Close file</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="ctx" id="ctx" hidden>
+  <span class="lab">Assessment</span>
+  <select id="assessSel" aria-label="Assessment"></select>
+  <span class="meta" id="assessMeta"></span>
+  <span class="lab" style="margin-left:8px">Sets</span>
+  <div class="setchips" id="setChips"></div>
+  <span class="spacer"></span>
+  <button class="btn sm" id="printBtn" title="Print this page, or save it as a PDF">Print / PDF</button>
+</div>
+
+<main>
+  <section id="welcome" class="tab on">
+    <div class="welcome">
+      <h2>Assessment Tracker</h2>
+      <p>Type each pupil’s marks question by question, then compare sets, see the spread, and find the questions that need re-teaching.</p>
+      <div id="welcomeActs"></div>
+      <div class="lock"><span>🔒</span><span><b>No pupil data is stored on this website.</b> Your marks live in a .json file on your computer or OneDrive, and this page saves straight back to it. A backup copy is also kept in this browser in case a tab closes.</span></div>
+      <div class="build" id="build"></div>
+    </div>
+  </section>
+  <section id="tab-marks" class="tab"></section>
+  <section id="tab-overview" class="tab"></section>
+  <section id="tab-dist" class="tab"></section>
+  <section id="tab-questions" class="tab"></section>
+  <section id="tab-pupils" class="tab"></section>
+  <section id="tab-scatter" class="tab"></section>
+  <section id="tab-progress" class="tab"></section>
+</main>
+<div id="printArea"></div>
+<dialog id="dlg"></dialog>
+<div id="tip"></div>
+<div id="toast"></div>
+<style id="bandCss"></style>
+<script>
+'use strict';
+/* =====================================================================
+   Assessment Tracker — holds no data itself. Data lives in the user's JSON file
+   (File System Access API where available), with a browser backup.
+   Storage keys are prefixed "assesstrack-" (shared origin with tj-home).
+   Talks to Prep Tracker: reads its files for pupils and prep averages, and can
+   add an assessment to a Prep Tracker file as a test (with its question marks).
+   ===================================================================== */
+const BUILD = '7 Dec 2026, 23:58';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Math.random().toString(36).slice(2, 10);
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const BACKUP_KEY = 'assesstrack-backup-v1', UI_KEY = 'assesstrack-ui-v1';
+const HAS_FS = 'showOpenFilePicker' in window;
+/* set colours: validated categorical palette (lightness band, CVD separation), fixed order */
+const SET_COLS = ['#00A3E0', '#4A52C4', '#DC143C', '#E08E00', '#1D9A66', '#B54FC0'];
+const ALL_COL = '#8C91AE';
+/* the same six-band mark colours as Prep Tracker */
+const BANDS = [
+  { tint: '#FCE0E6', ink: '#A10F30', heat: '#F49BAE' },
+  { tint: '#FFE7D6', ink: '#9A4100', heat: '#FFB27A' },
+  { tint: '#FFF3C9', ink: '#765600', heat: '#FFDD6E' },
+  { tint: '#EEF6D2', ink: '#4A6600', heat: '#C9E57C' },
+  { tint: '#D8F2E3', ink: '#0E6B42', heat: '#80D6A9' },
+  { tint: '#CDEEEC', ink: '#005F5B', heat: '#47C2B9' },
+];
+
+let D = null;             // the data
+let fileHandle = null, fileName = '', dirty = false, saving = false, saveTimer = null, backupTimer = null, knownMod = 0;
+let undoStack = [];
+const ui = Object.assign({ tab: 'marks', aid: null, hidden: {}, msort: 'set', heat: false, pupil: null, qsort: 'paper', allTick: true,
+  diffA: null, diffB: null, bdGroup: 'all', hmSort: 'total', bin: 5, curve: 'all', dots: true, meanMark: true, dens: 'kde',
+  tsort: 'paper', tdir: 1, sx: 'total', sy: null, jitter: true, trend: true, ident: false, from: null, to: null, prog: 'pct', ovUnit: 'pct', psearch: '' },
+  safeJSON(localStorage.getItem(UI_KEY)) || {});
+ui.tab = 'marks';
+function saveUI() { try { const { msort, heat, qsort, allTick, bin, curve, dots, meanMark, dens, jitter, trend, ident, prog, ovUnit, hidden } = ui; localStorage.setItem(UI_KEY, JSON.stringify({ msort, heat, qsort, allTick, bin, curve, dots, meanMark, dens, jitter, trend, ident, prog, ovUnit, hidden })); } catch {} }
+function safeJSON(s) { try { return JSON.parse(s); } catch { return null; } }
+
+/* ---------- dates ---------- */
+const pad = n => String(n).padStart(2, '0');
+const isoOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const dateOf = s => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]) : null; };
+const shortDate = s => { const d = dateOf(s); return d ? `${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}` : ''; };
+
+/* ---------- maths ---------- */
+const sum = a => a.reduce((s, x) => s + x, 0);
+const mean = a => a.length ? sum(a) / a.length : null;
+const sorted = a => [...a].sort((x, y) => x - y);
+function quantile(s, p) { // s sorted; Excel QUARTILE.INC / PERCENTILE.INC
+  if (!s.length) return null;
+  const pos = (s.length - 1) * p, lo = Math.floor(pos), hi = Math.ceil(pos);
+  return s[lo] + (s[hi] - s[lo]) * (pos - lo);
+}
+const sdOf = a => { if (a.length < 2) return null; const m = mean(a); return Math.sqrt(sum(a.map(x => (x - m) ** 2)) / (a.length - 1)); };
+function summary(vals) {
+  const s = sorted(vals), n = s.length;
+  if (!n) return { n: 0 };
+  const q1 = quantile(s, .25), q3 = quantile(s, .75), iqr = q3 - q1;
+  const lf = q1 - 1.5 * iqr, uf = q3 + 1.5 * iqr;
+  const inside = s.filter(v => v >= lf - 1e-9 && v <= uf + 1e-9);
+  return { n, mean: mean(s), median: quantile(s, .5), sd: sdOf(s), min: s[0], max: s[n - 1], q1, q3, iqr, wlo: inside[0] ?? s[0], whi: inside[inside.length - 1] ?? s[n - 1], vals: s };
+}
+function pearson(xs, ys) {
+  const n = xs.length; if (n < 3) return null;
+  const mx = mean(xs), my = mean(ys);
+  let sxy = 0, sxx = 0, syy = 0;
+  for (let i = 0; i < n; i++) { const dx = xs[i] - mx, dy = ys[i] - my; sxy += dx * dy; sxx += dx * dx; syy += dy * dy; }
+  return sxx && syy ? sxy / Math.sqrt(sxx * syy) : null;
+}
+function regress(xs, ys) {
+  const mx = mean(xs), my = mean(ys); let sxy = 0, sxx = 0;
+  for (let i = 0; i < xs.length; i++) { sxy += (xs[i] - mx) * (ys[i] - my); sxx += (xs[i] - mx) ** 2; }
+  const b = sxx ? sxy / sxx : 0; return { b, a: my - b * mx };
+}
+const normPdf = (x, m, s) => Math.exp(-0.5 * ((x - m) / s) ** 2) / (s * Math.sqrt(2 * Math.PI));
+function kde(vals, xs) {
+  const n = vals.length; if (n < 2) return null;
+  const s = summary(vals), spread = Math.min(s.sd || 0, (s.iqr || 0) / 1.34) || s.sd || 5;
+  const h = Math.max(3, 1.06 * spread * Math.pow(n, -0.2));
+  return xs.map(x => sum(vals.map(v => normPdf(x, v, h))) / n);
+}
+function cohenD(a, b) {
+  if (a.length < 2 || b.length < 2) return null;
+  const sa = sdOf(a), sb = sdOf(b);
+  const sp = Math.sqrt(((a.length - 1) * sa * sa + (b.length - 1) * sb * sb) / (a.length + b.length - 2));
+  return sp ? (mean(a) - mean(b)) / sp : null;
+}
+const dWords = d => { const x = Math.abs(d); return x < 0.2 ? 'negligible' : x < 0.5 ? 'small' : x < 0.8 ? 'medium' : 'large'; };
+const rWords = r => { const x = Math.abs(r); const s = x < 0.1 ? 'no' : x < 0.3 ? 'weak' : x < 0.5 ? 'moderate' : x < 0.7 ? 'strong' : 'very strong'; return x < 0.1 ? 'no clear link' : `${s} ${r > 0 ? 'positive' : 'negative'} link`; };
+const r0 = p => p == null || isNaN(p) ? '–' : Math.round(p) + '%';
+const r1 = p => p == null || isNaN(p) ? '–' : (Math.round(p * 10) / 10).toFixed(1);
+const fmtNum = v => v == null ? '' : String(+(+v).toFixed(2));
+
+/* ---------- data model ----------
+   { app:'assessment-tracker', version:1, title, settings,
+     sets:[{ id, code, col }], pupils:[{ id, first, known, surname, set, form }],
+     assessments:[{ id, title, date, questions:[{ id, n, name, marks }], setOf:{ pupilId: setId } }],
+     marks:{ assessmentId:{ pupilId: [mark|null, …] | 'abs' } },      // missing = not entered yet
+     prep:{ pupilId:{ avg, n, src } }, prepAt }                          // prep averages brought in from Prep Tracker
+   A blank question mark in a marked row counts as 0. */
+function blank() {
+  return { app: 'assessment-tracker', version: 1, title: '', settings: { scaleStart: 30, reteach: 50 },
+    sets: [], pupils: [], assessments: [], marks: {}, prep: {}, prepAt: '' };
+}
+function normalise(d) {
+  if (d && d.app === 'prep-scores') throw new Error('That’s a Prep Tracker file. To use it here, choose File ▸ Bring in prep averages…');
+  if (!d || typeof d !== 'object' || !Array.isArray(d.pupils) || !Array.isArray(d.assessments)) throw new Error('This doesn’t look like an Assessment Tracker file.');
+  const b = blank();
+  d.settings = Object.assign(b.settings, d.settings || {});
+  d.title = d.title || '';
+  d.sets = (d.sets || []).map((s, i) => ({ id: s.id || uid(), code: String(s.code || '?'), col: Number.isInteger(s.col) ? s.col : i }));
+  d.pupils = d.pupils.map(p => ({ id: p.id || uid(), first: p.first || '', known: p.known || '', surname: p.surname || '', set: p.set || '', form: p.form || '' }));
+  d.assessments = d.assessments.map(a => ({ id: a.id || uid(), title: a.title || 'Assessment', date: a.date || '',
+    questions: (a.questions || []).map((q, i) => ({ id: q.id || uid(), n: String(q.n ?? i + 1), name: String(q.name || ''), marks: +q.marks > 0 ? +q.marks : 1 })),
+    setOf: a.setOf && typeof a.setOf === 'object' ? a.setOf : {} }));
+  d.marks = d.marks && typeof d.marks === 'object' ? d.marks : {};
+  d.prep = d.prep && typeof d.prep === 'object' ? d.prep : {};
+  d.app = 'assessment-tracker'; d.version = 1;
+  return d;
+}
+const pupilName = p => (p.known || p.first || '').trim() || '(no name)';
+const fullName = p => `${pupilName(p)} ${p.surname || ''}`.trim();
+const setById = id => D.sets.find(s => s.id === id);
+const setCol = s => s ? SET_COLS[((s.col % SET_COLS.length) + SET_COLS.length) % SET_COLS.length] : ALL_COL;
+const setCode = id => setById(id)?.code || '–';
+const pupilById = id => D.pupils.find(p => p.id === id);
+const assessById = id => D.assessments.find(a => a.id === id);
+const assessSorted = () => [...D.assessments].sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999') || a.title.localeCompare(b.title));
+const curA = () => assessById(ui.aid);
+const qTotal = a => Math.round(sum(a.questions.map(q => +q.marks || 0)) * 100) / 100;
+const qLabel = q => q.name || q.n;
+const setIn = (a, p) => a?.setOf?.[p.id] || p.set;
+const visibleSets = () => D.sets.filter(s => !ui.hidden[s.id]);
+const setVisible = id => !ui.hidden[id];
+const rowOf = (aid, pid) => D.marks[aid]?.[pid];
+const rowMarked = r => Array.isArray(r) && r.some(v => v != null);
+const dot = (c, sz = 10) => `<i style="background:${c};width:${sz}px;height:${sz}px;border-radius:50%;display:inline-block;flex:none"></i>`;
+const setTag = s => `<span class="dotname">${dot(setCol(s))}${esc(s ? s.code : 'All')}</span>`;
+const fracCls = (v, max) => v == null ? '' : v > max + 1e-9 ? 'over' : v >= max - 1e-9 ? 'full' : v <= 0 ? 'zero' : 'part';
+const bandEdges = (st = D.settings.scaleStart) => [0, 1, 2, 3, 4].map(i => Math.round(st + i * (100 - st) / 5));
+function band(p) { if (p == null) return -1; const e = bandEdges(); let b = 0; while (b < 5 && p >= e[b]) b++; return b; }
+(function bandCSS() {
+  document.getElementById('bandCss').textContent = BANDS.map((b, i) => `.pc.b${i},.tv.b${i}{color:${b.ink}} .chipb.b${i}{background:${b.tint};color:${b.ink}}`).join('\n');
+})();
+const bandCls = p => p == null ? '' : 'b' + band(p);
+
+/* ---------- statistics for one assessment ---------- */
+let S = null; // stats for the current assessment
+function statsFor(a, { allSets = false } = {}) {
+  if (!a) return null;
+  const qs = a.questions, total = qTotal(a);
+  const entries = [], absent = [], blankP = [], over = [];
+  for (const p of D.pupils) {
+    const set = setIn(a, p);
+    if (!allSets && !setVisible(set)) continue;
+    const r = rowOf(a.id, p.id);
+    if (r === 'abs') { absent.push(p); continue; }
+    if (!rowMarked(r)) { blankP.push(p); continue; }
+    const m = qs.map((q, i) => typeof r[i] === 'number' ? r[i] : 0);
+    qs.forEach((q, i) => { if (typeof r[i] === 'number' && r[i] > q.marks + 1e-9) over.push({ p, q, v: r[i] }); });
+    const t = Math.round(sum(m) * 100) / 100;
+    entries.push({ p, set, m, raw: r, total: t, pct: total ? t / total * 100 : 0 });
+  }
+  const pcts = entries.map(e => e.pct);
+  const all = summary(pcts);
+  // ranks, percentiles, z-scores (across the sets shown)
+  for (const e of entries) {
+    e.rank = 1 + entries.filter(x => x.total > e.total + 1e-9).length;
+    const inSet = entries.filter(x => x.set === e.set);
+    e.setRank = 1 + inSet.filter(x => x.total > e.total + 1e-9).length; e.setN = inSet.length;
+    const below = entries.filter(x => x.total < e.total - 1e-9).length, eq = entries.filter(x => Math.abs(x.total - e.total) < 1e-9).length;
+    e.pctile = entries.length ? (below + 0.5 * eq) / entries.length * 100 : null;
+    e.z = all.sd ? (e.pct - all.mean) / all.sd : null;
+  }
+  const groupIds = [...new Set(entries.map(e => e.set))];
+  const setsShown = D.sets.filter(s => groupIds.includes(s.id) || (!allSets && setVisible(s.id) && D.pupils.some(p => setIn(a, p) === s.id)));
+  const groups = [{ id: 'all', set: null, code: 'All', col: ALL_COL, entries }].concat(setsShown.map(s => ({ id: s.id, set: s, code: s.code, col: setCol(s), entries: entries.filter(e => e.set === s.id) })));
+  for (const g of groups) {
+    g.sum = summary(g.entries.map(e => e.pct));
+    g.marks = summary(g.entries.map(e => e.total));
+    g.q = qs.map((q, i) => {
+      const v = g.entries.map(e => e.m[i]);
+      const n = v.length;
+      return { n, mean: n ? mean(v) : null, f: n ? sum(v) / (n * q.marks) * 100 : null,
+        zero: v.filter(x => x <= 0).length, full: v.filter(x => x >= q.marks - 1e-9).length, part: v.filter(x => x > 0 && x < q.marks - 1e-9).length,
+        blank: g.entries.filter(e => e.raw[i] == null).length };
+    });
+    g.absent = absent.filter(p => g.id === 'all' || setIn(a, p) === g.id).length;
+  }
+  // discrimination: top third vs bottom third, and corrected item-total correlation
+  const byTot = [...entries].sort((x, y) => y.total - x.total);
+  const k = Math.max(1, Math.round(entries.length * 0.27));
+  const disc = qs.map((q, i) => {
+    if (entries.length < 6) return { d: null, r: null };
+    const top = byTot.slice(0, k), bot = byTot.slice(-k);
+    const fr = list => mean(list.map(e => e.m[i] / q.marks));
+    const r = pearson(entries.map(e => e.m[i]), entries.map(e => e.total - e.m[i]));
+    return { d: fr(top) - fr(bot), r };
+  });
+  return { a, qs, total, entries, absent, blankP, over, groups, all: groups[0], disc };
+}
+function calc() { S = statsFor(curA()); return S; }
+
+/* ---------- change tracking, saving ---------- */
+function changed(opts = {}) {
+  dirty = true;
+  calc();
+  setStatus();
+  clearTimeout(backupTimer);
+  backupTimer = setTimeout(writeBackup, 300);
+  if (fileHandle) { clearTimeout(saveTimer); saveTimer = setTimeout(() => save(false), 900); }
+  if (!opts.quiet) renderAll();
+}
+function readBackups() { return safeJSON(localStorage.getItem(BACKUP_KEY)) || {}; }
+function writeBackup() {
+  if (!D) return;
+  try {
+    const all = readBackups(), key = fileName || D.title || 'unsaved';
+    all[key] = { at: Date.now(), name: fileName, title: D.title, data: D };
+    const keys = Object.keys(all).sort((a, b) => all[b].at - all[a].at).slice(0, 5);
+    localStorage.setItem(BACKUP_KEY, JSON.stringify(Object.fromEntries(keys.map(k => [k, all[k]]))));
+  } catch {}
+}
+function setStatus() {
+  const st = $('#status'), tx = $('#statusText');
+  st.className = 'status';
+  if (saving) { tx.textContent = 'Saving…'; return; }
+  if (!fileHandle) { st.classList.add(dirty ? 'nofile' : 'unsaved'); tx.textContent = HAS_FS ? 'Not saved to a file yet' : (dirty ? 'Changes not downloaded' : 'Up to date'); return; }
+  if (dirty) { st.classList.add('unsaved'); tx.textContent = 'Unsaved changes'; return; }
+  tx.textContent = 'Saved to ' + fileName;
+}
+const fileTypes = [{ description: 'Assessment Tracker file', accept: { 'application/json': ['.json'] } }];
+const safeFile = s => String(s || '').replace(/[\\/:*?"<>|]+/g, '').replace(/[.\s]+$/, '').trim();
+function suggestedName() { return (D.title ? safeFile(D.title) + ' assessments' : 'assessment-tracker') + '.json'; }
+async function save(interactive = true, asNew = false) {
+  if (!D) return;
+  if (!fileHandle || asNew) {
+    if (!interactive) return;
+    if (!HAS_FS) { downloadJSON(); dirty = false; setStatus(); return; }
+    try { fileHandle = await window.showSaveFilePicker({ suggestedName: suggestedName(), types: fileTypes }); }
+    catch (e) { return; }
+    fileName = fileHandle.name;
+  }
+  try {
+    if (await fileHandle.queryPermission({ mode: 'readwrite' }) !== 'granted') {
+      if (!interactive) { setStatus(); return; }
+      if (await fileHandle.requestPermission({ mode: 'readwrite' }) !== 'granted') return;
+    }
+    saving = true; setStatus();
+    const w = await fileHandle.createWritable();
+    await w.write(JSON.stringify(D, null, 1));
+    await w.close();
+    try { knownMod = (await fileHandle.getFile()).lastModified; } catch {}
+    dirty = false;
+    rememberHandle();
+    $('#fileLabel').textContent = labelText();
+  } catch (e) {
+    toast('Couldn’t save to the file: ' + (e.message || e) + '. Use File ▸ Download a copy.');
+  } finally { saving = false; setStatus(); }
+}
+function downloadBlob(blob, name) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function downloadJSON() { downloadBlob(new Blob([JSON.stringify(D, null, 1)], { type: 'application/json' }), fileName || suggestedName()); }
+
+/* IndexedDB: remember recent file handles so they can be reopened with one click */
+function idb() { return new Promise((res, rej) => { const r = indexedDB.open('assesstrack-v1', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function kv(k, v) {
+  try {
+    const db = await idb();
+    return await new Promise((res, rej) => {
+      const t = db.transaction('kv', v === undefined ? 'readonly' : 'readwrite'), st = t.objectStore('kv');
+      const rq = v === undefined ? st.get(k) : (v === null ? st.delete(k) : st.put(v, k));
+      rq.onsuccess = () => res(rq.result); rq.onerror = () => rej(rq.error);
+    });
+  } catch { return undefined; }
+}
+async function recentList() {
+  const list = ((await kv('recent')) || []).filter(x => x && x.h);
+  const out = [];
+  for (const x of list) { let dup = false; for (const o of out) { try { if (await o.h.isSameEntry(x.h)) { dup = true; break; } } catch {} } if (!dup) out.push(x); }
+  return out.slice(0, 3);
+}
+async function rememberHandle() {
+  if (!fileHandle || !D) return;
+  const meta = { title: D.title, pupils: D.pupils.length, assessments: D.assessments.length, sets: D.sets.map(s => s.code), at: Date.now() };
+  const keep = [];
+  for (const x of await recentList()) { try { if (!(await x.h.isSameEntry(fileHandle))) keep.push(x); } catch { keep.push(x); } }
+  await kv('recent', [{ h: fileHandle, meta }, ...keep].slice(0, 3));
+}
+async function openWithPicker() {
+  if (!HAS_FS) { pickFile('.json,application/json', async f => loadData(safeJSON(await f.text()), null, f.name)); return; }
+  try { const [h] = await window.showOpenFilePicker({ types: fileTypes }); await openHandle(h); } catch (e) { if (e.name !== 'AbortError') toast(e.message); }
+}
+async function openHandle(h) {
+  if (await h.queryPermission({ mode: 'readwrite' }) !== 'granted' && await h.requestPermission({ mode: 'readwrite' }) !== 'granted') return;
+  const f = await h.getFile();
+  const data = safeJSON(await f.text() || 'null');
+  if (!data) { toast('That file isn’t valid JSON.'); return; }
+  loadData(data, h, h.name);
+  knownMod = f.lastModified;
+}
+function pickFile(accept, cb) {
+  const i = document.createElement('input'); i.type = 'file'; i.accept = accept;
+  i.onchange = () => i.files[0] && cb(i.files[0]); i.click();
+}
+function loadData(data, handle, name) {
+  try { D = normalise(data); } catch (e) { toast(e.message); return; }
+  fileHandle = handle || null; fileName = name || ''; dirty = false; undoStack = [];
+  if (fileHandle) rememberHandle();
+  ui.aid = assessSorted().slice(-1)[0]?.id || null; ui.pupil = null; ui.diffA = ui.diffB = null; ui.sy = null; ui.from = ui.to = null;
+  calc(); writeBackup(); enterApp();
+}
+function newFile() {
+  D = blank(); fileHandle = null; fileName = ''; dirty = true; undoStack = []; ui.aid = null;
+  calc(); enterApp(); fileDialog(true);
+}
+async function closeFile() {
+  if (dirty && fileHandle) await save(true);
+  if (dirty && !confirm('You have unsaved changes. Close anyway? (A backup is kept in this browser.)')) return;
+  D = null; fileHandle = null; dirty = false;
+  $('#tabs').hidden = $('#filebar').hidden = $('#ctx').hidden = true; $('#fileLabel').textContent = '';
+  showTab('welcome'); renderWelcome();
+}
+const labelText = () => D ? (D.title || fileName.replace(/\.json$/i, '') || 'New file') : '';
+
+/* ---------- welcome ---------- */
+async function renderWelcome() {
+  const recent = HAS_FS ? await recentList() : [];
+  const backups = Object.values(readBackups()).sort((x, y) => y.at - x.at);
+  const when = t => { const d = new Date(t); return `${d.getDate()} ${MON[d.getMonth()]}, ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+  let h = '';
+  if (recent.length) {
+    h += `<div class="wsec">Carry on</div><div class="recents">` + recent.map((x, i) => {
+      const m = x.meta || {}, nm = x.h.name.replace(/\.json$/i, '');
+      const ico = (nm.match(/\d+/) || [(m.title || nm).trim()[0] || '?'])[0];
+      return `<button class="rcard" data-w="reopen" data-i="${i}"><span class="ico">${esc(ico)}</span><span class="t"><h3>${esc(m.title || nm)}</h3><div class="f">${esc(x.h.name)}${m.sets?.length ? ' · ' + esc(m.sets.join(', ')) : ''}</div></span><span class="go">Open →</span></button>`;
+    }).join('') + `</div>`;
+  }
+  h += `<div class="wsec">Start</div><div class="wtiles">
+    <button class="wtile" data-w="open"><span class="ti">📂</span><b>Open a file</b><small>An Assessment Tracker .json file from your computer or OneDrive.</small></button>
+    <button class="wtile" data-w="new"><span class="ti">✚</span><b>New file</b><small>Name it, add your sets (e.g. TJ, CW), then add an assessment.</small></button>
+    <button class="wtile" data-w="sample"><span class="ti">📊</span><b>Try the sample</b><small>Year 7 L.I.S.T. (Michaelmas 2026) marks with made-up names, to see every chart.</small></button>
+  </div>`;
+  if (backups.length) h += `<div class="wsec" style="margin-top:24px">Browser backups</div><div class="wtiles">` + backups.map((b, i) => `<button class="wtile" data-w="backup" data-i="${i}"><span class="ti">↺</span><b>${esc(b.title || b.name || 'Unsaved file')}</b><small>Backed up ${when(b.at)}${b.name ? ' · ' + esc(b.name) : ''}</small></button>`).join('') + `</div>`;
+  $('#welcomeActs').innerHTML = h;
+  $('#welcomeActs').onclick = async e => {
+    const b = e.target.closest('[data-w]'); if (!b) return;
+    const w = b.dataset.w;
+    if (w === 'open') openWithPicker();
+    if (w === 'new') newFile();
+    if (w === 'sample') loadData(sampleData(), null, '');
+    if (w === 'reopen') { try { await openHandle(recent[+b.dataset.i].h); } catch (err) { toast('Couldn’t open that file. It may have moved. Use Open a file.'); } }
+    if (w === 'backup') { const bk = backups[+b.dataset.i]; loadData(JSON.parse(JSON.stringify(bk.data)), null, ''); dirty = true; setStatus(); toast('Backup restored. Save it to a file to keep it.'); }
+  };
+}
+
+/* ---------- shell ---------- */
+function enterApp() {
+  $('#tabs').hidden = $('#filebar').hidden = $('#ctx').hidden = false;
+  $('#fileLabel').textContent = labelText();
+  setStatus();
+  showTab(ui.tab === 'welcome' ? 'marks' : ui.tab);
+  renderAll();
+}
+function showTab(t) {
+  ui.tab = t;
+  $$('.tab').forEach(s => s.classList.toggle('on', s.id === (t === 'welcome' ? 'welcome' : 'tab-' + t)));
+  $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  hideTip();
+}
+function renderCtx() {
+  const list = assessSorted();
+  const sel = $('#assessSel');
+  sel.innerHTML = list.length ? list.map(a => `<option value="${a.id}" ${a.id === ui.aid ? 'selected' : ''}>${esc(a.title)}${a.date ? ' · ' + shortDate(a.date) : ''}</option>`).join('') + `<option value="__new">＋ New assessment…</option>` : `<option value="">No assessments yet</option><option value="__new">＋ New assessment…</option>`;
+  const a = curA();
+  $('#assessMeta').textContent = a ? `${a.questions.length} question${a.questions.length === 1 ? '' : 's'} · out of ${qTotal(a)}${S ? ` · ${S.entries.length} marked` : ''}` : '';
+  $('#setChips').innerHTML = D.sets.length ? D.sets.map(s => `<button class="setchip ${ui.hidden[s.id] ? 'off' : ''}" data-set="${s.id}" title="Show or hide ${esc(s.code)}">${dot(setCol(s), 12).replace('<i ', '<i ')}${esc(s.code)}</button>`).join('') : `<button class="btn sm" data-act="pupils">Add sets…</button>`;
+}
+function renderAll() {
+  if (!D) return;
+  if (ui.aid && !curA()) ui.aid = assessSorted().slice(-1)[0]?.id || null;
+  if (!ui.aid && D.assessments.length) ui.aid = assessSorted().slice(-1)[0].id;
+  calc();
+  renderCtx();
+  const r = { marks: renderMarks, overview: renderOverview, dist: renderDist, questions: renderQuestions, pupils: renderPupils, scatter: renderScatter, progress: renderProgress }[ui.tab];
+  if (r) r();
+}
+/* empty states shared by the analysis tabs */
+function needData(el) {
+  if (!D.sets.length || !D.pupils.length) { el.innerHTML = `<div class="empty"><h3>Add your sets and pupils first</h3><p>Type or paste names, bring them in from a Prep Tracker file, or import a spreadsheet of marks (which adds the pupils too).</p><button class="btn pop" data-act="pupils">Sets and pupils…</button><button class="btn" data-act="import">Import from a spreadsheet…</button></div>`; return false; }
+  if (!curA()) { el.innerHTML = `<div class="empty"><h3>No assessment yet</h3><p>Add one with its questions and marks, or load a question list.</p><button class="btn pop" data-act="newassess">＋ New assessment</button></div>`; return false; }
+  if (!S.entries.length) { el.innerHTML = `<div class="empty"><h3>No marks yet for ${esc(curA().title)}</h3><p>${visibleSets().length ? 'Type them in on the Marks tab, or import them from a spreadsheet.' : 'All the sets are hidden. Click a set above to show it.'}</p><button class="btn pop" data-tabgo="marks">Go to Marks</button><button class="btn" data-act="import">Import from a spreadsheet…</button></div>`; return false; }
+  return true;
+}
+
+/* ---------- dialogs ---------- */
+const dlg = $('#dlg');
+function openDialog(html, { wide = false } = {}) {
+  dlg.className = wide ? 'wide' : '';
+  dlg.innerHTML = html;
+  if (!dlg.open) dlg.showModal();
+  $$('[data-close]', dlg).forEach(b => b.onclick = () => dlg.close());
+  const f = $('[autofocus]', dlg); if (f) { f.focus(); if (f.select) f.select(); }
+}
+const dlgHead = t => `<div class="dlg-h"><h3>${t}</h3><button class="x" data-close aria-label="Close">×</button></div>`;
+
+function fileDialog(isNew = false) {
+  openDialog(`${dlgHead(isNew ? 'New file' : 'Settings')}
+  <div class="dlg-b">
+    <label class="field">Name of this file<input id="fTitle" value="${esc(D.title)}" placeholder="e.g. Year 7 maths 2026–27" autofocus></label>
+    ${isNew ? `<label class="field">Sets (teacher’s initials, separated by commas)<input id="fSets" placeholder="e.g. TJ, CW"></label>` : `
+    <div class="row2">
+      <label class="field">Colour scale starts at (%)<input id="fScale" type="number" min="0" max="90" value="${D.settings.scaleStart}"></label>
+      <label class="field">Re-teach questions below (%)<input id="fRe" type="number" min="5" max="95" value="${D.settings.reteach}"></label>
+    </div>
+    <p class="hint" style="margin:0">The colour scale is the same six bands as Prep Tracker: below the start is red, then five equal steps up to 100%.</p>`}
+  </div>
+  <div class="dlg-f"><span class="grow"></span><button class="btn ghost" data-close>${isNew ? 'Later' : 'Cancel'}</button><button class="btn pop" id="fOk">${isNew ? 'Create' : 'Save'}</button></div>`);
+  $('#fOk').onclick = () => {
+    D.title = $('#fTitle').value.trim();
+    if (isNew) {
+      for (const c of $('#fSets').value.split(/[,;\s]+/).map(s => s.trim().toUpperCase()).filter(Boolean)) if (!D.sets.some(s => s.code === c)) D.sets.push({ id: uid(), code: c, col: nextCol() });
+    } else {
+      D.settings.scaleStart = Math.max(0, Math.min(90, +$('#fScale').value || 0));
+      D.settings.reteach = Math.max(5, Math.min(95, +$('#fRe').value || 50));
+    }
+    dlg.close(); $('#fileLabel').textContent = labelText(); changed();
+    if (isNew) setTimeout(() => assessDialog(null), 50);
+  };
+}
+const nextCol = () => { for (let i = 0; i < SET_COLS.length; i++) if (!D.sets.some(s => s.col === i)) return i; return D.sets.length; };
+
+/* ----- sets and pupils ----- */
+function pupilsDialog() {
+  const draft = { sets: D.sets.map(s => ({ ...s })), pupils: D.pupils.map(p => ({ ...p })) };
+  const render = () => {
+    const setOpts = sel => draft.sets.map(s => `<option value="${s.id}" ${s.id === sel ? 'selected' : ''}>${esc(s.code)}</option>`).join('') + `<option value="" ${!sel ? 'selected' : ''}>–</option>`;
+    const counts = Object.fromEntries(draft.sets.map(s => [s.id, draft.pupils.filter(p => p.set === s.id).length]));
+    const sorted = [...draft.pupils].sort((a, b) => setCodeD(a.set).localeCompare(setCodeD(b.set)) || (a.surname || '').localeCompare(b.surname || '') || pupilName(a).localeCompare(pupilName(b)));
+    openDialog(`${dlgHead('Sets and pupils')}
+    <div class="dlg-b">
+      <div>
+        <div class="field" style="margin-bottom:6px">Sets</div>
+        <table class="ed"><tbody>${draft.sets.map((s, i) => `<tr data-si="${i}"><td style="width:120px"><input data-sc value="${esc(s.code)}" aria-label="Set code"></td>
+          <td class="tight"><div class="swatches">${SET_COLS.map((c, ci) => `<button style="background:${c}" data-col="${ci}" class="${s.col === ci ? 'on' : ''}" aria-label="Colour ${ci + 1}"></button>`).join('')}</div></td>
+          <td class="hint">${counts[s.id] || 0} pupil${counts[s.id] === 1 ? '' : 's'}</td>
+          <td class="tight"><button class="ib del" data-sdel="${i}" title="Remove set">✕</button></td></tr>`).join('')}</tbody></table>
+        <button class="btn sm" id="addSet" style="margin-top:6px">＋ Add set</button>
+      </div>
+      <div>
+        <div class="field" style="margin-bottom:6px">Add pupils</div>
+        <div class="row2" style="grid-template-columns:1fr 200px;align-items:start">
+          <label class="field" style="font-weight:700"><textarea id="paste" placeholder="Paste names, one pupil per line:&#10;Amelia Jones&#10;or  Amelia⇥Jones  (two columns from Excel)&#10;or  Amelia⇥Jones⇥TJ  (with the set)"></textarea></label>
+          <div style="display:grid;gap:8px">
+            <label class="field">Into set<select id="pasteSet">${setOpts(draft.sets[0]?.id)}</select></label>
+            <button class="btn pop" id="addNames">Add these names</button>
+            <button class="btn" id="fromPT" title="Read pupils (and prep averages) from a Prep Tracker file">From a Prep Tracker file…</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="field" style="margin-bottom:6px">Pupils (${draft.pupils.length})</div>
+        ${draft.pupils.length ? `<table class="ed"><thead><tr><th>First name</th><th>Known as</th><th>Surname</th><th>Set</th><th></th></tr></thead><tbody>
+        ${sorted.map(p => `<tr data-pid="${p.id}"><td><input data-f="first" value="${esc(p.first)}"></td><td><input data-f="known" value="${esc(p.known)}" placeholder="—"></td><td><input data-f="surname" value="${esc(p.surname)}"></td><td style="width:90px"><select data-f="set">${setOpts(p.set)}</select></td><td class="tight"><button class="ib del" data-pdel="${p.id}" title="Remove pupil">✕</button></td></tr>`).join('')}
+        </tbody></table>` : `<p class="hint" style="margin:0">No pupils yet.</p>`}
+      </div>
+    </div>
+    <div class="dlg-f"><span class="hint">Pupils who change set keep their old set for assessments already marked.</span><span class="grow"></span><button class="btn ghost" data-close>Cancel</button><button class="btn pop" id="pOk">Save</button></div>`, { wide: true });
+    const box = $('.dlg-b', dlg);
+    box.oninput = e => {
+      const t = e.target, tr = t.closest('tr');
+      if (t.matches('[data-sc]')) draft.sets[+tr.dataset.si].code = t.value.trim().toUpperCase();
+      if (t.dataset.f) { const p = draft.pupils.find(x => x.id === tr.dataset.pid); p[t.dataset.f] = t.value.trim(); }
+    };
+    box.onchange = box.oninput;
+    box.onclick = e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.col != null) { draft.sets[+b.closest('tr').dataset.si].col = +b.dataset.col; render(); }
+      if (b.dataset.sdel != null) {
+        const s = draft.sets[+b.dataset.sdel];
+        if (draft.pupils.some(p => p.set === s.id) && !confirm(`Remove set ${s.code}? Its pupils stay, with no set.`)) return;
+        draft.pupils.forEach(p => { if (p.set === s.id) p.set = ''; }); draft.sets.splice(+b.dataset.sdel, 1); render();
+      }
+      if (b.dataset.pdel) {
+        const p = draft.pupils.find(x => x.id === b.dataset.pdel);
+        const has = D.assessments.some(a => rowOf(a.id, p.id) != null);
+        if (has && !confirm(`Remove ${fullName(p)}? Their marks will be deleted too.`)) return;
+        draft.pupils = draft.pupils.filter(x => x !== p); render();
+      }
+    };
+    $('#addSet').onclick = () => { const c = prompt('Set code (teacher’s initials):'); if (!c) return; draft.sets.push({ id: uid(), code: c.trim().toUpperCase(), col: (() => { for (let i = 0; i < 6; i++) if (!draft.sets.some(s => s.col === i)) return i; return draft.sets.length; })() }); render(); };
+    $('#addNames').onclick = () => {
+      const lines = $('#paste').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      let n = 0;
+      for (const l of lines) {
+        const parts = l.includes('\t') ? l.split('\t').map(x => x.trim()) : null;
+        let first, surname, set = $('#pasteSet').value;
+        if (parts) { [first, surname] = parts; if (parts[2]) { const code = parts[2].toUpperCase(); let s = draft.sets.find(x => x.code === code); if (!s) { s = { id: uid(), code, col: draft.sets.length }; draft.sets.push(s); } set = s.id; } }
+        else { const w = l.split(/\s+/); first = w[0]; surname = w.slice(1).join(' '); }
+        if (!first) continue;
+        if (draft.pupils.some(p => sameName(p, first, surname))) continue;
+        draft.pupils.push({ id: uid(), first, known: '', surname: surname || '', set, form: '' }); n++;
+      }
+      toast(`Added ${n} pupil${n === 1 ? '' : 's'}`); render();
+    };
+    $('#fromPT').onclick = () => { commit(); prepDialog(); };
+    const commit = () => {
+      const bad = draft.sets.find(s => !s.code) || draft.sets.find((s, i) => draft.sets.findIndex(x => x.code === s.code) !== i);
+      if (bad) { toast('Each set needs its own code.'); return false; }
+      const gone = D.pupils.filter(p => !draft.pupils.some(x => x.id === p.id)).map(p => p.id);
+      for (const aid in D.marks) for (const pid of gone) delete D.marks[aid][pid];
+      for (const pid of gone) delete D.prep[pid];
+      // anyone who changed set keeps their old set for assessments already marked
+      for (const p of draft.pupils) { const old = pupilById(p.id); if (old && old.set !== p.set) for (const a of D.assessments) if (rowOf(a.id, p.id) != null && !a.setOf[p.id]) a.setOf[p.id] = old.set; }
+      D.sets = draft.sets; D.pupils = draft.pupils;
+      for (const s of D.sets) if (ui.hidden[s.id] === undefined) delete ui.hidden[s.id];
+      changed(); return true;
+    };
+    $('#pOk').onclick = () => { if (commit()) dlg.close(); };
+  };
+  const setCodeD = id => draft.sets.find(s => s.id === id)?.code || '~';
+  render();
+}
+const normN = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z]/g, '');
+const sameName = (p, first, surname) => normN(p.surname) === normN(surname) && (normN(p.first) === normN(first) || normN(p.known) === normN(first));
+
+/* ----- assessment (questions) ----- */
+function assessDialog(aid) {
+  const a = aid ? assessById(aid) : null;
+  const draft = { title: a?.title || '', date: a?.date || isoOf(new Date()), questions: (a?.questions || []).map(q => ({ ...q })) };
+  if (!draft.questions.length) draft.questions = [{ id: uid(), n: '1', name: '', marks: '' }];
+  const hasMarks = a && Object.keys(D.marks[a.id] || {}).length;
+  const render = (focus) => {
+    const tot = sum(draft.questions.map(q => +q.marks || 0));
+    openDialog(`${dlgHead(a ? 'Edit assessment' : 'New assessment')}
+    <div class="dlg-b">
+      <div class="row2" style="grid-template-columns:1fr 180px">
+        <label class="field">Title<input id="aTitle" value="${esc(draft.title)}" placeholder="e.g. L.I.S.T. Michaelmas 2026" ${a ? '' : 'autofocus'}></label>
+        <label class="field">Date<input id="aDate" type="date" value="${esc(draft.date)}"></label>
+      </div>
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><span class="field">Questions</span><span class="spacer" style="flex:1"></span>
+          <button class="btn sm" id="qLoad" title="A question list .json from here or from Prep Tracker">Load question list…</button>
+          ${D.assessments.filter(x => x.id !== aid).length ? `<select class="mini-sel" id="qCopy"><option value="">Copy questions from…</option>${D.assessments.filter(x => x.id !== aid).map(x => `<option value="${x.id}">${esc(x.title)}</option>`).join('')}</select>` : ''}
+          <button class="btn sm" id="qPasteBtn">Paste…</button></div>
+        <p class="hint" style="margin:0 0 6px">One row per mark column you want to enter. Group parts on the same topic into one row (e.g. Q7b–c Area &amp; Volume), or give each part its own row.</p>
+        <table class="ed"><thead><tr><th style="width:90px">Label</th><th>Topic / name</th><th style="width:80px">Marks</th><th></th></tr></thead><tbody>
+        ${draft.questions.map((q, i) => `<tr data-qi="${i}"><td><input data-f="n" value="${esc(q.n)}"></td><td><input data-f="name" value="${esc(q.name)}" placeholder="e.g. Fractions"></td><td><input data-f="marks" type="number" min="0.5" step="0.5" value="${esc(q.marks)}"></td>
+          <td class="tight"><button class="ib" data-up="${i}" title="Move up">↑</button><button class="ib" data-dn="${i}" title="Move down">↓</button><button class="ib del" data-qdel="${i}" title="Remove">✕</button></td></tr>`).join('')}
+        </tbody></table>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:6px"><button class="btn sm" id="qAdd">＋ Add question</button><span class="spacer" style="flex:1"></span><b>Total: ${fmtNum(tot)} marks</b></div>
+      </div>
+      <div id="qPasteBox" hidden><label class="field">Paste rows of: label ⇥ topic ⇥ marks (or topic ⇥ marks)<textarea id="qPaste"></textarea></label><button class="btn sm pop" id="qPasteGo" style="margin-top:6px">Use these rows</button></div>
+      ${hasMarks ? `<div class="note">Marks are already entered. Adding, removing or moving rows moves their marks with them.</div>` : ''}
+    </div>
+    <div class="dlg-f">${a ? `<button class="btn danger" id="aDel">Delete assessment</button>` : ''}<span class="grow"></span><button class="btn ghost" data-close>Cancel</button><button class="btn pop" id="aOk">${a ? 'Save' : 'Create'}</button></div>`, { wide: true });
+    const box = $('.dlg-b', dlg);
+    box.oninput = e => {
+      const t = e.target;
+      if (t.id === 'aTitle') draft.title = t.value; if (t.id === 'aDate') draft.date = t.value;
+      const tr = t.closest('tr[data-qi]'); if (tr && t.dataset.f) { draft.questions[+tr.dataset.qi][t.dataset.f] = t.value; if (t.dataset.f === 'marks') $('.dlg-b b', dlg).textContent = `Total: ${fmtNum(sum(draft.questions.map(q => +q.marks || 0)))} marks`; }
+    };
+    box.onclick = e => {
+      const b = e.target.closest('button'); if (!b) return;
+      const mv = (i, j) => { if (j < 0 || j >= draft.questions.length) return; const [x] = draft.questions.splice(i, 1); draft.questions.splice(j, 0, x); render(); };
+      if (b.dataset.up != null) mv(+b.dataset.up, +b.dataset.up - 1);
+      if (b.dataset.dn != null) mv(+b.dataset.dn, +b.dataset.dn + 1);
+      if (b.dataset.qdel != null) { draft.questions.splice(+b.dataset.qdel, 1); render(); }
+    };
+    $('#qAdd').onclick = () => { const last = draft.questions[draft.questions.length - 1]; draft.questions.push({ id: uid(), n: nextLabel(last?.n), name: '', marks: '' }); render('last'); };
+    $('#qPasteBtn').onclick = () => { $('#qPasteBox').hidden = false; $('#qPaste').focus(); };
+    $('#qPasteGo').onclick = () => {
+      const rows = $('#qPaste').value.split(/\r?\n/).map(l => l.split('\t').map(x => x.trim())).filter(r => r.some(Boolean));
+      const qs = rows.map((r, i) => { const m = r.findLastIndex(x => /^\d+(\.\d+)?$/.test(x)); const marks = m >= 0 ? +r[m] : ''; const rest = r.filter((x, j) => j !== m && x); return rest.length >= 2 ? { id: uid(), n: rest[0], name: rest.slice(1).join(' '), marks } : { id: uid(), n: String(i + 1), name: rest[0] || '', marks }; });
+      if (qs.length) { draft.questions = qs; render(); }
+    };
+    $('#qLoad').onclick = () => pickFile('.json,application/json', async f => { try { const ql = parseQuestionList(safeJSON(await f.text())); draft.questions = ql.questions; if (!draft.title && ql.title) draft.title = ql.title; if (ql.date) draft.date = ql.date; render(); toast(`Loaded ${ql.questions.length} questions`); } catch (err) { toast(err.message); } });
+    if ($('#qCopy')) $('#qCopy').onchange = e => { const src = assessById(e.target.value); if (src) { draft.questions = src.questions.map(q => ({ ...q, id: uid() })); render(); } };
+    if (a) $('#aDel').onclick = () => { if (!confirm(`Delete ${a.title} and all its marks? This can’t be undone (unless you close without saving).`)) return; D.assessments = D.assessments.filter(x => x !== a); delete D.marks[a.id]; ui.aid = null; dlg.close(); changed(); };
+    $('#aOk').onclick = () => {
+      const qs = draft.questions.filter(q => String(q.name).trim() || String(q.n).trim() || q.marks);
+      if (!draft.title.trim()) { toast('Give the assessment a title.'); return; }
+      if (!qs.length) { toast('Add at least one question.'); return; }
+      const badQ = qs.find(q => !(+q.marks > 0)); if (badQ) { toast(`${badQ.n || 'A question'} needs its number of marks.`); return; }
+      const clean = qs.map(q => ({ id: q.id || uid(), n: String(q.n).trim(), name: String(q.name).trim(), marks: +q.marks }));
+      if (a) {
+        // move marks with their questions
+        const oldIdx = Object.fromEntries(a.questions.map((q, i) => [q.id, i]));
+        for (const pid in (D.marks[a.id] || {})) { const r = D.marks[a.id][pid]; if (Array.isArray(r)) D.marks[a.id][pid] = clean.map(q => oldIdx[q.id] != null ? r[oldIdx[q.id]] ?? null : null); }
+        Object.assign(a, { title: draft.title.trim(), date: draft.date, questions: clean });
+      } else {
+        const na = { id: uid(), title: draft.title.trim(), date: draft.date, questions: clean, setOf: {} };
+        D.assessments.push(na); ui.aid = na.id;
+      }
+      dlg.close(); changed();
+      if (!a) { showTab('marks'); renderAll(); }
+    };
+    if (focus === 'last') { const ins = $$('tr[data-qi] input[data-f="name"]', dlg); ins[ins.length - 1]?.focus(); }
+  };
+  render();
+}
+function nextLabel(n) {
+  if (!n) return '1';
+  const m = /^(.*?)(\d+)([a-z]?)$/i.exec(n);
+  if (!m) return '';
+  return m[3] ? m[1] + m[2] + String.fromCharCode(m[3].charCodeAt(0) + 1) : m[1] + (+m[2] + 1);
+}
+/* A question list file (shared with Prep Tracker): { app: 'prep-tracker-questions', title, test, date?, questions: [{ n, topic, name, short, marks }] }.
+   A bare array of questions, a Prep Tracker prep, or an assessment from here also works. */
+function parseQuestionList(d) {
+  const src = Array.isArray(d) ? { questions: d } : d && Array.isArray(d.questions) ? d : null;
+  if (!src || !src.questions.length) throw new Error('That file doesn’t contain a question list.');
+  const questions = src.questions.map((q, i) => {
+    const marks = +q.marks;
+    if (!(marks > 0)) throw new Error(`Question ${q.n || i + 1} needs a number of marks.`);
+    return { id: uid(), n: String(q.n || i + 1), name: String(q.label?.name || q.name || q.short || q.topic || ''), marks };
+  });
+  return { title: String(src.title || src.code || '').trim(), date: /^\d{4}-\d{2}-\d{2}$/.test(src.date || '') ? src.date : '', questions };
+}
+const topicKey = name => String(name || 'other').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'other';
+function questionListOf(a) {
+  return { app: 'prep-tracker-questions', version: 1, title: a.title, test: true, ...(a.date ? { date: a.date } : {}), total: qTotal(a),
+    questions: a.questions.map(q => ({ n: q.n, topic: topicKey(q.name), name: q.name || q.n, short: q.name || q.n, marks: q.marks })) };
+}
+function downloadQuestionList() {
+  const a = curA(); if (!a) { toast('Pick an assessment first.'); return; }
+  downloadBlob(new Blob([JSON.stringify(questionListOf(a), null, 1)], { type: 'application/json' }), `${safeFile(a.title)} question list.json`);
+}
+
+/* ---------- Prep Tracker: pupils and prep averages ---------- */
+const PT_GRADES = { 'a+': 100, a: 90, 'a-': 80, ab: 70, 'b+': 60, b: 50, 'b-': 40, y: 30 };
+function prepAverages(pt, includeTests) {
+  const countX = !!pt.settings?.countX;
+  const out = {};
+  for (const p of pt.pupils || []) {
+    const pcs = [];
+    for (const k of pt.preps || []) {
+      if (k.test && !includeTests) continue;
+      const v = pt.scores?.[k.id]?.[p.id];
+      if (v === 'abs' || v == null) continue;
+      if (v === 'nhi') { if (countX) pcs.push(0); continue; }
+      if (k.scale === 'grade') { if (PT_GRADES[v] != null) pcs.push(PT_GRADES[v]); }
+      else if (typeof v === 'number' && +k.outOf > 0) pcs.push(v / k.outOf * 100);
+    }
+    out[p.id] = { avg: mean(pcs), n: pcs.length };
+  }
+  return out;
+}
+function matchPupil(ptp, list = D.pupils) {
+  return list.find(p => normN(p.surname) === normN(ptp.surname) && (normN(p.first) === normN(ptp.first) || (ptp.known && normN(p.first) === normN(ptp.known)) || (p.known && normN(p.known) === normN(ptp.known || ptp.first))));
+}
+async function readPT(write = false) {
+  if (HAS_FS) {
+    const [h] = await window.showOpenFilePicker({ types: [{ description: 'Prep Tracker file', accept: { 'application/json': ['.json'] } }] });
+    if (write && await h.queryPermission({ mode: 'readwrite' }) !== 'granted' && await h.requestPermission({ mode: 'readwrite' }) !== 'granted') throw new Error('Permission to save the Prep Tracker file wasn’t given.');
+    const f = await h.getFile();
+    return { data: safeJSON(await f.text()), handle: h, name: h.name };
+  }
+  return new Promise((res, rej) => pickFile('.json,application/json', async f => res({ data: safeJSON(await f.text()), handle: null, name: f.name })));
+}
+function checkPT(d) {
+  if (d && d.app === 'assessment-tracker') throw new Error('That’s an Assessment Tracker file, not a Prep Tracker one.');
+  if (!d || !Array.isArray(d.pupils) || !Array.isArray(d.preps)) throw new Error('That doesn’t look like a Prep Tracker file.');
+}
+async function prepDialog() {
+  let pt;
+  try { pt = await readPT(); checkPT(pt.data); } catch (e) { if (e.name !== 'AbortError') toast(e.message); return; }
+  const d = pt.data;
+  const render = () => {
+    const inc = $('#ptTests')?.checked || false;
+    const av = prepAverages(d, inc);
+    const matched = d.pupils.map(p => [p, matchPupil(p)]);
+    const nm = matched.filter(x => x[1]).length, un = matched.filter(x => !x[1]);
+    const guess = D.sets.find(s => (d.className || '').toUpperCase().includes(s.code))?.id || D.sets[0]?.id || '';
+    openDialog(`${dlgHead('From a Prep Tracker file')}
+    <div class="dlg-b">
+      <div class="note"><b>${esc(d.className || pt.name)}</b>: ${d.pupils.length} pupils, ${d.preps.filter(k => !k.test).length} preps${d.preps.some(k => k.test) ? `, ${d.preps.filter(k => k.test).length} tests` : ''}. ${nm} match pupils here by name.</div>
+      <label class="check"><input type="checkbox" id="ptAvg" checked> Bring in each matched pupil’s prep average (used on the Scatter and Pupils tabs)</label>
+      <label class="check" style="margin-left:24px"><input type="checkbox" id="ptTests" ${inc ? 'checked' : ''}> Count tests in the prep average</label>
+      ${un.length ? `<div><label class="check"><input type="checkbox" id="ptAdd" ${D.pupils.length ? '' : 'checked'}> Add the ${un.length} pupil${un.length === 1 ? '' : 's'} not here yet to set</label>
+        <select class="mini-sel" id="ptSet" style="margin-left:6px">${D.sets.map(s => `<option value="${s.id}" ${s.id === guess ? 'selected' : ''}>${esc(s.code)}</option>`).join('')}<option value="__new">New set…</option></select>
+        <p class="hint" style="margin:6px 0 0">${un.slice(0, 40).map(x => esc(fullName(x[0]))).join(', ')}${un.length > 40 ? '…' : ''}</p></div>` : ''}
+      ${nm ? `<p class="hint" style="margin:0">Matched averages: ${matched.filter(x => x[1]).slice(0, 12).map(([p, q]) => `${esc(pupilName(q))} ${r0(av[p.id]?.avg)}`).join(' · ')}${nm > 12 ? ' …' : ''}</p>` : ''}
+    </div>
+    <div class="dlg-f"><span class="grow"></span><button class="btn ghost" data-close>Cancel</button><button class="btn pop" id="ptOk">Bring in</button></div>`);
+    $('#ptTests').onchange = render;
+    $('#ptOk').onclick = () => {
+      let added = 0, avgN = 0;
+      if ($('#ptAdd')?.checked) {
+        let setId = $('#ptSet').value;
+        if (setId === '__new') { const c = (prompt('New set code (teacher’s initials):') || '').trim().toUpperCase(); if (!c) return; const s = { id: uid(), code: c, col: nextCol() }; D.sets.push(s); setId = s.id; }
+        for (const [p] of un) { D.pupils.push({ id: uid(), first: p.first || '', known: p.known || '', surname: p.surname || '', set: setId, form: p.form || '' }); added++; }
+      }
+      if ($('#ptAvg').checked) {
+        for (const p of d.pupils) { const q = matchPupil(p); if (q && av[p.id]?.avg != null) { D.prep[q.id] = { avg: Math.round(av[p.id].avg * 10) / 10, n: av[p.id].n, src: d.className || pt.name }; avgN++; } }
+        D.prepAt = isoOf(new Date());
+      }
+      dlg.close(); changed();
+      toast([added && `Added ${added} pupil${added === 1 ? '' : 's'}`, avgN && `prep averages for ${avgN}`].filter(Boolean).join(', ') || 'Nothing to bring in');
+    };
+  };
+  render();
+}
+async function sendToPT() {
+  const a = curA(); if (!a) { toast('Pick an assessment first.'); return; }
+  let pt;
+  try { pt = await readPT(true); checkPT(pt.data); } catch (e) { if (e.name !== 'AbortError') toast(e.message); return; }
+  const d = pt.data;
+  const pairs = d.pupils.map(p => [p, matchPupil(p)]).filter(x => x[1] && rowOf(a.id, x[1].id) != null);
+  const existing = d.preps.find(k => k.test && String(k.code).trim().toLowerCase() === a.title.trim().toLowerCase());
+  openDialog(`${dlgHead('Send to Prep Tracker')}
+  <div class="dlg-b">
+    <div class="note">Adds <b>${esc(a.title)}</b> to <b>${esc(d.className || pt.name)}</b> as a test, with every question’s mark, so it shows in Prep Tracker’s Questions and Topics tabs.</div>
+    <p style="margin:0;font-weight:700">${pairs.length} of ${d.pupils.length} pupils in that file have marks here${pairs.length < d.pupils.length ? ' (the rest are left blank)' : ''}.</p>
+    ${existing ? `<div class="warn">That file already has a test called “${esc(existing.code)}”. Sending replaces it.</div>` : ''}
+    <p class="hint" style="margin:0">If the file is open in Prep Tracker, it picks the test up the next time it saves.${HAS_FS ? '' : ' This browser can’t save over files, so a new copy will download.'}</p>
+  </div>
+  <div class="dlg-f"><span class="grow"></span><button class="btn ghost" data-close>Cancel</button><button class="btn pop" id="stOk" ${pairs.length ? '' : 'disabled'}>Send</button></div>`);
+  $('#stOk').onclick = async () => {
+    const id = existing?.id || uid();
+    const test = { id, code: a.title, date: a.date || '', outOf: qTotal(a), scale: 'pct', test: true,
+      questions: a.questions.map(q => ({ n: q.n, topic: topicKey(q.name), name: q.name || q.n, short: q.name || q.n, marks: q.marks })) };
+    if (existing) Object.assign(existing, test); else d.preps.push(test);
+    d.scores = d.scores || {}; d.qscores = d.qscores || {};
+    d.scores[id] = {}; d.qscores[id] = {};
+    for (const [p, q] of pairs) {
+      const r = rowOf(a.id, q.id);
+      if (r === 'abs') { d.scores[id][p.id] = 'abs'; continue; }
+      if (!rowMarked(r)) continue;
+      const row = a.questions.map((x, i) => typeof r[i] === 'number' ? r[i] : null);
+      d.qscores[id][p.id] = row;
+      d.scores[id][p.id] = Math.round(sum(row.map(v => v || 0)) * 100) / 100;
+    }
+    const text = JSON.stringify(d, null, 1);
+    try {
+      if (pt.handle) { const w = await pt.handle.createWritable(); await w.write(text); await w.close(); toast(`Sent ${a.title} to ${pt.name}`); }
+      else { downloadBlob(new Blob([text], { type: 'application/json' }), pt.name); toast('Downloaded the updated Prep Tracker file'); }
+      dlg.close();
+    } catch (e) { toast('Couldn’t save the Prep Tracker file: ' + (e.message || e)); }
+  };
+}
+
+/* ---------- spreadsheet import ---------- */
+let xlsxLoading = null;
+function loadXLSX() {
+  if (window.XLSX) return Promise.resolve();
+  return xlsxLoading ||= new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload = res; s.onerror = () => { xlsxLoading = null; rej(new Error('Couldn’t load the spreadsheet library. Check the internet connection.')); }; document.head.appendChild(s); });
+}
+const numOf = v => typeof v === 'number' && isFinite(v) ? v : (typeof v === 'string' && /^\s*\d+(\.\d+)?\s*$/.test(v) ? +v : null);
+const isAbsTxt = v => typeof v === 'string' && /^\s*(a|abs|absent)\s*$/i.test(v);
+function importDialog() {
+  if (!D) { newFile(); return; }
+  openDialog(`${dlgHead('Import marks from a spreadsheet')}
+  <div class="dlg-b">
+    <p style="margin:0;font-weight:600;color:var(--muted)">Copy the block from Excel (names, set and one column per question, with the header rows if you like) and paste it below, or choose the file. You’ll check which column is which next.</p>
+    <label class="field">Paste here<textarea id="impText" placeholder="first name ⇥ surname ⇥ set ⇥ Q1 ⇥ Q2 …" autofocus></textarea></label>
+  </div>
+  <div class="dlg-f"><button class="btn" id="impFile">Choose a file (.xlsx, .csv)…</button><span class="grow"></span><button class="btn ghost" data-close>Cancel</button><button class="btn pop" id="impNext">Next</button></div>`, { wide: true });
+  $('#impNext').onclick = () => {
+    const rows = $('#impText').value.split(/\r?\n/).map(l => l.split('\t'));
+    mappingDialog(rows);
+  };
+  $('#impFile').onclick = () => pickFile('.xlsx,.xls,.csv', async f => {
+    try {
+      await loadXLSX();
+      const wb = XLSX.read(await f.arrayBuffer());
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      mappingDialog(XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' }));
+    } catch (e) { toast(e.message || String(e)); }
+  });
+}
+function mappingDialog(rawRows) {
+  let rows = rawRows.map(r => r.map(c => typeof c === 'string' ? c.trim() : c)).filter(r => r.some(c => c !== '' && c != null));
+  if (!rows.length) { toast('Nothing to import.'); return; }
+  const ncol = Math.max(...rows.map(r => r.length));
+  rows = rows.map(r => Array.from({ length: ncol }, (_, i) => r[i] ?? ''));
+  const keepCols = [...Array(ncol).keys()].filter(c => rows.some(r => r[c] !== '' && r[c] != null));
+  rows = rows.map(r => keepCols.map(c => r[c]));
+  const nc = keepCols.length;
+  let first = rows.findIndex(r => r.filter(c => numOf(c) != null).length >= 2);
+  if (first < 0) first = 0;
+  const head = rows.slice(0, first), data = rows.slice(first);
+  const colVals = c => data.map(r => r[c]).filter(v => v !== '' && v != null);
+  const isNumCol = c => { const v = colVals(c); return v.length && v.filter(x => numOf(x) != null || isAbsTxt(x)).length / v.length >= 0.5; };
+  const label = c => head.map(r => r[c]).filter(x => x !== '' && x != null).join(' ').trim();
+  // guess the mapping
+  const map = Array(nc).fill('ignore');
+  const textCols = [...Array(nc).keys()].filter(c => !isNumCol(c)), numCols = [...Array(nc).keys()].filter(isNumCol);
+  const setCol_ = textCols.find(c => { const v = colVals(c).map(String); const d = new Set(v); return v.length && v.every(x => /^[A-Za-z]{1,4}\d?$/.test(x)) && d.size <= 10 && (v.some(x => D.sets.some(s => s.code === x.toUpperCase())) || v.every(x => x === x.toUpperCase())); });
+  if (setCol_ != null) map[setCol_] = 'set';
+  const nameCols = textCols.filter(c => c !== setCol_);
+  if (nameCols.length === 1) map[nameCols[0]] = colVals(nameCols[0]).some(v => /\s/.test(String(v))) ? 'full' : 'first';
+  else if (nameCols.length >= 2) { map[nameCols[0]] = 'first'; map[nameCols[1]] = 'surname'; }
+  const totalLike = c => {
+    if (/score|total|%|percent/i.test(label(c))) return true;
+    const v = colVals(c).map(numOf).filter(x => x != null);
+    if (v.length && v.every(x => x <= 1) && v.some(x => x > 0 && x < 1)) return true;
+    const others = numCols.filter(o => o !== c);
+    let hit = 0, tried = 0;
+    for (const r of data) { const t = numOf(r[c]); if (t == null) continue; tried++; const s = sum(others.map(o => numOf(r[o]) || 0)); if (Math.abs(s - t) < 0.01 || (s && Math.abs(s / t - 1) < 1e-6)) hit++; }
+    return tried >= 3 && hit / tried > 0.8;
+  };
+  const qCols = numCols.filter(c => !totalLike(c));
+  const cur = curA();
+  let target = cur && cur.questions.length ? cur.id : '__new';
+  const applyQGuess = () => {
+    for (let c = 0; c < nc; c++) if (/^q\d+$|^new$/.test(map[c])) map[c] = 'ignore';
+    const a = assessById(target);
+    if (a) qCols.forEach((c, i) => { if (i < a.questions.length) map[c] = 'q' + i; });
+    else qCols.forEach(c => { map[c] = 'new'; });
+  };
+  applyQGuess();
+  const newMarks = {}; // col -> marks for new questions
+  for (const c of qCols) newMarks[c] = Math.max(1, ...colVals(c).map(numOf).filter(x => x != null));
+  const render = () => {
+    const a = assessById(target);
+    const opts = c => {
+      const o = [['ignore', '— ignore —'], ['first', 'First name'], ['surname', 'Surname'], ['full', 'Full name'], ['set', 'Set']];
+      if (a) a.questions.forEach((q, i) => o.push(['q' + i, `${q.n} ${q.name}`.trim()]));
+      else o.push(['new', 'Question (new)']);
+      return o.map(([v, t]) => `<option value="${v}" ${map[c] === v ? 'selected' : ''}>${esc(t)}</option>`).join('');
+    };
+    const mapped = map.filter(m => /^q\d+$/.test(m)).length;
+    const dupQ = map.filter((m, i) => /^q\d+$/.test(m) && map.indexOf(m) !== i).length;
+    openDialog(`${dlgHead('Check the columns')}
+    <div class="dlg-b">
+      <div class="row2">
+        <label class="field">Put the marks into<select id="mTarget">${D.assessments.map(x => `<option value="${x.id}" ${x.id === target ? 'selected' : ''}>${esc(x.title)}</option>`).join('')}<option value="__new" ${target === '__new' ? 'selected' : ''}>A new assessment, using these columns</option></select></label>
+        ${a ? `<div class="field">Questions<span style="font-weight:700;color:var(--ink);padding-top:8px">${mapped} of ${a.questions.length} matched to a column${dupQ ? ' — <span style="color:var(--crim)">one question is used twice</span>' : ''}</span></div>` : `<label class="field">Title<input id="mTitle" value="${esc(head.flat().find(x => /list|test|exam|assess/i.test(String(x))) || 'Imported assessment')}"></label>`}
+      </div>
+      <div class="imp-prev"><table><thead><tr>${map.map((m, c) => `<th><select data-mc="${c}">${opts(c)}</select>${!a && m === 'new' ? `<div style="margin-top:3px;font-size:11px;font-weight:800;color:var(--muted)">out of <input data-nm="${c}" type="number" min="0.5" step="0.5" value="${newMarks[c]}" style="width:46px;border:1px solid var(--line2);border-radius:5px;padding:1px 3px"></div>` : ''}</th>`).join('')}</tr></thead>
+        <tbody>${head.map(r => `<tr class="hdr">${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}${data.slice(0, 10).map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}${data.length > 10 ? `<tr><td colspan="${nc}" style="font-style:italic">… and ${data.length - 10} more rows</td></tr>` : ''}</tbody></table></div>
+      ${!a ? `<p class="hint" style="margin:0">“Out of” starts at the highest mark anyone got. Check it against the paper, as nobody may have got full marks.</p>` : ''}
+      <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center">
+        <label class="check"><input type="checkbox" id="mAdd" checked> Add pupils who aren’t here yet</label>
+        ${map.includes('set') ? '' : `<label class="selwrap">Set for these pupils <select id="mSet">${D.sets.map(s => `<option value="${s.id}">${esc(s.code)}</option>`).join('')}<option value="">–</option></select></label>`}
+      </div>
+      <p class="hint" style="margin:0">A row with names but no marks adds the pupil without marks. “abs” in any mark column marks them absent. Marks already entered for a pupil are replaced.</p>
+    </div>
+    <div class="dlg-f"><button class="btn ghost" id="mBack">← Back</button><span class="grow"></span><button class="btn ghost" data-close>Cancel</button><button class="btn pop" id="mGo">Import ${data.length} row${data.length === 1 ? '' : 's'}</button></div>`, { wide: true });
+    $('#mTarget').onchange = e => { target = e.target.value; applyQGuess(); render(); };
+    $$('[data-mc]', dlg).forEach(s => s.onchange = () => { map[+s.dataset.mc] = s.value; render(); });
+    $$('[data-nm]', dlg).forEach(i => i.oninput = () => { newMarks[+i.dataset.nm] = +i.value; });
+    $('#mBack').onclick = importDialog;
+    $('#mGo').onclick = () => doImport();
+  };
+  const doImport = () => {
+    if (!map.includes('first') && !map.includes('full')) { toast('Choose which column has the names.'); return; }
+    let a = assessById(target);
+    let qmap; // question index -> column
+    if (!a) {
+      const cols = map.map((m, c) => m === 'new' ? c : -1).filter(c => c >= 0);
+      if (!cols.length) { toast('Choose at least one question column.'); return; }
+      if (cols.some(c => !(newMarks[c] > 0))) { toast('Each question needs its “out of”.'); return; }
+      const qs = cols.map((c, i) => {
+        const parts = head.map(r => String(r[c] ?? '')).filter(Boolean);
+        const n = parts.find(x => /^Q?\s*\d+\s*[a-z]?(\s*\(?[ivx]+\)?)?$/i.test(x)) || String(i + 1);
+        const name = parts.filter(x => x !== n).join(' ');
+        return { id: uid(), n, name, marks: newMarks[c] };
+      });
+      a = { id: uid(), title: ($('#mTitle')?.value || 'Imported assessment').trim(), date: isoOf(new Date()), questions: qs, setOf: {} };
+      D.assessments.push(a);
+      qmap = cols;
+    } else {
+      qmap = a.questions.map((q, i) => map.indexOf('q' + i));
+    }
+    const col = k => map.indexOf(k);
+    const fallbackSet = $('#mSet')?.value || '';
+    const addNew = $('#mAdd').checked;
+    let nAdded = 0, nMarked = 0, nSkipped = 0;
+    D.marks[a.id] = D.marks[a.id] || {};
+    for (const r of data) {
+      let first = '', surname = '';
+      if (col('full') >= 0) { const w = String(r[col('full')] || '').trim().split(/\s+/); first = w[0] || ''; surname = w.slice(1).join(' '); }
+      if (col('first') >= 0) first = String(r[col('first')] || '').trim();
+      if (col('surname') >= 0) surname = String(r[col('surname')] || '').trim();
+      if (!first) continue;
+      let setId = fallbackSet;
+      if (col('set') >= 0) {
+        const code = String(r[col('set')] || '').trim().toUpperCase();
+        if (code) { let s = D.sets.find(x => x.code === code); if (!s) { s = { id: uid(), code, col: nextCol() }; D.sets.push(s); } setId = s.id; } else setId = '';
+      }
+      let p = D.pupils.find(x => sameName(x, first, surname));
+      if (!p) {
+        if (!addNew) { nSkipped++; continue; }
+        p = { id: uid(), first, known: '', surname, set: setId, form: '' }; D.pupils.push(p); nAdded++;
+      } else if (!p.set && setId) p.set = setId;
+      const cells = qmap.map(c => c >= 0 ? r[c] : '');
+      if (cells.some(isAbsTxt)) { D.marks[a.id][p.id] = 'abs'; }
+      else {
+        const row = cells.map(numOf);
+        if (row.some(v => v != null)) { D.marks[a.id][p.id] = row; nMarked++; }
+        else continue;
+      }
+      if (setId) a.setOf[p.id] = setId;
+    }
+    ui.aid = a.id; dlg.close(); changed(); showTab('marks'); renderAll();
+    toast(`Imported marks for ${nMarked} pupil${nMarked === 1 ? '' : 's'}${nAdded ? `, added ${nAdded} new` : ''}${nSkipped ? `, skipped ${nSkipped} not in the class list` : ''}. ${fileHandle ? '' : 'Now save it to a file.'}`);
+  };
+  render();
+}
+
+/* ---------- export ---------- */
+function csvCell(v) { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }
+function exportCSV() {
+  const a = curA(); if (!a) return;
+  const st = statsFor(a, { allSets: true });
+  const lines = [['First name', 'Surname', 'Set', ...a.questions.map(q => `${q.n} ${q.name} (/${q.marks})`.trim()), 'Total', '%']];
+  for (const p of sortedPupils(a, 'set', true)) {
+    const r = rowOf(a.id, p.id), e = st.entries.find(x => x.p === p);
+    lines.push([pupilName(p), p.surname, setCode(setIn(a, p)), ...a.questions.map((q, i) => r === 'abs' ? 'abs' : Array.isArray(r) ? (r[i] ?? '') : ''), e ? e.total : '', e ? Math.round(e.pct) : '']);
+  }
+  downloadBlob(new Blob(['﻿' + lines.map(l => l.map(csvCell).join(',')).join('\r\n')], { type: 'text/csv' }), `${safeFile(a.title)} marks.csv`);
+}
+async function exportXLSX() {
+  const a = curA(); if (!a) return;
+  try { await loadXLSX(); } catch (e) { toast(e.message); return; }
+  const st = statsFor(a, { allSets: true });
+  const marks = [[a.title, a.date ? dateOf(a.date) : ''], [], ['First name', 'Surname', 'Set', ...a.questions.map(q => q.n), 'Total', '%', 'Rank', 'Rank in set'], ['', '', 'Topic', ...a.questions.map(q => q.name), '', '', '', ''], ['', '', 'Out of', ...a.questions.map(q => q.marks), st.total, '', '', '']];
+  for (const p of sortedPupils(a, 'set', true)) {
+    const r = rowOf(a.id, p.id), e = st.entries.find(x => x.p === p);
+    marks.push([pupilName(p), p.surname, setCode(setIn(a, p)), ...a.questions.map((q, i) => r === 'abs' ? 'abs' : Array.isArray(r) ? (r[i] ?? '') : ''), e ? e.total : (r === 'abs' ? 'abs' : ''), e ? e.pct / 100 : '', e ? e.rank : '', e ? e.setRank : '']);
+  }
+  const summ = [['Group', 'Pupils', 'Mean %', 'Median %', 'SD (% points)', 'Min %', 'Q1 %', 'Q3 %', 'Max %', 'IQR', 'Absent']];
+  for (const g of st.groups) { const s = g.sum; summ.push([g.code, s.n, s.mean / 100, s.median / 100, s.sd, s.min / 100, s.q1 / 100, s.q3 / 100, s.max / 100, s.iqr, g.absent]); }
+  const qrows = [['Question', 'Topic', 'Marks', ...st.groups.map(g => `${g.code} success %`), 'Discrimination (top − bottom third)', 'Item–rest correlation', 'Scored 0', 'Full marks']];
+  a.questions.forEach((q, i) => qrows.push([q.n, q.name, q.marks, ...st.groups.map(g => g.q[i].f == null ? '' : g.q[i].f / 100), st.disc[i].d ?? '', st.disc[i].r ?? '', st.all.q[i].zero, st.all.q[i].full]));
+  const wb = XLSX.utils.book_new();
+  const fmt = (ws, cols, f) => { const rg = XLSX.utils.decode_range(ws['!ref']); for (let R = 1; R <= rg.e.r; R++) for (const C of cols) { const c = ws[XLSX.utils.encode_cell({ r: R, c: C })]; if (c && typeof c.v === 'number') c.z = f; } };
+  const w1 = XLSX.utils.aoa_to_sheet(marks, { cellDates: true }); fmt(w1, [a.questions.length + 4], '0%'); XLSX.utils.book_append_sheet(wb, w1, 'Marks');
+  const w2 = XLSX.utils.aoa_to_sheet(summ); fmt(w2, [2, 3, 5, 6, 7, 8], '0%'); fmt(w2, [4, 9], '0.0'); XLSX.utils.book_append_sheet(wb, w2, 'Summary');
+  const w3 = XLSX.utils.aoa_to_sheet(qrows); fmt(w3, st.groups.map((g, i) => 3 + i), '0%'); fmt(w3, [3 + st.groups.length, 4 + st.groups.length], '0.00'); XLSX.utils.book_append_sheet(wb, w3, 'Questions');
+  XLSX.writeFile(wb, `${safeFile(a.title)} analysis.xlsx`);
+}
+
+function helpDialog() {
+  openDialog(`${dlgHead('How it works')}
+  <div class="dlg-b"><ul class="help-list">
+    <li><b>Set up</b><span>File ▸ <b>Sets and pupils</b> for your sets (teacher’s initials) and class lists, then <b>New assessment</b> with each question’s topic and marks. Or import a spreadsheet of marks, which does both.</span></li>
+    <li><b>Typing marks</b><span>Type a mark and press <span class="kbd">Enter</span> or <span class="kbd">Tab</span> to go along the paper; at the end of a row it moves to the next pupil. Arrow keys move around. <span class="kbd">Esc</span> undoes what you’re typing.</span></li>
+    <li><b>Blank and absent</b><span>A blank question counts as 0 once a pupil has any marks. Type <b>abs</b> in the Abs column (or <b>a</b> in any mark box) for absent: they’re left out of every statistic.</span></li>
+    <li><b>Pasting</b><span>Paste a block copied from Excel into any mark box and it fills across and down from there.</span></li>
+    <li><b>Red boxes</b><span>A mark higher than the question allows turns red and is listed above the grid.</span></li>
+    <li><b>Sets</b><span>Click a set at the top to hide or show it everywhere. “All” always means the sets that are showing.</span></li>
+    <li><b>Success rate</b><span>Marks scored ÷ marks available for a question, as a %. Also called the facility.</span></li>
+    <li><b>Discrimination</b><span>How much better the top third did on a question than the bottom third (0 to 1). Below 0.2 means it barely separates stronger and weaker pupils, often a sign of a wording problem rather than a hard question.</span></li>
+    <li><b>Effect size</b><span>The gap between two set means divided by the typical spread (Cohen’s d). Under 0.2 is negligible, 0.5 medium, 0.8 large.</span></li>
+    <li><b>Prep Tracker</b><span><b>Bring in prep averages</b> reads a Prep Tracker file: it can add its pupils, and its prep averages appear on the Scatter and Pupils tabs. <b>Send to Prep Tracker</b> adds the assessment there as a test with every question’s mark. Question lists (.json) work in both apps.</span></li>
+    <li><b><span class="kbd">Ctrl</span>+<span class="kbd">Z</span></b><span>Undo the last change to a pupil’s marks.</span></li>
+    <li><b><span class="kbd">Ctrl</span>+<span class="kbd">S</span></b><span>Save. Once linked to a file, it saves by itself a moment after each change.</span></li>
+    <li><b>Print / PDF</b><span>Prints the tab you’re on. On the Pupils tab you can print one-pagers for a pupil or a whole set.</span></li>
+  </ul></div>
+  <div class="dlg-f"><span class="hint">Last build: ${BUILD}</span><span class="grow"></span><button class="btn pop" data-close>Got it</button></div>`, { wide: true });
+}
+
+/* ========================= MARKS ========================= */
+function sortedPupils(a, how = ui.msort, allSets = false) {
+  const list = D.pupils.filter(p => allSets || setVisible(setIn(a, p)));
+  const by = f => (x, y) => String(f(x) || '').localeCompare(String(f(y) || ''), 'en', { sensitivity: 'base' });
+  const sOrd = id => { const i = D.sets.findIndex(s => s.id === id); return i < 0 ? 999 : i; };
+  const tot = p => { const e = S?.entries.find(x => x.p === p); return e ? e.total : -1; };
+  if (how === 'first') list.sort((x, y) => by(pupilName)(x, y) || by(p => p.surname)(x, y));
+  else if (how === 'surname') list.sort((x, y) => by(p => p.surname)(x, y) || by(pupilName)(x, y));
+  else if (how === 'total') list.sort((x, y) => tot(y) - tot(x) || by(p => p.surname)(x, y));
+  else list.sort((x, y) => sOrd(setIn(a, x)) - sOrd(setIn(a, y)) || by(p => p.surname)(x, y) || by(pupilName)(x, y));
+  return list;
+}
+function renderMarks() {
+  const el = $('#tab-marks');
+  const a = curA();
+  if (!D.pupils.length && !a) { needData(el); return; }
+  if (!a) { el.innerHTML = `<div class="empty"><h3>No assessment yet</h3><p>Add one with its questions and marks, or import a spreadsheet of marks.</p><button class="btn pop" data-act="newassess">＋ New assessment</button><button class="btn" data-act="import">Import from a spreadsheet…</button></div>`; return; }
+  if (!D.pupils.length) { needData(el); return; }
+  const keep = document.activeElement?.closest?.('#tab-marks') ? { pid: document.activeElement.closest('tr')?.dataset.pid, c: document.activeElement.dataset.c } : null;
+  const gw = $('#gridwrap'), sc = gw ? [gw.scrollLeft, gw.scrollTop] : null;
+  const pupils = sortedPupils(a);
+  const qs = a.questions;
+  const overHTML = S.over.length ? `<span class="warn">⚠ ${S.over.length} mark${S.over.length === 1 ? ' is' : 's are'} more than the question allows: ${S.over.slice(0, 4).map(o => `${esc(pupilName(o.p))} ${esc(o.q.n)} (${fmtNum(o.v)}/${o.q.marks})`).join(', ')}${S.over.length > 4 ? '…' : ''}</span>` : '';
+  let body = '', ri = 0, lastSet = null;
+  const cols = 3 + qs.length + 3;
+  for (const p of pupils) {
+    const sid = setIn(a, p);
+    if (ui.msort === 'set' && sid !== lastSet) { lastSet = sid; const s = setById(sid); body += `<tr class="sethead"><td colspan="${cols}">${s ? `${dot(setCol(s), 9)} &nbsp;${esc(s.code)}` : 'No set'} · ${pupils.filter(x => setIn(a, x) === sid).length} pupils</td></tr>`; }
+    body += rowHTML(a, p, ri++);
+  }
+  el.innerHTML = `
+  <div class="toolbar">
+    <label class="selwrap">Sort <select id="mSort"><option value="set">Set, then surname</option><option value="surname">Surname</option><option value="first">First name</option><option value="total">Total (high to low)</option></select></label>
+    <label class="check"><input type="checkbox" id="mHeat" ${ui.heat ? 'checked' : ''}> Colour by mark</label>
+    ${overHTML}
+    <span class="spacer"></span>
+    <span class="hint">${S.entries.length} marked · ${S.absent.length} absent · ${S.blankP.length} to do</span>
+    <button class="btn" data-act="editassess">Edit questions</button>
+    <button class="btn" data-act="import">Import…</button>
+  </div>
+  <div class="gridwrap" id="gridwrap"><table class="mg ${ui.heat ? 'heat' : ''}" id="mgrid">
+    <thead>
+      <tr class="qn"><th class="stick lh" rowspan="3" style="left:0;min-width:220px;max-width:220px;width:220px;background:var(--surface);vertical-align:bottom;padding-bottom:6px">Pupil</th><th class="stick lh" rowspan="3" style="left:220px;min-width:62px;width:62px;background:var(--surface);vertical-align:bottom;padding-bottom:6px">Set</th><th class="stick lh" rowspan="3" style="left:282px;min-width:48px;width:48px;background:var(--surface);vertical-align:bottom;padding-bottom:6px;text-align:center" title="Type abs for absent">Abs</th>
+        ${qs.map(q => `<th>${esc(q.n)}</th>`).join('')}<th rowspan="3" class="lh" style="background:var(--surface);vertical-align:bottom;padding-bottom:6px;text-align:center">Total</th><th rowspan="3" class="lh" style="background:var(--surface);vertical-align:bottom;padding-bottom:6px;text-align:center">%</th><th rowspan="3" class="lh" style="background:var(--surface);vertical-align:bottom;padding-bottom:6px;text-align:center">Rank</th></tr>
+      <tr class="qt">${qs.map(q => `<th title="${esc(q.n + ' ' + q.name)}"><button data-act="editassess">${esc(q.name || q.n)}</button></th>`).join('')}</tr>
+      <tr class="qm">${qs.map(q => `<th>/${fmtNum(q.marks)}</th>`).join('')}</tr>
+    </thead>
+    <tbody>${body}</tbody>
+    <tfoot>${marksFoot(a)}</tfoot>
+  </table></div>
+  <div class="build">Last build: ${BUILD}</div>`;
+  $('#mSort').value = ui.msort;
+  $('#mSort').onchange = e => { ui.msort = e.target.value; saveUI(); renderMarks(); };
+  $('#mHeat').onchange = e => { ui.heat = e.target.checked; saveUI(); renderMarks(); };
+  const ng = $('#gridwrap'); if (sc) { ng.scrollLeft = sc[0]; ng.scrollTop = sc[1]; }
+  if (keep && keep.pid) focusCell(keep.pid, keep.c, false);
+}
+function rowHTML(a, p, ri) {
+  const r = rowOf(a.id, p.id), abs = r === 'abs', s = setById(setIn(a, p));
+  const e = S.entries.find(x => x.p === p);
+  return `<tr data-pid="${p.id}" class="${abs ? 'absent' : ''}">
+    <td class="nm stick" style="left:0;min-width:220px;max-width:220px;width:220px"><button data-gopupil="${p.id}" title="See ${esc(fullName(p))}’s profile">${esc(pupilName(p))} <span class="sur">${esc(p.surname)}</span></button></td>
+    <td class="setc stick" style="left:220px;min-width:62px;width:62px">${s ? `<span class="sdot">${dot(setCol(s), 9)}${esc(s.code)}</span>` : '–'}</td>
+    <td class="ab stick" style="left:282px"><input data-c="-1" data-r="${ri}" value="${abs ? 'abs' : ''}" autocomplete="off" spellcheck="false" aria-label="${esc(fullName(p))} absent"></td>
+    ${a.questions.map((q, i) => { const v = Array.isArray(r) ? r[i] : null; return `<td class="q ${Array.isArray(r) ? fracCls(typeof v === 'number' ? v : 0, q.marks) : ''}" ${ui.heat && Array.isArray(r) ? `style="--hc:${BANDS[Math.max(0, band((typeof v === 'number' ? v : 0) / q.marks * 100))].heat}"` : ''}><input data-c="${i}" data-r="${ri}" value="${v == null ? '' : fmtNum(v)}" inputmode="decimal" autocomplete="off" spellcheck="false" ${abs ? 'disabled' : ''} aria-label="${esc(fullName(p))} ${esc(q.n)}"></td>`; }).join('')}
+    <td class="tot">${abs ? '<small>absent</small>' : e ? `${fmtNum(e.total)}<small>/${fmtNum(S.total)}</small>` : ''}</td>
+    <td class="pc ${e ? bandCls(e.pct) : ''}">${e ? r0(e.pct) : ''}</td>
+    <td class="rk">${e ? `${e.rank}<span style="color:var(--faint)">/${S.entries.length}</span>` : ''}</td></tr>`;
+}
+function marksFoot(a) {
+  const gs = S.groups.filter(g => g.entries.length && (g.id === 'all' ? S.groups.filter(x => x.id !== 'all' && x.entries.length).length !== 1 : true));
+  return gs.map((g, i) => `<tr><td class="lbl stick" colspan="3" style="left:0;bottom:${(gs.length - 1 - i) * 26}px">${g.id === 'all' ? 'All' : `${dot(g.col, 9)} ${esc(g.code)}`} · success</td>
+    ${g.q.map(x => `<td style="bottom:${(gs.length - 1 - i) * 26}px" class="tv ${bandCls(x.f)}">${r0(x.f)}</td>`).join('')}
+    <td style="bottom:${(gs.length - 1 - i) * 26}px">${r1(g.marks.mean)}</td><td style="bottom:${(gs.length - 1 - i) * 26}px" class="tv ${bandCls(g.sum.mean)}">${r0(g.sum.mean)}</td><td style="bottom:${(gs.length - 1 - i) * 26}px"></td></tr>`).join('');
+}
+function focusCell(pid, c, select = true) {
+  const tr = $(`#mgrid tr[data-pid="${pid}"]`); if (!tr) return false;
+  const inp = $(`input[data-c="${c}"]`, tr); if (!inp || inp.disabled) return false;
+  inp.focus(); if (select) inp.select();
+  return true;
+}
+let editSnap = null; // { key, aid, pid, prev, val }
+function snap(a, pid, inp) {
+  const key = pid + '|' + inp.dataset.c;
+  if (editSnap && editSnap.key === key) return;
+  const prev = rowOf(a.id, pid);
+  editSnap = { key, aid: a.id, pid, prev: prev === undefined ? undefined : JSON.parse(JSON.stringify(prev)), val: inp.value, pushed: false };
+}
+function pushUndo() { if (editSnap && !editSnap.pushed) { undoStack.push({ aid: editSnap.aid, pid: editSnap.pid, prev: editSnap.prev }); editSnap.pushed = true; if (undoStack.length > 200) undoStack.shift(); } }
+function setRowVal(a, p, i, v) {
+  D.marks[a.id] = D.marks[a.id] || {};
+  let r = D.marks[a.id][p.id];
+  if (!Array.isArray(r)) { r = a.questions.map(() => null); if (p.set) a.setOf[p.id] = p.set; }
+  r[i] = v;
+  if (r.every(x => x == null)) delete D.marks[a.id][p.id]; else D.marks[a.id][p.id] = r;
+}
+function patchRow(a, p) {
+  const tr = $(`#mgrid tr[data-pid="${p.id}"]`); if (!tr) return;
+  const r = rowOf(a.id, p.id), e = S.entries.find(x => x.p === p);
+  a.questions.forEach((q, i) => {
+    const td = $(`input[data-c="${i}"]`, tr).parentElement, v = Array.isArray(r) ? r[i] : null;
+    td.className = 'q ' + (Array.isArray(r) ? fracCls(typeof v === 'number' ? v : 0, q.marks) : '');
+    if (ui.heat && Array.isArray(r)) td.style.setProperty('--hc', BANDS[Math.max(0, band((typeof v === 'number' ? v : 0) / q.marks * 100))].heat);
+  });
+  tr.querySelector('.tot').innerHTML = e ? `${fmtNum(e.total)}<small>/${fmtNum(S.total)}</small>` : '';
+  const pc = tr.querySelector('.pc'); pc.className = 'pc ' + (e ? bandCls(e.pct) : ''); pc.textContent = e ? r0(e.pct) : '';
+}
+function patchDerived(a) {
+  for (const tr of $$('#mgrid tbody tr[data-pid]')) {
+    const e = S.entries.find(x => x.p.id === tr.dataset.pid);
+    tr.querySelector('.rk').innerHTML = e ? `${e.rank}<span style="color:var(--faint)">/${S.entries.length}</span>` : '';
+  }
+  const tf = $('#mgrid tfoot'); if (tf) tf.innerHTML = marksFoot(a);
+  const hint = $('#tab-marks .toolbar .hint'); if (hint) hint.textContent = `${S.entries.length} marked · ${S.absent.length} absent · ${S.blankP.length} to do`;
+  renderCtx();
+}
+function marksEvents() {
+  const el = $('#tab-marks');
+  el.addEventListener('focusin', e => {
+    const inp = e.target.closest('#mgrid input'); if (!inp) return;
+    snap(curA(), inp.closest('tr').dataset.pid, inp);
+    inp.select();
+  });
+  el.addEventListener('input', e => {
+    const inp = e.target.closest('#mgrid input'); if (!inp) return;
+    const a = curA(), p = pupilById(inp.closest('tr').dataset.pid), c = +inp.dataset.c;
+    if (c < 0) return; // abs column applies on change
+    const t = inp.value.trim();
+    if (isAbsTxt(t) && t.length) { if (/^(abs|absent)$/i.test(t) || t.toLowerCase() === 'a') { pushUndo(); D.marks[a.id] = D.marks[a.id] || {}; D.marks[a.id][p.id] = 'abs'; if (p.set) a.setOf[p.id] = p.set; changed({ quiet: true }); editSnap = null; renderMarks(); focusCell(p.id, -1, false); return; } }
+    if (t !== '' && !/^\d*\.?\d*$/.test(t)) { inp.value = inp.value.replace(/[^\d.]/g, ''); return; }
+    const v = t === '' || t === '.' ? null : +t;
+    pushUndo();
+    setRowVal(a, p, c, v);
+    changed({ quiet: true });
+    patchRow(a, p); patchDerived(a);
+    const q = a.questions[c];
+    if (v != null && v > q.marks) toast(`${q.n} ${q.name} is out of ${fmtNum(q.marks)}`);
+  });
+  el.addEventListener('change', e => {
+    const inp = e.target.closest('#mgrid input[data-c="-1"]'); if (!inp) return;
+    const a = curA(), p = pupilById(inp.closest('tr').dataset.pid);
+    const t = inp.value.trim(), r = rowOf(a.id, p.id);
+    if (t && isAbsTxt(t)) { if (r !== 'abs') { pushUndo(); D.marks[a.id] = D.marks[a.id] || {}; D.marks[a.id][p.id] = 'abs'; if (p.set) a.setOf[p.id] = p.set; } }
+    else if (!t && r === 'abs') { pushUndo(); delete D.marks[a.id][p.id]; }
+    else if (t) { inp.value = r === 'abs' ? 'abs' : ''; toast('Type abs for absent'); return; }
+    else return;
+    editSnap = null; changed();
+  });
+  el.addEventListener('paste', e => {
+    const inp = e.target.closest('#mgrid input'); if (!inp || +inp.dataset.c < 0) return;
+    const text = (e.clipboardData || window.clipboardData).getData('text');
+    if (!/[\t\n]/.test(text.trim())) return;
+    e.preventDefault();
+    const a = curA(), pupils = $$('#mgrid tbody tr[data-pid]').map(tr => pupilById(tr.dataset.pid));
+    const r0i = pupils.findIndex(p => p.id === inp.closest('tr').dataset.pid), c0 = +inp.dataset.c;
+    const lines = text.replace(/\r/g, '').replace(/\n$/, '').split('\n').map(l => l.split('\t'));
+    let n = 0;
+    lines.forEach((cells, li) => {
+      const p = pupils[r0i + li]; if (!p) return;
+      undoStack.push({ aid: a.id, pid: p.id, prev: JSON.parse(JSON.stringify(rowOf(a.id, p.id) ?? null)) ?? undefined });
+      if (cells.some(isAbsTxt)) { D.marks[a.id] = D.marks[a.id] || {}; D.marks[a.id][p.id] = 'abs'; n++; return; }
+      cells.forEach((cv, ci) => { const qi = c0 + ci; if (qi >= a.questions.length) return; const v = numOf(String(cv).trim()); if (rowOf(a.id, p.id) === 'abs') delete D.marks[a.id][p.id]; setRowVal(a, p, qi, v); });
+      n++;
+    });
+    editSnap = null; changed(); toast(`Pasted marks for ${n} pupil${n === 1 ? '' : 's'}`);
+  });
+  el.addEventListener('keydown', e => {
+    const inp = e.target.closest('#mgrid input'); if (!inp) return;
+    const a = curA(), rows = $$('#mgrid tbody tr[data-pid]'), tr = inp.closest('tr');
+    let ri = rows.indexOf(tr), c = +inp.dataset.c;
+    const nq = a.questions.length;
+    const go = (r, col, dir) => {
+      for (let k = 0; k < rows.length * (nq + 1); k++) {
+        if (r < 0 || r >= rows.length) return;
+        if (focusCell(rows[r].dataset.pid, col)) return;
+        if (dir === 'v') r += (col === c ? (r > ri ? 1 : -1) : 0) || 1; else { col += dir; if (col >= nq) { col = 0; r++; } if (col < 0) { col = nq - 1; r--; } }
+      }
+    };
+    if (e.key === 'Escape' && editSnap) {
+      e.preventDefault(); const p = pupilById(tr.dataset.pid);
+      if (editSnap.pushed) { D.marks[a.id] = D.marks[a.id] || {}; if (editSnap.prev === undefined) delete D.marks[a.id][p.id]; else D.marks[a.id][p.id] = editSnap.prev; undoStack.pop(); editSnap.pushed = false; changed({ quiet: true }); }
+      inp.value = editSnap.val; patchRow(a, p); patchDerived(a); inp.select(); return;
+    }
+    if (e.key === 'Enter' || e.key === 'Tab') {
+      e.preventDefault();
+      const back = e.shiftKey;
+      if (c < 0) { if (inp.value.trim()) inp.dispatchEvent(new Event('change', { bubbles: true })); go(ri + (back ? -1 : 0), back ? nq - 1 : 0, back ? -1 : 1); return; }
+      let col = c + (back ? -1 : 1), r = ri;
+      if (col >= nq) { col = 0; r++; } if (col < 0) { col = nq - 1; r--; }
+      go(r, col, back ? -1 : 1); return;
+    }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const d = e.key === 'ArrowDown' ? 1 : -1; for (let r = ri + d; r >= 0 && r < rows.length; r += d) if (focusCell(rows[r].dataset.pid, c)) return; return; }
+    if (e.key === 'ArrowRight' && inp.selectionEnd === inp.value.length) { e.preventDefault(); if (c < nq - 1) focusCell(tr.dataset.pid, c + 1); return; }
+    if (e.key === 'ArrowLeft' && inp.selectionStart === 0) { e.preventDefault(); if (c > -1) focusCell(tr.dataset.pid, c - 1); return; }
+  });
+  el.addEventListener('focusout', e => { if (e.target.closest('#mgrid input')) editSnap = null; });
+}
+function undo() {
+  const u = undoStack.pop(); if (!u) { toast('Nothing to undo'); return; }
+  D.marks[u.aid] = D.marks[u.aid] || {};
+  if (u.prev === undefined || u.prev === null) delete D.marks[u.aid][u.pid]; else D.marks[u.aid][u.pid] = u.prev;
+  ui.aid = u.aid; editSnap = null; changed(); focusCell(u.pid, 0);
+  toast(`Undid a change for ${pupilName(pupilById(u.pid) || {})}`);
+}
+
+/* ---------- sample data: Year 7 L.I.S.T. Michaelmas 2026, made-up names ---------- */
+function sampleData() {
+  const d = blank();
+  d.title = 'Sample · Year 7 maths';
+  const tj = { id: 'sTJ', code: 'TJ', col: 0 }, cw = { id: 'sCW', code: 'CW', col: 1 };
+  d.sets = [tj, cw];
+  const Q = [['Q1', 'Fractions', 5], ['Q2', 'BIDMAS', 5], ['Q3', 'Decimals', 9], ['Q4', 'Product of Primes', 7], ['Q5a', 'Factorising', 2], ['Q5b', 'Substitution', 8], ['Q6', 'Equations', 11], ['Q7a', 'Pythagoras', 4], ['Q7b–c', 'Area & Volume', 6], ['Q7d', '3D Pythagoras', 3], ['Q8a', 'Circles 1', 4], ['Q8b', 'Circles 2', 6]];
+  const a = { id: 'sLIST', title: 'L.I.S.T. Michaelmas 2026', date: '2026-11-30', questions: Q.map(([n, name, marks], i) => ({ id: 'q' + i, n, name, marks })), setOf: {} };
+  d.assessments = [a];
+  const rowsTJ = [[4,5,9,6,1,7,11,4,4,3,4,2],[5,4,7,5,0,8,8,4,6,3,4,2],[5,5,9,6,2,6,11,0,3,3,4,0],[5,5,6,4,2,5,11,4,6,1,4,0],[5,5,1,4,2,6,6,0,4,0,4,4],[5,4,7,2,2,4,7,3,3,0,4,0],[0,5,8,3,2,6,6,2,2,0,4,0],[3,3,6,2,2,2,10,0,0,0,4,0],[2,4,6,2,2,5,10,0,0,0,0,0],[5,3,3,2,2,7,7,0,0,0,0,0],[4,4,2,7,0,4,2,0,2,0,1,0],[1,4,2,4,2,4,3,0,0,0,4,0],[4,3,3,2,1,3,6,0,0,0,0,0],[5,3,2,2,1,5,0,0,0,0,0,0],[3,5,0,0,0,2,2,0,0,0,0,0],null];
+  const rowsCW = [[3,5,0,5,0,3,3,0,0,0,1,1],[4,5,8,6,2,5,8,4,6,2,3,1],[5,5,7,6,2,7,11,4,5,3,3,4],[4,3,4,2,2,2,10,3,4,2,3,1],[4,4,2,6,2,4,5,1,3,2,3,4],[3,5,4,2,3,3,5,3,4,2,0,0],[0,4,4,7,0,4,5,4,1,0,1,0],[3,4,5,2,2,3,6,1,0,0,2,0],[2,4,2,6,1,4,2,1,0,2,1,0],[2,5,4,3,1,1,3,0,2,1,2,0]];
+  const names = ['Amelia Hart','Oliver Grant','Isla Moreton','Arthur Lane','Freya Collins','Theo Whitfield','Evie Sanders','Henry Bloom','Poppy Marsh','Jack Ellery','Sophia Kerr','Leo Fairbank','Ivy Hollins','George Pike','Ava Lindqvist','Max Ormond',
+    'Harriet Doyle','Felix Brannigan','Rosa Kemp','Alfie Underwood','Matilda Shaw','Rory Penhale','Esme Tranter','Hugo Ashdown','Clara Bexley','Noah Quill'];
+  let k = 0;
+  const add = (rows, set) => rows.forEach(r => {
+    const [first, surname] = names[k++].split(' ');
+    const p = { id: 's' + k, first, known: '', surname, set: set.id, form: '' };
+    d.pupils.push(p);
+    if (r) { (d.marks[a.id] ||= {})[p.id] = r; a.setOf[p.id] = set.id; } else (d.marks[a.id] ||= {})[p.id] = 'abs';
+  });
+  add(rowsTJ, tj); add(rowsCW, cw);
+  return d;
+}
+
+/* ========================= EVENTS ========================= */
+function doAct(act) {
+  $('#menuList').hidden = true;
+  const need = () => { if (!curA()) { toast('Add an assessment first.'); return false; } return true; };
+  ({
+    open: openWithPicker, saveas: () => save(true, true), download: downloadJSON,
+    pupils: pupilsDialog, newassess: () => assessDialog(null), editassess: () => need() && assessDialog(ui.aid), import: importDialog,
+    linkprep: prepDialog, sendprep: () => need() && sendToPT(), qlist: downloadQuestionList,
+    xlsx: () => need() && exportXLSX(), csv: () => need() && exportCSV(), print: () => window.print(),
+    settings: () => fileDialog(false), close: closeFile,
+  }[act] || (() => {}))();
+}
+$('#tabs').onclick = e => { const b = e.target.closest('button[data-tab]'); if (b) { showTab(b.dataset.tab); renderAll(); window.scrollTo(0, 0); } };
+$('#menuBtn').onclick = e => { e.stopPropagation(); $('#menuList').hidden = !$('#menuList').hidden; };
+document.addEventListener('click', e => {
+  if (!e.target.closest('.menu')) $('#menuList').hidden = true;
+  const act = e.target.closest('[data-act]'); if (act && !act.closest('dialog')) { e.preventDefault(); doAct(act.dataset.act); return; }
+  const tg = e.target.closest('[data-tabgo]'); if (tg) { showTab(tg.dataset.tabgo); renderAll(); return; }
+  const gp = e.target.closest('[data-gopupil]'); if (gp && !gp.closest('dialog')) { ui.pupil = gp.dataset.gopupil; showTab('pupils'); renderAll(); window.scrollTo(0, 0); return; }
+});
+$('#brand').onclick = () => { if (D) closeFile(); };
+$('#saveBtn').onclick = () => save(true);
+$('#helpBtn').onclick = helpDialog;
+$('#printBtn').onclick = () => window.print();
+$('#assessSel').onchange = e => { if (e.target.value === '__new') { e.target.value = ui.aid || ''; assessDialog(null); return; } ui.aid = e.target.value; ui.sy = null; renderAll(); };
+$('#setChips').onclick = e => {
+  const b = e.target.closest('[data-set]'); if (!b) return;
+  const id = b.dataset.set;
+  if (!ui.hidden[id] && visibleSets().length === 1) { toast('At least one set needs to show.'); return; }
+  if (ui.hidden[id]) delete ui.hidden[id]; else ui.hidden[id] = true;
+  saveUI(); renderAll();
+};
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); if (D) save(true); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && D && ui.tab === 'marks' && !dlg.open) { e.preventDefault(); undo(); }
+});
+window.addEventListener('beforeunload', e => { if (D && dirty) { writeBackup(); if (!fileHandle) { e.preventDefault(); e.returnValue = ''; } } });
+let resizeT = null;
+window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (D && ui.tab !== 'marks') renderAll(); }, 150); });
+let toastT = null;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 3800); }
+
+/* tooltip: any element with data-tip (HTML, already escaped) */
+const tip = $('#tip');
+function hideTip() { tip.classList.remove('show'); }
+document.addEventListener('mousemove', e => {
+  const t = e.target.closest?.('[data-tip]');
+  if (!t) { hideTip(); return; }
+  tip.innerHTML = t.getAttribute('data-tip');
+  tip.classList.add('show');
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = e.clientX + 14, y = e.clientY + 14;
+  if (x + w > innerWidth - 8) x = e.clientX - w - 14;
+  if (y + h > innerHeight - 8) y = e.clientY - h - 14;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+});
+document.addEventListener('scroll', hideTip, true);
+
+/* ========================= CHART HELPERS ========================= */
+const tipA = html => `data-tip="${esc(html)}"`;
+const lin = (d0, d1, a, b) => v => a + (v - d0) / ((d1 - d0) || 1) * (b - a);
+const cw = id => { const el = document.getElementById(id); return el ? Math.max(300, Math.floor(el.clientWidth)) : 600; };
+const put = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+const svgOf = (w, h, inner, label) => `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${esc(label)}">${inner}</svg>`;
+const hashF = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h >>> 0) % 10000) / 10000; };
+const SEQ5 = ['#BEE8F8', '#8ADCF6', '#3FC4EE', '#0096CC', '#005F86'];
+const SEQ3 = ['#D7F1FB', '#5FCDF1', '#0080B0'];
+function pTip(e, extra = '') {
+  const s = setById(e.set);
+  return `<b>${esc(fullName(e.p))}</b><br><span class="tsw" style="background:${setCol(s)}"></span>${esc(s?.code || '–')} · ${fmtNum(e.total)}/${fmtNum(S.total)} · <b>${r0(e.pct)}</b><br><span class="tm">Rank ${e.rank} of ${S.entries.length}${extra}</span>`;
+}
+function xGrid(x, top, bottom, ticks, fmt = v => v + '%') {
+  return ticks.map(t => `<line class="gl" x1="${x(t)}" x2="${x(t)}" y1="${top}" y2="${bottom}"/><text class="tk" x="${x(t)}" y="${bottom + 15}" text-anchor="middle">${fmt(t)}</text>`).join('');
+}
+function yGrid(y, left, right, ticks, fmt = v => v + '%') {
+  return ticks.map(t => `<line class="gl" x1="${left}" x2="${right}" y1="${y(t)}" y2="${y(t)}"/><text class="tk" x="${left - 7}" y="${y(t) + 4}" text-anchor="end">${fmt(t)}</text>`).join('');
+}
+function swarm(items, xOf, r, maxOff = Infinity) { // returns [{it, x, dy}]
+  const placed = [], gap = r * 2 + 1.2;
+  for (const it of [...items].sort((a, b) => xOf(a) - xOf(b))) {
+    const x = xOf(it);
+    const near = placed.filter(p => Math.abs(p.x - x) < gap);
+    let best = 0;
+    for (let k = 0; k < 400; k++) {
+      const dy = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (gap / 2.2);
+      if (Math.abs(dy) > maxOff) { best = dy; continue; }
+      if (near.every(p => Math.hypot(p.x - x, p.dy - dy) >= gap - 0.01)) { best = dy; break; }
+    }
+    placed.push({ it, x, dy: Math.max(-maxOff, Math.min(maxOff, best)) });
+  }
+  return placed;
+}
+const legendHTML = items => `<div class="legend">${items.map(([c, t, kind]) => `<span><i class="${kind || ''}" style="${kind === 'dash' ? '' : `background:${c}`}"></i>${esc(t)}</span>`).join('')}</div>`;
+const setLegend = (withAll = false) => legendHTML([...(withAll ? [[ALL_COL, 'All']] : []), ...S.groups.filter(g => g.id !== 'all').map(g => [g.col, g.code])]);
+const seg = (id, val, opts) => `<div class="seg" data-seg="${id}">${opts.map(([v, t]) => `<button data-v="${v}" class="${String(val) === String(v) ? 'on' : ''}">${esc(t)}</button>`).join('')}</div>`;
+function bindSegs(el, onChange) {
+  $$('[data-seg]', el).forEach(s => s.onclick = e => { const b = e.target.closest('button[data-v]'); if (!b) return; const k = s.dataset.seg; const v = b.dataset.v; ui[k] = /^-?\d+(\.\d+)?$/.test(v) ? +v : v; saveUI(); onChange(k); });
+}
+const setGroups = () => S.groups.filter(g => g.id !== 'all');
+/* push end-of-line labels apart so they never overlap (labels: [{x, y, html}]) */
+function spreadLabels(labels, gap = 15, dxNear = Infinity) {
+  const s = [...labels].sort((a, b) => a.y - b.y);
+  for (let i = 1; i < s.length; i++) for (let j = 0; j < i; j++) if (Math.abs(s[i].x - s[j].x) < dxNear && s[i].y - s[j].y < gap) s[i].y = s[j].y + gap;
+  return s.map(l => l.html.replace('__Y__', l.y.toFixed(1))).join('');
+}
+
+/* ========================= OVERVIEW ========================= */
+function renderOverview() {
+  const el = $('#tab-overview');
+  if (!needData(el)) return;
+  const gs = S.groups.filter(g => g.entries.length);
+  const tile = g => {
+    const s = g.sum, m = g.marks;
+    return `<div class="stile" style="--c:${g.col}"><div class="k">${g.id === 'all' ? 'All pupils' : `Set ${esc(g.code)}`}<span style="margin-left:auto;font-weight:800;letter-spacing:0;text-transform:none;color:var(--faint)">${s.n} pupils${g.absent ? ` · ${g.absent} absent` : ''}</span></div>
+      <div class="v">${r0(s.mean)} <small>mean · ${r1(m.mean)}/${fmtNum(S.total)}</small></div>
+      <div class="s"><span>Median <b>${r0(s.median)}</b></span><span>SD <b>${r1(s.sd)}</b></span><span>IQR <b>${r1(s.iqr)}</b></span><span>Lowest <b>${r0(s.min)}</b></span><span>Highest <b>${r0(s.max)}</b></span><span>Range <b>${r1(s.max - s.min)}</b></span></div></div>`;
+  };
+  el.innerHTML = `<div class="tiles">${gs.map(tile).join('')}</div>
+  <div class="cards">
+    <div class="card span2"><div class="card-h"><h3>Summary statistics</h3><span class="spacer"></span>${seg('ovUnit', ui.ovUnit, [['pct', '%'], ['marks', 'Marks']])}</div>
+      <p class="sub">SD and IQR are in ${ui.ovUnit === 'pct' ? 'percentage points' : 'marks'}. Q1 and Q3 are the quartiles (the middle half of the set lies between them).</p><div id="ovTable"></div></div>
+    <div class="card"><div class="card-h"><h3>Every pupil, ranked</h3></div><p class="sub">Coloured by set. The dashed line is the mean of everyone shown.</p>${setLegend()}<div class="chart" id="cRank"></div></div>
+    <div style="display:grid;gap:14px;align-content:start">
+      <div class="card"><div class="card-h"><h3>Comparing the sets</h3></div><p class="sub">Effect size is the gap in means divided by the typical spread, so it says whether a gap is big compared with how much pupils vary anyway.</p><div id="ovPairs"></div></div>
+      <div class="card"><div class="card-h"><h3>Score bands</h3></div><p class="sub">The share of each set in each 20% band. Numbers are pupils.</p>${legendHTML(['0–19%', '20–39%', '40–59%', '60–79%', '80–100%'].map((t, i) => [SEQ5[i], t]))}<div class="chart" id="cBands"></div></div>
+    </div>
+  </div>`;
+  bindSegs(el, renderOverview);
+  // table
+  const u = ui.ovUnit === 'marks', f = v => v == null ? '–' : u ? r1(v) : r1(v), fp = v => v == null ? '–' : u ? r1(v) : r0(v);
+  const rows = gs.map(g => { const s = u ? g.marks : g.sum; return `<tr class="${g.id === 'all' ? 'all' : ''}"><td>${setTag(g.set)}</td><td>${s.n}</td><td>${fp(s.mean)}</td><td>${fp(s.median)}</td><td>${f(s.sd)}</td><td>${fp(s.min)}</td><td>${fp(s.q1)}</td><td>${fp(s.q3)}</td><td>${fp(s.max)}</td><td>${f(s.iqr)}</td><td>${g.absent}</td></tr>`; }).join('');
+  put('ovTable', `<table class="st"><thead><tr><th>Group</th><th>Pupils</th><th>Mean</th><th>Median</th><th>SD</th><th>Lowest</th><th>Q1</th><th>Q3</th><th>Highest</th><th>IQR</th><th>Absent</th></tr></thead><tbody>${rows}</tbody></table>`);
+  // pairs
+  const sg = setGroups().filter(g => g.entries.length >= 2);
+  let ph = '';
+  if (sg.length < 2) ph = `<p class="hint" style="margin:0">Show at least two sets with marks to compare them.</p>`;
+  else {
+    const pr = [];
+    for (let i = 0; i < sg.length; i++) for (let j = i + 1; j < sg.length; j++) {
+      const A_ = sg[i], B_ = sg[j], av = A_.entries.map(e => e.pct), bv = B_.entries.map(e => e.pct);
+      const dm = A_.sum.mean - B_.sum.mean, dmed = A_.sum.median - B_.sum.median, d = cohenD(av, bv);
+      const ahead = dm >= 0 ? A_ : B_;
+      pr.push(`<tr><td><span class="dotname">${dot(A_.col)}${esc(A_.code)}</span> v <span class="dotname">${dot(B_.col)}${esc(B_.code)}</span></td><td>${Math.abs(dm) < 0.05 ? 'level' : `${esc(ahead.code)} +${r1(Math.abs(dm))}`}</td><td>${Math.abs(dmed) < 0.05 ? 'level' : `${esc((dmed >= 0 ? A_ : B_).code)} +${r1(Math.abs(dmed))}`}</td><td>${d == null ? '–' : Math.abs(d).toFixed(2)}</td><td class="l">${d == null ? '' : dWords(d)}</td></tr>`);
+    }
+    ph = `<table class="st"><thead><tr><th>Sets</th><th>Mean gap</th><th>Median gap</th><th>Effect size</th><th style="text-align:left">In words</th></tr></thead><tbody>${pr.join('')}</tbody></table>
+      <p class="hint" style="margin:8px 0 0">Gaps are in percentage points. With sets this small, a gap needs a medium or large effect size before it’s more than chance.</p>`;
+  }
+  put('ovPairs', ph);
+  drawRank(); drawBands();
+}
+function drawRank() {
+  const w = cw('cRank'), es = [...S.entries].sort((a, b) => b.pct - a.pct || fullName(a.p).localeCompare(fullName(b.p)));
+  const rh = 19, top = 6, left = 170, right = w - 48, h = top + es.length * rh + 26;
+  const x = lin(0, 100, left, right);
+  let g = xGrid(x, top, top + es.length * rh, [0, 25, 50, 75, 100]);
+  es.forEach((e, i) => {
+    const y = top + i * rh, s = setById(e.set);
+    g += `<g ${tipA(pTip(e))} data-gopupil="${e.p.id}" style="cursor:pointer"><rect x="0" y="${y}" width="${w}" height="${rh}" fill="transparent"/>
+      <text class="lbl" x="${left - 26}" y="${y + rh / 2 + 4}" text-anchor="end">${esc(fullName(e.p))}</text>
+      <text class="tk" x="${left - 6}" y="${y + rh / 2 + 4}" text-anchor="end">${e.rank}</text>
+      <rect class="hov" x="${left}" y="${y + 3}" width="${Math.max(2, x(e.pct) - left)}" height="${rh - 6}" rx="3" fill="${setCol(s)}"/>
+      <text class="lbl" x="${x(e.pct) + 6}" y="${y + rh / 2 + 4}">${r0(e.pct)}</text></g>`;
+  });
+  const mx = x(S.all.sum.mean);
+  g += `<line x1="${mx}" x2="${mx}" y1="${top - 4}" y2="${top + es.length * rh}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 4"/><text class="lbl" x="${mx + 5}" y="${top + 6}">mean ${r0(S.all.sum.mean)}</text>`;
+  put('cRank', svgOf(w, h + 6, g, 'Pupils ranked by percentage'));
+}
+function drawBands() {
+  const w = cw('cBands'), gs = S.groups.filter(g => g.entries.length);
+  const rh = 34, left = 64, right = w - 6, top = 4, h = top + gs.length * (rh + 10);
+  const x = lin(0, 100, left, right);
+  let g = '';
+  gs.forEach((gr, i) => {
+    const y = top + i * (rh + 10), n = gr.entries.length;
+    const cnt = [0, 0, 0, 0, 0]; gr.entries.forEach(e => cnt[Math.min(4, Math.floor(e.pct / 20))]++);
+    g += `<text class="lblb" x="${left - 10}" y="${y + rh / 2 + 4}" text-anchor="end">${esc(gr.code)}</text>`;
+    let acc = 0;
+    cnt.forEach((c, b) => {
+      if (!c) return;
+      const x0 = x(acc / n * 100), x1 = x((acc + c) / n * 100); acc += c;
+      g += `<rect x="${x0 + 1}" y="${y}" width="${Math.max(1, x1 - x0 - 2)}" height="${rh}" rx="3" fill="${SEQ5[b]}" ${tipA(`<b>${esc(gr.code)}</b> · ${b * 20}–${b === 4 ? 100 : b * 20 + 19}%<br>${c} pupil${c === 1 ? '' : 's'} (${r0(c / n * 100)} of the set)`)}/>`;
+      if (x1 - x0 > 22) g += `<text x="${(x0 + x1) / 2}" y="${y + rh / 2 + 4}" text-anchor="middle" style="fill:${b >= 3 ? '#fff' : 'var(--ink)'};font-weight:900;pointer-events:none">${c}</text>`;
+    });
+  });
+  put('cBands', svgOf(w, h, g, 'Score bands by set'));
+}
+
+/* ========================= DISTRIBUTION ========================= */
+function renderDist() {
+  const el = $('#tab-dist');
+  if (!needData(el)) return;
+  el.innerHTML = `<div class="cards">
+    <div class="card span2"><div class="card-h"><h3>Box and whisker</h3><span class="spacer"></span><label class="check"><input type="checkbox" id="dDots" ${ui.dots ? 'checked' : ''}> Pupils as dots</label><label class="check"><input type="checkbox" id="dMean" ${ui.meanMark ? 'checked' : ''}> Mean ◆</label></div>
+      <p class="sub">The box is the middle half of the pupils (Q1 to Q3) with the median line inside. Whiskers reach the furthest pupils within 1.5 × IQR of the box; anyone beyond is an outlier. Hover for the numbers; click a dot for that pupil.</p>${setLegend()}<div class="chart" id="cBox"></div></div>
+    <div class="card span2"><div class="card-h"><h3>Bell curve (dot plot)</h3><span class="spacer"></span><span class="hint">Band width</span>${seg('bin', ui.bin, [[2, '2%'], [5, '5%'], [10, '10%']])}<span class="hint">Curve</span>${seg('curve', ui.curve, [['none', 'None'], ['all', 'All'], ['sets', 'Each set']])}</div>
+      <p class="sub">One dot per pupil, stacked in bands of ${ui.bin}%. The curve is a normal distribution with the same mean and SD${ui.curve === 'sets' ? ' as each set' : ''}: with groups this small, expect only a rough fit.</p>${legendHTML([...setGroups().map(g => [g.col, g.code]), ...(ui.curve !== 'none' ? [['', 'Normal curve', 'dash']] : [])])}<div class="chart" id="cDots"></div></div>
+    <div class="card"><div class="card-h"><h3>Spread of each set</h3><span class="spacer"></span>${seg('dens', ui.dens, [['kde', 'Smoothed'], ['normal', 'Normal fit']])}</div>
+      <p class="sub">${ui.dens === 'kde' ? 'A smoothed outline of each set’s scores (a kernel density estimate), so the shapes can be compared directly.' : 'The normal curve each set would have with its own mean and SD.'} Taller means more pupils scored around there.</p>${legendHTML([...setGroups().map(g => [g.col, g.code, 'ln']), [ALL_COL, 'All', 'ln']])}<div class="chart" id="cDens"></div></div>
+    <div class="card"><div class="card-h"><h3>Scored at least…</h3></div>
+      <p class="sub">The share of each set scoring at least each %. Hover anywhere for the figures. A line further right is a stronger set across the board.</p>${legendHTML([...setGroups().map(g => [g.col, g.code, 'ln']), [ALL_COL, 'All', 'ln']])}<div class="chart" id="cSurv"></div></div>
+  </div>`;
+  $('#dDots').onchange = e => { ui.dots = e.target.checked; saveUI(); drawBox(); };
+  $('#dMean').onchange = e => { ui.meanMark = e.target.checked; saveUI(); drawBox(); };
+  bindSegs(el, renderDist);
+  drawBox(); drawDots(); drawDens(); drawSurv();
+}
+function drawBox() {
+  const w = cw('cBox'), gs = S.groups.filter(g => g.entries.length);
+  const rh = Math.max(70, Math.min(110, 20 + Math.max(...gs.map(g => g.entries.length)) * 2.2)), left = 90, right = w - 20, top = 8;
+  const h = top + gs.length * rh + 24;
+  const x = lin(0, 100, left, right);
+  let g = xGrid(x, top, top + gs.length * rh, [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]);
+  gs.forEach((gr, i) => {
+    const s = gr.sum, cy = top + i * rh + rh / 2, bh = Math.min(34, rh * 0.42), c = gr.col;
+    if (i) g += `<line x1="${left}" x2="${right}" y1="${top + i * rh}" y2="${top + i * rh}" stroke="var(--line)"/>`;
+    g += `<text class="lblb" x="${left - 14}" y="${cy}" text-anchor="end">${gr.id === 'all' ? 'All' : esc(gr.code)}</text><text class="tk" x="${left - 14}" y="${cy + 15}" text-anchor="end">${s.n} pupils</text>`;
+    const tipS = `<b>${gr.id === 'all' ? 'All pupils' : 'Set ' + esc(gr.code)}</b> · ${s.n} pupils<br>Highest ${r0(s.max)} · Q3 ${r0(s.q3)}<br>Median <b>${r0(s.median)}</b> · Mean ${r0(s.mean)}<br>Q1 ${r0(s.q1)} · Lowest ${r0(s.min)}<br><span class="tm">IQR ${r1(s.iqr)} · SD ${r1(s.sd)}</span>`;
+    g += `<g ${tipA(tipS)}><line x1="${x(s.wlo)}" x2="${x(s.q1)}" y1="${cy}" y2="${cy}" stroke="var(--ink)" stroke-width="1.5"/><line x1="${x(s.q3)}" x2="${x(s.whi)}" y1="${cy}" y2="${cy}" stroke="var(--ink)" stroke-width="1.5"/>
+      <line x1="${x(s.wlo)}" x2="${x(s.wlo)}" y1="${cy - bh / 3}" y2="${cy + bh / 3}" stroke="var(--ink)" stroke-width="1.5"/><line x1="${x(s.whi)}" x2="${x(s.whi)}" y1="${cy - bh / 3}" y2="${cy + bh / 3}" stroke="var(--ink)" stroke-width="1.5"/>
+      <rect x="${x(s.q1)}" y="${cy - bh / 2}" width="${Math.max(2, x(s.q3) - x(s.q1))}" height="${bh}" rx="4" fill="${c}" fill-opacity=".16" stroke="${c}" stroke-width="2"/>
+      <line x1="${x(s.median)}" x2="${x(s.median)}" y1="${cy - bh / 2}" y2="${cy + bh / 2}" stroke="var(--ink)" stroke-width="3"/></g>`;
+    if (ui.meanMark) { const mx = x(s.mean); g += `<path d="M${mx} ${cy - bh / 2 - 9}l6 6-6 6-6-6z" fill="#fff" stroke="var(--ink)" stroke-width="1.8" ${tipA(`Mean <b>${r0(s.mean)}</b>`)}/>`; }
+    if (ui.dots) {
+      const r = 5.5;
+      for (const p of swarm(gr.entries, e => x(e.pct), r, rh / 2 - r - 2)) {
+        const out = p.it.pct < s.wlo - 1e-9 || p.it.pct > s.whi + 1e-9;
+        g += `<circle cx="${p.x}" cy="${cy + p.dy}" r="${r}" fill="${out ? '#fff' : setCol(setById(p.it.set))}" stroke="${out ? setCol(setById(p.it.set)) : '#fff'}" stroke-width="${out ? 2.2 : 1.5}" ${tipA(pTip(p.it, out ? ' · outlier' : ''))} data-gopupil="${p.it.p.id}" style="cursor:pointer"/>`;
+      }
+    } else {
+      for (const e of gr.entries.filter(e => e.pct < s.wlo - 1e-9 || e.pct > s.whi + 1e-9)) g += `<circle cx="${x(e.pct)}" cy="${cy}" r="4.5" fill="#fff" stroke="${setCol(setById(e.set))}" stroke-width="2.2" ${tipA(pTip(e, ' · outlier'))}/>`;
+    }
+  });
+  put('cBox', svgOf(w, h, g, 'Box and whisker plots by set'));
+}
+function drawDots() {
+  const w = cw('cDots'), bin = ui.bin, nb = Math.ceil(100 / bin);
+  const left = 40, right = w - 14, top = 14, maxH = 300;
+  const x = lin(0, 100, left, right), bw = (right - left) / nb;
+  const bins = Array.from({ length: nb }, () => []);
+  const sOrd = id => D.sets.findIndex(s => s.id === id);
+  for (const e of S.entries) bins[Math.min(nb - 1, Math.floor(e.pct / bin))].push(e);
+  bins.forEach(b => b.sort((a, c) => sOrd(a.set) - sOrd(c.set) || a.pct - c.pct));
+  const maxN = Math.max(1, ...bins.map(b => b.length));
+  // expected peak from the curves, so the curve fits too
+  const curves = [];
+  if (ui.curve === 'all' && S.all.sum.sd) curves.push({ g: S.all, col: 'var(--ink)' });
+  if (ui.curve === 'sets') for (const g of setGroups()) if (g.sum.sd) curves.push({ g, col: g.col });
+  const peak = Math.max(maxN, ...curves.map(c => c.g.sum.n * bin * normPdf(c.g.sum.mean, c.g.sum.mean, c.g.sum.sd)));
+  const d = Math.max(5, Math.min(bw * 0.9, 30, maxH / peak));
+  const base = top + Math.max(170, Math.ceil(peak * d) + 4), h = base + 28;
+  let g = '';
+  for (let t = 0; t <= 100; t += (bin === 2 ? 10 : bin === 5 ? 10 : 10)) g += `<line class="gl" x1="${x(t)}" x2="${x(t)}" y1="${top}" y2="${base}"/><text class="tk" x="${x(t)}" y="${base + 15}" text-anchor="middle">${t}%</text>`;
+  g += `<line class="ax" x1="${left}" x2="${right}" y1="${base}" y2="${base}"/>`;
+  bins.forEach((b, i) => {
+    const cx = x(i * bin) + bw / 2;
+    b.forEach((e, k) => { g += `<circle cx="${cx}" cy="${base - d / 2 - k * d}" r="${d / 2 - 0.8}" fill="${setCol(setById(e.set))}" stroke="#fff" stroke-width="1" ${tipA(pTip(e, ` · band ${i * bin}–${Math.min(100, (i + 1) * bin)}%`))} data-gopupil="${e.p.id}" style="cursor:pointer"/>`; });
+    if (b.length) g += `<rect x="${cx - bw / 2}" y="${top}" width="${bw}" height="${base - top}" fill="transparent" ${tipA(`<b>${i * bin}–${Math.min(100, (i + 1) * bin)}%</b>: ${b.length} pupil${b.length === 1 ? '' : 's'}<br>${setGroups().map(gr => { const n = b.filter(e => e.set === gr.id).length; return n ? `<span class="tsw" style="background:${gr.col}"></span>${esc(gr.code)} ${n}` : ''; }).filter(Boolean).join(' &nbsp;')}`)} style="pointer-events:${'all'}" class="binhit"/>`;
+  });
+  for (const c of curves) {
+    const s = c.g.sum, pts = [];
+    for (let v = 0; v <= 100; v += 0.5) pts.push(`${x(v).toFixed(1)},${(base - s.n * bin * normPdf(v, s.mean, s.sd) * d).toFixed(1)}`);
+    g += `<polyline points="${pts.join(' ')}" fill="none" stroke="${c.col}" stroke-width="2.2" stroke-dasharray="6 4" stroke-linejoin="round" style="pointer-events:none"/>`;
+  }
+  put('cDots', svgOf(w, h, g, 'Dot plot of percentages'));
+  // dots above bin hit-areas
+  const svg = $('#cDots svg'); if (svg) $$('.binhit', svg).forEach(r => svg.insertBefore(r, svg.firstChild.nextSibling));
+}
+function drawDens() {
+  const w = cw('cDens'), h = 300, left = 16, right = w - 12, top = 12, bottom = h - 26;
+  const x = lin(0, 100, left, right), xs = Array.from({ length: 201 }, (_, i) => i / 2);
+  const lines = [];
+  for (const gr of [...setGroups(), S.all]) {
+    if (gr.entries.length < 2) continue;
+    const vals = gr.entries.map(e => e.pct);
+    const ys = ui.dens === 'kde' ? kde(vals, xs) : (gr.sum.sd ? xs.map(v => normPdf(v, gr.sum.mean, gr.sum.sd)) : null);
+    if (ys) lines.push({ gr, ys });
+  }
+  const ymax = Math.max(1e-6, ...lines.flatMap(l => l.ys)) * 1.08;
+  const y = lin(0, ymax, bottom, top);
+  let g = xGrid(x, top, bottom, [0, 20, 40, 60, 80, 100]) + `<line class="ax" x1="${left}" x2="${right}" y1="${bottom}" y2="${bottom}"/>`;
+  const dl = [];
+  for (const l of lines) {
+    const all = l.gr.id === 'all', pts = xs.map((v, i) => `${x(v).toFixed(1)},${y(l.ys[i]).toFixed(1)}`).join(' ');
+    const peakI = l.ys.indexOf(Math.max(...l.ys));
+    if (!all) g += `<polygon points="${x(0)},${bottom} ${pts} ${x(100)},${bottom}" fill="${l.gr.col}" fill-opacity=".08" style="pointer-events:none"/>`;
+    g += `<polyline points="${pts}" fill="none" stroke="${all ? ALL_COL : l.gr.col}" stroke-width="${all ? 2 : 2.5}" ${all ? 'stroke-dasharray="6 4"' : ''} stroke-linejoin="round"/>`;
+    g += `<polyline points="${pts}" fill="none" stroke="transparent" stroke-width="12" ${tipA(`<b>${all ? 'All' : esc(l.gr.code)}</b> · most common around ${r0(xs[peakI])}<br>Mean ${r0(l.gr.sum.mean)} · SD ${r1(l.gr.sum.sd)}`)}/>`;
+    if (!all) dl.push({ x: x(xs[peakI]), y: -(y(l.ys[peakI]) - 7), html: `<text class="lblb" x="${x(xs[peakI])}" y="-__Y__" text-anchor="middle">${esc(l.gr.code)}</text>` });
+  }
+  g += spreadLabels(dl, 15, 50).replace(/y="--/g, 'y="');
+  put('cDens', svgOf(w, h, g, 'Density curves by set'));
+}
+function drawSurv() {
+  const w = cw('cSurv'), h = 300, left = 44, right = w - 14, top = 12, bottom = h - 26;
+  const x = lin(0, 100, left, right), y = lin(0, 100, bottom, top);
+  const grs = [...setGroups().filter(g => g.entries.length), S.all];
+  const at = (gr, v) => gr.entries.filter(e => e.pct >= v - 1e-9).length / gr.entries.length * 100;
+  let g = xGrid(x, top, bottom, [0, 20, 40, 60, 80, 100]) + yGrid(y, left, right, [0, 25, 50, 75, 100]);
+  for (const gr of grs) {
+    const all = gr.id === 'all';
+    let d = `M${x(0)},${y(100)}`;
+    const vals = sorted(gr.entries.map(e => e.pct));
+    let prev = 100;
+    for (const v of [...new Set(vals)]) { const now = at(gr, v + 1e-6); d += ` H${x(v).toFixed(1)} V${y(now).toFixed(1)}`; prev = now; }
+    d += ` H${x(100)}`;
+    g += `<path d="${d}" fill="none" stroke="${all ? ALL_COL : gr.col}" stroke-width="${all ? 2 : 2.5}" ${all ? 'stroke-dasharray="6 4"' : ''}/>`;
+  }
+  const step = (right - left) / 100;
+  for (let v = 0; v <= 100; v++) g += `<rect x="${x(v) - step / 2}" y="${top}" width="${step}" height="${bottom - top}" fill="transparent" class="xh" ${tipA(`<b>At least ${v}%</b><br>${grs.map(gr => `<span class="tsw" style="background:${gr.id === 'all' ? ALL_COL : gr.col}"></span>${esc(gr.code)} ${r0(at(gr, v))} <span class="tm">(${gr.entries.filter(e => e.pct >= v - 1e-9).length})</span>`).join('<br>')}`)}/>`;
+  put('cSurv', svgOf(w, h, g, 'Share of each set scoring at least each percentage'));
+}
+
+/* ========================= QUESTIONS ========================= */
+function qOrder() {
+  const idx = S.qs.map((q, i) => i);
+  if (ui.qsort === 'hard') idx.sort((a, b) => (S.all.q[a].f ?? 0) - (S.all.q[b].f ?? 0));
+  return idx;
+}
+function renderQuestions() {
+  const el = $('#tab-questions');
+  if (!needData(el)) return;
+  const sg = setGroups().filter(g => g.entries.length);
+  if (!ui.diffA || !sg.some(g => g.id === ui.diffA)) ui.diffA = sg[0]?.id || null;
+  if (!ui.diffB || ui.diffB === ui.diffA || !sg.some(g => g.id === ui.diffB)) ui.diffB = sg.find(g => g.id !== ui.diffA)?.id || null;
+  if (ui.bdGroup !== 'all' && !sg.some(g => g.id === ui.bdGroup)) ui.bdGroup = 'all';
+  const sOpt = sel => sg.map(g => `<option value="${g.id}" ${g.id === sel ? 'selected' : ''}>${esc(g.code)}</option>`).join('');
+  el.innerHTML = `<div class="cards">
+    <div class="card span2"><div class="card-h"><h3>Success rate by question</h3><span class="spacer"></span><label class="check"><input type="checkbox" id="qAll" ${ui.allTick ? 'checked' : ''}> Show All</label>${seg('qsort', ui.qsort, [['paper', 'Paper order'], ['hard', 'Hardest first']])}</div>
+      <p class="sub">Marks scored ÷ marks available, for each set. The red dashed line is the re-teach line (${D.settings.reteach}%, change it in Settings).</p>${legendHTML([...sg.map(g => [g.col, g.code]), ...(ui.allTick ? [['var(--ink)', 'All', 'ln']] : [])])}<div class="chart" id="cFac"></div></div>
+    <div class="card"><div class="card-h"><h3>Where the sets differ</h3><span class="spacer"></span>${sg.length >= 2 ? `<select class="mini-sel" id="dA">${sOpt(ui.diffA)}</select> v <select class="mini-sel" id="dB">${sOpt(ui.diffB)}</select>` : ''}</div>
+      <p class="sub">Difference in success rate, in percentage points. Each bar points towards, and is coloured by, the set that did better.</p><div class="chart" id="cDiff"></div></div>
+    <div class="card"><div class="card-h"><h3>Nothing, some or full marks</h3><span class="spacer"></span><select class="mini-sel" id="bdG"><option value="all">All</option>${sOpt(ui.bdGroup)}</select></div>
+      <p class="sub">How many pupils scored 0, part marks or full marks on each question. Mostly 0 and full means all-or-nothing.</p>${legendHTML([[SEQ3[0], 'Scored 0'], [SEQ3[1], 'Part marks'], [SEQ3[2], 'Full marks']])}<div class="chart" id="cBreak"></div></div>
+    <div class="card span2"><div class="card-h"><h3>Every mark</h3><span class="spacer"></span><span class="hint">Click a question to sort by it</span>${seg('hmSort', /^q/.test(ui.hmSort) ? 'q' : ui.hmSort, [['total', 'By total'], ['set', 'By set'], ...(/^q/.test(ui.hmSort) ? [['q', 'By ' + (S.qs[+ui.hmSort.slice(1)]?.n || 'question')]] : [])])}</div>
+      <p class="sub">Each pupil’s mark on each question, coloured by the share of the marks they got (the same colours as Prep Tracker).</p><div class="chart" id="cHeat"></div></div>
+    <div class="card span2"><div class="card-h"><h3>Question table</h3></div><p class="sub">Click a heading to sort. Discrimination compares the top and bottom thirds (needs at least 6 pupils); item–rest is the correlation between the question and the rest of the paper.</p><div id="qTable" style="overflow:auto"></div></div>
+    <div class="card span2"><div class="card-h"><h3>Re-teach list</h3></div><p class="sub">Questions where a set’s success rate is below ${D.settings.reteach}%, hardest first, with who scored nothing.</p><div id="qRe"></div></div>
+  </div>`;
+  bindSegs(el, k => { if (k === 'hmSort' && ui.hmSort === 'q') return; renderQuestions(); });
+  $('#qAll').onchange = e => { ui.allTick = e.target.checked; saveUI(); renderQuestions(); };
+  if ($('#dA')) { $('#dA').onchange = e => { ui.diffA = e.target.value; if (ui.diffB === ui.diffA) ui.diffB = null; renderQuestions(); }; $('#dB').onchange = e => { ui.diffB = e.target.value; renderQuestions(); }; }
+  $('#bdG').onchange = e => { ui.bdGroup = e.target.value; drawBreak(); };
+  drawFac(); drawDiff(); drawBreak(); drawHeat(); drawQTable(); drawReteach();
+}
+function drawFac() {
+  const w = cw('cFac'), sg = setGroups().filter(g => g.entries.length), ord = qOrder();
+  const left = 44, right = w - 8, top = 14, h = 330, bottom = h - 46;
+  const x0 = left, cwid = (right - left) / ord.length, y = lin(0, 100, bottom, top);
+  let g = yGrid(y, left, right, [0, 25, 50, 75, 100]);
+  const bwAll = Math.min(cwid * 0.78, sg.length * 34), bw = (bwAll - (sg.length - 1) * 2) / sg.length;
+  ord.forEach((qi, k) => {
+    const q = S.qs[qi], cx = x0 + k * cwid + cwid / 2;
+    g += `<text class="lblb" x="${cx}" y="${bottom + 16}" text-anchor="middle">${esc(q.n)}</text><text class="tk" x="${cx}" y="${bottom + 30}" text-anchor="middle">${esc(trunc(q.name, Math.floor(cwid / 6.2)))}</text>`;
+    sg.forEach((gr, j) => {
+      const f = gr.q[qi].f ?? 0, bx = cx - bwAll / 2 + j * (bw + 2);
+      g += `<rect class="hov" x="${bx}" y="${y(f)}" width="${bw}" height="${Math.max(0, bottom - y(f))}" rx="${Math.min(4, bw / 3)}" fill="${gr.col}" ${tipA(`<b>${esc(q.n)} ${esc(q.name)}</b> · out of ${fmtNum(q.marks)}<br><span class="tsw" style="background:${gr.col}"></span>${esc(gr.code)}: <b>${r0(f)}</b> <span class="tm">(mean ${r1(gr.q[qi].mean)}/${fmtNum(q.marks)})</span>`)}/>`;
+      if (f < 0.5) g += `<rect x="${bx}" y="${bottom - 2}" width="${bw}" height="2" fill="${gr.col}"/>`;
+    });
+    if (ui.allTick) { const fa = S.all.q[qi].f ?? 0; g += `<line x1="${cx - bwAll / 2 - 4}" x2="${cx + bwAll / 2 + 4}" y1="${y(fa)}" y2="${y(fa)}" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round" ${tipA(`<b>${esc(q.n)} ${esc(q.name)}</b><br>All: <b>${r0(fa)}</b>`)}/>`; }
+  });
+  const ry = y(D.settings.reteach);
+  g += `<line x1="${left}" x2="${right}" y1="${ry}" y2="${ry}" stroke="var(--crim)" stroke-width="1.5" stroke-dasharray="5 4" style="pointer-events:none"/>`;
+  g += `<line class="ax" x1="${left}" x2="${right}" y1="${bottom}" y2="${bottom}"/>`;
+  put('cFac', svgOf(w, h, g, 'Success rate by question and set'));
+}
+const trunc = (s, n) => { s = String(s || ''); return s.length > n ? s.slice(0, Math.max(1, n - 1)) + '…' : s; };
+function drawDiff() {
+  const sg = setGroups().filter(g => g.entries.length);
+  if (sg.length < 2) { put('cDiff', `<p class="hint" style="margin:10px 0">Show at least two sets with marks to compare them.</p>`); return; }
+  const A_ = S.groups.find(g => g.id === ui.diffA), B_ = S.groups.find(g => g.id === ui.diffB);
+  const w = cw('cDiff'), ord = qOrder(), rh = 26, top = 24, left = 150, right = w - 10, h = top + ord.length * rh + 22;
+  const diffs = ord.map(i => (A_.q[i].f ?? 0) - (B_.q[i].f ?? 0));
+  const m = Math.max(10, Math.ceil(Math.max(...diffs.map(Math.abs)) / 10) * 10);
+  const x = lin(-m, m, left + 20, right - 34), z = x(0);
+  let g = '';
+  for (let t = -m; t <= m; t += m <= 20 ? 5 : m <= 50 ? 10 : 20) g += `<line class="gl" x1="${x(t)}" x2="${x(t)}" y1="${top}" y2="${top + ord.length * rh}"/><text class="tk" x="${x(t)}" y="${top + ord.length * rh + 15}" text-anchor="middle">${t > 0 ? '+' : ''}${t}</text>`;
+  g += `<text class="lblb" x="${x(-m / 2)}" y="${top - 9}" text-anchor="middle">← ${esc(B_.code)} better</text><text class="lblb" x="${x(m / 2)}" y="${top - 9}" text-anchor="middle">${esc(A_.code)} better →</text>`;
+  ord.forEach((qi, k) => {
+    const q = S.qs[qi], d = diffs[k], yy = top + k * rh, win = d >= 0 ? A_ : B_;
+    g += `<text class="lbl" x="${left}" y="${yy + rh / 2 + 4}" text-anchor="end"><tspan style="font-weight:900">${esc(q.n)}</tspan> ${esc(trunc(q.name, 15))}</text>`;
+    const x1 = x(d);
+    g += `<rect class="hov" x="${Math.min(z, x1)}" y="${yy + 5}" width="${Math.max(1.5, Math.abs(x1 - z))}" height="${rh - 10}" rx="3" fill="${win.col}" ${tipA(`<b>${esc(q.n)} ${esc(q.name)}</b><br><span class="tsw" style="background:${A_.col}"></span>${esc(A_.code)} ${r0(A_.q[qi].f)} &nbsp; <span class="tsw" style="background:${B_.col}"></span>${esc(B_.code)} ${r0(B_.q[qi].f)}<br>${Math.abs(d) < 0.5 ? 'Level' : `${esc(win.code)} ahead by <b>${Math.round(Math.abs(d))}</b> points`}`)}/>`;
+    if (Math.abs(d) >= 0.5) g += `<text class="lbl" x="${d >= 0 ? x1 + 5 : x1 - 5}" y="${yy + rh / 2 + 4}" text-anchor="${d >= 0 ? 'start' : 'end'}">${d > 0 ? '+' : '−'}${Math.round(Math.abs(d))}</text>`;
+  });
+  g += `<line x1="${z}" x2="${z}" y1="${top - 2}" y2="${top + ord.length * rh}" stroke="var(--ink)" stroke-width="1.5"/>`;
+  put('cDiff', svgOf(w, h, g, 'Difference in success rate between sets'));
+}
+function drawBreak() {
+  const gr = S.groups.find(g => g.id === ui.bdGroup) || S.all;
+  const w = cw('cBreak'), ord = qOrder(), rh = 26, top = 6, left = 150, right = w - 10, h = top + ord.length * rh + 22;
+  const x = lin(0, 100, left + 20, right);
+  let g = xGrid(x, top, top + ord.length * rh, [0, 25, 50, 75, 100]);
+  ord.forEach((qi, k) => {
+    const q = S.qs[qi], st = gr.q[qi], n = st.n || 1, yy = top + k * rh;
+    g += `<text class="lbl" x="${left}" y="${yy + rh / 2 + 4}" text-anchor="end"><tspan style="font-weight:900">${esc(q.n)}</tspan> ${esc(trunc(q.name, 15))}</text>`;
+    let acc = 0;
+    [['Scored 0', st.zero], ['Part marks', st.part], ['Full marks', st.full]].forEach(([t, c], b) => {
+      if (!c) return;
+      const x0 = x(acc / n * 100), x1 = x((acc + c) / n * 100); acc += c;
+      const names = gr.entries.filter(e => b === 0 ? e.m[qi] <= 0 : b === 2 ? e.m[qi] >= q.marks - 1e-9 : e.m[qi] > 0 && e.m[qi] < q.marks - 1e-9).map(e => pupilName(e.p));
+      g += `<rect x="${x0 + 1}" y="${yy + 4}" width="${Math.max(1, x1 - x0 - 2)}" height="${rh - 8}" rx="3" fill="${SEQ3[b]}" ${tipA(`<b>${esc(q.n)} ${esc(q.name)}</b> · ${esc(gr.code)}<br>${t}: <b>${c}</b> (${r0(c / n * 100)})<br><span class="tm">${esc(names.slice(0, 14).join(', '))}${names.length > 14 ? '…' : ''}</span>`)}/>`;
+      if (x1 - x0 > 20) g += `<text x="${(x0 + x1) / 2}" y="${yy + rh / 2 + 4}" text-anchor="middle" style="fill:${b === 2 ? '#fff' : 'var(--ink)'};font-weight:900;pointer-events:none">${c}</text>`;
+    });
+  });
+  put('cBreak', svgOf(w, h, g, 'Pupils scoring nothing, part or full marks'));
+}
+function drawHeat() {
+  const qs = S.qs, sOrd = id => D.sets.findIndex(s => s.id === id);
+  let es = [...S.entries];
+  if (ui.hmSort === 'set') es.sort((a, b) => sOrd(a.set) - sOrd(b.set) || b.total - a.total);
+  else if (/^q\d+$/.test(ui.hmSort)) { const i = +ui.hmSort.slice(1); es.sort((a, b) => b.m[i] / qs[i].marks - a.m[i] / qs[i].marks || b.total - a.total); }
+  else es.sort((a, b) => b.total - a.total);
+  const w = cw('cHeat'), left = 200, totW = 64, top = 46, rh = 22;
+  const cwid = Math.max(30, Math.min(78, (w - left - totW - 10) / qs.length));
+  const h = top + es.length * rh + rh + 8;
+  const W2 = left + cwid * qs.length + totW + 10;
+  let g = '';
+  qs.forEach((q, i) => {
+    const cx = left + i * cwid + cwid / 2, on = ui.hmSort === 'q' + i;
+    g += `<g data-hm="q${i}" style="cursor:pointer" ${tipA(`<b>${esc(q.n)} ${esc(q.name)}</b> · out of ${fmtNum(q.marks)}<br>Click to sort by this question`)}><rect x="${cx - cwid / 2}" y="0" width="${cwid}" height="${top - 4}" fill="${on ? 'var(--tint2)' : 'transparent'}" rx="4"/>
+      <text class="lblb" x="${cx}" y="16" text-anchor="middle">${esc(q.n)}</text><text class="tk" x="${cx}" y="30" text-anchor="middle">${esc(trunc(q.name, Math.floor(cwid / 7.2)))}</text><text class="tk" x="${cx}" y="${top - 6}" text-anchor="middle" style="fill:var(--faint)">/${fmtNum(q.marks)}</text></g>`;
+  });
+  g += `<text class="lblb" x="${left + qs.length * cwid + totW / 2 + 4}" y="30" text-anchor="middle">Total</text>`;
+  let lastSet = null;
+  es.forEach((e, r) => {
+    const y = top + r * rh, s = setById(e.set);
+    if (ui.hmSort === 'set' && lastSet !== null && e.set !== lastSet) g += `<line x1="0" x2="${W2}" y1="${y}" y2="${y}" stroke="var(--ink)" stroke-width="1.5"/>`;
+    lastSet = e.set;
+    g += `<g data-gopupil="${e.p.id}" style="cursor:pointer" ${tipA(pTip(e))}><circle cx="8" cy="${y + rh / 2}" r="4.5" fill="${setCol(s)}"/><text class="lbl" x="20" y="${y + rh / 2 + 4}">${esc(trunc(fullName(e.p), 26))}</text></g>`;
+    qs.forEach((q, i) => {
+      const v = e.m[i], fr = v / q.marks * 100, bd = BANDS[Math.max(0, band(Math.min(100, fr)))], blank = e.raw[i] == null;
+      g += `<rect x="${left + i * cwid + 1}" y="${y + 1}" width="${cwid - 2}" height="${rh - 2}" rx="3" fill="${v > q.marks ? 'var(--crim)' : bd.heat}" ${tipA(`<b>${esc(fullName(e.p))}</b><br>${esc(q.n)} ${esc(q.name)}: <b>${fmtNum(v)}/${fmtNum(q.marks)}</b>${blank ? ' (left blank)' : ''}`)}/><text x="${left + i * cwid + cwid / 2}" y="${y + rh / 2 + 4}" text-anchor="middle" style="fill:${v > q.marks ? '#fff' : bd.ink};font-weight:900;font-size:12px;pointer-events:none">${blank ? '·' : fmtNum(v)}</text>`;
+    });
+    g += `<text class="lblb" x="${left + qs.length * cwid + totW / 2 + 4}" y="${y + rh / 2 + 4}" text-anchor="middle" style="fill:${BANDS[Math.max(0, band(e.pct))].ink}">${r0(e.pct)}</text>`;
+  });
+  const fy = top + es.length * rh + 4;
+  g += `<text class="tk" x="${left - 8}" y="${fy + rh / 2 + 3}" text-anchor="end" style="font-weight:900">Success</text>`;
+  qs.forEach((q, i) => { const f = S.all.q[i].f; g += `<text x="${left + i * cwid + cwid / 2}" y="${fy + rh / 2 + 3}" text-anchor="middle" style="font-weight:900;font-size:12px;fill:${BANDS[Math.max(0, band(f))].ink}">${r0(f)}</text>`; });
+  put('cHeat', svgOf(W2, h, g, 'Heatmap of every mark').replace('<svg ', '<svg style="width:auto;max-width:100%" '));
+  $$('#cHeat [data-hm]').forEach(n => n.onclick = () => { ui.hmSort = n.dataset.hm; renderQuestions(); });
+}
+function drawQTable() {
+  const sg = setGroups().filter(g => g.entries.length), all = S.all;
+  const rows = S.qs.map((q, i) => ({ i, q, f: all.q[i].f, d: S.disc[i].d, r: S.disc[i].r, zero: all.q[i].zero, full: all.q[i].full, blank: all.q[i].blank, sets: sg.map(g => g.q[i].f) }));
+  const key = ui.tsort, dir = ui.tdir;
+  const val = r => key === 'paper' ? r.i : key.startsWith('s:') ? r.sets[+key.slice(2)] ?? -1 : r[key] ?? -9;
+  rows.sort((a, b) => (val(a) - val(b)) * dir || a.i - b.i);
+  const th = (k, t, title = '') => `<th class="sortable ${ui.tsort === k ? 'sorted' : ''}" data-ts="${k}" title="${esc(title)}">${t}${ui.tsort === k ? (dir > 0 ? ' ↑' : ' ↓') : ''}</th>`;
+  const bar = (f, c) => `<span class="bcell" style="width:${Math.max(1, (f || 0) * 0.5)}px;background:${c}"></span>`;
+  const flag = r => {
+    const out = [];
+    if (r.f != null && r.f < 30) out.push('<span class="flag">hard</span>');
+    if (r.f != null && r.f > 85) out.push('<span class="flag ok">easy</span>');
+    if (r.d != null && r.d < 0.2) out.push('<span class="flag mid">weak discriminator</span>');
+    return out.join('');
+  };
+  put('qTable', `<table class="st"><thead><tr>${th('paper', 'Question')}<th style="text-align:left">Topic</th><th>Marks</th>${th('f', 'All')}${sg.map((g, j) => th('s:' + j, `<span class="dotname" style="justify-content:flex-end">${dot(g.col, 8)}${esc(g.code)}</span>`)).join('')}${th('d', 'Discrim.', 'Top third minus bottom third, as a fraction of the marks')}${th('r', 'Item–rest', 'Correlation with the rest of the paper')}${th('zero', 'Scored 0')}${th('full', 'Full marks')}${th('blank', 'Left blank')}<th style="text-align:left">Notes</th></tr></thead>
+  <tbody>${rows.map(r => `<tr><td><b>${esc(r.q.n)}</b></td><td class="l">${esc(r.q.name)}</td><td>${fmtNum(r.q.marks)}</td><td style="text-align:left"><span class="tv ${bandCls(r.f)}" style="display:inline-block;width:38px;text-align:right;font-weight:900">${r0(r.f)}</span>${bar(r.f, ALL_COL)}</td>${r.sets.map((f, j) => `<td style="text-align:left"><span class="tv ${bandCls(f)}" style="display:inline-block;width:38px;text-align:right;font-weight:900">${r0(f)}</span>${bar(f, sg[j].col)}</td>`).join('')}<td>${r.d == null ? '–' : r.d.toFixed(2)}</td><td>${r.r == null ? '–' : r.r.toFixed(2)}</td><td>${r.zero}</td><td>${r.full}</td><td>${r.blank || ''}</td><td class="l">${flag(r)}</td></tr>`).join('')}</tbody></table>`);
+  $$('#qTable [data-ts]').forEach(t => t.onclick = () => { const k = t.dataset.ts; if (ui.tsort === k) ui.tdir = -ui.tdir; else { ui.tsort = k; ui.tdir = k === 'paper' ? 1 : (k === 'f' || k.startsWith('s:') || k === 'zero' || k === 'blank' ? 1 : -1); } drawQTable(); });
+}
+function drawReteach() {
+  const sg = setGroups().filter(g => g.entries.length), th = D.settings.reteach;
+  const list = S.qs.map((q, i) => ({ q, i, low: sg.filter(g => (g.q[i].f ?? 100) < th), fa: S.all.q[i].f })).filter(x => x.low.length).sort((a, b) => a.fa - b.fa);
+  if (!list.length) { put('qRe', `<p class="hint" style="margin:0">No question is below ${th}% for any set shown.</p>`); return; }
+  put('qRe', `<div class="rt">${list.map(x => {
+    const zeros = sg.map(g => { const n = g.entries.filter(e => e.m[x.i] <= 0).map(e => pupilName(e.p)); return n.length ? `<b>${esc(g.code)}</b> (${n.length}): ${esc(n.join(', '))}` : ''; }).filter(Boolean);
+    return `<div class="rtc"><h4>${esc(x.q.n)} · ${esc(x.q.name)}</h4><div class="fx">${sg.map(g => `<span style="${(g.q[x.i].f ?? 100) < th ? 'background:#FDEBEF;color:var(--lo-i)' : ''}"><i style="background:${g.col}"></i>${esc(g.code)} ${r0(g.q[x.i].f)}</span>`).join('')}<span>All ${r0(x.fa)}</span></div>
+      <div class="zn">${zeros.length ? 'Scored 0 — ' + zeros.join(' · ') : 'Nobody scored 0.'}</div></div>`;
+  }).join('')}</div>`);
+}
+
+/* ========================= PUPILS ========================= */
+function renderPupils() {
+  const el = $('#tab-pupils');
+  if (!needData(el)) return;
+  const a = curA();
+  const list = sortedPupils(a, 'set');
+  if (!ui.pupil || !list.some(p => p.id === ui.pupil)) ui.pupil = (S.entries.slice().sort((x, y) => y.pct - x.pct)[0]?.p || list[0]).id;
+  el.innerHTML = `<div class="plist-wrap">
+    <div class="plist"><input id="pSearch" placeholder="Find a pupil…" value="${esc(ui.psearch)}" autocomplete="off"><div id="pList"></div></div>
+    <div id="pMain"></div></div>`;
+  const drawList = () => {
+    const q = normN(ui.psearch);
+    let last = null, h = '';
+    for (const p of list) {
+      if (q && !normN(fullName(p)).includes(q) && !normN(p.first + p.surname).includes(q)) continue;
+      const sid = setIn(a, p), s = setById(sid), e = S.entries.find(x => x.p === p), r = rowOf(a.id, p.id);
+      if (sid !== last) { last = sid; h += `<div class="hint" style="padding:8px 8px 2px;font-weight:900;text-transform:uppercase;letter-spacing:.07em">${esc(s?.code || 'No set')}</div>`; }
+      h += `<button data-pp="${p.id}" class="${p.id === ui.pupil ? 'on' : ''}"><i style="background:${setCol(s)}"></i><span class="n">${esc(fullName(p))}</span><span class="p">${e ? r0(e.pct) : r === 'abs' ? 'abs' : '–'}</span></button>`;
+    }
+    $('#pList').innerHTML = h || `<p class="hint" style="padding:8px">No match.</p>`;
+  };
+  drawList();
+  $('#pSearch').oninput = e => { ui.psearch = e.target.value; drawList(); };
+  $('#pList').onclick = e => { const b = e.target.closest('[data-pp]'); if (!b) return; ui.pupil = b.dataset.pp; drawList(); drawPupil(); };
+  drawPupil();
+}
+function pupilFacts(p) {
+  const a = curA(), e = S.entries.find(x => x.p === p);
+  const sg = e ? S.groups.find(g => g.id === e.set) : null;
+  return { a, e, sg };
+}
+function drawPupil() {
+  const p = pupilById(ui.pupil), { a, e, sg } = pupilFacts(p), s = setById(setIn(a, p)), r = rowOf(a.id, p.id);
+  const prep = D.prep[p.id];
+  let h = `<div class="phead"><div><div class="sx">${s ? `<span class="dotname">${dot(setCol(s))}Set ${esc(s.code)}</span>` : 'No set'} · ${esc(a.title)}</div><h2>${esc(fullName(p))}</h2></div><span class="spacer" style="flex:1"></span>
+    <button class="btn" id="ppPrint">Print this pupil</button>
+    <select class="mini-sel" id="ppSetPrint"><option value="">Print one-pagers for…</option>${visibleSets().map(x => `<option value="${x.id}">Set ${esc(x.code)}</option>`).join('')}<option value="__all">Everyone shown</option></select></div>`;
+  if (!e) {
+    h += `<div class="empty" style="padding:30px"><h3>${r === 'abs' ? 'Absent for this assessment' : 'No marks yet for this assessment'}</h3>${r === 'abs' ? '' : '<button class="btn pop" data-tabgo="marks">Go to Marks</button>'}</div>`;
+    h += historyBlock(p);
+    $('#pMain').innerHTML = h; bindPupilPrint(p); drawHistory(p); return;
+  }
+  h += onepagerBody(p, e, sg, 'pp');
+  h += historyBlock(p);
+  $('#pMain').innerHTML = h;
+  drawPupilCharts(p, e, sg, 'pp');
+  drawHistory(p);
+  bindPupilPrint(p);
+}
+function onepagerBody(p, e, sg, pre) {
+  const prep = D.prep[p.id];
+  const zTxt = e.z == null ? '–' : `${e.z >= 0 ? '+' : '−'}${Math.abs(e.z).toFixed(1)}`;
+  const tiles = `<div class="ptiles">
+    <div class="ptile"><div class="k">Score</div><div class="v tv ${bandCls(e.pct)}">${r0(e.pct)}</div><div class="s">${fmtNum(e.total)} out of ${fmtNum(S.total)}</div></div>
+    <div class="ptile"><div class="k">Rank</div><div class="v">${e.rank}<small> of ${S.entries.length}</small></div><div class="s">across the sets shown</div></div>
+    <div class="ptile"><div class="k">Rank in set</div><div class="v">${e.setRank}<small> of ${e.setN}</small></div><div class="s">set mean ${r0(sg?.sum.mean)}</div></div>
+    <div class="ptile"><div class="k">Percentile</div><div class="v">${Math.round(e.pctile)}</div><div class="s">scored higher than ${Math.round(e.pctile)}%</div></div>
+    <div class="ptile"><div class="k">Compared with mean</div><div class="v">${zTxt}<small> SD</small></div><div class="s">${e.pct >= S.all.sum.mean ? '+' : '−'}${r1(Math.abs(e.pct - S.all.sum.mean))} points v ${r0(S.all.sum.mean)}</div></div>
+    ${prep ? `<div class="ptile"><div class="k">Prep average</div><div class="v">${r0(prep.avg)}</div><div class="s">${prep.n} preps · ${e.pct >= prep.avg ? 'test ' + r1(e.pct - prep.avg) + ' higher' : 'test ' + r1(prep.avg - e.pct) + ' lower'}</div></div>` : ''}
+  </div>`;
+  // strengths: relative to everyone shown
+  const rel = S.qs.map((q, i) => ({ q, i, fr: e.m[i] / q.marks * 100, diff: e.m[i] / q.marks * 100 - (S.all.q[i].f ?? 0) }));
+  const strong = rel.filter(x => x.fr >= 50).sort((a, b) => b.diff - a.diff || b.fr - a.fr).slice(0, 4);
+  const weak = rel.filter(x => x.fr < 100 && !strong.includes(x)).sort((a, b) => a.fr - b.fr || a.diff - b.diff).slice(0, 4);
+  const li = x => `<li>${esc(x.q.name || x.q.n)} <span>${fmtNum(e.m[x.i])}/${fmtNum(x.q.marks)} · ${x.diff >= 0 ? '+' : '−'}${Math.round(Math.abs(x.diff))} v avg</span></li>`;
+  return `${tiles}
+  <div class="cards">
+    <div class="card span2"><div class="card-h"><h3>Question by question</h3></div>${legendHTML([[setCol(setById(e.set)), fullName(p)], ['var(--ink)', 'Average of everyone shown', 'ln'], ...(sg ? [['', `Set ${sg.code} average`, 'dash']] : [])])}<div class="chart" id="${pre}Q"></div></div>
+    <div class="card"><div class="card-h"><h3>Strongest and to work on</h3></div><p class="sub">Strongest: furthest above the average on each question. To work on: the lowest share of the marks.</p>
+      <div class="terse"><div><h4>Strongest</h4><ul>${strong.map(li).join('') || '<li>—</li>'}</ul></div><div><h4>To work on</h4><ul>${weak.map(li).join('') || '<li>—</li>'}</ul></div></div></div>
+    <div class="card"><div class="card-h"><h3>Where they sit</h3></div><p class="sub">Everyone shown, with ${esc(pupilName(p))} ringed.</p><div class="chart" id="${pre}Pos"></div></div>
+  </div>`;
+}
+function drawPupilCharts(p, e, sg, pre, fixedW) {
+  const w = fixedW || cw(pre + 'Q'), rh = 26, top = 6, left = 170, right = w - 70, h = top + S.qs.length * rh + 22;
+  const x = lin(0, 100, left, right), col = setCol(setById(e.set));
+  let g = xGrid(x, top, top + S.qs.length * rh, [0, 25, 50, 75, 100]);
+  S.qs.forEach((q, i) => {
+    const y = top + i * rh, fr = Math.min(100, e.m[i] / q.marks * 100), fa = S.all.q[i].f ?? 0, fs = sg?.q[i].f;
+    g += `<text class="lbl" x="${left - 10}" y="${y + rh / 2 + 4}" text-anchor="end"><tspan style="font-weight:900">${esc(q.n)}</tspan> ${esc(trunc(q.name, 16))}</text>`;
+    g += `<rect x="${left}" y="${y + 5}" width="${Math.max(2, x(fr) - left)}" height="${rh - 10}" rx="3" fill="${col}" ${tipA(`<b>${esc(q.n)} ${esc(q.name)}</b><br>${esc(pupilName(p))}: <b>${fmtNum(e.m[i])}/${fmtNum(q.marks)}</b><br>Average ${r0(fa)}${fs != null ? ` · set ${r0(fs)}` : ''}`)}/>`;
+    g += `<line x1="${x(fa)}" x2="${x(fa)}" y1="${y + 1}" y2="${y + rh - 1}" stroke="#fff" stroke-width="6"/><line x1="${x(fa)}" x2="${x(fa)}" y1="${y + 1}" y2="${y + rh - 1}" stroke="var(--ink)" stroke-width="2.5"/>`;
+    if (fs != null) g += `<line x1="${x(fs)}" x2="${x(fs)}" y1="${y + 1}" y2="${y + rh - 1}" stroke="#fff" stroke-width="5"/><line x1="${x(fs)}" x2="${x(fs)}" y1="${y + 1}" y2="${y + rh - 1}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="3 2"/>`;
+    g += `<text class="lbl" x="${right + 10}" y="${y + rh / 2 + 4}">${fmtNum(e.m[i])}/${fmtNum(q.marks)}</text>`;
+  });
+  put(pre + 'Q', svgOf(w, h, g, 'Pupil marks by question'));
+  // position strip
+  const w2 = fixedW ? Math.round(fixedW / 2 - 40) : cw(pre + 'Pos'), h2 = 120, l2 = 14, rr = w2 - 14, cy = 56;
+  const x2 = lin(0, 100, l2, rr);
+  let g2 = xGrid(x2, 8, h2 - 22, [0, 25, 50, 75, 100]);
+  for (const pt of swarm(S.entries, z => x2(z.pct), 4.5, 40)) {
+    const me = pt.it.p === p;
+    if (!me) g2 += `<circle cx="${pt.x}" cy="${cy + pt.dy}" r="4.5" fill="#C9CCDC" stroke="#fff" stroke-width="1" ${tipA(pTip(pt.it))}/>`;
+  }
+  const mx = x2(e.pct);
+  g2 += `<line x1="${mx}" x2="${mx}" y1="10" y2="${h2 - 22}" stroke="${col}" stroke-width="2"/><circle cx="${mx}" cy="${cy}" r="9" fill="${col}" stroke="#fff" stroke-width="3"/><text class="lblb" x="${Math.min(rr - 30, Math.max(30, mx))}" y="20" text-anchor="middle">${esc(pupilName(p))} ${r0(e.pct)}</text>`;
+  put(pre + 'Pos', svgOf(w2, h2, g2, 'Where this pupil sits'));
+}
+function historyBlock(p) {
+  const hist = assessSorted().map(a => ({ a, st: a.id === ui.aid ? S : statsFor(a) })).map(x => ({ ...x, e: x.st.entries.find(e => e.p === p) })).filter(x => x.e);
+  const prep = D.prep[p.id];
+  if (hist.length < 2) return '';
+  return `<div class="card" style="margin-top:14px"><div class="card-h"><h3>Over time</h3></div><p class="sub">${esc(pupilName(p))}’s score on each assessment, with their set’s mean dashed.${prep ? ` Prep average ${r0(prep.avg)} shown as a band line.` : ''}</p><div class="chart" id="ppHist"></div></div>`;
+}
+function drawHistory(p) {
+  if (!$('#ppHist')) return;
+  const hist = assessSorted().map(a => ({ a, st: a.id === ui.aid ? S : statsFor(a) })).map(x => ({ ...x, e: x.st.entries.find(e => e.p === p) })).filter(x => x.e);
+  const w = cw('ppHist'), h = 240, left = 44, right = w - 30, top = 16, bottom = h - 40;
+  const x = i => hist.length === 1 ? (left + right) / 2 : left + 20 + i * ((right - left - 40) / (hist.length - 1)), y = lin(0, 100, bottom, top);
+  const col = setCol(setById(hist[hist.length - 1].e.set));
+  let g = yGrid(y, left, right, [0, 25, 50, 75, 100]);
+  const prep = D.prep[p.id];
+  if (prep) g += `<line x1="${left}" x2="${right}" y1="${y(prep.avg)}" y2="${y(prep.avg)}" stroke="var(--faint)" stroke-width="1.5" stroke-dasharray="2 3"/><text class="tk" x="${right}" y="${y(prep.avg) - 5}" text-anchor="end">prep avg ${r0(prep.avg)}</text>`;
+  const sm = hist.map(x_ => x_.st.groups.find(g_ => g_.id === x_.e.set)?.sum.mean);
+  g += `<polyline points="${hist.map((h_, i) => sm[i] == null ? '' : `${x(i)},${y(sm[i])}`).join(' ')}" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="6 4" opacity=".7"/>`;
+  g += `<polyline points="${hist.map((h_, i) => `${x(i)},${y(h_.e.pct)}`).join(' ')}" fill="none" stroke="${col}" stroke-width="2.5"/>`;
+  hist.forEach((h_, i) => { g += `<circle cx="${x(i)}" cy="${y(h_.e.pct)}" r="6" fill="${col}" stroke="#fff" stroke-width="2" ${tipA(`<b>${esc(h_.a.title)}</b><br>${r0(h_.e.pct)} · rank ${h_.e.rank} of ${h_.st.entries.length}<br><span class="tm">Set mean ${r0(sm[i])}</span>`)}/><text class="lbl" x="${x(i)}" y="${y(h_.e.pct) - 11}" text-anchor="middle">${r0(h_.e.pct)}</text><text class="tk" x="${x(i)}" y="${bottom + 16}" text-anchor="middle">${esc(trunc(h_.a.title, 24))}</text><text class="tk" x="${x(i)}" y="${bottom + 30}" text-anchor="middle" style="fill:var(--faint)">${shortDate(h_.a.date)}</text>`; });
+  put('ppHist', svgOf(w, h, g, 'Pupil scores over time'));
+}
+function bindPupilPrint(p) {
+  $('#ppPrint').onclick = () => printOnePagers([p]);
+  $('#ppSetPrint').onchange = e => {
+    const v = e.target.value; e.target.value = '';
+    if (!v) return;
+    const a = curA();
+    const ps = sortedPupils(a, 'set').filter(x => (v === '__all' || setIn(a, x) === v) && S.entries.some(en => en.p === x));
+    if (!ps.length) { toast('No marked pupils to print.'); return; }
+    printOnePagers(ps);
+  };
+}
+function printOnePagers(ps) {
+  const area = $('#printArea'), a = curA();
+  area.innerHTML = ps.map((p, i) => {
+    const e = S.entries.find(x => x.p === p), sg = S.groups.find(g => g.id === e.set);
+    return `<div class="onepager"><div class="ph1"><h2>${esc(fullName(p))}</h2><span>${esc(setById(e.set)?.code ? 'Set ' + setById(e.set).code : '')} · ${esc(a.title)}${a.date ? ' · ' + shortDate(a.date) : ''}</span></div>${onepagerBody(p, e, sg, 'op' + i)}</div>`;
+  }).join('');
+  area.style.display = 'block'; area.style.width = '1060px'; area.style.position = 'absolute'; area.style.left = '-5000px';
+  ps.forEach((p, i) => { const e = S.entries.find(x => x.p === p); drawPupilCharts(p, e, S.groups.find(g => g.id === e.set), 'op' + i, 1020); });
+  area.style.cssText = '';
+  document.body.classList.add('print-pupils');
+  const done = () => { document.body.classList.remove('print-pupils'); area.innerHTML = ''; window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
+  setTimeout(() => window.print(), 50);
+}
+
+/* ========================= SCATTER ========================= */
+function scatterVars() {
+  const a = curA(), vars = [];
+  const byP = new Map(S.entries.map(e => [e.p.id, e]));
+  vars.push({ key: 'total', label: `${a.title}: total %`, get: p => byP.get(p.id)?.pct });
+  if (Object.keys(D.prep).length) vars.push({ key: 'prep', label: 'Prep average % (from Prep Tracker)', get: p => byP.has(p.id) || true ? D.prep[p.id]?.avg : null });
+  for (const o of assessSorted()) if (o.id !== a.id) { const st = statsFor(o); const m = new Map(st.entries.map(e => [e.p.id, e])); vars.push({ key: 'a:' + o.id, label: `${o.title}: total %`, get: p => m.get(p.id)?.pct }); }
+  a.questions.forEach((q, i) => vars.push({ key: 'q:' + q.id, label: `${q.n} ${q.name} %`, get: p => { const e = byP.get(p.id); return e ? Math.min(100, e.m[i] / q.marks * 100) : null; }, steps: q.marks }));
+  return vars;
+}
+function renderScatter() {
+  const el = $('#tab-scatter');
+  if (!needData(el)) return;
+  const vars = scatterVars();
+  if (!vars.some(v => v.key === ui.sx)) ui.sx = vars.find(v => v.key === 'prep') ? 'prep' : vars.find(v => v.key.startsWith('a:')) ? vars.find(v => v.key.startsWith('a:')).key : 'total';
+  if (!ui.sy || !vars.some(v => v.key === ui.sy) || ui.sy === ui.sx) ui.sy = ui.sx === 'total' ? (vars.find(v => v.key.startsWith('q:'))?.key) : 'total';
+  const opt = sel => vars.map(v => `<option value="${v.key}" ${v.key === sel ? 'selected' : ''}>${esc(v.label)}</option>`).join('');
+  el.innerHTML = `<div class="cards" style="grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)">
+    <div class="card"><div class="card-h"><h3>Scatter</h3><span class="spacer"></span>
+      <label class="selwrap">Across <select id="sx">${opt(ui.sx)}</select></label><label class="selwrap">Up <select id="sy">${opt(ui.sy)}</select></label></div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;margin:4px 0 6px"><label class="check"><input type="checkbox" id="sTrend" ${ui.trend ? 'checked' : ''}> Trend line</label><label class="check"><input type="checkbox" id="sIdent" ${ui.ident ? 'checked' : ''}> Same-% line</label><label class="check"><input type="checkbox" id="sJit" ${ui.jitter ? 'checked' : ''}> Spread out stacked dots</label></div>
+      ${setLegend()}<div class="chart" id="cSc"></div>
+      ${!Object.keys(D.prep).length ? `<p class="hint">Bring in prep averages (File ▸ Prep Tracker) to plot this test against preps.</p>` : ''}</div>
+    <div style="display:grid;gap:14px;align-content:start"><div class="card"><div class="card-h"><h3>How closely linked?</h3></div><div id="sStats"></div></div>
+      <div class="card"><div class="card-h"><h3>Furthest from the trend</h3></div><p class="sub">Pupils who did much better or worse on “up” than “across” predicts.</p><div id="sRes"></div></div></div>
+  </div>`;
+  $('#sx').onchange = e => { ui.sx = e.target.value; if (ui.sy === ui.sx) ui.sy = null; renderScatter(); };
+  $('#sy').onchange = e => { ui.sy = e.target.value; renderScatter(); };
+  $('#sTrend').onchange = e => { ui.trend = e.target.checked; saveUI(); renderScatter(); };
+  $('#sIdent').onchange = e => { ui.ident = e.target.checked; saveUI(); renderScatter(); };
+  $('#sJit').onchange = e => { ui.jitter = e.target.checked; saveUI(); renderScatter(); };
+  const vx = vars.find(v => v.key === ui.sx), vy = vars.find(v => v.key === ui.sy);
+  if (!vx || !vy) return;
+  const pts = D.pupils.filter(p => setVisible(setIn(curA(), p))).map(p => ({ p, x: vx.get(p), y: vy.get(p), set: S.entries.find(e => e.p === p)?.set || setIn(curA(), p) })).filter(t => t.x != null && t.y != null);
+  const w = cw('cSc'), h = Math.min(560, Math.max(380, w * 0.62)), left = 50, right = w - 16, top = 12, bottom = h - 44;
+  const x = lin(0, 100, left, right), y = lin(0, 100, bottom, top);
+  let g = xGrid(x, top, bottom, [0, 20, 40, 60, 80, 100]) + yGrid(y, left, right, [0, 20, 40, 60, 80, 100]);
+  g += `<text class="lblb" x="${(left + right) / 2}" y="${h - 6}" text-anchor="middle">${esc(vx.label)}</text><text class="lblb" transform="translate(13 ${(top + bottom) / 2}) rotate(-90)" text-anchor="middle">${esc(vy.label)}</text>`;
+  if (ui.ident) g += `<line x1="${x(0)}" y1="${y(0)}" x2="${x(100)}" y2="${y(100)}" stroke="var(--faint)" stroke-width="1.5" stroke-dasharray="3 4"/>`;
+  const xs = pts.map(t => t.x), ys = pts.map(t => t.y);
+  const r = pearson(xs, ys), reg = pts.length >= 3 ? regress(xs, ys) : null;
+  if (ui.trend && reg) {
+    const lo = Math.min(...xs), hi = Math.max(...xs);
+    g += `<line x1="${x(lo)}" y1="${y(reg.a + reg.b * lo)}" x2="${x(hi)}" y2="${y(reg.a + reg.b * hi)}" stroke="var(--ink)" stroke-width="2"/>`;
+  }
+  const jit = (t, v, steps, k) => ui.jitter && steps ? (hashF(t.p.id + k) - 0.5) * (100 / steps) * 0.35 : 0;
+  for (const t of pts) {
+    const s = setById(t.set), jx = jit(t, t.x, vx.steps, 'x'), jy = jit(t, t.y, vy.steps, 'y');
+    g += `<circle cx="${x(Math.max(0, Math.min(100, t.x + jx)))}" cy="${y(Math.max(0, Math.min(100, t.y + jy)))}" r="6" fill="${setCol(s)}" fill-opacity=".9" stroke="#fff" stroke-width="1.5" data-gopupil="${t.p.id}" style="cursor:pointer" ${tipA(`<b>${esc(fullName(t.p))}</b> · <span class="tsw" style="background:${setCol(s)}"></span>${esc(s?.code || '–')}<br>Across ${r0(t.x)} · Up ${r0(t.y)}`)}/>`;
+  }
+  put('cSc', svgOf(w, h, g, 'Scatter plot'));
+  // stats
+  const perSet = setGroups().map(gr => { const pp = pts.filter(t => t.set === gr.id); return { gr, n: pp.length, r: pearson(pp.map(t => t.x), pp.map(t => t.y)) }; }).filter(z => z.n);
+  put('sStats', r == null ? `<p class="hint" style="margin:0">Need at least 3 pupils with both values.</p>` : `<div class="stile" style="--c:var(--ink);margin-bottom:10px"><div class="k">Correlation (r)</div><div class="v">${r.toFixed(2)} <small>${rWords(r)}</small></div><div class="s"><span>r² <b>${(r * r).toFixed(2)}</b></span><span>Pupils <b>${pts.length}</b></span>${reg ? `<span>Slope <b>${reg.b.toFixed(2)}</b></span>` : ''}</div></div>
+    <table class="st"><thead><tr><th>Set</th><th>Pupils</th><th>r</th><th style="text-align:left">In words</th></tr></thead><tbody>${perSet.map(z => `<tr><td>${setTag(z.gr.set)}</td><td>${z.n}</td><td>${z.r == null ? '–' : z.r.toFixed(2)}</td><td class="l">${z.r == null ? '' : rWords(z.r)}</td></tr>`).join('')}</tbody></table>
+    <p class="hint" style="margin:8px 0 0">r runs from −1 to 1; r² is the share of the spread in “up” that “across” accounts for.${reg ? ` Each extra 10% across goes with about ${Math.abs(reg.b * 10).toFixed(1)}% ${reg.b >= 0 ? 'more' : 'less'} up.` : ''}</p>`);
+  if (reg && pts.length >= 5) {
+    const res = pts.map(t => ({ t, d: t.y - (reg.a + reg.b * t.x) })).sort((a_, b_) => b_.d - a_.d);
+    const li = z => `<li><span class="dotname" style="color:var(--ink)">${dot(setCol(setById(z.t.set)), 8)}${esc(fullName(z.t.p))}</span><span>${z.d >= 0 ? '+' : '−'}${Math.round(Math.abs(z.d))}</span></li>`;
+    put('sRes', `<div class="terse"><div><h4>Better than predicted</h4><ul>${res.slice(0, 5).filter(z => z.d > 0).map(li).join('')}</ul></div><div><h4>Worse than predicted</h4><ul>${res.slice(-5).reverse().filter(z => z.d < 0).map(li).join('')}</ul></div></div>`);
+  } else put('sRes', `<p class="hint" style="margin:0">Needs at least 5 pupils.</p>`);
+}
+
+/* ========================= PROGRESS ========================= */
+function renderProgress() {
+  const el = $('#tab-progress');
+  if (!D.sets.length || !D.pupils.length) { needData(el); return; }
+  const list = assessSorted().map(a => ({ a, st: statsFor(a) })).filter(x => x.st.entries.length);
+  if (list.length < 2) { el.innerHTML = `<div class="empty"><h3>Progress needs two assessments with marks</h3><p>Once the next one is marked, this shows each set’s mean over time and how every pupil moved between any two assessments.</p><button class="btn pop" data-act="newassess">＋ New assessment</button></div>`; return; }
+  if (!list.some(x => x.a.id === ui.from)) ui.from = list[list.length - 2].a.id;
+  if (!list.some(x => x.a.id === ui.to) || ui.to === ui.from) ui.to = list.find(x => x.a.id !== ui.from && x.a.id === ui.aid)?.a.id || list[list.length - 1].a.id;
+  const opt = sel => list.map(x => `<option value="${x.a.id}" ${x.a.id === sel ? 'selected' : ''}>${esc(x.a.title)}</option>`).join('');
+  el.innerHTML = `<div class="cards">
+    <div class="card span2"><div class="card-h"><h3>Set means over time</h3></div><p class="sub">Each set’s mean on every assessment. Different papers differ in difficulty, so a dip for everyone may just be a harder paper: look at the gaps between sets.</p>${legendHTML([...visibleSets().map(s => [setCol(s), s.code, 'ln']), [ALL_COL, 'All', 'ln']])}<div class="chart" id="cMeans"></div></div>
+    <div class="card"><div class="card-h"><h3>Every pupil, from one to another</h3><span class="spacer"></span><select class="mini-sel" id="pgFrom">${opt(ui.from)}</select> → <select class="mini-sel" id="pgTo">${opt(ui.to)}</select></div>
+      <div style="display:flex;align-items:center;gap:10px;margin:2px 0 6px"><span class="hint">Show as</span>${seg('prog', ui.prog, [['pct', '%'], ['z', 'Position (z-score)']])}</div>
+      <p class="sub">${ui.prog === 'z' ? 'Position compares each pupil with everyone shown on that paper (0 = the mean, ±1 = one SD), so it allows for one paper being harder.' : 'Thin lines are pupils; thick lines are set means.'}</p>${setLegend()}<div class="chart" id="cSlope"></div></div>
+    <div class="card"><div class="card-h"><h3>Biggest changes</h3></div><p class="sub">${ui.prog === 'z' ? 'Change in position (in SDs).' : 'Change in percentage points.'}</p><div id="pgCh"></div></div>
+  </div>`;
+  $('#pgFrom').onchange = e => { ui.from = e.target.value; if (ui.to === ui.from) ui.to = null; renderProgress(); };
+  $('#pgTo').onchange = e => { ui.to = e.target.value; renderProgress(); };
+  bindSegs(el, renderProgress);
+  drawMeans(list); drawSlope(list);
+}
+function drawMeans(list) {
+  const w = cw('cMeans'), h = 300, left = 44, right = w - 60, top = 16, bottom = h - 44;
+  const x = i => list.length === 1 ? (left + right) / 2 : left + 30 + i * ((right - left - 60) / (list.length - 1)), y = lin(0, 100, bottom, top);
+  let g = yGrid(y, left, right + 50, [0, 25, 50, 75, 100]);
+  list.forEach((it, i) => { g += `<text class="lbl" x="${x(i)}" y="${bottom + 18}" text-anchor="middle">${esc(trunc(it.a.title, 26))}</text><text class="tk" x="${x(i)}" y="${bottom + 32}" text-anchor="middle" style="fill:var(--faint)">${shortDate(it.a.date)}</text>`; });
+  const series = [...visibleSets().map(s => ({ id: s.id, code: s.code, col: setCol(s) })), { id: 'all', code: 'All', col: ALL_COL }];
+  const endL = [];
+  for (const sr of series) {
+    const pts = list.map((it, i) => { const g_ = it.st.groups.find(z => z.id === sr.id); return g_ && g_.entries.length ? { i, m: g_.sum.mean, n: g_.sum.n, it } : null; }).filter(Boolean);
+    if (!pts.length) continue;
+    const all = sr.id === 'all';
+    g += `<polyline points="${pts.map(p => `${x(p.i)},${y(p.m)}`).join(' ')}" fill="none" stroke="${sr.col}" stroke-width="${all ? 2 : 3}" ${all ? 'stroke-dasharray="6 4"' : ''}/>`;
+    pts.forEach(p => { g += `<circle cx="${x(p.i)}" cy="${y(p.m)}" r="${all ? 4 : 6}" fill="${sr.col}" stroke="#fff" stroke-width="2" ${tipA(`<b>${esc(p.it.a.title)}</b><br><span class="tsw" style="background:${sr.col}"></span>${esc(sr.code)} mean <b>${r0(p.m)}</b> (${p.n} pupils)`)}/>`; });
+    const lp = pts[pts.length - 1];
+    endL.push({ x: 0, y: y(lp.m) + 4, html: `<text class="lblb" x="${x(lp.i) + 10}" y="__Y__">${esc(sr.code)} ${r0(lp.m)}</text>` });
+  }
+  g += spreadLabels(endL);
+  put('cMeans', svgOf(w, h, g, 'Set means over time'));
+}
+function drawSlope(list) {
+  const A1 = list.find(x => x.a.id === ui.from), A2 = list.find(x => x.a.id === ui.to);
+  const z = ui.prog === 'z';
+  const val = e => z ? e.z : e.pct;
+  const pairs = A1.st.entries.map(e1 => ({ p: e1.p, e1, e2: A2.st.entries.find(e => e.p === e1.p) })).filter(t => t.e2 && val(t.e1) != null && val(t.e2) != null);
+  const w = cw('cSlope'), h = 420, left = 70, right = w - 70, top = 30, bottom = h - 20;
+  const lo = z ? Math.min(-2.5, ...pairs.flatMap(t => [val(t.e1), val(t.e2)])) : 0, hi = z ? Math.max(2.5, ...pairs.flatMap(t => [val(t.e1), val(t.e2)])) : 100;
+  const y = lin(lo, hi, bottom, top);
+  const ticks = z ? [-2, -1, 0, 1, 2] : [0, 25, 50, 75, 100];
+  let g = ticks.map(t => `<line class="gl" x1="${left}" x2="${right}" y1="${y(t)}" y2="${y(t)}"/><text class="tk" x="${left - 8}" y="${y(t) + 4}" text-anchor="end">${z ? (t > 0 ? '+' : '') + t : t + '%'}</text>`).join('');
+  g += `<line class="ax" x1="${left}" x2="${left}" y1="${top}" y2="${bottom}"/><line class="ax" x1="${right}" x2="${right}" y1="${top}" y2="${bottom}"/>`;
+  g += `<text class="lblb" x="${left}" y="${top - 12}" text-anchor="middle">${esc(trunc(A1.a.title, 28))}</text><text class="lblb" x="${right}" y="${top - 12}" text-anchor="middle">${esc(trunc(A2.a.title, 28))}</text>`;
+  for (const t of pairs) {
+    const col = setCol(setById(t.e2.set)), d = val(t.e2) - val(t.e1);
+    g += `<line x1="${left}" y1="${y(val(t.e1))}" x2="${right}" y2="${y(val(t.e2))}" stroke="${col}" stroke-width="1.6" stroke-opacity=".5"/>`;
+    g += `<line x1="${left}" y1="${y(val(t.e1))}" x2="${right}" y2="${y(val(t.e2))}" stroke="transparent" stroke-width="8" data-gopupil="${t.p.id}" style="cursor:pointer" ${tipA(`<b>${esc(fullName(t.p))}</b><br>${z ? `${val(t.e1).toFixed(1)} → ${val(t.e2).toFixed(1)} SD` : `${r0(t.e1.pct)} → ${r0(t.e2.pct)}`} <b>(${d >= 0 ? '+' : '−'}${z ? Math.abs(d).toFixed(1) : Math.round(Math.abs(d))})</b>`)}/>`;
+  }
+  const endS = [];
+  for (const s of visibleSets()) {
+    const pp = pairs.filter(t => t.e2.set === s.id); if (!pp.length) continue;
+    const m1 = mean(pp.map(t => val(t.e1))), m2 = mean(pp.map(t => val(t.e2)));
+    g += `<line x1="${left}" y1="${y(m1)}" x2="${right}" y2="${y(m2)}" stroke="${setCol(s)}" stroke-width="5" stroke-linecap="round" ${tipA(`<b>Set ${esc(s.code)} mean</b> (${pp.length} pupils)<br>${z ? m1.toFixed(2) + ' → ' + m2.toFixed(2) : r0(m1) + ' → ' + r0(m2)}`)}/>`;
+    endS.push({ x: 0, y: y(m2) + 4, html: `<text class="lblb" x="${right + 8}" y="__Y__">${esc(s.code)}</text>` });
+  }
+  g += spreadLabels(endS);
+  put('cSlope', svgOf(w, h, g, 'Slope chart between two assessments'));
+  const ch = pairs.map(t => ({ t, d: val(t.e2) - val(t.e1) })).sort((a, b) => b.d - a.d);
+  const li = c => `<li><span class="dotname" style="color:var(--ink)">${dot(setCol(setById(c.t.e2.set)), 8)}${esc(fullName(c.t.p))}</span><span>${c.d >= 0 ? '+' : '−'}${z ? Math.abs(c.d).toFixed(1) : Math.round(Math.abs(c.d))}</span></li>`;
+  put('pgCh', pairs.length ? `<div class="terse"><div><h4>Up most</h4><ul>${ch.slice(0, 6).filter(c => c.d > 0).map(li).join('') || '<li>—</li>'}</ul></div><div><h4>Down most</h4><ul>${ch.slice(-6).reverse().filter(c => c.d < 0).map(li).join('') || '<li>—</li>'}</ul></div></div><p class="hint" style="margin:10px 0 0">${pairs.length} pupils sat both.</p>` : `<p class="hint">Nobody sat both.</p>`);
+}
+
+/* ========================= START ========================= */
+marksEvents();
+$('#build').textContent = $('#build2').textContent = 'Last build: ' + BUILD;
+renderWelcome();
+if (new URLSearchParams(location.search).has('sample')) loadData(sampleData(), null, '');
+</script>
+</body>
+</html>
