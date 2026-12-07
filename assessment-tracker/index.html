@@ -408,7 +408,7 @@ table.ed{border-collapse:collapse;width:100%}
    Talks to Prep Tracker: reads its files for pupils and prep averages, and can
    add an assessment to a Prep Tracker file as a test (with its question marks).
    ===================================================================== */
-const BUILD = '7 Dec 2026, 23:58';
+const BUILD = '7 Dec 2026, 23:20';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -843,7 +843,7 @@ function pupilsDialog() {
   const render = () => {
     const setOpts = sel => draft.sets.map(s => `<option value="${s.id}" ${s.id === sel ? 'selected' : ''}>${esc(s.code)}</option>`).join('') + `<option value="" ${!sel ? 'selected' : ''}>–</option>`;
     const counts = Object.fromEntries(draft.sets.map(s => [s.id, draft.pupils.filter(p => p.set === s.id).length]));
-    const sorted = [...draft.pupils].sort((a, b) => setCodeD(a.set).localeCompare(setCodeD(b.set)) || (a.surname || '').localeCompare(b.surname || '') || pupilName(a).localeCompare(pupilName(b)));
+    const sorted = sortedD();
     openDialog(`${dlgHead('Sets and pupils')}
     <div class="dlg-b">
       <div>
@@ -861,14 +861,15 @@ function pupilsDialog() {
           <div style="display:grid;gap:8px">
             <label class="field">Into set<select id="pasteSet">${setOpts(draft.sets[0]?.id)}</select></label>
             <button class="btn pop" id="addNames">Add these names</button>
+            <button class="btn" id="renameNames" title="Give the pupils already in this set these names, top to bottom in the order below">Rename in this order</button>
             <button class="btn" id="fromPT" title="Read pupils (and prep averages) from a Prep Tracker file">From a Prep Tracker file…</button>
           </div>
         </div>
       </div>
       <div>
         <div class="field" style="margin-bottom:6px">Pupils (${draft.pupils.length})</div>
-        ${draft.pupils.length ? `<table class="ed"><thead><tr><th>First name</th><th>Known as</th><th>Surname</th><th>Set</th><th></th></tr></thead><tbody>
-        ${sorted.map(p => `<tr data-pid="${p.id}"><td><input data-f="first" value="${esc(p.first)}"></td><td><input data-f="known" value="${esc(p.known)}" placeholder="—"></td><td><input data-f="surname" value="${esc(p.surname)}"></td><td style="width:90px"><select data-f="set">${setOpts(p.set)}</select></td><td class="tight"><button class="ib del" data-pdel="${p.id}" title="Remove pupil">✕</button></td></tr>`).join('')}
+        ${draft.pupils.length ? `<table class="ed"><thead><tr><th>First name</th><th>Known as</th><th>Surname</th><th>Set</th><th title="Score on the assessment you’re looking at, to help tell pupils apart">${curA() ? esc(trunc(curA().title, 18)) : ''}</th><th></th></tr></thead><tbody>
+        ${sorted.map(p => `<tr data-pid="${p.id}"><td><input data-f="first" value="${esc(p.first)}"></td><td><input data-f="known" value="${esc(p.known)}" placeholder="—"></td><td><input data-f="surname" value="${esc(p.surname)}"></td><td style="width:90px"><select data-f="set">${setOpts(p.set)}</select></td><td class="tight hint" style="text-align:right;padding:0 8px">${scoreOf(p)}</td><td class="tight"><button class="ib del" data-pdel="${p.id}" title="Remove pupil">✕</button></td></tr>`).join('')}
         </tbody></table>` : `<p class="hint" style="margin:0">No pupils yet.</p>`}
       </div>
     </div>
@@ -910,6 +911,19 @@ function pupilsDialog() {
       }
       toast(`Added ${n} pupil${n === 1 ? '' : 's'}`); render();
     };
+    $('#renameNames').onclick = () => {
+      const lines = $('#paste').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const setId = $('#pasteSet').value;
+      const inSet = sortedD().filter(p => p.set === setId);
+      if (!lines.length) { toast('Paste the names first, one per line, in the same order as the pupils below.'); return; }
+      if (lines.length !== inSet.length && !confirm(`There are ${lines.length} names but ${inSet.length} pupils in this set. Rename the first ${Math.min(lines.length, inSet.length)} anyway?`)) return;
+      lines.slice(0, inSet.length).forEach((l, i) => {
+        const parts = l.includes('\t') ? l.split('\t').map(x => x.trim()) : null;
+        const w = l.split(/\s+/);
+        inSet[i].first = parts ? parts[0] : w[0]; inSet[i].surname = parts ? (parts[1] || '') : w.slice(1).join(' '); inSet[i].known = '';
+      });
+      $('#paste').value = ''; toast(`Renamed ${Math.min(lines.length, inSet.length)} pupils. Check them, then Save.`); render();
+    };
     $('#fromPT').onclick = () => { commit(); prepDialog(); };
     const commit = () => {
       const bad = draft.sets.find(s => !s.code) || draft.sets.find((s, i) => draft.sets.findIndex(x => x.code === s.code) !== i);
@@ -926,6 +940,10 @@ function pupilsDialog() {
     $('#pOk').onclick = () => { if (commit()) dlg.close(); };
   };
   const setCodeD = id => draft.sets.find(s => s.id === id)?.code || '~';
+  const sOrdD = id => { const i = draft.sets.findIndex(s => s.id === id); return i < 0 ? 999 : i; };
+  // same order as the Marks tab: set, then surname (pupils with the same name stay in the order they were added)
+  const sortedD = () => [...draft.pupils].sort((a, b) => sOrdD(a.set) - sOrdD(b.set) || (a.surname || '').localeCompare(b.surname || '', 'en', { sensitivity: 'base' }) || pupilName(a).localeCompare(pupilName(b), 'en', { sensitivity: 'base' }));
+  const scoreOf = p => { const a = curA(); if (!a) return ''; const r = rowOf(a.id, p.id); if (r === 'abs') return 'abs'; if (!rowMarked(r)) return '–'; const t = sum(r.map(v => v || 0)); return `${fmtNum(t)}/${fmtNum(qTotal(a))}`; };
   render();
 }
 const normN = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z]/g, '');
@@ -1275,6 +1293,7 @@ function mappingDialog(rawRows) {
     const fallbackSet = $('#mSet')?.value || '';
     const addNew = $('#mAdd').checked;
     let nAdded = 0, nMarked = 0, nSkipped = 0;
+    const used = new Set(); // a pupil matched by an earlier row isn't matched again (placeholder or repeated names become separate pupils)
     D.marks[a.id] = D.marks[a.id] || {};
     for (const r of data) {
       let first = '', surname = '';
@@ -1287,11 +1306,14 @@ function mappingDialog(rawRows) {
         const code = String(r[col('set')] || '').trim().toUpperCase();
         if (code) { let s = D.sets.find(x => x.code === code); if (!s) { s = { id: uid(), code, col: nextCol() }; D.sets.push(s); } setId = s.id; } else setId = '';
       }
-      let p = D.pupils.find(x => sameName(x, first, surname));
+      const cells0 = qmap.map(c => c >= 0 ? r[c] : '');
+      if (!setId && col('set') >= 0 && !cells0.some(v => numOf(v) != null || isAbsTxt(v))) continue; // spare row: no set, no marks
+      let p = D.pupils.find(x => !used.has(x.id) && sameName(x, first, surname));
       if (!p) {
         if (!addNew) { nSkipped++; continue; }
         p = { id: uid(), first, known: '', surname, set: setId, form: '' }; D.pupils.push(p); nAdded++;
       } else if (!p.set && setId) p.set = setId;
+      used.add(p.id);
       const cells = qmap.map(c => c >= 0 ? r[c] : '');
       if (cells.some(isAbsTxt)) { D.marks[a.id][p.id] = 'abs'; }
       else {
