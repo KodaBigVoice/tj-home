@@ -144,12 +144,39 @@ button{cursor:pointer}
 .right-head h2 span{color:var(--muted);font-weight:500;font-size:18px;margin-left:6px}
 .tools{display:flex;flex-wrap:wrap;gap:8px}
 
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
 .grid.locked{pointer-events:none;opacity:.55}
 .card{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:10px;padding:8px 8px 8px 10px}
 .card.off{border-left-color:var(--line);background:#eef2f0}
 .card.off .name{color:var(--muted);text-decoration:line-through}
-.name{flex:1;min-width:0;border:1.5px solid transparent;border-radius:7px;padding:6px 7px;background:transparent;font-weight:700;font-size:16px}
+.card.away{border-left-color:var(--line);background:#eef2f0}
+.card.away .name,.card.away .swatch{opacity:.45}
+.card.away .stepper{display:none}
+.away-tag{display:none;margin-right:2px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);
+  border:1.5px solid var(--line);border-radius:99px;padding:2px 8px;flex-shrink:0}
+.card.away .away-tag{display:inline-block}
+.swatch{width:24px;height:24px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px var(--line);background:var(--c);flex-shrink:0;padding:0}
+.swatch:hover{box-shadow:0 0 0 1.5px var(--muted)}
+.eye{border:0;background:transparent;width:30px;height:34px;border-radius:7px;color:var(--muted);flex-shrink:0;display:grid;place-items:center;padding:0}
+.eye:hover{background:var(--paper);color:var(--ink)}
+.eye svg{width:19px;height:19px}
+.card.away .eye{color:var(--ink);background:#e1e8e4}
+.pop{position:absolute;z-index:15;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;
+  box-shadow:0 10px 30px rgba(23,35,30,.2);display:none;width:228px}
+.pop.open{display:block}
+.pop h4{margin:0 0 8px;font-size:13px;color:var(--muted);font-weight:700}
+.pop-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+.pop-sw{display:flex;flex-direction:column;align-items:center;gap:4px;border:1.5px solid transparent;border-radius:9px;background:transparent;padding:6px 2px;font-size:12px;font-weight:700}
+.pop-sw:hover{background:var(--paper)}
+.pop-sw.on{border-color:var(--ink)}
+.pop-sw i{width:26px;height:26px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.pop-foot{display:flex;gap:6px}
+.pop-foot .btn{flex:1;padding:6px 8px;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px}
+.pop-foot .btn.on{border-color:var(--ink)}
+.pop-foot i{width:14px;height:14px;border-radius:50%;background:conic-gradient(#e0574a,#f2b632,#4bbf73,#3d8bd9,#a35ad6,#e0574a)}
+.pop-foot input[type=color]{position:absolute;opacity:0;width:0;height:0;pointer-events:none}
+.build{font-family:'Atkinson Hyperlegible',system-ui,sans-serif;font-size:11px;font-weight:700;color:#9fbcb0;white-space:nowrap;letter-spacing:0}
+.name{flex:1;min-width:0;margin-left:-2px;border:1.5px solid transparent;border-radius:7px;padding:6px 7px;background:transparent;font-weight:700;font-size:16px}
 .name:hover{border-color:var(--line)}
 .name:focus{border-color:var(--muted);background:#fff;outline:none}
 .stepper{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:9px;overflow:hidden;background:#fff;flex-shrink:0}
@@ -197,7 +224,7 @@ button{cursor:pointer}
 <header class="top">
   <div class="brand">
     <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="17" r="13" fill="#f2b632"/><path d="M16 17V4a13 13 0 0 1 11.3 6.5z" fill="#2b5246"/><path d="M16 17l11.3-6.5A13 13 0 0 1 22.5 28.3z" fill="#f4f1e6"/><circle cx="16" cy="17" r="3" fill="#1d3a31"/></svg>
-    Wheel of Names
+    Wheel of Names <span class="build" id="build"></span>
   </div>
   <div class="top-actions">
     <span class="live" id="liveTag"><i></i>On the projector</span>
@@ -276,6 +303,14 @@ button{cursor:pointer}
 </main>
 
 <div class="modal-back" id="modalBack"><div class="modal" role="dialog" aria-modal="true" id="modal"></div></div>
+<div class="pop" id="pop" role="dialog" aria-label="Choose a colour">
+  <h4>House colours</h4>
+  <div class="pop-row" id="popHouses"></div>
+  <div class="pop-foot">
+    <button class="btn" data-colour="auto"><i></i>Auto</button>
+    <label class="btn" id="popCustom">Custom…<input type="color" id="popPicker"></label>
+  </div>
+</div>
 <div class="toast" id="toast"><span id="toastMsg"></span><button id="toastUndo" hidden>Undo</button></div>
 
 <!-- Stage library: runs in this window (preview) and is copied into the projector window -->
@@ -533,6 +568,7 @@ function createStage(root){
 // Load the stage library into this window
 (function(){ var s = document.createElement('script'); s.textContent = document.getElementById('stageLib').textContent; document.head.appendChild(s); })();
 
+const BUILD = '7 Dec 2026, 16:43';
 const KEY = 'wheelOfNames.v1';
 const TAU = Math.PI * 2;
 const $ = id => document.getElementById(id);
@@ -558,11 +594,41 @@ function colourFor(i){
   return { bg: `hsl(${h.toFixed(1)} ${s*100}% ${l*100}%)`, fg: lum > 0.32 ? '#142a23' : '#ffffff' };
 }
 
-// One slice per pupil, sized by how many entries they have
+const HOUSES = {
+  red:    { label: 'Red',    bg: '#d23c3c', alt: '#b52f31', fg: '#ffffff' },
+  blue:   { label: 'Blue',   bg: '#2f6fd6', alt: '#2459b3', fg: '#ffffff' },
+  yellow: { label: 'Yellow', bg: '#f2c230', alt: '#e0ab17', fg: '#142a23' },
+  green:  { label: 'Green',  bg: '#24894a', alt: '#1b7039', fg: '#ffffff' }
+};
+function hexInfo(hex){
+  const n = parseInt(hex.slice(1), 16), rgb = [n >> 16 & 255, n >> 8 & 255, n & 255].map(v => v / 255);
+  const lin = c => c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  const lum = 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2]);
+  const alt = '#' + rgb.map(v => Math.round(v * 255 * 0.84).toString(16).padStart(2, '0')).join('');
+  return { bg: hex, alt, fg: lum > 0.32 ? '#142a23' : '#ffffff' };
+}
+// A pupil's colour: a house colour, a custom colour, or the automatic rainbow
+function pupilColour(p, i){
+  const c = p.color;
+  if (c && HOUSES[c]) return HOUSES[c];
+  if (c && /^#[0-9a-f]{6}$/i.test(c)) return hexInfo(c);
+  const a = colourFor(i); return { bg: a.bg, alt: a.bg, fg: a.fg };
+}
+const here = p => !p.away;
+
+// One slice per pupil, sized by how many entries they have.
+// Neighbours in the same colour (e.g. one house) alternate shades so the slices stay distinct.
 function buildEntries(){
-  return state.pupils.map((p, i) => ({ p, i })).filter(({ p }) => p.name.trim() && p.count > 0).map(({ p, i }) => {
-    const c = colourFor(i); return { pid: p.id, name: p.name.trim(), color: c.bg, text: c.fg, weight: p.count };
+  let prev = null, flip = false;
+  const list = state.pupils.map((p, i) => ({ p, i })).filter(({ p }) => here(p) && p.name.trim() && p.count > 0).map(({ p, i }) => {
+    const c = pupilColour(p, i);
+    flip = prev === c.bg ? !flip : false; prev = c.bg;
+    return { pid: p.id, name: p.name.trim(), color: flip ? c.alt : c.bg, text: c.fg, weight: p.count, base: c.bg, alt: c.alt };
   });
+  // the wheel is a circle, so the last slice also sits next to the first
+  const first = list[0], last = list[list.length - 1];
+  if (list.length > 2 && first.base === last.base && first.color === last.color) last.color = last.color === last.base ? last.alt : last.base;
+  return list;
 }
 const entryTotal = () => entries.reduce((t, e) => t + e.weight, 0);
 
@@ -576,15 +642,15 @@ function refreshWheel(animate){
   entries = buildEntries();
   const tl = tallies();
   forStages(s => { s.setEntries(entries, animate); s.setTitle(state.title); s.setTallies(tl); });
-  const onWheel = entries.length, tot = entryTotal();
-  $('totals').textContent = `${tot} ${tot === 1 ? 'entry' : 'entries'} on the wheel from ${onWheel} ${onWheel === 1 ? 'pupil' : 'pupils'}`;
+  const onWheel = entries.length, tot = entryTotal(), away = state.pupils.filter(p => p.away).length;
+  $('totals').textContent = `${tot} ${tot === 1 ? 'entry' : 'entries'} on the wheel from ${onWheel} ${onWheel === 1 ? 'pupil' : 'pupils'}` + (away ? ` · ${away} away` : '');
   $('pupilCount').textContent = state.pupils.length ? state.pupils.length : '';
   updateSpinUi();
 }
 // Pupils below the default, shown small on the prep screen as "Name −2"
 function tallies(){
-  return state.pupils.map((p, i) => ({ p, i })).filter(({ p }) => p.name.trim() && p.count < state.defaultCount)
-    .map(({ p, i }) => ({ name: p.name.trim(), n: state.defaultCount - p.count, color: colourFor(i).bg }));
+  return state.pupils.map((p, i) => ({ p, i })).filter(({ p }) => here(p) && p.name.trim() && p.count < state.defaultCount)
+    .map(({ p, i }) => ({ name: p.name.trim(), n: state.defaultCount - p.count, color: pupilColour(p, i).bg }));
 }
 
 // ---------- prep screen / wheel ----------
@@ -607,17 +673,22 @@ function renderGrid(){
   const grid = $('grid');
   $('empty').hidden = state.pupils.length > 0;
   grid.innerHTML = state.pupils.map((p, i) => `
-    <div class="card ${p.count === 0 ? 'off' : ''}" data-id="${p.id}" style="--c:${colourFor(i).bg}">
+    <div class="card ${p.away ? 'away' : p.count === 0 ? 'off' : ''}" data-id="${p.id}" style="--c:${pupilColour(p, i).bg}">
+      <button class="swatch" data-act="colour" title="Change colour" aria-label="Change colour for ${esc(p.name)}"></button>
       <input class="name" value="${esc(p.name)}" placeholder="Name" aria-label="Pupil name">
+      <span class="away-tag">Away</span>
       <div class="stepper">
         <button data-act="minus" aria-label="One fewer entry">−</button>
         <input class="cnt" inputmode="numeric" value="${p.count}" aria-label="Entries for ${esc(p.name)}">
         <button data-act="plus" aria-label="One more entry">+</button>
       </div>
+      <button class="eye" data-act="away" title="${p.away ? 'Back for this prep' : 'Not here for this prep'}" aria-pressed="${!!p.away}" aria-label="${p.away ? 'Mark ' + esc(p.name) + ' as here' : 'Mark ' + esc(p.name) + ' as away'}">${p.away ? EYE_OFF : EYE}</button>
       <button class="del" data-act="del" title="Delete" aria-label="Delete ${esc(p.name)}">✕</button>
     </div>`).join('');
   grid.classList.toggle('locked', spinning);
 }
+const EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-2.6 3.5M6.6 6.6A17.4 17.4 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M3 3l18 18"/></svg>';
 function pupilFromEl(el){ const card = el.closest('.card'); return card && state.pupils.find(p => p.id === card.dataset.id); }
 
 $('grid').addEventListener('click', e => {
@@ -630,6 +701,10 @@ $('grid').addEventListener('click', e => {
     const card = btn.closest('.card');
     card.querySelector('.cnt').value = p.count; card.classList.toggle('off', p.count === 0);
     save(); refreshWheel(true); announceMinus(p, before);
+  } else if (act === 'away'){
+    p.away = !p.away; save(); renderGrid(); refreshWheel(true);
+  } else if (act === 'colour'){
+    openPop(btn, p);
   } else if (act === 'del'){
     const idx = state.pupils.indexOf(p);
     state.pupils.splice(idx, 1); save(); renderGrid(); refreshWheel();
@@ -667,9 +742,36 @@ $('addBtn').onclick = () => {
 $('sortBtn').onclick = () => { state.pupils.sort((a, b) => a.name.localeCompare(b.name, 'en-GB', { sensitivity: 'base' })); save(); renderGrid(); refreshWheel(); };
 $('resetBtn').onclick = () => {
   if (!state.pupils.length) return;
-  modal({ title: 'Reset counts?', body: `Every pupil goes back to ${state.defaultCount} ${state.defaultCount === 1 ? 'entry' : 'entries'}, including anyone taken off the wheel.`,
-    buttons: [ { label: 'Cancel', cancel: true }, { label: 'Reset counts', kind: 'brass', run: () => { state.pupils.forEach(p => p.count = state.defaultCount); save(); renderGrid(); refreshWheel(); } } ] });
+  const away = state.pupils.filter(p => p.away).length;
+  modal({ title: 'Reset counts?', body: `Every pupil goes back to ${state.defaultCount} ${state.defaultCount === 1 ? 'entry' : 'entries'}, including anyone taken off the wheel.` + (away ? ` ${away} away ${away === 1 ? 'pupil comes' : 'pupils come'} back too.` : ''),
+    buttons: [ { label: 'Cancel', cancel: true }, { label: 'Reset counts', kind: 'brass', run: () => { state.pupils.forEach(p => { p.count = state.defaultCount; p.away = false; }); save(); renderGrid(); refreshWheel(); } } ] });
 };
+
+// ---------- colour picker ----------
+let popPupil = null;
+$('popHouses').innerHTML = Object.entries(HOUSES).map(([k, c]) => `<button class="pop-sw" data-colour="${k}" style="--c:${c.bg}"><i></i>${c.label}</button>`).join('');
+function openPop(anchor, p){
+  popPupil = p;
+  const pop = $('pop'), r = anchor.getBoundingClientRect();
+  pop.querySelectorAll('[data-colour]').forEach(b => b.classList.toggle('on', (p.color || 'auto') === b.dataset.colour));
+  $('popCustom').classList.toggle('on', !!(p.color && p.color[0] === '#'));
+  const cur = pupilColour(p, state.pupils.indexOf(p)).bg;
+  $('popPicker').value = cur[0] === '#' ? cur : '#d23c3c';
+  pop.classList.add('open');
+  const left = Math.min(window.scrollX + r.left - 8, window.scrollX + document.documentElement.clientWidth - pop.offsetWidth - 12);
+  pop.style.left = Math.max(8, left) + 'px'; pop.style.top = (window.scrollY + r.bottom + 8) + 'px';
+}
+function closePop(){ $('pop').classList.remove('open'); popPupil = null; }
+function setColour(c){
+  if (!popPupil) return;
+  popPupil.color = c === 'auto' ? undefined : c; save(); renderGrid(); refreshWheel();
+}
+$('pop').addEventListener('click', e => { const b = e.target.closest('[data-colour]'); if (b){ setColour(b.dataset.colour); closePop(); } });
+$('popPicker').addEventListener('input', e => { setColour(e.target.value); $('popCustom').classList.add('on'); $('pop').querySelectorAll('[data-colour]').forEach(b => b.classList.remove('on')); });
+$('popPicker').addEventListener('change', closePop);
+document.addEventListener('pointerdown', e => { if ($('pop').classList.contains('open') && !e.target.closest('#pop, .swatch')) closePop(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('pop').classList.contains('open')) closePop(); });
+window.addEventListener('resize', closePop);
 
 // ---------- paste ----------
 function parseNames(text){
@@ -1004,6 +1106,7 @@ function toast(msg, undo){
 $('toastUndo').onclick = () => { if (undoFn) undoFn(); undoFn = null; $('toast').classList.remove('show'); };
 
 // ---------- start ----------
+$('build').textContent = 'Last build: ' + BUILD;
 if (timer && timerLeft() <= 0) timer.chimed = true;
 renderGrid(); refreshWheel(); updatePresentUi(); pushTimer(); tickTimer();
 </script>
