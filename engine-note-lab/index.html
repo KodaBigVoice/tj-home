@@ -7,6 +7,8 @@
 </head>
 <body>
 <title>Engine Note Lab</title>
+<meta name="claude:search" content="A browser synthesiser that builds car engine sounds from firing pulses, intake and exhaust acoustics, with no recordings. You pick or design an engine, start it, rev it with throttle and brake pedals or drive through the gears, and listen from behind, onboard or trackside as it flies past. Dark-on-light instrument-panel look with a live spectrum. Like a procedural engine simulator or sound designer.">
+<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
@@ -42,6 +44,8 @@ button,select,input,textarea{font:inherit;color:inherit}
 
 /* header */
 .top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#listen button{padding:6px 12px}
+.build{font-family:var(--f-mono);font-size:11px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--muted);white-space:nowrap;margin-left:6px}
 .menu{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 12px;cursor:pointer;font-weight:500}
 .burger{display:inline-flex;flex-direction:column;gap:3px}.burger i{display:block;width:16px;height:2px;background:var(--ink);border-radius:1px}
 .cur{display:flex;flex-direction:column;min-width:0;flex:1}
@@ -192,7 +196,10 @@ textarea{width:100%;min-height:90px;background:var(--field);border:1px solid var
   <header class="top">
     <button class="menu" id="menu" aria-controls="drawer" aria-expanded="false"><span class="burger" aria-hidden="true"><i></i><i></i><i></i></span>Engines</button>
     <div class="cur"><b id="curname">Audi R8</b><span id="curorder">V10 · 1-6-5-10-2-7-3-8-4-9</span></div>
-    <p class="brand">Engine Note Lab</p>
+    <p class="brand">Engine Note Lab <span class="build" id="build"></span></p>
+    <div class="seg" id="listen" role="group" aria-label="Listening position">
+      <button data-v="rear" aria-pressed="true">Behind</button><button data-v="onboard" aria-pressed="false">Onboard</button><button data-v="track" aria-pressed="false">Trackside</button>
+    </div>
     <button class="btn primary" id="start">Start engine</button>
   </header>
 
@@ -208,6 +215,7 @@ textarea{width:100%;min-height:90px;background:var(--field);border:1px solid var
         <div class="ro"><b id="ffreq">0 Hz</b><span>Firing freq.</span></div>
         <div class="ro"><b id="thr">0%</b><span>Throttle</span></div>
         <div class="ro" id="r-boost" hidden><b id="boost">0.0</b><span>Boost bar</span></div>
+        <div class="ro" id="r-dist" hidden><b id="dist">0 m</b><span id="distlab">Approaching</span></div>
       </div>
     </div>
     <div class="panel gearp off" id="gearp">
@@ -232,6 +240,8 @@ textarea{width:100%;min-height:90px;background:var(--field);border:1px solid var
         <button class="pad brake" id="brake" aria-label="Brake pedal" disabled><span class="lvl" id="brklvl"></span><span class="big">Brake</span><span class="hint">Drive only</span></button>
       </div>
       <p class="keys" id="keys"><kbd>Space</kbd> full throttle · hold <kbd>W</kbd> to squeeze on · <kbd>B</kbd> brake · <kbd>E</kbd>/<kbd>Q</kbd> shift</p>
+      <div class="ctl" id="flyctl" hidden style="margin-top:10px"><label for="fly">Fly-by speed <output id="o-fly">150 mph</output></label><input type="range" id="fly" min="20" max="220" value="150"></div>
+      <p class="keys" id="flydrive" hidden>Trackside in Drive: the car passes at the speed you drive it.</p>
       <div id="holdctl" hidden style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px">
         <div class="ctl"><label for="rpmset">Engine speed <output id="o-rpm">4000 rpm</output></label><input type="range" id="rpmset" min="600" max="9000" step="10" value="4000"></div>
         <div class="ctl"><label for="load">Load <output id="o-load">60%</output></label><input type="range" id="load" min="0" max="100" value="60"></div>
@@ -263,6 +273,8 @@ textarea{width:100%;min-height:90px;background:var(--field);border:1px solid var
         <div class="ctl"><label for="b-mis" title="How unequal the exhaust runners are. 0% is perfect tubular headers.">Runner mismatch <output id="o-mis">35%</output></label><input type="range" id="b-mis" min="0" max="100" value="35"></div>
         <div class="ctl"><label for="b-var" title="Small differences in each cylinder's burn and timing.">Cylinder variation <output id="o-var">45%</output></label><input type="range" id="b-var" min="0" max="100" value="45"></div>
         <div class="ctl"><span class="lab">Induction</span><div class="seg full" id="b-ind"><button data-v="na" aria-pressed="true">NA</button><button data-v="turbo" aria-pressed="false">Turbo</button></div></div>
+        <div class="ctl"><label for="b-ilvl" title="How loud the intake and airbox are. Highest on race engines with open trumpets.">Intake sound <output id="o-ilvl">30%</output></label><input type="range" id="b-ilvl" min="0" max="100" value="30"></div>
+        <div class="ctl"><label for="b-ilen" title="Intake trumpet length. Shorter trumpets ring at a higher pitch.">Trumpet length <output id="o-ilen">0.30 m</output></label><input type="range" id="b-ilen" min="0.1" max="0.8" step="0.01" value="0.3"></div>
         <div class="ctl span2" id="w-valve" hidden><label for="b-valve">Lift-off valve</label>
           <select id="b-valve"><option value="recirc">Recirculating (quiet)</option><option value="bov">Blow-off valve (pssh)</option><option value="flutter">No valve (flutter)</option></select></div>
       </div>
@@ -315,41 +327,41 @@ const GEARS = [3.6, 2.4, 1.8, 1.42, 1.17, 0.98, 0.82], FINAL = 3.5, WHEEL_R = 0.
 
 // ---------- Presets ----------
 const ENGINES = [
-  { id:'i4', group:'road', name:'Inline-4', layout:'inline', n:4, disp:2.0, order:[1,3,4,2], idle:850, redline:7000, mis:0.3, vari:0.4, pipe:2.2, muffle:0.4, crackle:0.25,
+  { id:'i4', iLvl:0.3, iLen:0.3, group:'road', name:'Inline-4', layout:'inline', n:4, disp:2.0, order:[1,3,4,2], idle:850, redline:7000, mis:0.3, vari:0.4, pipe:2.2, muffle:0.4, crackle:0.25,
     text:'Fires every 180°, exactly twice per crank turn. That is a whole-number order with even spacing, so the note is clean and buzzy. This is the baseline hot-hatch sound before any sound engineering.' },
-  { id:'i5', group:'road', name:'Inline-5', layout:'inline', n:5, disp:2.5, order:[1,2,4,5,3], idle:850, redline:7100, mis:0.35, vari:0.45, pipe:2.4, muffle:0.35, crackle:0.35,
+  { id:'i5', iLvl:0.3, iLen:0.3, group:'road', name:'Inline-5', layout:'inline', n:5, disp:2.5, order:[1,2,4,5,3], idle:850, redline:7100, mis:0.35, vari:0.45, pipe:2.4, muffle:0.35, crackle:0.35,
     text:'Fires every 144°, which is 2.5 pulses per crank turn. The pulses never line up with the crank’s own rotation, so the pattern only repeats every two turns. That half-order is the off-beat warble.' },
-  { id:'i6', group:'road', name:'Inline-6', layout:'inline', n:6, disp:3.0, order:[1,5,3,6,2,4], idle:750, redline:7200, mis:0.25, vari:0.3, pipe:2.4, muffle:0.4, crackle:0.25,
+  { id:'i6', iLvl:0.35, iLen:0.3, group:'road', name:'Inline-6', layout:'inline', n:6, disp:3.0, order:[1,5,3,6,2,4], idle:750, redline:7200, mis:0.25, vari:0.3, pipe:2.4, muffle:0.4, crackle:0.25,
     text:'Fires every 120°, three times per turn. Perfectly balanced and even, which gives the smooth straight-six rasp.' },
-  { id:'b4', group:'road', name:'Boxer-4', layout:'flat', n:4, disp:2.5, order:[1,3,2,4], merge:true, hdrMs:[0,1.6,0.5,2.1], idle:800, redline:6800, mis:0.2, vari:0.5, pipe:2.3, muffle:0.4, crackle:0.2,
+  { id:'b4', iLvl:0.25, iLen:0.3, group:'road', name:'Boxer-4', layout:'flat', n:4, disp:2.5, order:[1,3,2,4], merge:true, hdrMs:[0,1.6,0.5,2.1], idle:800, redline:6800, mis:0.2, vari:0.5, pipe:2.3, muffle:0.4, crackle:0.2,
     text:'Firing is an even 180°, but unequal-length headers delay some pulses on their way to the collector. They arrive unevenly, and that timing smear is the rumble. The effect changes with revs because the delay is fixed in time, not crank angle.' },
-  { id:'v2', group:'road', name:'V-twin 45°', layout:'V', n:2, bank:45, crank:'odd', disp:1.8, order:[1,2], idle:950, redline:5800, mis:0.2, vari:0.6, pipe:1.6, muffle:0.45, crackle:0.3, gain:0.7, merge:true,
+  { id:'v2', iLvl:0.35, iLen:0.3, group:'road', name:'V-twin 45°', layout:'V', n:2, bank:45, crank:'odd', disp:1.8, order:[1,2], idle:950, redline:5800, mis:0.2, vari:0.6, pipe:1.6, muffle:0.45, crackle:0.3, gain:0.7, merge:true,
     text:'Two cylinders on a shared crankpin fire 405° then 315° apart. Big, slow, lopsided pulses with a long gap: potato-potato.' },
-  { id:'v8c', group:'road', name:'V8 cross-plane', layout:'V', n:8, bank:90, crank:'cross', disp:6.2, order:CROSS_V8, idle:650, redline:6500, mis:0.5, vari:0.45, pipe:2.6, muffle:0.35, crackle:0.3,
+  { id:'v8c', iLvl:0.35, iLen:0.4, group:'road', name:'V8 cross-plane', layout:'V', n:8, bank:90, crank:'cross', disp:6.2, order:CROSS_V8, idle:650, redline:6500, mis:0.5, vari:0.45, pipe:2.6, muffle:0.35, crackle:0.3,
     text:'The engine fires every 90°, but each bank sees gaps of 180°, 270°, 180° and 90°. With separate exhausts per bank, that unevenness is the burble. Tick "merge banks" to hear it smooth out.' },
-  { id:'v8f', group:'road', name:'V8 flat-plane', layout:'V', n:8, bank:90, crank:'flat', disp:4.0, order:[1,5,3,7,4,8,2,6], idle:1000, redline:9000, mis:0.2, vari:0.3, pipe:2.0, muffle:0.3, crackle:0.3,
+  { id:'v8f', iLvl:0.5, iLen:0.25, group:'road', name:'V8 flat-plane', layout:'V', n:8, bank:90, crank:'flat', disp:4.0, order:[1,5,3,7,4,8,2,6], idle:1000, redline:9000, mis:0.2, vari:0.3, pipe:2.0, muffle:0.3, crackle:0.3,
     text:'Banks alternate perfectly, so each bank fires every 180°, like an inline-4. Even, sharp and high-pitched: the scream.' },
-  { id:'v10', group:'road', name:'V10 90° odd-fire', layout:'V', n:10, bank:90, crank:'odd', disp:5.2, order:[1,6,5,10,2,7,3,8,4,9], idle:900, redline:8700, mis:0.3, vari:0.35, pipe:2.2, muffle:0.3, crackle:0.3,
+  { id:'v10', iLvl:0.45, iLen:0.3, group:'road', name:'V10 90° odd-fire', layout:'V', n:10, bank:90, crank:'odd', disp:5.2, order:[1,6,5,10,2,7,3,8,4,9], idle:900, redline:8700, mis:0.3, vari:0.35, pipe:2.2, muffle:0.3, crackle:0.3,
     text:'Shared crankpins with banks 90° apart give uneven 90° and 54° gaps between firings. Each bank on its own still fires every 144° (90 + 54), exactly like an inline-5. So it is two I5s on one crank, offset by 54° rather than an even 72°.' },
-  { id:'v12', group:'road', name:'V12 60°', layout:'V', n:12, bank:60, crank:'even', disp:6.5, order:[1,7,5,11,3,9,6,12,2,8,4,10], idle:900, redline:8500, mis:0.25, vari:0.3, pipe:2.2, muffle:0.3, crackle:0.3,
+  { id:'v12', iLvl:0.5, iLen:0.28, group:'road', name:'V12 60°', layout:'V', n:12, bank:60, crank:'even', disp:6.5, order:[1,7,5,11,3,9,6,12,2,8,4,10], idle:900, redline:8500, mis:0.25, vari:0.3, pipe:2.2, muffle:0.3, crackle:0.3,
     text:'Fires every 60°, six times per turn. Each bank behaves like a straight-six, and the overlapping pulses blend into a smooth, high wail.' },
 
-  { id:'audi-r8', group:'mine', name:'Audi R8', layout:'V', n:10, bank:90, crank:'odd', disp:5.2, order:[1,6,5,10,2,7,3,8,4,9], idle:1230, redline:8200, mis:0.49, vari:0.56, pipe:3.8, muffle:0.68, crackle:0.4, merge:true,
+  { id:'audi-r8', iLvl:0.5, iLen:0.35, group:'mine', name:'Audi R8', layout:'V', n:10, bank:90, crank:'odd', disp:5.2, order:[1,6,5,10,2,7,3,8,4,9], idle:1230, redline:8200, mis:0.49, vari:0.56, pipe:3.8, muffle:0.68, crackle:0.4, merge:true,
     text:'Your R8 tune. The odd-fire 90° V10 fires with 90° and 54° gaps, and each bank still fires every 144° like an inline-5. A long, well-silenced pipe with the banks merged gives the deep body under the wail.' },
-  { id:'audi-rs3', group:'mine', name:'Audi RS3', layout:'inline', n:5, disp:2.5, order:[1,2,4,5,3], idle:1010, redline:7700, mis:0.57, vari:0.41, pipe:2.4, muffle:0.59, crackle:0.35,
+  { id:'audi-rs3', iLvl:0.35, iLen:0.32, group:'mine', name:'Audi RS3', layout:'inline', n:5, disp:2.5, order:[1,2,4,5,3], idle:1010, redline:7700, mis:0.57, vari:0.41, pipe:2.4, muffle:0.59, crackle:0.35,
     text:'Your RS3 tune. The 1-2-4-5-3 inline-5 with strongly unequal runners. The half-order warble plus uneven pulse arrival gets close to that engine’s off-beat howl.' },
-  { id:'classic-i4', group:'mine', name:'Classic I4', layout:'inline', n:4, disp:2.0, order:[1,3,4,2], idle:1030, redline:7000, mis:0.6, vari:0.44, pipe:2.25, muffle:0.74, crackle:0.25,
+  { id:'classic-i4', iLvl:0.3, iLen:0.33, group:'mine', name:'Classic I4', layout:'inline', n:4, disp:2.0, order:[1,3,4,2], idle:1030, redline:7000, mis:0.6, vari:0.44, pipe:2.25, muffle:0.74, crackle:0.25,
     text:'Your build. A plain inline-4 with very unequal runners and a heavy silencer. The uneven arrival of the pulses roughs up the even 180° firing into an older, lumpier four-cylinder.' },
-  { id:'v4-2l', group:'mine', name:'2L V4', layout:'V', n:4, bank:60, crank:'even', disp:2.0, order:[1,3,2,4], idle:1030, redline:7900, mis:0.45, vari:0.44, pipe:1.8, muffle:0.54, crackle:0.12,
+  { id:'v4-2l', iLvl:0.35, iLen:0.3, group:'mine', name:'2L V4', layout:'V', n:4, bank:60, crank:'even', disp:2.0, order:[1,3,2,4], idle:1030, redline:7900, mis:0.45, vari:0.44, pipe:1.8, muffle:0.54, crackle:0.12,
     text:'Your build. A 2-litre 60° V4 that fires every 180° like an inline-4, but each bank fires only once per turn into its own exhaust. Compare it with Classic I4: same capacity and firing rate, different beat.' },
-  { id:'motogp-v4', group:'mine', name:'MotoGP V4', layout:'V', n:4, bank:90, crank:'odd', disp:1.0, order:[1,3,2,4], idle:1030, redline:10500, mis:0.31, vari:0.44, pipe:1.8, muffle:0.09, crackle:0.25,
+  { id:'motogp-v4', iLvl:0.7, iLen:0.24, group:'mine', name:'MotoGP V4', layout:'V', n:4, bank:90, crank:'odd', disp:1.0, order:[1,3,2,4], idle:1030, redline:10500, mis:0.31, vari:0.44, pipe:1.8, muffle:0.09, crackle:0.25,
     text:'Your build. A 1-litre V4 with shared crankpins and banks 90° apart, so the cylinders fire in pairs, 90° then 270°. Close-paired firing is the idea behind the "big bang" engines used in MotoGP. Almost no silencing, like a race pipe.' },
 
-  { id:'f1-v10', group:'f1', name:'F1 V10 3.0 (2000s)', layout:'V', n:10, bank:90, crank:'even', disp:3.0, order:[1,6,5,10,2,7,3,8,4,9], idle:4500, redline:19000, mis:0.12, vari:0.18, pipe:0.9, muffle:0.02, crackle:0.15,
+  { id:'f1-v10', iLvl:0.9, iLen:0.2, group:'f1', name:'F1 V10 3.0 (2000s)', layout:'V', n:10, bank:90, crank:'even', disp:3.0, order:[1,6,5,10,2,7,3,8,4,9], idle:4500, redline:19000, mis:0.12, vari:0.18, pipe:0.9, muffle:0.02, crackle:0.15,
     text:'Ten 300 cc cylinders revving to 19,000 rpm, so the engine fires almost 1,600 times a second. Tiny, light pistons let it rev very fast, and short, equal-length exhausts with no silencer keep every pulse sharp: the mid-2000s shriek.' },
-  { id:'f1-v8', group:'f1', name:'F1 V8 2.4 (2006–13)', layout:'V', n:8, bank:90, crank:'flat', disp:2.4, order:[1,5,3,7,4,8,2,6], idle:4000, redline:18000, mis:0.12, vari:0.18, pipe:0.9, muffle:0.02, crackle:0.2,
+  { id:'f1-v8', iLvl:0.85, iLen:0.2, group:'f1', name:'F1 V8 2.4 (2006–13)', layout:'V', n:8, bank:90, crank:'flat', disp:2.4, order:[1,5,3,7,4,8,2,6], idle:4000, redline:18000, mis:0.12, vari:0.18, pipe:0.9, muffle:0.02, crackle:0.2,
     text:'A flat-plane V8 rev-limited to 18,000 rpm in its later years. Each bank fires every 180° like a tiny inline-4 with 300 cc cylinders, which gives a harder, rasping scream than the V10.' },
-  { id:'f1-v6', group:'f1', name:'F1 V6 1.6 turbo (2014–)', layout:'V', n:6, bank:90, crank:'even', disp:1.6, order:[1,4,2,5,3,6], idle:4000, redline:13000, mis:0.3, vari:0.25, pipe:1.6, muffle:0.2, crackle:0.1, merge:true, ind:'turbo', valve:'recirc',
+  { id:'f1-v6', iLvl:0.4, iLen:0.25, group:'f1', name:'F1 V6 1.6 turbo (2014–)', layout:'V', n:6, bank:90, crank:'even', disp:1.6, order:[1,4,2,5,3,6], idle:4000, redline:13000, mis:0.3, vari:0.25, pipe:1.6, muffle:0.2, crackle:0.1, merge:true, ind:'turbo', valve:'recirc',
     text:'A 1.6-litre 90° V6 with one large turbo. The rules allow 15,000 rpm, but fuel-flow limits mean the useful power runs out around 10,500–12,000, so that is where they live. It fires three times per turn, and the turbine soaks up and smooths the pulses, which is why these sound deeper and fatter than the V10s and V8s before them.' }
 ];
 const GROUPS = [['road', 'Road and classic'], ['mine', 'Your builds'], ['f1', 'Formula 1']];
@@ -389,6 +401,8 @@ function buildCfg(sp){
   cyls.forEach((cy, i) => cy.ci = i);
   return { cyls, banks, n, idle: sp.idle, redline: sp.redline, rev: sp.revX != null ? sp.revX : autoRev(sp), disp: sp.disp, fscale: sp.redline / 8000,
     turbo: sp.ind === 'turbo', valve: sp.valve || 'recirc',
+    iLvl: sp.iLvl != null ? sp.iLvl : 0.3, iLen: sp.iLen || 0.3,
+    abF: Math.min(320, Math.max(80, 230 / Math.sqrt(sp.disp))),
     dur: 68 * Math.pow(cc / 500, 0.12),
     gain: Math.pow(4 / n, 0.35) * Math.pow(cc / 500, 0.4) * (sp.gain || 1), intake: 1 };
 }
@@ -399,7 +413,7 @@ class EngineDSP {
     this.sr = sr; this.n = 0; this.theta = 0; this.idx = 0;
     this.rpm = 0; this.state = 'off'; this.crankT = 0; this.crankDur = 0.8; this.catchT = 9; this.flare = 0; this.stEnv = 0; this.stRpm = 0; this.stPh = 0; this.stPh2 = 0; this.off = 0; this.thrS = 0; this.thT = 0; this.prevTh = 0; this.cut = false; this.seed = 22222;
     this.pulses = []; this.cfg = null;
-    this.p = { mode:'free', thr:0, depth:1, rpmSet:4000, load:0.6, pipe:2.4, muffle:0.35, merge:false, crackle:0.35, brake:0, auto:false, turboVol:0.4 };
+    this.p = { mode:'free', thr:0, depth:1, rpmSet:4000, load:0.6, pipe:2.4, muffle:0.35, merge:false, crackle:0.35, brake:0, auto:false, turboVol:0.4, listen:'rear', fly:60 };
     this.gear = 1; this.v = 0; this.slip = true; this.shiftT = 0; this.blipT = 0; this.barkT = 0; this.ovrT = 99; this.popRate = 0;
     this.ts = 0; this.bovEnv = 0; this.wPh = 0; this.flPh = 0; this.bLp = 0; this.f2Lo = 0; this.f2Bp = 0; this.hsLo = 0; this.hsBp = 0;
     this.rBuf = []; for (let i = 0; i < 16; i++) this.rBuf.push(new Float32Array(2048));
@@ -408,6 +422,11 @@ class EngineDSP {
     this.w = 0; this.pD = 0;
     this.m1 = [0, 0]; this.m2 = [0, 0]; this.dp = [0, 0]; this.dcx = [0, 0]; this.dcy = [0, 0];
     this.svLo = 0; this.svBp = 0; this.mLp = 0;
+    // intake: pulse list, trumpet resonator, airbox resonance
+    this.ip = []; this.tBuf = new Float32Array(2048); this.tLp = 0; this.abLo = 0; this.abBp = 0; this.iDx = 0; this.iDy = 0;
+    // listening positions
+    this.cab = [0, 0, 0, 0]; this.bmLo = 0; this.bmBp = 0; this.gwPh = 0; this.wnd = 0;
+    this.dBuf = new Float32Array(65536); this.fx = -150; this.dly = -1; this.dly2 = -1; this.dLp = 0; this.gl = 0; this.gr = 0; this.dg = 0;
   }
   rnd(){ let x = this.seed; x ^= x << 13; x ^= x >>> 17; x ^= x << 5; this.seed = x >>> 0; return this.seed / 4294967296; }
   gauss(){ return (this.rnd() + this.rnd() + this.rnd() - 1.5) * 2; }
@@ -426,6 +445,7 @@ class EngineDSP {
     }
     if (d.params){
       if (d.params.mode && d.params.mode !== this.p.mode){ this.gear = 1; this.off = 0; this.v = 0; this.slip = true; }
+      if (d.params.listen === 'track' && this.p.listen !== 'track') this.fx = -150;
       Object.assign(this.p, d.params);
     }
     if (d.shift) this.shift(d.shift);
@@ -450,7 +470,7 @@ class EngineDSP {
     if (dir > 0){ this.shiftT = 0.08; if (this.thrS > 0.5) this.barkT = 0.12; }
     else { this.blipT = 0.14; this.barkT = 0.18; }
   }
-  status(){ return { state:this.state, rpm:this.rpm + this.off, thr:this.thrS, cut:this.cut, gear:this.gear, mph:this.mph(), ts:this.ts }; }
+  status(){ return { dist:Math.hypot(this.fx, 12), fx:this.fx, state:this.state, rpm:this.rpm + this.off, thr:this.thrS, cut:this.cut, gear:this.gear, mph:this.mph(), ts:this.ts }; }
   physics(dt){
     const p = this.p, c = this.cfg, red = c.redline, idle = c.idle;
     const K = 7000 * c.rev, K2 = 5000 * c.rev;
@@ -571,6 +591,12 @@ class EngineDSP {
     const transport = (cy.run / 520 + cy.hdrMs * 0.001) * sr;
     const delay = transport + (2 + cy.tv + 0.17 * this.gauss()) / dTheta;
     this.pulses.push({ st: this.n - ago + delay, tau, amp, ci: cy.ci, cr: 0.35 * (0.4 + 0.6 * this.thrS) });
+    // intake: suction as the valve opens, then a sharp knock as it snaps shut, which rings the trumpet
+    if (c.iLvl > 0){
+      const iA = c.iLvl * c.gain * cy.g * (0.2 + 0.8 * this.thrS) * (0.35 + 0.65 * Math.min(1.2, rpm / c.redline));
+      this.ip.push({ st: this.n - ago + 380 / dTheta, tau: Math.max(2, 38 / dTheta), amp: -0.8 * iA, k: 0 });
+      this.ip.push({ st: this.n - ago + (600 + cy.tv) / dTheta, tau: Math.max(1, 5 / dTheta), amp: 0.7 * iA, k: 1 });
+    }
   }
   pop(){
     const c = this.cfg, r = this.rnd();
@@ -618,6 +644,29 @@ class EngineDSP {
     const fm = this.stRpm / 60 * 13, inc1 = 2 * Math.PI * fm * 11 / sr, inc2 = 2 * Math.PI * fm * 23 / sr;
     const stDecay = Math.exp(-1 / (0.09 * sr)), stLoad = cranking ? 1.25 - 0.5 * Math.min(1, rpmH / 300) : 1, stAtk = 1 / (0.03 * sr);
     const rb = this.rBuf, rl = this.rLp, ri = this.rIn, rD = this.rD, pb = this.pBuf, ps = this.pulses;
+    // intake trumpet (quarter-wave, cold air) and airbox (Helmholtz) set-up
+    const ips = this.ip, tD = Math.max(1, 2 * c.iLen / 343 * sr);
+    const abf = 2 * Math.sin(Math.PI * c.abF / sr), iG = 1.6;
+    // listening position
+    const lis = p.listen, onb = lis === 'onboard', trk = lis === 'track';
+    const aCab = 1 - Math.exp(-2 * Math.PI * 1100 / sr), bmf = 2 * Math.sin(Math.PI * 85 / sr);
+    const gwInc = 2 * Math.PI * (rpmH / 60 * 29) / sr, gwAmp = onb ? 0.005 * rr * (0.3 + 0.7 * this.thrS) : 0;
+    const vel = p.mode === 'drive' ? (this.v || 0) : p.fly / 2.23694;
+    const wAmpW = onb ? Math.min(0.05, 0.012 * (vel / 60) * (vel / 60)) * (p.mode === 'drive' ? 1 : 0) : 0;
+    // trackside geometry: car on a straight 12 m away, mic 1.5 m up, exhaust 0.4 m up
+    let dly0 = this.dly, dly20 = this.dly2, dl1 = 0, dl21 = 0, gT = 0, gT0 = this.dg, gl0 = this.gl, gr0 = this.gr, glT = 0, grT = 0, aAir = 1;
+    if (trk){
+      this.fx += vel * N / sr;
+      if (this.fx > 400) this.fx -= 800;
+      const D = 12, x = this.fx, r = Math.sqrt(x * x + D * D + 1.21), r2 = Math.sqrt(x * x + D * D + 3.61);
+      dl1 = r / 343 * sr; dl21 = r2 / 343 * sr;
+      if (dly0 < 0){ dly0 = dl1; dly20 = dl21; }
+      gT = 1.8 * D / r;
+      const pan = (x / r) * (1 - Math.pow(Math.abs(x) / 400, 2));
+      glT = Math.sqrt(1 - 0.8 * pan); grT = Math.sqrt(1 + 0.8 * pan);
+      if (gT0 === 0 && gl0 === 0){ gT0 = gT; gl0 = glT; gr0 = grT; }
+      aAir = 1 - Math.exp(-2 * Math.PI * Math.min(18000, Math.max(1100, 18000 * Math.pow(D / r, 0.7))) / sr);
+    }
     for (let s = 0; s < N; s++){
       if (dTheta > 0){
       this.theta += dTheta;
@@ -661,27 +710,41 @@ class EngineDSP {
         const y1 = b1 - gP * this.pLp[1]; pb[1][this.w & 16383] = y1;
         o1 = this.post(1, y1, aM);
       } else o1 = o0;
-      // intake roar and mechanical noise
+      // intake: pulses through the trumpet, which also excites the airbox
       const envN = Math.min(1.5, env / c.gain);
       const nz = this.rnd() * 2 - 1;
+      let iSum = 0;
+      for (let k = ips.length - 1; k >= 0; k--){
+        const q = ips[k], t = n - q.st;
+        if (t < 0) continue;
+        const x = t / q.tau;
+        if (x > 8){ ips[k] = ips[ips.length - 1]; ips.pop(); continue; }
+        iSum += q.amp * (q.k ? (1 - Math.exp(-8 * x)) * Math.exp(-x) * 1.45 : x * Math.exp(1 - x));
+      }
+      this.tLp += 0.5 * (this.read(this.tBuf, 2047, tD) - this.tLp);
+      const ty = iSum - 0.62 * this.tLp; this.tBuf[this.w & 2047] = ty;
+      this.abLo += abf * this.abBp; const abH = ty - this.abLo - 0.3 * this.abBp; this.abBp += abf * abH;
+      const iRaw = ty + 0.5 * this.abBp;
+      const iD = iRaw - 0.9 * this.iDx; this.iDx = iRaw;          // radiation from the trumpet mouth
       this.svLo += sf * this.svBp; const hi = nz - this.svLo - sq * this.svBp; this.svBp += sf * hi;
-      let extra = this.svBp * inAmp * (0.4 + 0.6 * envN);
+      const intake = iD * iG + this.svBp * inAmp * (0.4 + 0.6 * envN);
       const nz2 = this.rnd() * 2 - 1; this.mLp += 0.3 * (nz2 - this.mLp);
-      extra += (nz2 - this.mLp) * meAmp * (0.5 + 0.5 * envN);
+      let mech = (nz2 - this.mLp) * meAmp * (0.5 + 0.5 * envN);
+      let tb = 0;
       if (c.turbo){
         this.wPh += wInc; if (this.wPh > 6.2832) this.wPh -= 6.2832;
-        extra += Math.sin(this.wPh) * wAmp * (1 + 0.15 * Math.sin(this.wPh * 0.5007));
+        tb += Math.sin(this.wPh) * wAmp * (1 + 0.15 * Math.sin(this.wPh * 0.5007));
         this.hsLo += hf * this.hsBp; const hh = nz2 - this.hsLo - 0.5 * this.hsBp; this.hsBp += hf * hh;
-        extra += this.hsBp * hAmp;
+        tb += this.hsBp * hAmp;
         if (this.bovEnv > 0.0005){
           if (c.valve === 'bov'){
             const hn = nz - this.bLp; this.bLp += 0.25 * (nz - this.bLp);
-            extra += hn * this.bovEnv * 0.22 * p.turboVol;
+            tb += hn * this.bovEnv * 0.22 * p.turboVol;
           } else {
             this.flPh += 2 * Math.PI * (8 + 10 * this.bovEnv) / sr;
             const m = Math.max(0, Math.sin(this.flPh)); const g3 = m * m * m;
             this.f2Lo += f2 * this.f2Bp; const h2 = nz - this.f2Lo - 0.35 * this.f2Bp; this.f2Bp += f2 * h2;
-            extra += this.f2Bp * this.bovEnv * g3 * 0.35 * p.turboVol;
+            tb += this.f2Bp * this.bovEnv * g3 * 0.35 * p.turboVol;
           }
           this.bovEnv *= bovDecay;
         }
@@ -694,10 +757,39 @@ class EngineDSP {
         st = (Math.sin(this.stPh) + 0.35 * Math.sin(2 * this.stPh) + 0.2 * Math.sin(3 * this.stPh) + 0.3 * Math.sin(this.stPh2) + 0.25 * nz) * this.stEnv * stLoad * 0.07;
       }
       const l = dual ? 0.58 * o0 + 0.42 * o1 : o0, r = dual ? 0.58 * o1 + 0.42 * o0 : o0;
-      L[s] = Math.tanh((l + extra) * outG) * 0.9 + st;
-      R[s] = Math.tanh((r + extra) * outG) * 0.9 + st;
+      let outL, outR;
+      if (onb){
+        // inside: the exhaust arrives through the body shell, dull and boomy; intake, mechanicals and turbo are close by
+        const cb = this.cab;
+        cb[0] += aCab * (l - cb[0]); cb[1] += aCab * (cb[0] - cb[1]);
+        cb[2] += aCab * (r - cb[2]); cb[3] += aCab * (cb[2] - cb[3]);
+        this.bmLo += bmf * this.bmBp; const bh = (cb[1] + cb[3]) * 0.5 - this.bmLo - 0.35 * this.bmBp; this.bmBp += bmf * bh;
+        this.gwPh += gwInc; if (this.gwPh > 6.2832) this.gwPh -= 6.2832;
+        this.wnd += 0.06 * (nz2 - this.wnd);
+        const near = intake * 0.7 + mech * 4 + tb * 1.6 + Math.sin(this.gwPh) * gwAmp + this.wnd * wAmpW;
+        const boom = this.bmBp * 0.9;
+        outL = Math.tanh((0.8 * cb[1] + boom + near) * outG) * 0.9 + st * 1.3;
+        outR = Math.tanh((0.8 * cb[3] + boom + near) * outG) * 0.9 + st * 1.3;
+      } else if (trk){
+        const mono = Math.tanh(((l + r) * 0.5 + intake * 0.45 + mech * 0.6 + tb) * outG) * 0.9 + st;
+        this.dBuf[this.w & 65535] = mono;
+        const f = (s + 1) / N;
+        const d1 = dly0 + (dl1 - dly0) * f, d2 = dly20 + (dl21 - dly20) * f;
+        const sig = this.read(this.dBuf, 65535, d1) - 0.45 * this.read(this.dBuf, 65535, d2);   // direct sound plus a ground reflection
+        this.dLp += aAir * (sig - this.dLp);
+        const g = gT0 + (gT - gT0) * f;
+        outL = this.dLp * g * (gl0 + (glT - gl0) * f);
+        outR = this.dLp * g * (gr0 + (grT - gr0) * f);
+      } else {
+        outL = Math.tanh((l + intake * 0.3 + mech + tb) * outG) * 0.9 + st;
+        outR = Math.tanh((r + intake * 0.3 + mech + tb) * outG) * 0.9 + st;
+      }
+      if (!trk) this.dBuf[this.w & 65535] = (outL + outR) * 0.5;
+      L[s] = outL; R[s] = outR;
       this.w++; this.n++;
     }
+    if (trk){ this.dly = dl1; this.dly2 = dl21; this.dg = gT; this.gl = glT; this.gr = grT; }
+    else { this.dly = -1; this.dg = 0; this.gl = 0; this.gr = 0; }
   }
 }
 </script>
@@ -707,10 +799,12 @@ class EngineDSP {
   const $ = s => document.querySelector(s);
   let ctx = null, node = null, spNode = null, local = null, analyser = null, gain = null;
   let status = { state: 'off', rpm: 0, thr: 0, cut: false, gear: 1, mph: 0, ts: 0 }, axis = 'order', offSince = 0;
+  const BUILD = '8 Dec 2026, 23:20';
+  $('#build').textContent = 'Last build: ' + BUILD;
   const START = ENGINES.find(e => e.id === 'audi-r8');
   let source = { kind: 'preset', id: START.id, name: START.name };
   let spec = clone(START), cfg = buildCfg(spec);
-  const params = { mode:'free', thr:0, depth:1, rpmSet:4000, load:0.6, pipe:spec.pipe, muffle:spec.muffle, merge:!!spec.merge, crackle:spec.crackle, brake:0, auto:false, turboVol:0.4 };
+  const params = { mode:'free', thr:0, depth:1, rpmSet:4000, load:0.6, pipe:spec.pipe, muffle:spec.muffle, merge:!!spec.merge, crackle:spec.crackle, brake:0, auto:false, turboVol:0.4, listen:'rear', fly:150 };
   const C = 520, KEY = 'engine-note-lab.engines.v1';
   function clone(e){ return JSON.parse(JSON.stringify(e)); }
   const live = () => status.state !== 'off';
@@ -926,6 +1020,9 @@ class EngineDSP {
     $('#b-revauto').hidden = spec.revX == null;
     $('#b-mis').value = Math.round(spec.mis * 100); $('#o-mis').textContent = Math.round(spec.mis * 100) + '%';
     $('#b-var').value = Math.round(spec.vari * 100); $('#o-var').textContent = Math.round(spec.vari * 100) + '%';
+    const il = spec.iLvl != null ? spec.iLvl : 0.3, ilen = spec.iLen || 0.3;
+    $('#b-ilvl').value = Math.round(il * 100); $('#o-ilvl').textContent = Math.round(il * 100) + '%';
+    $('#b-ilen').value = ilen; $('#o-ilen').textContent = ilen.toFixed(2) + ' m';
     const turbo = spec.ind === 'turbo';
     document.querySelectorAll('#b-ind button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === (turbo ? 'turbo' : 'na')));
     $('#w-valve').hidden = !turbo; $('#b-valve').value = spec.valve || 'recirc';
@@ -961,6 +1058,19 @@ class EngineDSP {
   $('#b-mis').addEventListener('input', e => edit(() => { spec.mis = e.target.value / 100; }));
   $('#b-var').addEventListener('input', e => edit(() => { spec.vari = e.target.value / 100; }));
   $('#b-rev').addEventListener('input', e => edit(() => { spec.revX = +e.target.value; }));
+  $('#b-ilvl').addEventListener('input', e => edit(() => { spec.iLvl = e.target.value / 100; }));
+  $('#b-ilen').addEventListener('input', e => edit(() => { spec.iLen = +e.target.value; }));
+  function syncListen(){
+    const trk = params.listen === 'track';
+    $('#flyctl').hidden = !trk || params.mode === 'drive';
+    $('#flydrive').hidden = !trk || params.mode !== 'drive';
+    $('#r-dist').hidden = !trk;
+  }
+  document.querySelectorAll('#listen button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#listen button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    setParams({ listen: b.dataset.v }); syncListen();
+  }));
+  $('#fly').addEventListener('input', e => { $('#o-fly').textContent = e.target.value + ' mph'; setParams({ fly: +e.target.value }); });
   $('#b-revauto').addEventListener('click', () => edit(() => { delete spec.revX; }));
   document.querySelectorAll('#b-ind button').forEach(b => b.addEventListener('click', () => edit(() => { spec.ind = b.dataset.v === 'turbo' ? 'turbo' : 'na'; if (!spec.valve) spec.valve = 'recirc'; })));
   $('#b-valve').addEventListener('change', e => edit(() => { spec.valve = e.target.value; }));
@@ -1112,7 +1222,7 @@ registerProcessor('engine-proc', EngineProc);`;
     $('#gearp').classList.toggle('off', m !== 'drive');
     $('#up').disabled = $('#dn').disabled = m !== 'drive';
     releaseAll();
-    setParams({ mode: m, thr: 0, brake: 0 });
+    setParams({ mode: m, thr: 0, brake: 0 }); syncListen();
   }));
   document.querySelectorAll('#axis button').forEach(b => b.addEventListener('click', () => {
     axis = b.dataset.v;
@@ -1194,6 +1304,11 @@ registerProcessor('engine-proc', EngineProc);`;
     $('#fill').style.width = Math.min(100, rpm / (window.__tachTop || 9000) * 100) + '%';
     $('#ffreq').textContent = Math.round(rpm / 60 * cfg.n / 2) + ' Hz';
     $('#thr').textContent = Math.round((live() ? status.thr : 0) * 100) + '%';
+    if (params.listen === 'track'){
+      const on = live() && status.dist;
+      $('#dist').textContent = on ? Math.round(status.dist) + ' m' : '–';
+      $('#distlab').textContent = !on ? 'Distance' : (status.fx || 0) < 0 ? 'Approaching' : 'Going away';
+    }
     $('#boost').textContent = ((live() ? status.ts : 0) * 1.4).toFixed(1);
     $('#limiter').classList.toggle('on', status.state === 'run' && status.cut);
     $('#gear').textContent = params.mode === 'drive' && live() ? status.gear : 'N';
@@ -1212,5 +1327,5 @@ registerProcessor('engine-proc', EngineProc);`;
   requestAnimationFrame(frame);
 })();
 </script>
-</body>
-</html>
+
+</body></html>
