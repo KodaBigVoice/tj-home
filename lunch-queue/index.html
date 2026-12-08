@@ -82,6 +82,10 @@ body.dragging .tile.canjoin.over{box-shadow:0 0 0 3px #2E6E6E,0 0 0 7px rgba(46,
 .chip .cn{display:flex;align-items:center;gap:4px;font:600 13.5px Inter,sans-serif;white-space:nowrap}
 .chip .ct{display:flex;align-items:center;gap:3px;font:500 11.5px Inter,sans-serif;color:#4F5664;min-height:13px}
 .sporttag{align-self:stretch;display:flex;align-items:center;padding:0 9px;border-radius:8px;background:#333A47;color:#fff;font:600 12px Inter,sans-serif;letter-spacing:.2px}
+.chip{position:relative;padding-right:15px !important}
+.chip .ha{position:absolute;top:-6px;right:-6px;width:16px;height:16px;border-radius:5px;display:flex;align-items:center;justify-content:center;font:700 10px Inter,sans-serif;color:#fff;box-shadow:0 0 0 2px #fff;pointer-events:none}
+.cell.art .chip .ha{background:#2E6E6E}.cell.chapel .chip .ha{background:#333A47}
+.ghost .ha{background:#333A47}
 .alltag{align-self:stretch;border-radius:8px;width:24px;min-height:42px;display:flex;align-items:center;justify-content:center}
 .alltag span{writing-mode:vertical-rl;transform:rotate(180deg);font:700 10.5px Inter,sans-serif;letter-spacing:1.2px;text-transform:uppercase}
 .g-Boys .tlab,.g-Boys .alltag{background:#DDE8F7;color:#244677}
@@ -375,7 +379,7 @@ body.hide-mode .hidebar{display:flex}
 <script>
 (function(){
 'use strict';
-const BUILD='8 Dec 2026, 20:47';
+const BUILD='8 Dec 2026, 21:00';
 
 /* ============ constants ============ */
 const TERMS=['Michaelmas 1','Michaelmas 2','Lent 1','Lent 2','Summer'];
@@ -774,7 +778,7 @@ function chipHTML(d,e,flagIds){const trav=isTravel(e);
   const tip=[dispName(e)+(e.opp?' v '+e.opp:'')+(e.extraOpps.length?' (+'+e.extraOpps.join(', ')+')':''),e.venue,
     (e.meet!=null?'Meet '+fmt(e.meet):'')+(e.start!=null?(e.meet!=null?' · ':'')+'Start '+fmt(e.start):''),e.teacher,e.transport,e.details,'Tap to edit · drag to move'].filter(Boolean).join('\n');
   const fl=flagIds.has(e.id);
-  return '<div class="chip g-'+gKey(e)+(fl?' flag':'')+(e.manual||e.edited?' man':'')+'" data-id="'+e.id+'" title="'+esc(tip)+'"><span class="cn">'+esc(e.short)+(fl?IC.flag:'')+(e.manual||e.edited?IC.pen:'')+'</span><span class="ct">'+(tm!=null?(trav?IC.bus:IC.ppl)+fmt(tm):'')+'</span></div>';}
+  return '<div class="chip g-'+gKey(e)+(fl?' flag':'')+(e.manual||e.edited?' man':'')+'" data-id="'+e.id+'" title="'+esc(tip)+'"><span class="ha" aria-label="'+(trav?'Away':'Home')+'">'+(trav?'A':'H')+'</span><span class="cn">'+esc(e.short)+(fl?IC.flag:'')+(e.manual||e.edited?IC.pen:'')+'</span><span class="ct">'+(tm!=null?(trav?IC.bus:IC.ppl)+fmt(tm):'')+'</span></div>';}
 function tileLabelFor(e){return [e.gender||'Other',ageLab(e)].filter(Boolean).join(' ');}
 function cellHTML(d,c,flagIds){const st=S.settings;const L=d.layout[c]||[];const n=cellCount(d,c);
   let h='<div class="count'+(n>st.maxPerDoor?' over':'')+'">'+n+' team'+(n===1?'':'s')+'</div>';
