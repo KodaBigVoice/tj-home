@@ -346,7 +346,15 @@ button{cursor:pointer}
 <script type="text/plain" id="stageLib">
 function createStage(root){
   var doc = root.ownerDocument, win = doc.defaultView, TAU = Math.PI * 2;
-  var CLOCK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.8V12l3.6 2.2"/></svg>';
+  // Clock icon with its hands set to the real time (same line style as before)
+  function clockSvg(d){
+    var m = d.getMinutes(), hr = (d.getHours() % 12) * 30 + m * 0.5, mn = m * 6;
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">' +
+      '<circle cx="12" cy="12" r="9.5"/>' +
+      '<path d="M12 12V7.4" transform="rotate(' + hr.toFixed(1) + ' 12 12)"/>' +
+      '<path d="M12 12V5.2" stroke-width="2.1" transform="rotate(' + mn + ' 12 12)"/></svg>';
+  }
+  var CLOCK_SVG = clockSvg(new Date());
   root.innerHTML = '<div class="stage prep"><div class="st-wheel"><canvas></canvas></div><div class="st-title"></div>' +
     '<div class="st-prep"><div class="st-prep-inner"><div class="st-big-label"></div><div class="st-big"></div>' +
       '<div class="st-clockbig">' + CLOCK_SVG + '<span></span></div><div class="st-prog"></div><div class="st-sub"></div></div></div>' +
@@ -361,7 +369,7 @@ function createStage(root){
   var titleEl = q('.st-title'), revealEl = q('.st-reveal'), cardEl = q('.st-card'), nameEl = q('.st-name');
   var timerEl = q('.st-timer'), timerLabel = q('.st-timer-label'), timerTime = q('.st-timer-time');
   var prepEl = q('.st-prep'), bigLabel = q('.st-big-label'), bigEl = q('.st-big'), subEl = q('.st-sub');
-  var clockBig = q('.st-clockbig span'), progEl = q('.st-prog'), timerBar = q('.st-timer-bar i'), progKey = '', segEls = [];
+  var clockBigWrap = q('.st-clockbig'), progEl = q('.st-prog'), timerBar = q('.st-timer-bar i'), progKey = '', segEls = [];
   var talliesEl = q('.st-tallies'), musicLeftEl = q('.st-music-left'), musicBar = q('.st-music-bar i');
   var minusEl = q('.st-minus'), minusMain = q('.st-minus-main');
   var minusName = minusMain.querySelector('span'), minusNum = minusMain.querySelector('b'), minusSub = q('.st-minus-sub');
@@ -493,12 +501,14 @@ function createStage(root){
       setClass(prepEl, 'st-prep' + (st === 'run' ? '' : ' ' + st));
       setText(bigLabel, st === 'done' ? 'Time\u2019s up' : st === 'paused' ? 'Paused' : setLabel);
       setText(bigEl, fmt(left));
-      var chip = '<span class="st-clockchip">' + CLOCK_SVG + clock(d) + '</span>';
+      var chip = '<span class="st-clockchip">' + clockSvg(d) + clock(d) + '</span>';
       if (subEl.innerHTML !== chip) subEl.innerHTML = chip;
       if (st === 'done' && !timerFired){ timerFired = true; if (api.onTimerDone) try { api.onTimerDone(); } catch(e){} }
     } else {
       setClass(timerEl, 'st-timer'); setClass(prepEl, 'st-prep clockmode');
-      setText(bigLabel, ''); setText(clockBig, clock(d));
+      setText(bigLabel, '');
+      var big = clockSvg(d) + '<span>' + clock(d) + '</span>';
+      if (clockBigWrap.innerHTML !== big) clockBigWrap.innerHTML = big;
       setText(subEl, d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }));
     }
     if (musicSpec){
@@ -621,7 +631,7 @@ function createStage(root){
 // Load the stage library into this window
 (function(){ var s = document.createElement('script'); s.textContent = document.getElementById('stageLib').textContent; document.head.appendChild(s); })();
 
-const BUILD = '8 Dec 2026, 17:31';
+const BUILD = '8 Dec 2026, 19:56';
 const KEY = 'wheelOfNames.v1';
 const TAU = Math.PI * 2;
 const $ = id => document.getElementById(id);
