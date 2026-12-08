@@ -17,6 +17,7 @@ Small pages without their own site live here in their own folders:
 | `lunch-queue/` | Matchday Queues |
 | `timetable-maker/` | Timetable Maker |
 | `mysams/` | mySAMS (prototype; `reportbook/` redirects here) |
+| `house-points/` | House Points (prototype: positives and negatives with group/pupil search, category buttons and reasons for negatives, half-term totals; sample data only, saved in this browser) |
 | `register/` | Register (prototype: morning register with pre-filled home-time plans, Home Time board, one-off changes, weekly patterns; sample data only, saved in this browser) |
 | `prep-tracker/` | Prep Tracker, formerly Prep Scores (prep marks with live percentages, question marks and topic tracking; holds no data itself — opens and saves the user’s own .json file) |
 | `assessment-tracker/` | Assessment Tracker (L.I.S.T. and test marks per question, sets compared, distributions, question analysis, re-teach list; reads Prep Tracker files and can send a test to one; holds no data itself — opens and saves the user’s own .json file) |

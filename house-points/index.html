@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>House Points</title>
+<meta name="claude:search" content="House Points: a prototype staff tool for giving pupils positives and negatives (school rewards and sanctions) quickly. Teachers tap their current class or search for any group or pupil, then tap names in a single-column list. Negatives use category buttons and a reason. A Totals view shows each pupil's counts per half-term or term. Navy and light-blue school look.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Atkinson+Hyperlegible+Next:wght@400;600;700&display=swap">
+<style>
+/* VOICE: calm, quick, staff-room practical
+   IDEA: a class register you tap down
+   PICTURE: the single-column pupil list itself
+   COLOUR/TYPE: navy #041E42, light blue #94B7BB, crimson for negatives; Fraunces titles, Atkinson body
+   LAYOUT: one 820px column; header tabs; picker, list, save bar */
+:root{color-scheme:light dark;--bg:light-dark(#F4F6F6,#0B1524);--card:light-dark(#fff,#132238);--ink:light-dark(#041E42,#E8EEF4);--mut:light-dark(#4A5A6E,#A9B6C6);--line:light-dark(#E6ECEC,#22344D);--line2:light-dark(#D5DEDF,#2E4562);--tint:light-dark(#E3EEEF,#1D3550);--lb:#94B7BB;--navy:#041E42;--neg:light-dark(#B5172F,#E04E63);--negt:light-dark(#FBE9EC,#3A1A24);--negink:light-dark(#8E1428,#F3A3AE);--soft:light-dark(#F0F4F4,#1A2B42)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Atkinson Hyperlegible Next',system-ui,sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--lb);outline-offset:2px}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:700;margin:0;line-height:1.1}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--navy);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:6px 28px;padding:0 clamp(14px,3vw,32px);min-height:64px}
+.logo{font-family:Fraunces,serif;font-size:24px;font-weight:700}
+.tabs{display:flex;gap:2px;flex-grow:1;overflow-x:auto}
+.tab{background:none;border:0;color:#C9D8DA;padding:20px 14px 17px;border-bottom:3px solid transparent;font-size:16px;white-space:nowrap}
+.tab[aria-selected=true]{color:#fff;font-weight:700;border-bottom-color:var(--lb)}
+.tab.n[aria-selected=true]{border-bottom-color:#E8566B}
+.who{display:flex;align-items:center;gap:14px;font-size:13px;color:#C9D8DA}
+.av{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:var(--lb);color:var(--navy);font-weight:700;font-size:13px}
+@media(max-width:600px){.build{display:none}.top{gap:0 12px;flex-wrap:nowrap}.tab{padding:20px 9px 17px;font-size:15px}.logo{font-size:20px}}
+</style>
+<header class="top">
+  <div class="logo">House Points</div>
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" data-act="tab" data-v="pos">Positives</button>
+    <button class="tab n" role="tab" data-act="tab" data-v="neg">Negatives</button>
+    <button class="tab" role="tab" data-act="tab" data-v="tot">Totals</button>
+  </nav>
+  <div class="who"><span class="build">Last build 08/12/2026 23:20</span><span class="av" title="Mr T. Joshi">TSJ</span></div>
+</header>
+
+<style>
+main{max-width:860px;margin:0 auto;padding:24px clamp(12px,3vw,24px) 120px;display:flex;flex-direction:column;gap:18px}
+main.wide{max-width:1180px}
+.demo{font-size:13px;color:var(--mut)}
+.lbl{font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.gchip{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 16px;border-radius:12px;background:var(--card);border:2px solid var(--line2)}
+.gchip.on{background:var(--tint);border-color:var(--ink)}
+.gchip b{font-size:16px}.gchip small{font-size:13px;color:var(--mut)}
+.now{background:var(--navy);color:#fff;font-size:11px;font-weight:700;letter-spacing:.06em;padding:3px 7px;border-radius:6px}
+:root[data-theme=dark] .now,.gchip .now{outline:1px solid #ffffff22}
+.sbox{position:relative}
+.sfield{display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--line2);border-radius:12px;padding:0 16px;min-height:54px}
+.sfield:focus-within{border-color:var(--ink)}
+.sfield input{flex-grow:1;border:0;outline:0;background:transparent;font-size:16px;min-height:50px}
+.kbd{font-size:12px;color:var(--mut);border:1px solid var(--line2);border-radius:6px;padding:3px 8px;white-space:nowrap}
+.drop{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:20;background:var(--card);border:1px solid var(--line2);border-radius:12px;box-shadow:0 10px 30px #041e4226;padding:6px;max-height:420px;overflow:auto}
+.res{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:8px;border:0;background:none;text-align:left}
+.res.hl{background:var(--tint)}
+.res .t{display:flex;flex-direction:column}.res .t b{font-size:16px}.res .t span{font-size:13px;color:var(--mut)}
+.typ{font-size:12px;color:var(--mut);white-space:nowrap}
+.empty{padding:14px;color:var(--mut);font-size:15px}
+.loaded{display:flex;flex-wrap:wrap;gap:8px}
+.lchip{display:inline-flex;align-items:center;gap:4px;padding:4px 4px 4px 12px;border-radius:999px;background:var(--tint);font-size:14px;font-weight:600}
+@media(max-width:600px){.kbd{display:none}}
+.lchip button{width:30px;height:30px;border-radius:50%;border:0;background:transparent;font-size:18px;line-height:1;color:var(--mut)}
+</style>
+<main id="app" aria-live="polite"></main>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line2);border-radius:16px;overflow:hidden}
+.chead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.chead h1{font-size:26px}.chead p{margin:2px 0 0;font-size:14px;color:var(--mut)}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--card);font-size:15px}
+.btn.lb{background:var(--lb);border-color:var(--lb);color:var(--navy);font-weight:700}
+.list{list-style:none;margin:0;padding:6px 0}
+.row{display:flex;align-items:center;gap:6px;padding:4px 0}
+.row.sep{border-top:1px solid var(--line)}
+.row.on{background:var(--tint)}
+.let{width:40px;flex-shrink:0;text-align:center;font-family:Fraunces,serif;font-size:18px;font-weight:700;color:var(--lb)}
+.nm{flex-grow:1;display:flex;align-items:center;gap:14px;min-height:56px;border:0;background:none;text-align:left;padding:0;font-size:17px}
+.ini{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;font-size:13px;font-weight:700;flex-shrink:0;background:var(--soft);color:var(--mut)}
+.on .ini{background:var(--navy);color:#fff}
+.nm small{color:var(--mut);font-size:13px;margin-left:6px}
+.step{display:flex;align-items:center;gap:4px;padding-right:14px}
+.sb{width:44px;height:44px;border-radius:10px;border:1px solid var(--line2);background:var(--card);font-size:20px}
+.cnt{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:32px;border-radius:16px;font-weight:700;color:#9AA7B4}
+.on .cnt{background:var(--navy);color:#fff}
+.savebar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line2);box-shadow:0 -6px 20px #041e4214}
+.savebar>div{max-width:860px;margin:0 auto;padding:12px clamp(12px,3vw,24px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.sum{font-size:15px;color:var(--mut)}.sum b{color:var(--ink)}
+.save{min-height:48px;padding:0 26px;border-radius:12px;border:0;font-size:16px;font-weight:700;background:var(--navy);color:#fff}
+:root[data-theme=dark] .save:not(.n){background:var(--lb);color:var(--navy)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .save:not(.n){background:var(--lb);color:var(--navy)}}
+.save.n{background:var(--neg);color:#fff}
+.save:disabled{background:var(--line2)!important;color:var(--mut)!important;cursor:not-allowed}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:40;background:var(--navy);color:#fff;border-radius:12px;padding:10px 10px 10px 18px;display:flex;align-items:center;gap:14px;box-shadow:0 10px 30px #0006;animation:up .25s ease-out;max-width:calc(100vw - 24px)}
+.toast button{min-height:40px;padding:0 14px;border-radius:8px;border:0;background:var(--lb);color:var(--navy);font-weight:700}
+@keyframes up{from{opacity:0;transform:translate(-50%,10px)}}
+@media(max-width:600px){.let{width:22px;font-size:15px}.ini{display:none}.nm{font-size:16px}.step{padding-right:8px}.sb{width:42px}.cnt{min-width:34px}.savebar>div{flex-wrap:nowrap}.sum{font-size:13px}.save{padding:0 16px;white-space:nowrap}.nrow .who2 .let{display:none}}
+</style>
+
+<style>
+.allrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:12px 20px;background:var(--negt);border-bottom:1px solid var(--line)}
+.allrow b{font-size:14px;min-width:150px}
+.cats{display:flex;flex-wrap:wrap;gap:6px}
+.cb{min-height:44px;padding:0 14px;border-radius:10px;border:2px solid var(--line2);background:var(--card);font-size:15px;font-weight:600}
+.cb[aria-pressed=true]{background:var(--neg);border-color:var(--neg);color:#fff}
+.allrow .cb{border-color:transparent;color:var(--negink);min-height:40px;font-size:14px}
+.nrow{display:flex;flex-direction:column;gap:8px;padding:8px 14px 8px 0;border-top:1px solid var(--line)}
+.nrow.on{background:var(--negt)}
+.nrow .r1{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.nrow .who2{display:flex;align-items:center;gap:6px;min-width:230px;flex-grow:1;font-size:17px}
+.nrow .who2 small{color:var(--mut);font-size:13px}
+.nrow.on .ini{background:var(--neg);color:#fff}
+.lnk{min-height:40px;padding:0 8px;border:0;background:none;text-decoration:underline;font-size:14px}
+.own{margin-left:46px;display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mut)}
+.own input,.reason textarea,.dates input{border:1px solid var(--line2);border-radius:10px;padding:10px 12px;background:var(--card);font-size:16px}
+.reason{display:flex;flex-direction:column;gap:8px;padding:16px 20px;border-top:1px solid var(--line)}
+.reason textarea{border-width:2px;border-radius:12px;resize:vertical;min-height:84px}
+.reason span{font-weight:700}.reason span i{font-style:normal;font-weight:400;color:var(--mut)}
+@media(max-width:600px){.own{margin-left:14px}.nrow{padding-left:0}}
+</style>
+
+<style>
+.ttop{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.seg{display:flex;flex-wrap:wrap;background:var(--tint);border-radius:12px;padding:4px;gap:4px}
+.seg button{min-height:40px;padding:0 14px;border-radius:9px;border:0;background:transparent;font-size:14px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.dates{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px;color:var(--mut)}
+.split{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+.split>.card{flex:999 1 520px}
+.split>aside.card{flex:1 1 320px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mut);padding:10px 12px;white-space:nowrap}
+th button{border:0;background:none;padding:0;font-weight:700;color:inherit}
+td{padding:10px 12px;border-top:1px solid var(--line)}
+td.num,th.num{text-align:right}
+tr.pick{cursor:pointer}tr.pick:hover{background:var(--soft)}tr.sel{background:var(--tint)!important}
+.nb{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:28px;border-radius:14px;font-weight:700}
+.nb.a{background:var(--negt);color:var(--negink)}.nb.b{background:var(--neg);color:#fff}.nb.z{color:#9AA7B4}
+.brk{font-size:13px;color:var(--mut)}
+aside.card{padding:20px;display:flex;flex-direction:column;gap:16px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.st{background:var(--soft);border-radius:12px;padding:10px 12px}
+.st div{font-size:12px;font-weight:700;color:var(--mut)}
+.st p{margin:2px 0 0;font-size:15px}.st p b{font-size:20px}.st p.ng{color:var(--negink)}
+.log{list-style:none;margin:0;padding:0}
+.log li{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.dot{flex-shrink:0;width:10px;height:10px;border-radius:50%;margin-top:7px;background:var(--lb)}.dot.n{background:var(--neg)}
+.log span{color:var(--mut)}.log p{margin:2px 0 0;font-size:14px;color:var(--mut)}
+@media(max-width:600px){td,th{padding:9px 8px}.hm{display:none}}
+</style>
+
+<div id="toast"></div>
+
+<script>
+{
+/* ---------- sample data (all invented) ---------- */
+const rng = (s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; })(20261208);
+const pick = a => a[Math.floor(rng() * a.length)];
+const FIRST = ['Isla','Zain','Freddie','Mei','Hugo','Poppy','Archie','Ella','Rory','Amira','Theo','Lily','Kit','Ada','Sami','Ben','Clara','Oscar','Daisy','Leo','Maya','Finn','Hattie','Ivy','Jack','Nina','Ollie','Alfie','Grace','Harry','Ruby','Sam','Tom','Evie','Max','Zara','Noah','Bea','Charlie','Esme','George','Iris','Kai','Lola','Milo','Rosa','Seb','Arjun','Florence','Henry','Matilda','Oliver','Phoebe','Rafi','Sophia','Toby','Willow','Edward','Aisha','Felix'];
+const LAST = ['Abbott','Adams','Ahmed','Ashworth','Barker','Bell','Brooks','Carter','Chen','Clarke','Cole','Davies','Dean','Doyle','Dunn','Ellis','Evans','Field','Foster','Fox','Fraser','Gill','Grant','Gray','Hall','Hart','Hughes','Hunt','Iqbal','Irwin','James','Jones','Kerr','Khan','Lane','Lewis','Lowe','Morgan','Nash','Novak','Okafor','Owen','Patel','Price','Quinn','Reid','Rossi','Shah','Singh','Smith','Taylor','Turner','Vaughan','Walsh','Ward','West','Wood','Young'];
+const PREF = { Jonathan: 'Jonny', Alexander: 'Alex', Elizabeth: 'Libby', Thomas: 'Tom' };
+const T = { TSJ: 'Joshi', ABC: 'Clarke', RJS: 'Smith', DEF: 'Fenwick', GHB: 'Bryant', KLM: 'Mason', NPW: 'Wells', SAR: 'Rhodes', JDH: 'Hale', CMW: 'Webb' };
+const ME = 'TSJ';
+const HOUSES = ['Ash', 'Beech', 'Oak', 'Rowan'];
+const SUBJ = { Mat: ['maths', 'math', 'mathematics'], Eng: ['english'], Fre: ['french'] };
+const SUBNAME = { Mat: 'Maths', Eng: 'English', Fre: 'French' };
+const P = [], G = {};
+const addG = g => (G[g.id] = g, g);
+const forms = { 5: ['5A', '5B', '5C', '5TJ'], 6: ['6A', '6B', '6C', '6D'], 7: ['7A', '7B', '7C', '7D'], 8: ['8A', '8B', '8C', '8D'] };
+const tutors = { '5A': 'GHB', '5B': 'KLM', '5C': 'NPW', '5TJ': 'TSJ', '6A': 'SAR', '6B': 'JDH', '6C': 'CMW', '6D': 'ABC', '7A': 'DEF', '7B': 'RJS', '7C': 'GHB', '7D': 'KLM', '8A': 'NPW', '8B': 'SAR', '8C': 'JDH', '8D': 'CMW' };
+const used = new Set();
+for (const y of [5, 6, 7, 8]) {
+  addG({ id: 'y' + y, type: 'Year group', name: 'Year ' + y, sub: 'Whole year', kw: ['year', 'yr', 'y' + y, '' + y], pupils: [], yr: y });
+  for (const f of forms[y]) {
+    const t = tutors[f];
+    addG({ id: 'f' + f, type: 'Form', name: f, sub: 'Tutor ' + T[t], kw: [f.toLowerCase(), '' + y, 'form', 'tutor', t.toLowerCase(), T[t].toLowerCase()], pupils: [], tutor: t, mine: t === ME });
+    for (let i = 0; i < 14; i++) {
+      let fn, ln;
+      do { fn = pick(FIRST); ln = pick(LAST); } while (used.has(fn + ln));
+      used.add(fn + ln);
+      const p = { id: 'p' + P.length, first: fn, last: ln, pref: '', form: f, yr: y, house: pick(HOUSES) };
+      P.push(p); G['f' + f].pupils.push(p.id); G['y' + y].pupils.push(p.id);
+    }
+  }
+}
+/* a familiar pupil with a preferred name */
+const jp = P.find(p => p.form === '5TJ'); Object.assign(jp, { first: 'Jonathan', pref: 'Jonny', last: 'Smith' });
+const setT = { Mat: { 5: ['GHB', 'KLM', 'NPW', 'CMW'], 6: ['TSJ', 'SAR', 'JDH', 'CMW'], 7: ['TSJ', 'DEF', 'RJS', 'GHB'], 8: ['NPW', 'SAR', 'JDH', 'TSJ'] },
+  Eng: { 5: ['RJS', 'ABC', 'KLM', 'GHB'], 6: ['RJS', 'ABC', 'DEF', 'NPW'], 7: ['RJS', 'ABC', 'SAR', 'CMW'], 8: ['RJS', 'ABC', 'JDH', 'KLM'] },
+  Fre: { 5: ['DEF', 'DEF', 'CMW', 'CMW'], 6: ['DEF', 'KLM', 'KLM', 'DEF'], 7: ['DEF', 'NPW', 'NPW', 'DEF'], 8: ['DEF', 'GHB', 'GHB', 'DEF'] } };
+for (const y of [5, 6, 7, 8]) {
+  const yp = G['y' + y].pupils.slice().sort(() => rng() - .5);
+  for (const s of ['Mat', 'Eng', 'Fre']) {
+    const order = s === 'Fre' ? yp.slice().reverse() : yp;
+    for (let n = 1; n <= 4; n++) {
+      const t = setT[s][y][n - 1], code = y + s + n;
+      addG({ id: 's' + code, type: 'Set', name: n === 1 && t === ME || t === ME ? y + ' ' + SUBNAME[s] : code, sub: '27 ' + code + ' ' + t + ' · ' + SUBNAME[s], kw: [code.toLowerCase(), '' + y, 'set', ...SUBJ[s], s.toLowerCase(), t.toLowerCase(), T[t].toLowerCase()], pupils: order.slice((n - 1) * 14, n * 14), mine: t === ME });
+    }
+  }
+}
+for (const h of HOUSES) addG({ id: 'h' + h, type: 'House', name: h, sub: 'House', kw: ['house', h.toLowerCase()], pupils: P.filter(p => p.house === h).map(p => p.id) });
+[['b1', 'Bus 1', 'North route'], ['b2', 'Bus 2', 'East route'], ['b3', 'Bus 3', 'South route']].forEach(([id, n, r], i) => addG({ id, type: 'Bus', name: n, sub: r, kw: ['bus', '' + (i + 1), ...r.toLowerCase().split(' ')], pupils: P.filter((_, j) => j % 9 === i).map(p => p.id) }));
+[['aCAD', 'Onshape CAD', 'Activity · Y6–8', 'TSJ', [6, 7, 8]], ['aChess', 'Chess club', 'Activity · Y5–8', 'RJS', [5, 6, 7, 8]], ['aChoir', 'Choir', 'Activity · Y5–6', 'ABC', [5, 6]]].forEach(([id, n, s, t, ys]) => addG({ id, type: 'Activity', name: n, sub: s, kw: ['activity', 'club', ...n.toLowerCase().split(' '), t.toLowerCase(), T[t].toLowerCase()], pupils: P.filter(p => ys.includes(p.yr) && rng() < .12).map(p => p.id), mine: t === ME }));
+const PB = Object.fromEntries(P.map(p => [p.id, p]));
+const MINE = ['s7Mat1', 's6Mat1', 's8Mat4', 'f5TJ'];
+
+/* my timetable: weekday -> [period, start, end, group] (from Find… data in the real thing) */
+const PER = { R: ['08:00', '08:20'], P1: ['08:45', '09:30'], P2: ['09:35', '10:20'], P3: ['10:45', '11:30'], P4: ['11:35', '12:20'], P5: ['13:30', '14:15'], P6: ['14:20', '15:05'] };
+const TT = { 1: [['P1', 's7Mat1'], ['P3', 's6Mat1'], ['P5', 's8Mat4']], 2: [['P2', 's8Mat4'], ['P3', 's7Mat1'], ['P6', 's6Mat1']], 3: [['P1', 's6Mat1'], ['P2', 's8Mat4']], 4: [['P3', 's7Mat1'], ['P4', 's6Mat1'], ['P5', 's8Mat4']], 5: [['P1', 's8Mat4'], ['P2', 's7Mat1'], ['P5', 's6Mat1']], 6: [['P1', 's7Mat1'], ['P2', 's6Mat1']] };
+const mins = s => +s.slice(0, 2) * 60 + +s.slice(3);
+function nowInfo() {
+  const d = new Date(), wd = d.getDay(), m = d.getHours() * 60 + d.getMinutes();
+  const day = [['R', 'f5TJ'], ...(TT[wd] || [])];
+  if (!wd) return {};
+  for (const [p, g] of day) { const [a, b] = PER[p]; if (m >= mins(a) - 5 && m <= mins(b)) return { id: g, tag: 'NOW', per: p === 'R' ? 'Reg' : p }; }
+  for (const [p, g] of day) { if (mins(PER[p][0]) > m) return { id: g, tag: 'NEXT', per: p === 'R' ? 'Reg' : p }; }
+  return {};
+}
+
+/* ---------- half-terms (editable later) ---------- */
+const D = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const HT = [['Mich 1', '2026-09-03', '2026-10-16', 'Michaelmas'], ['Mich 2', '2026-11-02', '2026-12-12', 'Michaelmas'], ['Lent 1', '2027-01-06', '2027-02-12', 'Lent'], ['Lent 2', '2027-02-22', '2027-03-26', 'Lent'], ['Summer 1', '2027-04-20', '2027-05-28', 'Summer'], ['Summer 2', '2027-06-07', '2027-07-03', 'Summer']];
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const TODAY = ymd(new Date());
+const curHT = Math.max(0, HT.reduce((a, h, i) => h[1] <= TODAY ? i : a, 0));
+const fmt = s => D(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+function range(id, st) {
+  const h = HT[curHT];
+  if (id === 'ht') return [h[1], h[2], h[0] + ' · this half-term'];
+  if (id === 'last') { const l = HT[Math.max(0, curHT - 1)]; return [l[1], l[2], l[0] + ' · last half-term']; }
+  if (id === 'term') { const t = HT.filter(x => x[3] === h[3]); return [t[0][1], t[t.length - 1][2], h[3] + ' term']; }
+  if (id === 'year') return [HT[0][1], HT[5][2], 'Whole year 2026–27'];
+  return [st.from, st.to, 'Custom dates'];
+}
+
+/* ---------- records: invented history + anything you save here ---------- */
+const CATS = [['ATL', 'ATL'], ['IT', 'IT misuse'], ['NEG', 'Negative'], ['PAS', 'Pastoral']];
+const CATL = Object.fromEntries(CATS);
+const REASONS = { ATL: ['Not settling after break despite reminders', 'Homework missing again', 'Off-task during group work'], IT: ['On games during a lesson', 'Using a laptop without permission'], NEG: ['Rude to a member of staff', 'Running in the corridor after a warning'], PAS: ['Unkind comments to a classmate at lunch', 'Left out a friend on purpose at break'] };
+const seed = [];
+const days = []; for (let d = D(HT[0][1]); ymd(d) <= TODAY && ymd(d) <= HT[5][2]; d.setDate(d.getDate() + 1)) { const s = ymd(d); if (d.getDay() && !HT.every(h => s < h[1] || s > h[2]) ) days.push(s); }
+for (const p of P) {
+  const np = 3 + Math.floor(rng() * 14), nn = rng() < .55 ? 0 : Math.floor(rng() * 4);
+  for (let i = 0; i < np; i++) seed.push({ id: 's' + seed.length, pid: p.id, kind: 'pos', date: pick(days), by: pick(Object.keys(T)) });
+  for (let i = 0; i < nn; i++) { const c = pick(['ATL', 'ATL', 'ATL', 'NEG', 'PAS', 'IT']); seed.push({ id: 's' + seed.length, pid: p.id, kind: 'neg', cat: c, reason: pick(REASONS[c]), date: pick(days), by: pick(Object.keys(T)) }); }
+}
+const KEY = 'points-proto-v1';
+let saved = []; try { saved = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { saved = []; }
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} };
+const records = () => seed.concat(saved);
+
+/* ---------- state ---------- */
+const now = nowInfo();
+const start = now.id ? [now.id] : ['s7Mat1'];
+const S = {
+  tab: 'pos',
+  pos: { groups: start.slice(), extra: [], counts: {} },
+  neg: { groups: [], extra: [], rows: {}, reason: '' },
+  tot: { groups: ['f5TJ'], extra: [], period: 'ht', sort: 'name', sel: jp.id, from: HT[curHT][1], to: TODAY },
+  q: '', hl: 0, open: false
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const shown = p => (p.pref || p.first);
+const sortP = ids => ids.map(id => PB[id]).sort((a, b) => a.last.localeCompare(b.last) || shown(a).localeCompare(shown(b)));
+const roster = st => { const set = new Set(st.extra); st.groups.forEach(g => G[g].pupils.forEach(id => set.add(id))); return sortP([...set]); };
+
+/* ---------- search ---------- */
+const tokens = q => q.toLowerCase().replace(/([0-9])([a-z])/g, '$1 $2').replace(/([a-z])([0-9])/g, '$1 $2').split(/[\s,]+/).filter(t => t && t !== 'year' && t !== 'yr' && t !== 'y');
+function search(q) {
+  const tk = tokens(q); if (!tk.length) return [];
+  const out = [];
+  const hit = kw => tk.every(t => kw.some(k => k.startsWith(t)));
+  for (const g of Object.values(G)) if (hit(g.kw)) {
+    let sc = { 'Year group': 50, Form: 40, Set: 35, House: 20, Bus: 20, Activity: 22 }[g.type] + (g.mine ? 100 : 0) + (tk.some(t => g.kw.includes(t)) ? 5 : 0);
+    if (g.type === 'Year group' && !tk.every(t => /^\d$/.test(t))) sc -= 40;
+    const staff = g.kw.slice(-2), other = g.kw.slice(0, -2), alpha = tk.filter(t => !/^\d+$/.test(t));
+    if ((g.type === 'Set' || g.type === 'Form' || g.type === 'Activity') && alpha.length && alpha.every(t => !other.some(k => k.startsWith(t)))) sc = 8 + (g.mine ? 100 : 0);
+    out.push({ kind: 'g', id: g.id, sc, name: g.name, sub: g.sub + ' · ' + g.pupils.length + ' pupils', type: g.type, mine: g.mine });
+  }
+  if (!tk.every(t => /^\d+$/.test(t))) for (const p of P) {
+    const kw = [p.first, p.last, p.pref].filter(Boolean).map(x => x.toLowerCase());
+    const nonNum = tk.filter(t => !/^\d+$/.test(t)), num = tk.filter(t => /^\d+$/.test(t));
+    if (nonNum.every(t => kw.some(k => k.startsWith(t))) && num.every(n => p.form.startsWith(n))) out.push({ kind: 'p', id: p.id, sc: 10 + (kw.includes(nonNum[0]) ? 3 : 0), name: shown(p) + ' ' + p.last, sub: p.form + ' · Year ' + p.yr, type: 'Pupil' });
+  }
+  return out.sort((a, b) => b.sc - a.sc || a.name.localeCompare(b.name)).slice(0, 8);
+}
+function addResult(r) {
+  const st = S[S.tab];
+  if (r.kind === 'g') { if (!st.groups.includes(r.id)) st.groups.push(r.id); }
+  else if (!st.extra.includes(r.id)) st.extra.push(r.id);
+  S.q = ''; S.hl = 0; S.open = false; render(true);
+}
+
+/* ---------- shared picker ---------- */
+function picker(st, ph) {
+  const chips = MINE.map(id => { const g = G[id], on = st.groups.includes(id), tag = now.id === id ? `<span class="now">${now.tag}</span>` : '';
+    const sub = now.id === id ? now.per : g.type === 'Form' ? 'Tutor group' : g.sub.split(' · ')[0].split(' ')[1];
+    return `<button class="gchip${on ? ' on' : ''}" data-act="mine" data-v="${id}" aria-pressed="${on}">${tag}<b>${esc(g.name)}</b><small>${esc(sub)}</small></button>`; }).join('');
+  const loaded = st.groups.map(id => `<span class="lchip">${esc(G[id].name)}<button data-act="rmg" data-v="${id}" aria-label="Remove ${esc(G[id].name)}">×</button></span>`).concat(st.extra.map(id => `<span class="lchip">${esc(shown(PB[id]) + ' ' + PB[id].last)}<button data-act="rmp" data-v="${id}" aria-label="Remove pupil">×</button></span>`)).join('');
+  return `<section style="display:flex;flex-direction:column;gap:10px"><div class="lbl">Your groups</div><div class="chips">${chips}</div></section>
+  <div class="sbox"><label class="sfield"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="color:var(--mut)"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span class="hide">Search</span>
+  <input id="q" type="text" autocomplete="off" placeholder="${ph}" value="${esc(S.q)}" role="combobox" aria-expanded="${S.open}" aria-controls="drop"><span class="kbd">Enter to add</span></label><div id="drop" class="drop hide" role="listbox"></div></div>
+  ${loaded ? `<div class="loaded">${loaded}</div>` : ''}`;
+}
+function drawDrop() {
+  const el = document.getElementById('drop'); if (!el) return;
+  const res = search(S.q); S.res = res;
+  if (!S.open || !S.q.trim()) { el.classList.add('hide'); return; }
+  el.classList.remove('hide');
+  el.innerHTML = res.length ? res.map((r, i) => `<button class="res${i === S.hl ? ' hl' : ''}" role="option" data-act="res" data-v="${i}"><span class="t"><b>${esc(r.name)}</b><span>${esc(r.sub)}</span></span>${r.mine ? '<span class="now">YOURS</span>' : `<span class="typ">${r.type}</span>`}</button>`).join('') : '<div class="empty">No group or pupil matches that.</div>';
+}
+
+/* ---------- positives ---------- */
+function letterRows(list, fn) {
+  let prev = '';
+  return list.map((p, i) => { const L = p.last[0], show = L !== prev; prev = L; return fn(p, show ? L : '', show && i > 0); }).join('');
+}
+function posView() {
+  const st = S.pos, list = roster(st);
+  const title = st.groups.length === 1 && !st.extra.length ? G[st.groups[0]].name : st.groups.length || st.extra.length ? list.length + ' pupils' : 'No one yet';
+  const sub = st.groups.length === 1 && !st.extra.length ? G[st.groups[0]].sub + ' · ' + list.length + ' pupils' : 'Tap a group above, or type names and press Enter';
+  const rows = letterRows(list, (p, L, sep) => { const n = st.counts[p.id] || 0;
+    return `<li class="row${sep ? ' sep' : ''}${n ? ' on' : ''}"><span class="let" aria-hidden="true">${L}</span><button class="nm" data-act="inc" data-v="${p.id}"><span class="ini">${shown(p)[0]}${p.last[0]}</span><span>${esc(shown(p))} <b>${esc(p.last)}</b>${st.groups.length !== 1 || st.extra.length ? `<small>${p.form}</small>` : ''}</span></button>
+    <div class="step"><button class="sb" data-act="dec" data-v="${p.id}" aria-label="Take one off ${esc(shown(p))}">−</button><span class="cnt">${n}</span><button class="sb" data-act="inc" data-v="${p.id}" aria-label="Add one to ${esc(shown(p))}">+</button></div></li>`; });
+  return picker(st, 'Add another group or pupils – try ‘year 6’, ‘5 english’, ‘smith’…') +
+  `<section class="card"><div class="chead"><div><h1>${esc(title)}</h1><p>${esc(sub)}</p></div>${list.length ? `<div style="display:flex;gap:10px"><button class="btn" data-act="clear">Clear</button><button class="btn lb" data-act="all">+1 to everyone</button></div>` : ''}</div>
+  ${list.length ? `<ul class="list">${rows}</ul>` : '<div class="empty" style="padding:24px 20px">Nothing loaded. Your current lesson’s set appears here automatically during the day.</div>'}</section>`;
+}
+function posBar() {
+  const c = S.pos.counts, tot = Object.values(c).reduce((a, b) => a + b, 0), kids = Object.values(c).filter(Boolean).length;
+  return `<div><div class="sum">Tap a name for +1 · <b>${tot ? tot + (tot === 1 ? ' positive' : ' positives') + ' for ' + kids + (kids === 1 ? ' pupil' : ' pupils') : 'Nothing to save yet'}</b></div><button class="save" data-act="savepos" ${tot ? '' : 'disabled'}>Save positives</button></div>`;
+}
+
+/* ---------- negatives ---------- */
+function negView() {
+  const st = S.neg, list = roster(st);
+  const rows = list.map(p => { const r = st.rows[p.id] || {};
+    return `<div class="nrow${r.cat ? ' on' : ''}"><div class="r1"><div class="who2"><span class="let" style="width:28px"></span><span class="ini">${shown(p)[0]}${p.last[0]}</span><span>${esc(shown(p))} <b>${esc(p.last)}</b> <small>${p.form}</small></span></div>
+    <div class="cats">${CATS.map(([id, l]) => `<button class="cb" data-act="cat" data-v="${p.id}" data-c="${id}" aria-pressed="${r.cat === id}">${l}</button>`).join('')}</div>
+    ${r.cat ? `<button class="lnk" data-act="own" data-v="${p.id}">${r.own ? 'Use shared reason' : 'Own reason'}</button>` : ''}</div>
+    ${r.cat && r.own ? `<label class="own">Reason just for ${esc(shown(p))}<input type="text" data-own="${p.id}" value="${esc(r.ownText || '')}" placeholder="What happened?"></label>` : ''}</div>`; }).join('');
+  return picker(st, 'Type a name and press Enter – or pick a group') +
+  `<section class="card"><div class="chead"><div><h1>${list.length ? list.length + (list.length === 1 ? ' pupil' : ' pupils') : 'No one yet'}</h1><p>Tap a category to give that pupil a negative · all are −1 pt</p></div>${list.length ? '<button class="btn" data-act="nclear">Clear</button>' : ''}</div>
+  ${list.length > 1 ? `<div class="allrow"><b>Same for everyone</b><div class="cats">${CATS.map(([id, l]) => `<button class="cb" data-act="allcat" data-c="${id}">${l}</button>`).join('')}</div></div>` : ''}
+  ${list.length ? rows : '<div class="empty" style="padding:24px 20px">Type a pupil’s name above and press Enter. Keep typing to add more.</div>'}
+  ${list.length ? `<label class="reason"><span>Reason <i>· required · tutors see this</i></span><textarea id="reason" placeholder="What happened? One line is fine.">${esc(st.reason)}</textarea></label>` : ''}</section>`;
+}
+function negState() {
+  const st = S.neg, ids = roster(st).map(p => p.id).filter(id => st.rows[id] && st.rows[id].cat);
+  const needShared = ids.some(id => !st.rows[id].own || !(st.rows[id].ownText || '').trim());
+  const ready = ids.length && (!needShared || st.reason.trim());
+  const tally = {}; ids.forEach(id => { const l = CATL[st.rows[id].cat]; tally[l] = (tally[l] || 0) + 1; });
+  const msg = !ids.length ? 'Pick a category next to a pupil' : !ready ? 'Add a reason to save' : ids.length + (ids.length === 1 ? ' negative · ' : ' negatives · ') + Object.entries(tally).map(([k, v]) => k + ' ×' + v).join(', ');
+  return { ids, ready, msg };
+}
+function negBar() { const s = negState(); return `<div><div class="sum"><b>${esc(s.msg)}</b></div><button class="save n" data-act="saveneg" ${s.ready ? '' : 'disabled'}>Save negatives</button></div>`; }
+
+/* ---------- totals ---------- */
+function count(pid, a, b, recs) { let pos = 0; const neg = {}; let nt = 0; for (const r of recs) if (r.pid === pid && r.date >= a && r.date <= b) { if (r.kind === 'pos') pos++; else { nt++; neg[r.cat] = (neg[r.cat] || 0) + 1; } } return { pos, nt, neg }; }
+function totView() {
+  const st = S.tot, list = roster(st), recs = records(), [a, b, lab] = range(st.period, st);
+  let rows = list.map(p => ({ p, ...count(p.id, a, b, recs) }));
+  if (st.sort === 'pos') rows.sort((x, y) => y.pos - x.pos); if (st.sort === 'neg') rows.sort((x, y) => y.nt - x.nt);
+  if (!list.find(p => p.id === st.sel) && list.length) st.sel = list[0].id;
+  const per = [['ht', 'This half-term'], ['last', 'Last half-term'], ['term', 'This term'], ['year', 'This year'], ['custom', 'Dates…']];
+  const sel = PB[st.sel];
+  let side = '';
+  if (sel) {
+    const stat = [['ht', 'This half'], ['last', 'Last half'], ['term', 'This term'], ['year', 'This year']].map(([id, l]) => { const [x, y] = range(id, st), c = count(sel.id, x, y, recs); return `<div class="st"><div>${l}</div><p><b>${c.pos}</b> positives</p><p class="ng"><b>${c.nt}</b> negatives</p></div>`; }).join('');
+    const log = recs.filter(r => r.pid === sel.id).sort((x, y) => y.date.localeCompare(x.date)).slice(0, 10).map(r => `<li><span class="dot${r.kind === 'neg' ? ' n' : ''}"></span><div><b>${r.kind === 'neg' ? CATL[r.cat] + ' negative' : 'Positive'}</b> <span>· ${r.by} · ${fmt(r.date)}</span>${r.reason ? `<p>${esc(r.reason)}</p>` : ''}</div></li>`).join('');
+    side = `<aside class="card"><div><h2 style="font-size:24px">${esc(shown(sel) + ' ' + sel.last)}</h2><div class="demo">${sel.form} · tutor ${T[tutors[sel.form]]}</div></div><div class="stats">${stat}</div><div><div class="lbl" style="padding-bottom:4px">Recent</div><ul class="log">${log || '<li>Nothing yet</li>'}</ul></div></aside>`;
+  }
+  const tr = rows.map(r => `<tr class="pick${r.p.id === st.sel ? ' sel' : ''}" data-act="sel" data-v="${r.p.id}"><td><button data-act="sel" data-v="${r.p.id}" style="border:0;background:none;padding:0;text-align:left">${esc(shown(r.p))} <b>${esc(r.p.last)}</b></button></td><td class="hm">${r.p.form}</td><td class="num"><b>${r.pos}</b></td><td class="num"><span class="nb ${r.nt >= 3 ? 'b' : r.nt ? 'a' : 'z'}">${r.nt}</span></td><td class="brk hm">${Object.entries(r.neg).map(([k, v]) => CATL[k] + ' ' + v).join(' · ') || '–'}</td></tr>`).join('');
+  const ar = k => st.sort === k ? ' ↓' : '';
+  return `<div class="ttop"><div class="lbl">Totals for</div><div class="seg" role="group" aria-label="Period">${per.map(([id, l]) => `<button data-act="per" data-v="${id}" aria-pressed="${st.period === id}">${l}</button>`).join('')}</div></div>
+  ${st.period === 'custom' ? `<div class="dates"><label>From <input type="date" data-date="from" value="${st.from}"></label><label>To <input type="date" data-date="to" value="${st.to}"></label></div>` : ''}
+  ${picker(st, 'Any group or pupil…')}
+  <div class="split"><section class="card"><div class="chead"><div><h1>${list.length ? (st.groups.length === 1 && !st.extra.length ? esc(G[st.groups[0]].name) : list.length + ' pupils') : 'Pick a group'}</h1><p>${esc(lab)} · ${fmt(a)} – ${fmt(b)}</p></div></div>
+  ${list.length ? `<div class="scroll"><table><thead><tr><th>Pupil</th><th class="hm">Form</th><th class="num"><button data-act="sort" data-v="pos">Positives${ar('pos')}</button></th><th class="num"><button data-act="sort" data-v="neg">Negatives${ar('neg')}</button></th><th class="hm">Negatives by category</th></tr></thead><tbody>${tr}</tbody></table></div>` : ''}</section>${side}</div>
+  <p class="demo">Sample data: pupils, staff, sets and history are invented. Anything you save in this prototype stays in this browser only.</p>`;
+}
+
+/* ---------- render ---------- */
+function render(focusQ) {
+  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.v === S.tab));
+  const app = document.getElementById('app');
+  app.className = S.tab === 'tot' ? 'wide' : '';
+  app.innerHTML = S.tab === 'pos' ? posView() : S.tab === 'neg' ? negView() : totView();
+  let bar = document.getElementById('bar');
+  if (S.tab === 'tot') { if (bar) bar.remove(); }
+  else { if (!bar) { bar = document.createElement('div'); bar.id = 'bar'; bar.className = 'savebar'; document.body.appendChild(bar); } bar.innerHTML = S.tab === 'pos' ? posBar() : negBar(); }
+  drawDrop();
+  if (focusQ) { const q = document.getElementById('q'); if (q) q.focus(); }
+}
+const refreshBar = () => { const bar = document.getElementById('bar'); if (bar) bar.innerHTML = S.tab === 'pos' ? posBar() : negBar(); };
+let toastT;
+function toast(msg, ids) {
+  const el = document.getElementById('toast');
+  el.innerHTML = `<div class="toast" role="status"><span>${esc(msg)}</span><button data-act="undo" data-v="${ids.join(',')}">Undo</button></div>`;
+  clearTimeout(toastT); toastT = setTimeout(() => el.innerHTML = '', 7000);
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!e.target.closest('.sbox') && S.open) { S.open = false; drawDrop(); }
+  if (!b) return;
+  const v = b.dataset.v, st = S[S.tab];
+  switch (b.dataset.act) {
+    case 'tab': S.tab = v; S.q = ''; S.open = false; render(); break;
+    case 'mine':
+      if (S.tab === 'tot') { st.groups = [v]; st.extra = []; }
+      else if (st.groups.length === 1 && st.groups[0] === v && !st.extra.length) break;
+      else if (st.groups.includes(v)) st.groups = st.groups.filter(g => g !== v);
+      else if (!st.extra.length && st.groups.every(g => MINE.includes(g))) st.groups = [v];
+      else st.groups.push(v);
+      render(); break;
+    case 'rmg': st.groups = st.groups.filter(g => g !== v); render(); break;
+    case 'rmp': st.extra = st.extra.filter(p => p !== v); render(); break;
+    case 'res': addResult(S.res[+v]); break;
+    case 'inc': S.pos.counts[v] = (S.pos.counts[v] || 0) + 1; render(); break;
+    case 'dec': S.pos.counts[v] = Math.max(0, (S.pos.counts[v] || 0) - 1); if (!S.pos.counts[v]) delete S.pos.counts[v]; render(); break;
+    case 'all': roster(S.pos).forEach(p => S.pos.counts[p.id] = (S.pos.counts[p.id] || 0) + 1); render(); break;
+    case 'clear': S.pos.counts = {}; render(); break;
+    case 'savepos': {
+      const recs = Object.entries(S.pos.counts).flatMap(([pid, n]) => Array.from({ length: n }, (_, i) => ({ id: 'u' + Date.now() + pid + i, pid, kind: 'pos', date: TODAY, by: ME, at: new Date().toISOString() })));
+      saved.push(...recs); persist(); S.pos.counts = {}; render();
+      toast('Saved ' + recs.length + (recs.length === 1 ? ' positive' : ' positives'), recs.map(r => r.id)); break; }
+    case 'cat': { const r = S.neg.rows[v] || (S.neg.rows[v] = {}); r.cat = r.cat === b.dataset.c ? null : b.dataset.c; render(); break; }
+    case 'allcat': roster(S.neg).forEach(p => { const r = S.neg.rows[p.id] || (S.neg.rows[p.id] = {}); r.cat = b.dataset.c; }); render(); break;
+    case 'own': { const r = S.neg.rows[v]; r.own = !r.own; render(); break; }
+    case 'nclear': S.neg = { groups: [], extra: [], rows: {}, reason: '' }; render(); break;
+    case 'saveneg': {
+      const s = negState(); if (!s.ready) break;
+      const recs = s.ids.map((pid, i) => { const r = S.neg.rows[pid]; return { id: 'u' + Date.now() + pid + i, pid, kind: 'neg', cat: r.cat, reason: (r.own && r.ownText && r.ownText.trim()) || S.neg.reason.trim(), date: TODAY, by: ME, at: new Date().toISOString() }; });
+      saved.push(...recs); persist(); S.neg = { groups: [], extra: [], rows: {}, reason: '' }; render();
+      toast('Saved ' + recs.length + (recs.length === 1 ? ' negative' : ' negatives') + ' · tutors notified', recs.map(r => r.id)); break; }
+    case 'undo': { const ids = new Set(v.split(',')); saved = saved.filter(r => !ids.has(r.id)); persist(); document.getElementById('toast').innerHTML = ''; render(); break; }
+    case 'per': S.tot.period = v; render(); break;
+    case 'sort': S.tot.sort = S.tot.sort === v ? 'name' : v; render(); break;
+    case 'sel': S.tot.sel = v; render(); break;
+  }
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'q') { S.q = t.value; S.hl = 0; S.open = true; drawDrop(); }
+  else if (t.id === 'reason') { S.neg.reason = t.value; refreshBar(); }
+  else if (t.dataset.own) { S.neg.rows[t.dataset.own].ownText = t.value; refreshBar(); }
+});
+document.addEventListener('change', e => { const t = e.target; if (t.dataset.date && t.value) { S.tot[t.dataset.date] = t.value; render(); } });
+document.addEventListener('keydown', e => {
+  if (e.target.id !== 'q') return;
+  const n = (S.res || []).length;
+  if (e.key === 'ArrowDown' && n) { e.preventDefault(); S.open = true; S.hl = (S.hl + 1) % n; drawDrop(); }
+  else if (e.key === 'ArrowUp' && n) { e.preventDefault(); S.hl = (S.hl - 1 + n) % n; drawDrop(); }
+  else if (e.key === 'Enter') { e.preventDefault(); if (n && S.q.trim()) addResult(S.res[S.hl]); }
+  else if (e.key === 'Escape') { S.open = false; drawDrop(); }
+});
+render();
+}
+</script>
+</body>
+</html>
