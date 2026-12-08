@@ -24,7 +24,28 @@
 .stage.prep .st-prep{opacity:1}
 .st-prep-inner{text-align:center;transform:translateY(-3cqh)}
 .st-big-label{font-size:5.4cqh;font-weight:500;opacity:.72;min-height:1.2em}
-.st-big{font-size:32cqh;font-weight:800;line-height:.95;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.st-big{font-size:30cqh;font-weight:800;line-height:.95;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.st-clockbig{display:none;align-items:center;gap:3.4cqh;background:#f4f1e6;color:#142a23;border-radius:5cqh;padding:2.4cqh 5cqw 3cqh 4cqw;
+  font-size:24cqh;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.03em;box-shadow:0 2cqh 6cqh rgba(0,0,0,.3)}
+.st-clockbig svg{width:.62em;height:.62em;flex-shrink:0}
+.st-prep.clockmode .st-big,.st-prep.clockmode .st-prog{display:none}
+.st-prep.clockmode .st-clockbig{display:inline-flex}
+.st-prep.clockmode .st-sub{margin-top:3.4cqh}
+.st-clockchip{display:inline-flex;align-items:center;gap:1.3cqh;background:#f4f1e6;color:#142a23;border-radius:1.6cqh;
+  padding:.7cqh 2.2cqh .9cqh 1.8cqh;font-size:5.4cqh;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.st-clockchip svg{width:.8em;height:.8em}
+.st-prep:not(.clockmode) .st-sub{opacity:1;margin-top:3.6cqh}
+.st-prog{display:flex;gap:1.4cqh;width:64cqw;margin:3.2cqh auto 0}
+.st-seg{min-width:0}
+.st-seg-bar{height:2.8cqh;border-radius:99cqh;background:rgba(244,241,230,.14);overflow:hidden;box-shadow:inset 0 0 0 .25cqh rgba(244,241,230,.12)}
+.st-seg-bar i{display:block;height:100%;width:0;background:#f4f1e6;border-radius:99cqh}
+.st-seg.now .st-seg-bar i{background:#f2b632}
+.st-seg-l{font-size:3cqh;font-weight:600;opacity:.5;margin-top:1cqh}
+.st-seg.now .st-seg-l{opacity:1;color:#f2b632;font-weight:800}
+.st-seg.past .st-seg-l{opacity:.75}
+.st-timer-bar{height:1cqh;border-radius:99cqh;background:rgba(244,241,230,.18);margin-top:1.2cqh;overflow:hidden}
+.st-timer-bar i{display:block;height:100%;width:0;background:#f2b632}
+.st-timer.done .st-timer-bar{display:none}
 .st-sub{font-size:4.4cqh;font-weight:500;opacity:.7;margin-top:1.6cqh;min-height:1.2em}
 .st-prep.paused .st-big{opacity:.45}
 .st-prep.done .st-big-label{opacity:1;font-weight:700;color:#f2b632}
@@ -265,6 +286,7 @@ button{cursor:pointer}
         <span class="timer-readout" id="timerReadout" aria-live="polite"></span>
       </div>
       <div class="btnrow" id="timerStart">
+        <button class="btn brass" data-min="30">Prep · 30 min</button>
         <button class="btn" data-min="10">10 min</button>
         <button class="btn" data-min="20">20 min</button>
         <button class="btn" id="timerOtherBtn">Other…</button>
@@ -317,10 +339,12 @@ button{cursor:pointer}
 <script type="text/plain" id="stageLib">
 function createStage(root){
   var doc = root.ownerDocument, win = doc.defaultView, TAU = Math.PI * 2;
+  var CLOCK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.8V12l3.6 2.2"/></svg>';
   root.innerHTML = '<div class="stage prep"><div class="st-wheel"><canvas></canvas></div><div class="st-title"></div>' +
-    '<div class="st-prep"><div class="st-prep-inner"><div class="st-big-label"></div><div class="st-big"></div><div class="st-sub"></div></div></div>' +
+    '<div class="st-prep"><div class="st-prep-inner"><div class="st-big-label"></div><div class="st-big"></div>' +
+      '<div class="st-clockbig">' + CLOCK_SVG + '<span></span></div><div class="st-prog"></div><div class="st-sub"></div></div></div>' +
     '<div class="st-tallies"></div>' +
-    '<div class="st-timer"><div class="st-timer-label">Time left</div><div class="st-timer-time"></div></div>' +
+    '<div class="st-timer"><div class="st-timer-label">Time left</div><div class="st-timer-time"></div><div class="st-timer-bar"><i></i></div></div>' +
     '<div class="st-music"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 18.5a3 3 0 1 1-2-2.83V5.2a1 1 0 0 1 .76-.97l10-2.5A1 1 0 0 1 19 2.7v13.8a3 3 0 1 1-2-2.83V7.28l-8 2V18.5z"/></svg>' +
       '<div class="st-music-title">Tidy time</div><div class="st-music-left"></div><div class="st-music-bar"><i></i></div></div>' +
     '<div class="st-reveal"><div class="st-card"><div class="st-label">The wheel picked</div><div class="st-name"></div></div></div>' +
@@ -330,6 +354,7 @@ function createStage(root){
   var titleEl = q('.st-title'), revealEl = q('.st-reveal'), cardEl = q('.st-card'), nameEl = q('.st-name');
   var timerEl = q('.st-timer'), timerLabel = q('.st-timer-label'), timerTime = q('.st-timer-time');
   var prepEl = q('.st-prep'), bigLabel = q('.st-big-label'), bigEl = q('.st-big'), subEl = q('.st-sub');
+  var clockBig = q('.st-clockbig span'), progEl = q('.st-prog'), timerBar = q('.st-timer-bar i'), progKey = '', segEls = [];
   var talliesEl = q('.st-tallies'), musicLeftEl = q('.st-music-left'), musicBar = q('.st-music-bar i');
   var minusEl = q('.st-minus'), minusMain = q('.st-minus-main');
   var minusName = minusMain.querySelector('span'), minusNum = minusMain.querySelector('b'), minusSub = q('.st-minus-sub');
@@ -450,17 +475,21 @@ function createStage(root){
     if (timerSpec){
       var left = timerSpec.paused ? timerSpec.remaining : Math.max(0, timerSpec.end - now);
       var st = left <= 0 ? 'done' : timerSpec.paused ? 'paused' : 'run';
+      var total = Math.max(timerSpec.total || 0, left, 1), elapsed = total - left, segs = progress(total, elapsed);
+      var setLabel = segs.n > 1 ? 'Set ' + segs.now + ' of ' + segs.n : 'Time left';
       setClass(timerEl, 'st-timer on' + (st === 'run' ? '' : ' ' + st));
-      setText(timerLabel, st === 'done' ? 'Time’s up' : st === 'paused' ? 'Paused' : 'Time left');
+      setText(timerLabel, st === 'done' ? 'Time\u2019s up' : st === 'paused' ? 'Paused' : setLabel);
       setText(timerTime, fmt(left));
+      timerBar.style.width = (100 * Math.min(1, elapsed / total)).toFixed(2) + '%';
       setClass(prepEl, 'st-prep' + (st === 'run' ? '' : ' ' + st));
-      setText(bigLabel, st === 'done' ? 'Time’s up' : st === 'paused' ? 'Paused' : 'Time left');
+      setText(bigLabel, st === 'done' ? 'Time\u2019s up' : st === 'paused' ? 'Paused' : setLabel);
       setText(bigEl, fmt(left));
-      setText(subEl, 'It’s ' + clock(d));
+      var chip = '<span class="st-clockchip">' + CLOCK_SVG + clock(d) + '</span>';
+      if (subEl.innerHTML !== chip) subEl.innerHTML = chip;
       if (st === 'done' && !timerFired){ timerFired = true; if (api.onTimerDone) try { api.onTimerDone(); } catch(e){} }
     } else {
-      setClass(timerEl, 'st-timer'); setClass(prepEl, 'st-prep');
-      setText(bigLabel, ''); setText(bigEl, clock(d));
+      setClass(timerEl, 'st-timer'); setClass(prepEl, 'st-prep clockmode');
+      setText(bigLabel, ''); setText(clockBig, clock(d));
       setText(subEl, d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }));
     }
     if (musicSpec){
@@ -470,6 +499,28 @@ function createStage(root){
     }
   }
   win.setInterval(hud, 200);
+
+  // Progress in 10-minute sets (prep is 3 x 10): one bar section per set
+  var SET = 600000;
+  function progress(total, elapsed){
+    var n = Math.max(1, Math.ceil(total / SET - 1e-6)), key = n + ':' + total;
+    if (key !== progKey){
+      progKey = key; var html = '';
+      for (var k = 0; k < n; k++){
+        var w = k < n - 1 ? SET : total - SET * (n - 1);
+        html += '<div class="st-seg" style="flex:' + w + '"><div class="st-seg-bar"><i></i></div>' + (n > 1 ? '<div class="st-seg-l">Set ' + (k + 1) + '</div>' : '') + '</div>';
+      }
+      progEl.innerHTML = html; segEls = [].slice.call(progEl.children);
+    }
+    var nowSet = Math.min(n, Math.floor(elapsed / SET) + 1);
+    segEls.forEach(function(el, k){
+      var w = k < n - 1 ? SET : total - SET * (n - 1);
+      var f = Math.max(0, Math.min(1, (elapsed - SET * k) / w));
+      el.firstChild.firstChild.style.width = (f * 100).toFixed(2) + '%';
+      setClass(el, 'st-seg' + (k + 1 === nowSet && f < 1 ? ' now' : f >= 1 ? ' past' : ''));
+    });
+    return { n: n, now: nowSet };
+  }
 
   function ease(t){ return 1 - Math.pow(1 - t, 4); }
   function smooth(t){ return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
@@ -568,7 +619,7 @@ function createStage(root){
 // Load the stage library into this window
 (function(){ var s = document.createElement('script'); s.textContent = document.getElementById('stageLib').textContent; document.head.appendChild(s); })();
 
-const BUILD = '7 Dec 2026, 16:43';
+const BUILD = '8 Dec 2026, 16:51';
 const KEY = 'wheelOfNames.v1';
 const TAU = Math.PI * 2;
 const $ = id => document.getElementById(id);
@@ -950,7 +1001,7 @@ window.timerDone = function(){
   timer.chimed = true; saveTimer(); chime(); updateTimerUi();
 };
 previewStage.onTimerDone = window.timerDone;
-function startTimer(ms){ unlockAudio(); timer = { end: Date.now() + ms, remaining: ms, paused: false, chimed: false }; saveTimer(); pushTimer(); tickTimer(); }
+function startTimer(ms){ unlockAudio(); timer = { end: Date.now() + ms, remaining: ms, total: ms, paused: false, chimed: false }; saveTimer(); pushTimer(); tickTimer(); }
 function parseDuration(str){
   str = String(str).trim().toLowerCase().replace(/\s*(mins?|minutes?|m)$/, '');
   let m;
@@ -992,6 +1043,7 @@ $('timerPause').onclick = () => {
 $('timerAdd').onclick = () => {
   if (!timer) return;
   if (timerLeft() <= 0) return startTimer(60000);
+  timer.total = Math.max(timer.total || 0, timerLeft()) + 60000;
   if (timer.paused) timer.remaining += 60000; else timer.end += 60000;
   saveTimer(); pushTimer(); tickTimer();
 };
