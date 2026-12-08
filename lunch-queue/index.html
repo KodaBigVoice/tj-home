@@ -86,6 +86,14 @@ body.dragging .tile.canjoin.over{box-shadow:0 0 0 3px #2E6E6E,0 0 0 7px rgba(46,
 .chip .ha{position:absolute;top:-6px;right:-6px;width:16px;height:16px;border-radius:5px;display:flex;align-items:center;justify-content:center;font:700 10px Inter,sans-serif;color:#fff;box-shadow:0 0 0 2px #fff;pointer-events:none}
 .cell.art .chip .ha{background:#2E6E6E}.cell.chapel .chip .ha{background:#333A47}
 .ghost .ha{background:#333A47}
+.addnote{align-self:flex-start;margin-top:4px;height:30px;padding:0 10px;border-radius:8px;border:1px dashed rgba(51,58,71,.3);background:transparent;color:#5E6573;font:500 12.5px Inter,sans-serif;display:flex;align-items:center;gap:6px;cursor:pointer;opacity:.8}
+.addnote:hover{opacity:1;background:rgba(255,255,255,.6)}
+.qnote{margin-top:4px;width:100%;text-align:left;border:0;background:rgba(255,255,255,.8);border-radius:16px;padding:10px 12px;display:flex;gap:8px;align-items:flex-start;font:500 13.5px Inter,sans-serif;line-height:1.4;color:#141B2D;cursor:pointer;white-space:pre-wrap}
+.qnote svg{margin-top:2px;color:#5E6573}
+.qnote.edit{flex-direction:column;align-items:stretch;cursor:default;background:#fff;box-shadow:0 0 0 2px rgba(51,58,71,.25)}
+.qnote textarea{width:100%;border:1px solid #D8D3C8;border-radius:8px;padding:8px 10px;font:500 14px Inter,sans-serif;color:#141B2D;resize:vertical;min-height:56px}
+.qnbtns{display:flex;gap:6px;align-items:center}
+.ubtn.dark{background:#333A47;border-color:#333A47;color:#fff}
 .alltag{align-self:stretch;border-radius:8px;width:24px;min-height:42px;display:flex;align-items:center;justify-content:center}
 .alltag span{writing-mode:vertical-rl;transform:rotate(180deg);font:700 10.5px Inter,sans-serif;letter-spacing:1.2px;text-transform:uppercase}
 .g-Boys .tlab,.g-Boys .alltag{background:#DDE8F7;color:#244677}
@@ -379,7 +387,7 @@ body.hide-mode .hidebar{display:flex}
 <script>
 (function(){
 'use strict';
-const BUILD='8 Dec 2026, 21:00';
+const BUILD='8 Dec 2026, 21:12';
 
 /* ============ constants ============ */
 const TERMS=['Michaelmas 1','Michaelmas 2','Lent 1','Lent 2','Summer'];
@@ -699,9 +707,10 @@ function tileInfo(day,tid,cell){
 }
 function sheetModel(d){const st=S.settings;
   const cellLines=c=>(d.layout[c]||[]).map(t=>{const i=tileInfo(d,t,c);return {head:i.head,chips:i.chips,time:st.showTimes?fmt(i.t):''};});
-  const rows=[{type:'slot',time:st.times.away,label:'Away',cells:[cellLines('away-art'),cellLines('away-chapel')]}];
+  const nt=c=>((d.notes||{})[c]||'').trim();
+  const rows=[{type:'slot',time:st.times.away,label:'Away',cells:[cellLines('away-art'),cellLines('away-chapel')],notes:[nt('away-art'),nt('away-chapel')]}];
   if(d.key==='wed'&&st.lowerSchool)rows.push({type:'lower',time:st.times.lower});
-  rows.push({type:'slot',time:st.times.home,label:'Home',cells:[cellLines('home-art'),cellLines('home-chapel')]});
+  rows.push({type:'slot',time:st.times.home,label:'Home',cells:[cellLines('home-art'),cellLines('home-chapel')],notes:[nt('home-art'),nt('home-chapel')]});
   return {date:d.title,rows};}
 async function fontsReady(){try{await Promise.all(['700 40px "Space Grotesk"','700 18px "Space Grotesk"','700 17px Inter','600 15px Inter','700 14px Inter','700 13px Inter','600 12px Inter'].map(f=>document.fonts.load(f)));}catch(e){}}
 function rr(x,X,Y,w,h,r){x.beginPath();if(x.roundRect)x.roundRect(X,Y,w,h,r);else{x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath();}}
@@ -709,7 +718,8 @@ function drawSheet(m){
   const W=1000,PX=44,PT=40,RAIL=112,G=10,CW=(W-2*PX-RAIL-2*G)/2,LINE='#E2DED5';
   const SG='"Space Grotesk", Inter, sans-serif',IN='Inter, "Segoe UI", sans-serif';
   const sp=(x,v)=>{try{x.letterSpacing=v;}catch(e){}};
-  const layoutCell=(x,lines)=>{const out=[];let h=16;
+  const wrapT=(x,t,w)=>{const out=[];for(const para of String(t).split(/\n/)){const words=para.split(' ');let cur='';for(const wd of words){const tr=cur?cur+' '+wd:wd;if(x.measureText(tr).width>w&&cur){out.push(cur);cur=wd;}else cur=tr;}out.push(cur);}return out;};
+  const layoutCell=(x,lines,note)=>{const out=[];let h=16;
     lines.forEach((ln,li)=>{if(li)h+=12;x.font='700 17px '+IN;sp(x,'0px');const hw=Math.max(96,x.measureText(ln.head).width)+4+6;
       let cx=hw,cy=0;const pills=[];x.font='600 15px '+IN;
       const items=ln.chips.map(c=>({t:c,w:x.measureText(c).width+18}));if(ln.time)items.push({t:ln.time,w:0,time:true});
@@ -717,7 +727,9 @@ function drawSheet(m){
         if(cx+w>CW-32&&cx>hw-0.1&&cx!==hw){cx=0;cy+=34;}else if(cx+w>CW-32&&cx===hw&&pills.length){cx=0;cy+=34;}
         pills.push({x:cx,y:cy,w,t:it.t,time:it.time});cx+=w+6;}
       out.push({head:ln.head,y:h,pills});h+=Math.max(28,cy+28);});
-    if(!lines.length)h+=24;return {items:out,h:h+16};};
+    if(!lines.length&&!note)h+=24;
+    let nb=null;if(note){if(lines.length)h+=14;x.font='500 14px '+IN;const nl=wrapT(x,note,CW-32);nb={y:h,lines:nl};h+=1+10+nl.length*20;}
+    return {items:out,note:nb,h:h+16};};
   const pass=(x,draw)=>{
     let y=PT;const tx=PX+RAIL+G;
     if(draw){x.textBaseline='top';x.fillStyle='#5E6573';x.font='700 13px '+IN;sp(x,'2px');x.fillText('MATCHDAY QUEUES',tx,y);sp(x,'0px');}
@@ -732,14 +744,15 @@ function drawSheet(m){
         if(draw){x.fillStyle='#6B7180';x.font='700 24px '+SG;x.fillText(r.time,PX+4,y+(h-24)/2);
           x.fillStyle='#E4EAEA';rr(x,xs[0],y,CW*2+G,h,12);x.fill();x.fillStyle='#3E5355';x.font='700 14px '+IN;sp(x,'8px');x.textAlign='center';x.fillText('LOWER SCHOOL',xs[0]+(CW*2+G)/2+4,y+15);x.textAlign='left';sp(x,'0px');}
         y+=h;}
-      else{const L=[layoutCell(x,r.cells[0]),layoutCell(x,r.cells[1])];const h=Math.max(L[0].h,L[1].h,80);
+      else{const L=[layoutCell(x,r.cells[0],(r.notes||[])[0]),layoutCell(x,r.cells[1],(r.notes||[])[1])];const h=Math.max(L[0].h,L[1].h,80);
         if(draw){const bh=32+4+14;const by=y+(h-bh)/2;x.fillStyle='#141B2D';x.font='700 32px '+SG;sp(x,'-0.5px');x.fillText(r.time,PX+4,by);sp(x,'1.6px');
           x.fillStyle='#5E6573';x.font='600 12px '+IN;x.fillText(r.label.toUpperCase(),PX+4,by+36);sp(x,'0px');
           ['art','chapel'].forEach((k,i)=>{x.fillStyle=DOOR[k].tint;rr(x,xs[i],y,CW,h,12);x.fill();
             for(const it of L[i].items){const ly=y+it.y;x.fillStyle='#141B2D';x.font='700 17px '+IN;x.fillText(it.head,xs[i]+16,ly+5);
               for(const p of it.pills){const px=xs[i]+16+p.x,py=ly+p.y;
                 if(p.time){x.fillStyle='#5E6573';x.font='500 14px '+IN;x.fillText(p.t,px+2,py+6);continue;}
-                x.fillStyle='#fff';rr(x,px,py,p.w,28,7);x.fill();x.fillStyle=DOOR[k].ink;x.font='600 15px '+IN;x.fillText(p.t,px+9,py+6);}}});}
+                x.fillStyle='#fff';rr(x,px,py,p.w,28,7);x.fill();x.fillStyle=DOOR[k].ink;x.font='600 15px '+IN;x.fillText(p.t,px+9,py+6);}}
+            const nb=L[i].note;if(nb){const ny=y+nb.y;x.fillStyle='rgba(51,58,71,.18)';x.fillRect(xs[i]+16,ny,CW-32,1);x.fillStyle='#3D4452';x.font='500 14px '+IN;nb.lines.forEach((l,j)=>x.fillText(l,xs[i]+16,ny+11+j*20));}});}
         y+=h;}
       y+=12;}
     if(draw){x.fillStyle=LINE;x.fillRect(PX,y,W-2*PX,1.5);}y+=1.5;
@@ -748,16 +761,16 @@ function drawSheet(m){
   const sc=2,c=document.createElement('canvas');c.width=W*sc;c.height=Math.ceil(H*sc);const x=c.getContext('2d');x.scale(sc,sc);
   x.fillStyle='#fff';x.fillRect(0,0,W,H);pass(x,true);return c;}
 function sheetHTML(m){const st=S.settings;const f='font-family:Inter,Calibri,Arial,sans-serif;';
-  const cell=(lines,k)=>'<td style="'+f+'background:'+DOOR[k].tint+';padding:12px 14px;vertical-align:top;border-radius:12px;">'+(lines.map(l=>'<div style="margin:4px 0;"><b style="font-size:12pt;color:#141B2D;">'+esc(l.head)+'</b>&nbsp; '+l.chips.map(c=>'<span style="background:#ffffff;color:'+DOOR[k].ink+';padding:2px 7px;border-radius:6px;font-weight:600;">'+esc(c)+'</span>').join(' ')+(l.time?' <span style="color:#5E6573;">'+esc(l.time)+'</span>':'')+'</div>').join('')||'&nbsp;')+'</td>';
+  const cell=(lines,k,note)=>'<td style="'+f+'background:'+DOOR[k].tint+';padding:12px 14px;vertical-align:top;border-radius:12px;">'+(lines.map(l=>'<div style="margin:4px 0;"><b style="font-size:12pt;color:#141B2D;">'+esc(l.head)+'</b>&nbsp; '+l.chips.map(c=>'<span style="background:#ffffff;color:'+DOOR[k].ink+';padding:2px 7px;border-radius:6px;font-weight:600;">'+esc(c)+'</span>').join(' ')+(l.time?' <span style="color:#5E6573;">'+esc(l.time)+'</span>':'')+'</div>').join('')+(note?'<div style="margin-top:8px;padding-top:6px;border-top:1px solid #c9ccd2;color:#3D4452;white-space:pre-wrap;">'+esc(note)+'</div>':'')||'&nbsp;')+'</td>';
   let h='<table style="border-collapse:separate;border-spacing:8px;'+f+'font-size:11pt;color:#141B2D;">';
   h+='<tr><td></td><td colspan="2" style="'+f+'padding:0 4px 6px;"><div style="font-size:9pt;font-weight:700;letter-spacing:2px;color:#5E6573;">MATCHDAY QUEUES</div><div style="font-size:22pt;font-weight:700;">'+esc(m.date)+'</div></td></tr>';
   h+='<tr><td style="width:80px;"></td><td style="'+f+'background:'+DOOR.art.main+';color:#fff;font-weight:700;font-size:13pt;padding:10px 14px;border-radius:12px;width:330px;">'+esc(st.doorNames.art)+'</td><td style="'+f+'background:'+DOOR.chapel.main+';color:#fff;font-weight:700;font-size:13pt;padding:10px 14px;border-radius:12px;width:330px;">'+esc(st.doorNames.chapel)+'</td></tr>';
   for(const r of m.rows){
     if(r.type==='lower'){h+='<tr><td style="'+f+'font-weight:700;font-size:14pt;color:#6B7180;vertical-align:middle;">'+esc(r.time)+'</td><td colspan="2" style="'+f+'background:#E4EAEA;color:#3E5355;font-weight:700;letter-spacing:6px;text-align:center;padding:10px;border-radius:12px;">LOWER SCHOOL</td></tr>';continue;}
-    h+='<tr><td style="'+f+'vertical-align:middle;border-top:1px solid #E2DED5;"><div style="font-size:18pt;font-weight:700;">'+esc(r.time)+'</div><div style="font-size:8pt;font-weight:600;letter-spacing:1.5px;color:#5E6573;">'+r.label.toUpperCase()+'</div></td>'+cell(r.cells[0],'art')+cell(r.cells[1],'chapel')+'</tr>';}
+    h+='<tr><td style="'+f+'vertical-align:middle;border-top:1px solid #E2DED5;"><div style="font-size:18pt;font-weight:700;">'+esc(r.time)+'</div><div style="font-size:8pt;font-weight:600;letter-spacing:1.5px;color:#5E6573;">'+r.label.toUpperCase()+'</div></td>'+cell(r.cells[0],'art',(r.notes||[])[0])+cell(r.cells[1],'chapel',(r.notes||[])[1])+'</tr>';}
   return h+'</table>';}
 function sheetText(m){let s='Matchday queues – '+m.date+'\n';for(const r of m.rows){if(r.type==='lower'){s+='\n'+r.time+'  LOWER SCHOOL\n';continue;}
-  s+='\n'+r.time+'  '+r.label.toUpperCase()+'\n';['art','chapel'].forEach((k,i)=>{s+='  '+S.settings.doorNames[k]+':\n'+r.cells[i].map(l=>'    '+l.head+' '+l.chips.join(' ')+(l.time?' ('+l.time+')':'')).join('\n')+'\n';});}return s;}
+  s+='\n'+r.time+'  '+r.label.toUpperCase()+'\n';['art','chapel'].forEach((k,i)=>{s+='  '+S.settings.doorNames[k]+':\n'+r.cells[i].map(l=>'    '+l.head+' '+l.chips.join(' ')+(l.time?' ('+l.time+')':'')).join('\n')+'\n'+((r.notes||[])[i]?'    Note: '+r.notes[i].replace(/\n/g,' ')+'\n':'');});}return s;}
 
 /* ============ rendering ============ */
 function render(){
@@ -790,6 +803,10 @@ function cellHTML(d,c,flagIds){const st=S.settings;const L=d.layout[c]||[];const
       (info.sport?'<span class="sporttag" title="'+(e0.gender==='Mixed'?'Mixed fixtures always show their sport on the sheet':'Not this term\u2019s usual sport, so it shows on the sheet')+'">'+esc(info.sport)+'</span>':'')+(info.all?'<span class="alltag" title="Whole year group. Moving a team out removes this."><span>All</span></span>':'')+info.es.map(e=>chipHTML(d,e,flagIds)).join('')+'</div></div>';
   });
   h+='<div class="gap last" data-cell="'+c+'" data-idx="'+L.length+'"><div class="gapin"></div></div>';
+  const note=((d.notes||{})[c]||'');
+  if(ui.noteEdit===c)h+='<div class="qnote edit"><textarea id="noteTA" rows="2" placeholder="e.g. Packed lunches collected from the kitchen">'+esc(note)+'</textarea><div class="qnbtns">'+(note?'<button class="ubtn" data-act="noteclear" data-cell="'+c+'">Remove</button>':'')+'<span style="flex:1"></span><button class="ubtn" data-act="notecancel">Cancel</button><button class="ubtn dark" data-act="notesave" data-cell="'+c+'">Save</button></div></div>';
+  else if(note.trim())h+='<button class="qnote" data-act="editnote" data-cell="'+c+'" title="Edit note"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span>'+esc(note)+'</span></button>';
+  else h+='<button class="addnote" data-act="editnote" data-cell="'+c+'"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add note</button>';
   return h;}
 function renderMain(){
   const d=day();const st=S.settings;
@@ -957,7 +974,7 @@ document.addEventListener('click',ev=>{
     case 'publish':publishDay();break;
     case 'signout':signOutMS();break;
     case 'msacct':if(msSignedIn())signOutMS();else openSignin('only');break;
-    case 'day':S.cur=b.dataset.day;ui.hideMode=false;closeFloating();render();break;
+    case 'day':S.cur=b.dataset.day;ui.hideMode=false;ui.noteEdit=null;closeFloating();render();break;
     case 'auto':commit(()=>autoArrange(day()));toast('Auto-arranged '+day().title);break;
     case 'add':ui.hideMode=false;render();openEdit(null,document.querySelector('[data-act="add"]'));break;
     case 'hidemode':ui.hideMode=!ui.hideMode;closeFloating();render();break;
@@ -969,6 +986,10 @@ document.addEventListener('click',ev=>{
     case 'unhide':unhideIds([b.dataset.id]);break;
     case 'unhideall':unhideIds(day().entries.filter(e=>e.hidden&&!e.deleted).map(e=>e.id));toast('All teams unhidden');break;
     case 'restore':restoreEntry(b.dataset.id);break;
+    case 'editnote':ui.noteEdit=b.dataset.cell;render();setTimeout(()=>{const t=$('#noteTA');if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length);}},0);break;
+    case 'notecancel':ui.noteEdit=null;render();break;
+    case 'notesave':{const c=b.dataset.cell,v=($('#noteTA').value||'').replace(/\s+$/,'');ui.noteEdit=null;commit(()=>{const d=day();d.notes=d.notes||{};if(v.trim())d.notes[c]=v;else delete d.notes[c];});break;}
+    case 'noteclear':{const c=b.dataset.cell;ui.noteEdit=null;commit(()=>{const d=day();if(d.notes)delete d.notes[c];});break;}
     case 'toggleResolved':ui.showResolved=!ui.showResolved;render();break;
     case 'toggleDeleted':ui.showDeleted=!ui.showDeleted;render();break;
     case 'ecancel':ui.edit=null;renderEdit();break;
@@ -999,7 +1020,8 @@ function publishData(d){
       teams.push({years:e.years||[],ageLabel:ageLab(e),gender:e.gender||'',sport:e.sportKey||'',
         named:!e.gender||e.gender==='Mixed'||offSport(e),label:(e.suffix||'').trim(),away:isTravel(e),
         door:doorName(door),time:S.settings.times[slot],meet:e.meet!=null?fmt(e.meet):null,start:e.start!=null?fmt(e.start):null});}}
-  return {v:1,date:d.dateISO,title:d.title,term:S.settings.term,teams};
+  const notes=CELLS.map(c=>{const t=((d.notes||{})[c]||'').trim();if(!t)return null;const [slot,door]=c.split('-');return {slot,door:doorName(door),time:S.settings.times[slot],text:t};}).filter(Boolean);
+  return {v:1,date:d.dateISO,title:d.title,term:S.settings.term,teams,notes};
 }
 function pubNote(){const el=$('#pubNote');if(!el)return;const d=day();let t='';
   try{const p=JSON.parse(localStorage.getItem('matchdayQueues.published')||'{}')[d&&d.dateISO];if(p)t='Published '+new Date(p).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+'. Publish again after any changes.';}catch(e){}
@@ -1014,7 +1036,7 @@ async function publishDay(){
 }
 async function doPublish(sb,d){
   const payload=publishData(d);
-  if(!payload.teams.length){toast('There are no Year 5–8 teams on this day to publish.');return;}
+  if(!payload.teams.length&&!payload.notes.length){toast('There are no Year 5–8 teams on this day to publish.');return;}
   const {error}=await sb.from('ms_matchday').upsert({date:d.dateISO,data:payload},{onConflict:'date'});
   if(error){toast(/row-level security|permission/i.test(error.message)?'Only Morning Slide admins can publish. Ask an admin to give you admin access in Morning Slide.':'Couldn’t publish: '+error.message,5000);return;}
   try{const p=JSON.parse(localStorage.getItem('matchdayQueues.published')||'{}');p[d.dateISO]=Date.now();localStorage.setItem('matchdayQueues.published',JSON.stringify(p));}catch(e){}
@@ -1055,6 +1077,8 @@ window.addEventListener('dragleave',()=>{const dz=$('#dz');if(dz)dz.classList.re
 window.addEventListener('drop',e=>{if(!e.dataTransfer||!e.dataTransfer.files.length)return;e.preventDefault();readFile(e.dataTransfer.files[0]);});
 window.addEventListener('resize',()=>{if(ui.edit)positionPop();if(ui.menu)closeFloating();});
 document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&ui.noteEdit){ui.noteEdit=null;render();return;}
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&e.target.id==='noteTA'){const b=document.querySelector('[data-act="notesave"]');if(b)b.click();return;}
   if(e.key==='Escape'){if(ui.hideMode){ui.hideMode=false;render();}closeFloating();closeSettings();return;}
   if(e.target.closest&&e.target.closest('input,select,textarea'))return;
   const mod=e.ctrlKey||e.metaKey;if(!mod)return;const k=e.key.toLowerCase();
