@@ -497,7 +497,8 @@ function tokRank(e){const s=e.suffix||'';if(!s)return[-1,''];if(/^[A-Z]$/i.test(
 function tokCmp(a,b){const aa=a.ageExplicit?a.age:99,bb=b.ageExplicit?b.age:99;if(aa!==bb)return aa-bb;
   const ra=tokRank(a),rb=tokRank(b);if(ra[0]!==rb[0])return ra[0]-rb[0];return ra[1]<rb[1]?-1:ra[1]>rb[1]?1:0;}
 const visible=e=>!e.hidden&&!e.deleted;
-function ageLab(e){if(e.yearKey==='X')return e.ageLabel||'';if(e.ageLabel&&e.ageLabel.includes('/')&&e.yearKey!=='78')return e.ageLabel;return (e.ageExplicit||e.gender||/^(\d+)(st|nd|rd|th)$/i.test(e.suffix||''))?(AGEL[e.yearKey]||'U'+e.age):'';}
+function yearText(e){const k=e.yearKey;if(k==='X')return e.ageLabel||'';if(k==='LS')return 'LS';return k.split('').map(y=>'Y'+y).join(' & ');}
+function ageLab(e){if(e.yearKey==='X')return e.ageLabel||'';if(e.ageLabel&&e.ageLabel.includes('/'))return e.ageLabel;return (e.ageExplicit||e.gender||/^(\d+)(st|nd|rd|th)$/i.test(e.suffix||''))?(AGEL[e.yearKey]||'U'+e.age):'';}
 
 /* ============ building days ============ */
 function buildDays(text){
@@ -779,7 +780,7 @@ function cellHTML(d,c,flagIds){const st=S.settings;const L=d.layout[c]||[];const
   L.forEach((t,i)=>{
     h+='<div class="gap" data-cell="'+c+'" data-idx="'+i+'"><div class="gapin"></div></div>';
     const info=tileInfo(d,t,c);const e0=info.e0;
-    h+='<div class="tile g-'+gKey(e0)+'" data-tile="'+t+'" data-gk="'+esc(gk(e0))+'"><div class="tlab" data-tile-handle="'+t+'" title="Drag to move the whole tile"><span class="rot"><b>'+esc(e0.gender||'Other')+'</b><i>'+esc(info.ageL)+'</i></span></div><div class="chips">'+
+    h+='<div class="tile g-'+gKey(e0)+'" data-tile="'+t+'" data-gk="'+esc(gk(e0))+'"><div class="tlab" data-tile-handle="'+t+'" title="Drag to move the whole tile"><span class="rot"><b>'+esc(e0.gender||'Other')+'</b><i>'+esc(yearText(e0))+'</i></span></div><div class="chips">'+
       (info.sport?'<span class="sporttag" title="'+(e0.gender==='Mixed'?'Mixed fixtures always show their sport on the sheet':'Not this term\u2019s usual sport, so it shows on the sheet')+'">'+esc(info.sport)+'</span>':'')+(info.all?'<span class="alltag" title="Whole year group. Moving a team out removes this."><span>All</span></span>':'')+info.es.map(e=>chipHTML(d,e,flagIds)).join('')+'</div></div>';
   });
   h+='<div class="gap last" data-cell="'+c+'" data-idx="'+L.length+'"><div class="gapin"></div></div>';
