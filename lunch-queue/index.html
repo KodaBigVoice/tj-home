@@ -17,6 +17,7 @@ svg{flex:none}
 
 /* title bar */
 header.top{background:#333A47;color:#fff;padding:14px 32px;display:flex;flex-wrap:wrap;align-items:center;gap:16px;position:sticky;top:0;z-index:40}
+.build{font:700 11px Inter,sans-serif;color:rgba(255,255,255,.55);white-space:nowrap;letter-spacing:0;align-self:center;margin-top:3px}
 .brand{display:flex;align-items:center;gap:12px;flex:1 1 auto;font:700 21px "Space Grotesk",Inter,sans-serif;letter-spacing:-.2px}
 nav.acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .hbtn{height:40px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#fff;font:500 14px Inter,sans-serif;display:flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap}
@@ -249,7 +250,7 @@ body.hide-mode .hidebar{display:flex}
 <header class="top">
   <div class="brand">
     <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="2" y="4" width="13" height="26" rx="4" fill="#4C9C99"/><rect x="19" y="4" width="13" height="26" rx="4" fill="#8E97A7"/><rect x="5" y="9" width="7" height="3" rx="1.5" fill="#fff"/><rect x="5" y="15" width="7" height="3" rx="1.5" fill="#fff"/><rect x="22" y="9" width="7" height="3" rx="1.5" fill="#fff"/></svg>
-    Matchday Queues
+    Matchday Queues <span class="build" id="build"></span>
   </div>
   <nav class="acts" aria-label="Actions">
     <span class="status" id="status"></span>
@@ -374,6 +375,7 @@ body.hide-mode .hidebar{display:flex}
 <script>
 (function(){
 'use strict';
+const BUILD='8 Dec 2026, 20:47';
 
 /* ============ constants ============ */
 const TERMS=['Michaelmas 1','Michaelmas 2','Lent 1','Lent 2','Summer'];
@@ -1104,6 +1106,7 @@ try{const raw=localStorage.getItem(LS_KEY);if(raw){const o=JSON.parse(raw);if(o&
 migrateSettings(S.settings);reannotateAll();
 S.cur=defaultDay();
 initDownloads(0);
+document.getElementById('build').textContent='Last build: '+BUILD;
 render();
 window.__MQ={S,day,sheetModel,computeFlags,drawSheet,tileInfo};
 })();
