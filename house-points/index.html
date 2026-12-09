@@ -44,7 +44,7 @@ h1,h2{font-family:Fraunces,Georgia,serif;font-weight:700;margin:0;line-height:1.
     <button class="tab n" role="tab" data-act="tab" data-v="neg">Negatives</button>
     <button class="tab" role="tab" data-act="tab" data-v="tot">Totals</button>
   </nav>
-  <div class="who"><span class="build">Last build 09/12/2026 11:00</span><span class="av" title="Mr T. Joshi">TSJ</span></div>
+  <div class="who"><span class="build">Last build 09/12/2026 11:05</span><span class="av" title="Mr T. Joshi">TSJ</span></div>
 </header>
 
 <style>
@@ -117,19 +117,19 @@ main.wide{max-width:1180px}
 .cb{min-height:44px;padding:0 14px;border-radius:10px;border:2px solid var(--line2);background:var(--card);font-size:15px;font-weight:600}
 .cb[aria-pressed=true]{background:var(--neg);border-color:var(--neg);color:#fff}
 .allrow .cb{border-color:transparent;color:var(--negink);min-height:40px;font-size:14px}
-.nrow{display:flex;flex-direction:column;gap:8px;padding:8px 14px 8px 0;border-top:1px solid var(--line)}
+.nrow{display:flex;flex-direction:column;gap:8px;padding:10px 14px 10px 16px;border-top:1px solid var(--line)}
 .nrow.on{background:var(--negt)}
 .nrow .r1{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
 .nrow .who2{display:flex;align-items:center;gap:6px;min-width:230px;flex-grow:1;font-size:17px}
 .nrow .who2 small{color:var(--mut);font-size:13px}
 .nrow.on .ini{background:var(--neg);color:#fff}
 .lnk{min-height:40px;padding:0 8px;border:0;background:none;text-decoration:underline;font-size:14px}
-.own{margin-left:46px;display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mut)}
-.own input,.reason textarea,.dates input{border:1px solid var(--line2);border-radius:10px;padding:10px 12px;background:var(--card);font-size:16px}
-.reason{display:flex;flex-direction:column;gap:8px;padding:16px 20px;border-top:1px solid var(--line)}
-.reason textarea{border-width:2px;border-radius:12px;resize:vertical;min-height:84px}
-.reason span{font-weight:700}.reason span i{font-style:normal;font-weight:400;color:var(--mut)}
-@media(max-width:600px){.own{margin-left:14px}.nrow{padding-left:0}}
+.rsn{display:flex;margin-left:44px}
+.rsn input,.dates input{border:2px solid var(--line2);border-radius:10px;padding:0 14px;min-height:46px;background:var(--card);font-size:16px;width:100%}
+.rsn input:focus{border-color:var(--neg);outline:0}
+.rsn.all{margin-left:0;flex-basis:100%}
+.allrow .rsn input{border-color:#E3B9C0}
+@media(max-width:600px){.rsn{margin-left:0}.nrow{padding-left:12px}}
 </style>
 
 <style>
@@ -285,7 +285,7 @@ const start = [];
 const S = {
   tab: 'home',
   pos: { groups: start.slice(), extra: [], counts: {} },
-  neg: { groups: [], extra: [], rows: {}, reason: '' },
+  neg: { groups: [], extra: [], rows: {}, bulk: '' },
   tot: { groups: ['f5TJ'], extra: [], period: 'ht', sort: 'name', sel: jp.id, from: HT[curHT][1], to: TODAY },
   q: '', hl: 0, open: false
 };
@@ -365,22 +365,22 @@ function posBar() {
 function negView() {
   const st = S.neg, list = roster(st);
   const rows = list.map(p => { const r = st.rows[p.id] || {};
-    return `<div class="nrow${r.cat ? ' on' : ''}"><div class="r1"><div class="who2"><span class="let" style="width:28px"></span><span class="ini">${shown(p)[0]}${p.last[0]}</span><span>${esc(shown(p))} <b>${esc(p.last)}</b> <small>${p.form}</small></span></div>
-    <div class="cats">${CATS.map(([id, l]) => `<button class="cb" data-act="cat" data-v="${p.id}" data-c="${id}" aria-pressed="${r.cat === id}">${l}</button>`).join('')}</div>
-    ${r.cat ? `<button class="lnk" data-act="own" data-v="${p.id}">${r.own ? 'Use shared reason' : 'Own reason'}</button>` : ''}</div>
-    ${r.cat && r.own ? `<label class="own">Reason just for ${esc(shown(p))}<input type="text" data-own="${p.id}" value="${esc(r.ownText || '')}" placeholder="What happened?"></label>` : ''}</div>`; }).join('');
+    return `<div class="nrow${r.cat ? ' on' : ''}"><div class="r1"><div class="who2"><span class="ini">${shown(p)[0]}${p.last[0]}</span><span>${esc(shown(p))} <b>${esc(p.last)}</b> <small>${p.form}</small></span></div>
+    <div class="cats">${CATS.map(([id, l]) => `<button class="cb" data-act="cat" data-v="${p.id}" data-c="${id}" aria-pressed="${r.cat === id}">${l}</button>`).join('')}</div></div>
+    ${r.cat ? `<label class="rsn"><span class="hide">Reason for ${esc(shown(p))}</span><input type="text" data-rsn="${p.id}" value="${esc(r.reason || '')}" placeholder="Enter reason" autocomplete="off"></label>` : ''}</div>`; }).join('');
   return picker(st, 'Type a name and press Enter – or pick a group') +
   `<section class="card"><div class="chead"><div><h1>${list.length ? list.length + (list.length === 1 ? ' pupil' : ' pupils') : 'No one yet'}</h1><p>Tap a category to give that pupil a negative · all are −1 pt</p></div>${list.length ? '<button class="btn" data-act="nclear">Clear</button>' : ''}</div>
-  ${list.length > 1 ? `<div class="allrow"><b>Same for everyone</b><div class="cats">${CATS.map(([id, l]) => `<button class="cb" data-act="allcat" data-c="${id}">${l}</button>`).join('')}</div></div>` : ''}
-  ${list.length ? rows : '<div class="empty" style="padding:24px 20px">Type a pupil’s name above and press Enter. Keep typing to add more.</div>'}
-  ${list.length ? `<label class="reason"><span>Reason <i>· required · tutors see this</i></span><textarea id="reason" placeholder="What happened? One line is fine.">${esc(st.reason)}</textarea></label>` : ''}</section>`;
+  ${list.length > 1 ? `<div class="allrow"><b>Everyone</b><div class="cats">${CATS.map(([id, l]) => `<button class="cb" data-act="allcat" data-c="${id}">${l}</button>`).join('')}</div>
+  <label class="rsn all"><span class="hide">Reason for everyone</span><input type="text" id="bulk" value="${esc(st.bulk || '')}" placeholder="Enter reason for everyone" autocomplete="off"></label></div>` : ''}
+  ${list.length ? rows : '<div class="empty" style="padding:24px 20px">Type a pupil’s name above and press Enter. Keep typing to add more.</div>'}</section>`;
 }
 function negState() {
   const st = S.neg, ids = roster(st).map(p => p.id).filter(id => st.rows[id] && st.rows[id].cat);
-  const needShared = ids.some(id => !st.rows[id].own || !(st.rows[id].ownText || '').trim());
-  const ready = ids.length && (!needShared || st.reason.trim());
+  const missing = ids.filter(id => !(st.rows[id].reason || '').trim());
+  const ready = ids.length && !missing.length;
   const tally = {}; ids.forEach(id => { const l = CATL[st.rows[id].cat]; tally[l] = (tally[l] || 0) + 1; });
-  const msg = !ids.length ? 'Pick a category next to a pupil' : !ready ? 'Add a reason to save' : ids.length + (ids.length === 1 ? ' negative · ' : ' negatives · ') + Object.entries(tally).map(([k, v]) => k + ' ×' + v).join(', ');
+  const names = missing.map(id => shown(PB[id]));
+  const msg = !ids.length ? 'Pick a category next to a pupil' : !ready ? 'Reason needed for ' + (names.length > 3 ? names.length + ' pupils' : names.join(', ')) : ids.length + (ids.length === 1 ? ' negative · ' : ' negatives · ') + Object.entries(tally).map(([k, v]) => k + ' ×' + v).join(', ');
   return { ids, ready, msg };
 }
 function negBar() { const s = negState(); return `<div><div class="sum"><b>${esc(s.msg)}</b></div><button class="save n" data-act="saveneg" ${s.ready ? '' : 'disabled'}>Save negatives</button></div>`; }
@@ -465,14 +465,15 @@ document.addEventListener('click', e => {
       const recs = Object.entries(S.pos.counts).flatMap(([pid, n]) => Array.from({ length: n }, (_, i) => ({ id: 'u' + Date.now() + pid + i, pid, kind: 'pos', date: TODAY, by: ME, at: new Date().toISOString() })));
       saved.push(...recs); persist(); S.pos.counts = {}; render();
       toast('Saved ' + recs.length + (recs.length === 1 ? ' positive' : ' positives'), recs.map(r => r.id)); break; }
-    case 'cat': { const r = S.neg.rows[v] || (S.neg.rows[v] = {}); r.cat = r.cat === b.dataset.c ? null : b.dataset.c; render(); break; }
-    case 'allcat': roster(S.neg).forEach(p => { const r = S.neg.rows[p.id] || (S.neg.rows[p.id] = {}); r.cat = b.dataset.c; }); render(); break;
-    case 'own': { const r = S.neg.rows[v]; r.own = !r.own; render(); break; }
-    case 'nclear': S.neg = { groups: [], extra: [], rows: {}, reason: '' }; render(); break;
+    case 'cat': { const r = S.neg.rows[v] || (S.neg.rows[v] = {}); const was = r.cat; r.cat = r.cat === b.dataset.c ? null : b.dataset.c;
+      if (r.cat && !r.edited && S.neg.bulk) r.reason = S.neg.bulk;
+      render(); if (r.cat && !was && !(r.reason || '').trim()) { const inp = document.querySelector(`[data-rsn="${v}"]`); if (inp) inp.focus(); } break; }
+    case 'allcat': roster(S.neg).forEach(p => { const r = S.neg.rows[p.id] || (S.neg.rows[p.id] = {}); r.cat = b.dataset.c; if (!r.edited && S.neg.bulk) r.reason = S.neg.bulk; }); render(); { const bk = document.getElementById('bulk'); if (bk && !S.neg.bulk) bk.focus(); } break;
+    case 'nclear': S.neg = { groups: [], extra: [], rows: {}, bulk: '' }; render(); break;
     case 'saveneg': {
       const s = negState(); if (!s.ready) break;
-      const recs = s.ids.map((pid, i) => { const r = S.neg.rows[pid]; return { id: 'u' + Date.now() + pid + i, pid, kind: 'neg', cat: r.cat, reason: (r.own && r.ownText && r.ownText.trim()) || S.neg.reason.trim(), date: TODAY, by: ME, at: new Date().toISOString() }; });
-      saved.push(...recs); persist(); S.neg = { groups: [], extra: [], rows: {}, reason: '' }; render();
+      const recs = s.ids.map((pid, i) => { const r = S.neg.rows[pid]; return { id: 'u' + Date.now() + pid + i, pid, kind: 'neg', cat: r.cat, reason: r.reason.trim(), date: TODAY, by: ME, at: new Date().toISOString() }; });
+      saved.push(...recs); persist(); S.neg = { groups: [], extra: [], rows: {}, bulk: '' }; render();
       toast('Saved ' + recs.length + (recs.length === 1 ? ' negative' : ' negatives') + ' · tutors notified', recs.map(r => r.id)); break; }
     case 'undo': { const ids = new Set(v.split(',')); saved = saved.filter(r => !ids.has(r.id)); persist(); document.getElementById('toast').innerHTML = ''; render(); break; }
     case 'per': S.tot.period = v; render(); break;
@@ -483,11 +484,16 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'q') { S.q = t.value; S.hl = 0; S.open = true; drawDrop(); }
-  else if (t.id === 'reason') { S.neg.reason = t.value; refreshBar(); }
-  else if (t.dataset.own) { S.neg.rows[t.dataset.own].ownText = t.value; refreshBar(); }
+  else if (t.id === 'bulk') {
+    S.neg.bulk = t.value;
+    for (const [pid, r] of Object.entries(S.neg.rows)) if (r.cat && !r.edited) { r.reason = t.value; const inp = document.querySelector(`[data-rsn="${pid}"]`); if (inp) inp.value = t.value; }
+    refreshBar();
+  }
+  else if (t.dataset.rsn) { const r = S.neg.rows[t.dataset.rsn]; r.reason = t.value; r.edited = t.value !== S.neg.bulk; refreshBar(); }
 });
 document.addEventListener('change', e => { const t = e.target; if (t.dataset.date && t.value) { S.tot[t.dataset.date] = t.value; render(); } });
 document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && (e.target.dataset.rsn || e.target.id === 'bulk')) { e.preventDefault(); if (negState().ready) document.querySelector('[data-act=saveneg]').click(); return; }
   if (e.target.id !== 'q') return;
   const n = (S.res || []).length;
   if (e.key === 'ArrowDown' && n) { e.preventDefault(); S.open = true; S.hl = (S.hl + 1) % n; drawDrop(); }
