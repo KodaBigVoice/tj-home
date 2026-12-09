@@ -28,23 +28,23 @@ h1,h2{font-family:Fraunces,Georgia,serif;font-weight:700;margin:0;line-height:1.
 
 <style>
 .top{background:var(--navy);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:6px 28px;padding:0 clamp(14px,3vw,32px);min-height:64px}
-.logo{font-family:Fraunces,serif;font-size:24px;font-weight:700}
+.logo{font-family:Fraunces,serif;font-size:24px;font-weight:700;background:none;border:0;color:#fff;padding:0;white-space:nowrap}
 .tabs{display:flex;gap:2px;flex-grow:1;overflow-x:auto}
 .tab{background:none;border:0;color:#C9D8DA;padding:20px 14px 17px;border-bottom:3px solid transparent;font-size:16px;white-space:nowrap}
 .tab[aria-selected=true]{color:#fff;font-weight:700;border-bottom-color:var(--lb)}
 .tab.n[aria-selected=true]{border-bottom-color:#E8566B}
 .who{display:flex;align-items:center;gap:14px;font-size:13px;color:#C9D8DA}
 .av{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:var(--lb);color:var(--navy);font-weight:700;font-size:13px}
-@media(max-width:600px){.build{display:none}.top{gap:0 12px;flex-wrap:nowrap}.tab{padding:20px 9px 17px;font-size:15px}.logo{font-size:20px}}
+@media(max-width:600px){.build{display:none}.top{gap:0 12px;flex-wrap:nowrap}.tab{padding:20px 9px 17px;font-size:15px}.logo{font-size:18px}}
 </style>
 <header class="top">
-  <div class="logo">House Points</div>
+  <button class="logo" data-act="tab" data-v="home" aria-label="House Points home">House Points</button>
   <nav class="tabs" role="tablist">
     <button class="tab" role="tab" data-act="tab" data-v="pos">Positives</button>
     <button class="tab n" role="tab" data-act="tab" data-v="neg">Negatives</button>
     <button class="tab" role="tab" data-act="tab" data-v="tot">Totals</button>
   </nav>
-  <div class="who"><span class="build">Last build 09/12/2026 10:55</span><span class="av" title="Mr T. Joshi">TSJ</span></div>
+  <div class="who"><span class="build">Last build 09/12/2026 11:00</span><span class="av" title="Mr T. Joshi">TSJ</span></div>
 </header>
 
 <style>
@@ -54,6 +54,7 @@ main.wide{max-width:1180px}
 .lbl{font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--mut)}
 .chips{display:flex;flex-wrap:wrap;gap:10px}
 .gchip{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 16px;border-radius:12px;background:var(--card);border:2px solid var(--line2)}
+.gchip.nowc{background:var(--tint);border-color:var(--lb);box-shadow:0 0 0 3px light-dark(#94B7BB55,#94B7BB33)}
 .gchip.on{background:var(--tint);border-color:var(--ink)}
 .gchip b{font-size:16px}.gchip small{font-size:13px;color:var(--mut)}
 .now{background:var(--navy);color:#fff;font-size:11px;font-weight:700;letter-spacing:.06em;padding:3px 7px;border-radius:6px}
@@ -72,7 +73,6 @@ main.wide{max-width:1180px}
 .loaded{display:flex;flex-wrap:wrap;gap:8px}
 .lchip{display:inline-flex;align-items:center;gap:4px;padding:4px 4px 4px 12px;border-radius:999px;background:var(--tint);font-size:14px;font-weight:600}
 @media(max-width:600px){.kbd{display:none}}
-.auto{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;background:var(--tint);border:1px solid var(--lb);border-radius:12px;padding:12px 16px;font-size:15px}.auto b{font-weight:700}.auto small{display:block;color:var(--mut);font-size:13px}
 .lchip button{width:30px;height:30px;border-radius:50%;border:0;background:transparent;font-size:18px;line-height:1;color:var(--mut)}
 </style>
 <main id="app" aria-live="polite"></main>
@@ -163,6 +163,19 @@ aside.card{padding:20px;display:flex;flex-direction:column;gap:16px}
 @media(max-width:600px){td,th{padding:9px 8px}.hm{display:none}}
 </style>
 
+<style>
+.home{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding-top:12px}
+.big{display:flex;flex-direction:column;justify-content:flex-end;gap:6px;min-height:240px;border:0;border-radius:22px;padding:28px;text-align:left;color:#fff;box-shadow:0 10px 30px #041e4226;transition:transform .12s}
+.big:active{transform:scale(.98)}
+.big .sym{font-family:Fraunces,serif;font-size:72px;line-height:1;font-weight:700}
+.big b{font-family:Fraunces,serif;font-size:34px;line-height:1.1}
+.big span{font-size:15px;opacity:.9}
+.big.p{background:#1F7A4D}.big.n{background:#B5172F}
+.big.t{grid-column:1/-1;min-height:120px;background:var(--navy);flex-direction:row;align-items:center;justify-content:space-between}
+.big.t b{font-size:28px}
+.hi{font-family:Fraunces,serif;font-size:32px;margin:0}
+@media(max-width:600px){.home{grid-template-columns:minmax(0,1fr)}.big{min-height:150px;padding:22px}.big .sym{font-size:48px}}
+</style>
 <div id="toast"></div>
 
 <script>
@@ -264,17 +277,17 @@ const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); 
 const records = () => seed.concat(saved);
 
 /* ---------- state ---------- */
-/* Real behaviour: open empty, unless a lesson is on right now, then open that class.
-   Demo: if nothing is on at the moment, pretend 7 Maths is on (P3) so there is something to see. */
+/* Opens empty; the class that's on now is highlighted.
+   Demo: if nothing is on at the moment, pretend 7 Maths is on (P3) so the highlight shows. */
 let now = nowInfo();
 if (now.tag !== 'NOW') now = { id: 's7Mat1', tag: 'NOW', per: 'P3', demo: true };
-const start = [now.id];
+const start = [];
 const S = {
-  tab: 'pos',
+  tab: 'home',
   pos: { groups: start.slice(), extra: [], counts: {} },
   neg: { groups: [], extra: [], rows: {}, reason: '' },
   tot: { groups: ['f5TJ'], extra: [], period: 'ht', sort: 'name', sel: jp.id, from: HT[curHT][1], to: TODAY },
-  q: '', hl: 0, open: false, auto: true
+  q: '', hl: 0, open: false
 };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const shown = p => (p.pref || p.first);
@@ -312,9 +325,9 @@ function addResult(r) {
 function picker(st, ph) {
   const chips = MINE.map(id => { const g = G[id], on = st.groups.includes(id), tag = now.id === id ? `<span class="now">${now.tag}</span>` : '';
     const sub = now.id === id ? now.per : g.type === 'Form' ? 'Tutor group' : g.sub.split(' · ')[0].split(' ')[1];
-    return `<button class="gchip${on ? ' on' : ''}" data-act="mine" data-v="${id}" aria-pressed="${on}">${tag}<b>${esc(g.name)}</b><small>${esc(sub)}</small></button>`; }).join('');
+    return `<button class="gchip${on ? ' on' : ''}${now.id === id ? ' nowc' : ''}" data-act="mine" data-v="${id}" aria-pressed="${on}">${tag}<b>${esc(g.name)}</b><small>${esc(sub)}</small></button>`; }).join('');
   const loaded = st.groups.map(id => `<span class="lchip">${esc(G[id].name)}<button data-act="rmg" data-v="${id}" aria-label="Remove ${esc(G[id].name)}">×</button></span>`).concat(st.extra.map(id => `<span class="lchip">${esc(shown(PB[id]) + ' ' + PB[id].last)}<button data-act="rmp" data-v="${id}" aria-label="Remove pupil">×</button></span>`)).join('');
-  return `<section style="display:flex;flex-direction:column;gap:10px"><div class="lbl">Your groups</div><div class="chips">${chips}</div></section>
+  return `<section style="display:flex;flex-direction:column;gap:10px"><div class="lbl">Your groups</div><div class="chips">${chips}</div>${now.demo ? '<div class="demo">Demo: nothing is on right now, so 7 Maths is shown as the current lesson.</div>' : ''}</section>
   <div class="sbox"><label class="sfield"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="color:var(--mut)"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span class="hide">Search</span>
   <input id="q" type="text" autocomplete="off" placeholder="${ph}" value="${esc(S.q)}" role="combobox" aria-expanded="${S.open}" aria-controls="drop"><span class="kbd">Enter to add</span></label><div id="drop" class="drop hide" role="listbox"></div></div>
   ${loaded ? `<div class="loaded">${loaded}</div>` : ''}`;
@@ -339,11 +352,9 @@ function posView() {
   const rows = letterRows(list, (p, L, sep) => { const n = st.counts[p.id] || 0;
     return `<li class="row${sep ? ' sep' : ''}${n ? ' on' : ''}"><span class="let" aria-hidden="true">${L}</span><button class="nm" data-act="inc" data-v="${p.id}"><span class="ini">${shown(p)[0]}${p.last[0]}</span><span>${esc(shown(p))} <b>${esc(p.last)}</b>${st.groups.length !== 1 || st.extra.length ? `<small>${p.form}</small>` : ''}</span></button>
     <div class="step"><button class="sb" data-act="dec" data-v="${p.id}" aria-label="Take one off ${esc(shown(p))}">−</button><span class="cnt">${n}</span><button class="sb" data-act="inc" data-v="${p.id}" aria-label="Add one to ${esc(shown(p))}">+</button></div></li>`; });
-  const auto = S.auto && st.groups.length === 1 && st.groups[0] === now.id && !st.extra.length
-    ? `<div class="auto" role="status"><div><b>${esc(G[now.id].name)} is on now (${now.per}), so it’s open for you.</b><small>Outside your lessons, House Points opens empty.${now.demo ? ' Demo: nothing is on right now, so this pretends it’s P3.' : ''}</small></div><button class="btn" data-act="startempty">Start empty</button></div>` : '';
-  return picker(st, 'Add another group or pupils – try ‘year 6’, ‘5 english’, ‘smith’…') + auto +
+  return picker(st, 'Add another group or pupils – try ‘year 6’, ‘5 english’, ‘smith’…') +
   `<section class="card"><div class="chead"><div><h1>${esc(title)}</h1><p>${esc(sub)}</p></div>${list.length ? `<div style="display:flex;gap:10px"><button class="btn" data-act="clear">Clear</button><button class="btn lb" data-act="all">+1 to everyone</button></div>` : ''}</div>
-  ${list.length ? `<ul class="list">${rows}</ul>` : '<div class="empty" style="padding:24px 20px">Nothing loaded. Your current lesson’s set appears here automatically during the day.</div>'}</section>`;
+  ${list.length ? `<ul class="list">${rows}</ul>` : '<div class="empty" style="padding:24px 20px">Nothing open yet. Tap a group above (the one on now is highlighted) or type pupils’ names.</div>'}</section>`;
 }
 function posBar() {
   const c = S.pos.counts, tot = Object.values(c).reduce((a, b) => a + b, 0), kids = Object.values(c).filter(Boolean).length;
@@ -399,14 +410,23 @@ function totView() {
   <p class="demo">Sample data: pupils, staff, sets and history are invented. Anything you save in this prototype stays in this browser only.</p>`;
 }
 
+/* ---------- home ---------- */
+function homeView() {
+  const h = new Date().getHours(), hi = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+  return `<h1 class="hi">${hi}, Mr Joshi</h1>
+  <div class="home"><button class="big p" data-act="tab" data-v="pos"><span class="sym" aria-hidden="true">+</span><b>Positive</b><span>Give one or more positives</span></button>
+  <button class="big n" data-act="tab" data-v="neg"><span class="sym" aria-hidden="true">−</span><b>Negative</b><span>Category and reason</span></button>
+  <button class="big t" data-act="tab" data-v="tot"><span><b>Totals</b><br><span>Positives and negatives per half-term, term or year</span></span><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>`;
+}
+
 /* ---------- render ---------- */
 function render(focusQ) {
   document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.v === S.tab));
   const app = document.getElementById('app');
   app.className = S.tab === 'tot' ? 'wide' : '';
-  app.innerHTML = S.tab === 'pos' ? posView() : S.tab === 'neg' ? negView() : totView();
+  app.innerHTML = S.tab === 'home' ? homeView() : S.tab === 'pos' ? posView() : S.tab === 'neg' ? negView() : totView();
   let bar = document.getElementById('bar');
-  if (S.tab === 'tot') { if (bar) bar.remove(); }
+  if (S.tab === 'tot' || S.tab === 'home') { if (bar) bar.remove(); }
   else { if (!bar) { bar = document.createElement('div'); bar.id = 'bar'; bar.className = 'savebar'; document.body.appendChild(bar); } bar.innerHTML = S.tab === 'pos' ? posBar() : negBar(); }
   drawDrop();
   if (focusQ) { const q = document.getElementById('q'); if (q) q.focus(); }
@@ -428,14 +448,12 @@ document.addEventListener('click', e => {
   switch (b.dataset.act) {
     case 'tab': S.tab = v; S.q = ''; S.open = false; render(); break;
     case 'mine':
-      S.auto = false;
       if (S.tab === 'tot') { st.groups = [v]; st.extra = []; }
       else if (st.groups.length === 1 && st.groups[0] === v && !st.extra.length) break;
       else if (st.groups.includes(v)) st.groups = st.groups.filter(g => g !== v);
       else if (!st.extra.length && st.groups.every(g => MINE.includes(g))) st.groups = [v];
       else st.groups.push(v);
       render(); break;
-    case 'startempty': S.auto = false; S.pos.groups = []; S.pos.counts = {}; render(); break;
     case 'rmg': st.groups = st.groups.filter(g => g !== v); render(); break;
     case 'rmp': st.extra = st.extra.filter(p => p !== v); render(); break;
     case 'res': addResult(S.res[+v]); break;
