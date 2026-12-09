@@ -44,7 +44,7 @@ h1,h2{font-family:Fraunces,Georgia,serif;font-weight:700;margin:0;line-height:1.
     <button class="tab n" role="tab" data-act="tab" data-v="neg">Negatives</button>
     <button class="tab" role="tab" data-act="tab" data-v="tot">Totals</button>
   </nav>
-  <div class="who"><span class="build">Last build 08/12/2026 23:20</span><span class="av" title="Mr T. Joshi">TSJ</span></div>
+  <div class="who"><span class="build">Last build 09/12/2026 10:55</span><span class="av" title="Mr T. Joshi">TSJ</span></div>
 </header>
 
 <style>
@@ -72,6 +72,7 @@ main.wide{max-width:1180px}
 .loaded{display:flex;flex-wrap:wrap;gap:8px}
 .lchip{display:inline-flex;align-items:center;gap:4px;padding:4px 4px 4px 12px;border-radius:999px;background:var(--tint);font-size:14px;font-weight:600}
 @media(max-width:600px){.kbd{display:none}}
+.auto{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;background:var(--tint);border:1px solid var(--lb);border-radius:12px;padding:12px 16px;font-size:15px}.auto b{font-weight:700}.auto small{display:block;color:var(--mut);font-size:13px}
 .lchip button{width:30px;height:30px;border-radius:50%;border:0;background:transparent;font-size:18px;line-height:1;color:var(--mut)}
 </style>
 <main id="app" aria-live="polite"></main>
@@ -263,14 +264,17 @@ const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); 
 const records = () => seed.concat(saved);
 
 /* ---------- state ---------- */
-const now = nowInfo();
-const start = now.id ? [now.id] : ['s7Mat1'];
+/* Real behaviour: open empty, unless a lesson is on right now, then open that class.
+   Demo: if nothing is on at the moment, pretend 7 Maths is on (P3) so there is something to see. */
+let now = nowInfo();
+if (now.tag !== 'NOW') now = { id: 's7Mat1', tag: 'NOW', per: 'P3', demo: true };
+const start = [now.id];
 const S = {
   tab: 'pos',
   pos: { groups: start.slice(), extra: [], counts: {} },
   neg: { groups: [], extra: [], rows: {}, reason: '' },
   tot: { groups: ['f5TJ'], extra: [], period: 'ht', sort: 'name', sel: jp.id, from: HT[curHT][1], to: TODAY },
-  q: '', hl: 0, open: false
+  q: '', hl: 0, open: false, auto: true
 };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const shown = p => (p.pref || p.first);
@@ -335,7 +339,9 @@ function posView() {
   const rows = letterRows(list, (p, L, sep) => { const n = st.counts[p.id] || 0;
     return `<li class="row${sep ? ' sep' : ''}${n ? ' on' : ''}"><span class="let" aria-hidden="true">${L}</span><button class="nm" data-act="inc" data-v="${p.id}"><span class="ini">${shown(p)[0]}${p.last[0]}</span><span>${esc(shown(p))} <b>${esc(p.last)}</b>${st.groups.length !== 1 || st.extra.length ? `<small>${p.form}</small>` : ''}</span></button>
     <div class="step"><button class="sb" data-act="dec" data-v="${p.id}" aria-label="Take one off ${esc(shown(p))}">−</button><span class="cnt">${n}</span><button class="sb" data-act="inc" data-v="${p.id}" aria-label="Add one to ${esc(shown(p))}">+</button></div></li>`; });
-  return picker(st, 'Add another group or pupils – try ‘year 6’, ‘5 english’, ‘smith’…') +
+  const auto = S.auto && st.groups.length === 1 && st.groups[0] === now.id && !st.extra.length
+    ? `<div class="auto" role="status"><div><b>${esc(G[now.id].name)} is on now (${now.per}), so it’s open for you.</b><small>Outside your lessons, House Points opens empty.${now.demo ? ' Demo: nothing is on right now, so this pretends it’s P3.' : ''}</small></div><button class="btn" data-act="startempty">Start empty</button></div>` : '';
+  return picker(st, 'Add another group or pupils – try ‘year 6’, ‘5 english’, ‘smith’…') + auto +
   `<section class="card"><div class="chead"><div><h1>${esc(title)}</h1><p>${esc(sub)}</p></div>${list.length ? `<div style="display:flex;gap:10px"><button class="btn" data-act="clear">Clear</button><button class="btn lb" data-act="all">+1 to everyone</button></div>` : ''}</div>
   ${list.length ? `<ul class="list">${rows}</ul>` : '<div class="empty" style="padding:24px 20px">Nothing loaded. Your current lesson’s set appears here automatically during the day.</div>'}</section>`;
 }
@@ -422,12 +428,14 @@ document.addEventListener('click', e => {
   switch (b.dataset.act) {
     case 'tab': S.tab = v; S.q = ''; S.open = false; render(); break;
     case 'mine':
+      S.auto = false;
       if (S.tab === 'tot') { st.groups = [v]; st.extra = []; }
       else if (st.groups.length === 1 && st.groups[0] === v && !st.extra.length) break;
       else if (st.groups.includes(v)) st.groups = st.groups.filter(g => g !== v);
       else if (!st.extra.length && st.groups.every(g => MINE.includes(g))) st.groups = [v];
       else st.groups.push(v);
       render(); break;
+    case 'startempty': S.auto = false; S.pos.groups = []; S.pos.counts = {}; render(); break;
     case 'rmg': st.groups = st.groups.filter(g => g !== v); render(); break;
     case 'rmp': st.extra = st.extra.filter(p => p !== v); render(); break;
     case 'res': addResult(S.res[+v]); break;
