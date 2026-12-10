@@ -320,6 +320,7 @@ table.list tr.click:hover td{background:var(--tint)}
 .meter{height:10px;border-radius:5px;background:var(--tint);overflow:hidden;min-width:80px}
 .meter i{display:block;height:100%;border-radius:5px}
 .meter i.lo{background:var(--lo-h)} .meter i.mid{background:var(--mid-h)} .meter i.hi{background:var(--hi-h)}
+.tincl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;font-weight:800;color:var(--muted);margin:-4px 0 10px}
 .tcards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
 .tcard{border-radius:12px;padding:10px 12px;border:1px solid var(--line)}
 .tcard.best{background:#F1FAF5;border-color:#CDEBDC} .tcard.worst{background:#FFF6F8;border-color:#F6D3DB}
@@ -521,7 +522,7 @@ textarea.paste{width:100%;min-height:110px;border:1.5px solid var(--line2);borde
    (File System Access API where available), with a browser backup.
    Storage keys are prefixed "prepscores-" (shared origin with tj-home).
    ===================================================================== */
-const BUILD = '7 Dec 2026, 14:13';
+const BUILD = '10 Dec 2026, 17:18';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -570,6 +571,9 @@ function normalise(d) {
     ...(Array.isArray(p.questions) && p.questions.length ? { questions: p.questions.map((q, i) => ({ n: q.n || i + 1, topic: String(q.topic || 'other'), name: q.name || '', short: q.short || '', marks: +q.marks > 0 ? +q.marks : 1, ...(q.sub ? { sub: String(q.sub) } : {}), ...(q.label && (q.label.short || q.label.name) ? { label: { short: String(q.label.short || ''), name: String(q.label.name || '') } } : {}) })) } : {}) }));
   d.qscores = d.qscores && typeof d.qscores === 'object' ? d.qscores : {};
   delete d.topicNames; // renames now live on each prep's questions (q.label)
+  // report topics: question types (q.topic) grouped and named by the user for the whole class
+  const tg = d.topicGroups && typeof d.topicGroups === 'object' ? d.topicGroups : {};
+  d.topicGroups = { names: tg.names && typeof tg.names === 'object' ? tg.names : {}, of: tg.of && typeof tg.of === 'object' ? tg.of : {} };
   d.app = 'prep-scores'; d.version = 1;
   return d;
 }
@@ -1634,6 +1638,36 @@ const qRow = (kid, pid) => D.qscores[kid]?.[pid];
 const rowMarked = row => !!(row && row.some(v => v != null));
 const qSum = row => Math.round(row.reduce((a, v) => a + (typeof v === 'number' ? v : 0), 0) * 100) / 100;
 // a question can be renamed for its own prep only (q.label); the topic it counts towards stays the same
+// question type → report topic. Unmapped types are their own topic ('k:' + type), named as Prep Generator named them.
+const typeName = q => q.name || q.short || q.topic;
+const groupOf = key => D.topicGroups?.of?.[key] || 'k:' + key;
+function groupName(gid, fallback) { return D.topicGroups?.names?.[gid] || fallback || gid.replace(/^[kg]:/, ''); }
+function typeNames() { // every question type used in this class, with its original name
+  const m = new Map();
+  for (const k of D.preps) for (const q of k.questions || []) { const t = m.get(q.topic) || { key: q.topic, name: typeName(q), short: q.short || typeName(q), qs: 0 }; t.qs++; m.set(q.topic, t); }
+  return m;
+}
+const groupLabel = key => groupName(groupOf(key), typeNames().get(key)?.name || key);
+function reportTopics() { // [{ gid, name, members: [type keys] }]
+  const g = new Map();
+  for (const t of typeNames().values()) { const gid = groupOf(t.key); const o = g.get(gid) || { gid, name: groupName(gid, t.name), members: [] }; o.members.push(t.key); g.set(gid, o); }
+  return [...g.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'topic';
+// put a question type into the report topic called `name` (an existing one, or a new one)
+function assignType(key, name) {
+  name = name.trim(); if (!name) return;
+  const tg = D.topicGroups, cur = groupOf(key);
+  if (groupName(cur, typeNames().get(key)?.name).toLowerCase() === name.toLowerCase()) { if (groupName(cur) !== name) tg.names[cur] = name; return; }
+  const hit = reportTopics().find(g => g.name.toLowerCase() === name.toLowerCase());
+  let gid = hit ? hit.gid : 'g:' + slug(name);
+  if (hit && !tg.names[hit.gid]) tg.names[hit.gid] = hit.name; // pin the joined topic's name so it doesn't change with member order
+  if (hit && hit.name !== name && /^[a-z]/.test(hit.name) && /^[A-Z]/.test(name)) tg.names[hit.gid] = name; // prefer the capitalised spelling
+  if (!hit) { while (tg.names[gid] && tg.names[gid].toLowerCase() !== name.toLowerCase()) gid += '_'; tg.names[gid] = name; }
+  if (gid === 'k:' + key) delete tg.of[key]; else tg.of[key] = gid;
+  pruneGroups();
+}
+function pruneGroups() { const used = new Set(reportTopics().map(g => g.gid)); for (const gid in D.topicGroups.names) if (!used.has(gid)) delete D.topicGroups.names[gid]; }
 const qName = q => q.label?.short || q.short || q.name || q.topic;
 const qFull = q => q.label?.name || q.name || q.short || q.topic;
 function syncTotal(k, pid) {
@@ -1693,7 +1727,7 @@ function shareQuestionList(k) {
 async function exportTestXLSX(k) {
   try { await loadXLSX(); } catch (e) { toast(e.message); return; }
   const qs = k.questions, T = topicStats();
-  const topics = [...new Map(qs.map(q => [q.topic, qFull(q)])).entries()];
+  const topics = [...new Map(qs.map(q => [groupOf(q.topic), groupLabel(q.topic)])).entries()];
   const pupils = [...D.pupils].sort((a, b) => (a.surname || '').localeCompare(b.surname || '') || pupilName(a).localeCompare(pupilName(b)));
   const pc = (s, a) => a ? s / a : '';
   // Marks: one row per pupil, one column per question
@@ -1714,10 +1748,10 @@ async function exportTestXLSX(k) {
     qsheet.push([q.n, qFull(q), q.marks, pc(s, a), n, na]);
   });
   // Topics: this test only, class and each pupil
-  const tsum = (pid, key) => { let s = 0, a = 0; const row = qRow(k.id, pid); if (!rowMarked(row)) return null; qs.forEach((q, i) => { if (q.topic === key && row[i] != null) { s += row[i]; a += q.marks; } }); return a ? s / a : null; };
+  const tsum = (pid, key) => { let s = 0, a = 0; const row = qRow(k.id, pid); if (!rowMarked(row)) return null; qs.forEach((q, i) => { if (groupOf(q.topic) === key && row[i] != null) { s += row[i]; a += q.marks; } }); return a ? s / a : null; };
   const tsheet = [['First Name', 'Surname', ...topics.map(t => t[1])]];
   const classRow = ['Class', ''];
-  topics.forEach(([key]) => { let s = 0, a = 0; qs.forEach((q, i) => { if (q.topic !== key) return; for (const p of D.pupils) { const row = qRow(k.id, p.id); if (rowMarked(row) && row[i] != null) { s += row[i]; a += q.marks; } } }); classRow.push(a ? s / a : ''); });
+  topics.forEach(([key]) => { let s = 0, a = 0; qs.forEach((q, i) => { if (groupOf(q.topic) !== key) return; for (const p of D.pupils) { const row = qRow(k.id, p.id); if (rowMarked(row) && row[i] != null) { s += row[i]; a += q.marks; } } }); classRow.push(a ? s / a : ''); });
   tsheet.push(classRow, []);
   for (const p of pupils) tsheet.push([pupilName(p), p.surname, ...topics.map(([key]) => { const v = tsum(p.id, key); return v == null ? '' : v; })]);
   const wb = XLSX.utils.book_new();
@@ -1868,28 +1902,31 @@ $('#tab-questions').addEventListener('focusin', e => { if (e.target.matches('#ta
 
 /* ========================= TOPICS ========================= */
 function topicStats() {
-  const topics = new Map(), per = {}, cls = {}, byPrep = {}, bySub = {};
+  const topics = new Map(), per = {}, cls = {}, byPrep = {}, bySub = {}, byType = {};
   const add = (o, s, a) => { o.s += s; o.a += a; o.n++; };
   for (const p of D.pupils) per[p.id] = {};
   for (const k of S.preps) {
     if (!hasQs(k)) continue;
     for (const q of k.questions) {
-      const t = topics.get(q.topic) || { key: q.topic, name: q.name || q.short || q.topic, short: q.short || q.name || q.topic, qs: 0 };
-      t.name = q.name || t.name; t.short = q.short || t.short; t.qs++; topics.set(q.topic, t);
+      const g = groupOf(q.topic), tn = typeName(q);
+      const t = topics.get(g) || { key: g, name: groupName(g, tn), short: D.topicGroups.names[g] || q.short || tn, qs: 0, types: new Map() };
+      t.qs++; t.types.set(q.topic, tn); topics.set(g, t);
     }
     for (const p of D.pupils) {
       const row = qRow(k.id, p.id); if (!rowMarked(row)) continue;
       k.questions.forEach((q, i) => {
         const v = row[i]; if (v == null) return;           // not attempted: left out of topic strength
-        add(per[p.id][q.topic] ||= { s: 0, a: 0, n: 0 }, v, q.marks);
-        add(cls[q.topic] ||= { s: 0, a: 0, n: 0 }, v, q.marks);
-        add((byPrep[q.topic] ||= {})[k.id] ||= { s: 0, a: 0, n: 0 }, v, q.marks);
+        const g = groupOf(q.topic);
+        add(per[p.id][g] ||= { s: 0, a: 0, n: 0 }, v, q.marks);
+        add(cls[g] ||= { s: 0, a: 0, n: 0 }, v, q.marks);
+        add(byType[q.topic] ||= { s: 0, a: 0, n: 0 }, v, q.marks);
+        add((byPrep[g] ||= {})[k.id] ||= { s: 0, a: 0, n: 0 }, v, q.marks);
         if (q.sub) add(bySub[q.sub] ||= { s: 0, a: 0, n: 0, preps: new Set() }, v, q.marks), bySub[q.sub].preps.add(k.code);
       });
     }
   }
   const pc = o => o && o.a ? o.s / o.a * 100 : null;
-  return { topics: [...topics.values()], per, cls, byPrep, bySub, pc };
+  return { topics: [...topics.values()], per, cls, byPrep, bySub, byType, pc };
 }
 /* a pupil's strongest and weakest topics, from their question marks (not-attempted questions left out) */
 function pupilTopicsHTML(p) {
@@ -1920,13 +1957,14 @@ function renderTopics() {
   const pupils = [...D.pupils].sort((a, b) => (a.surname || '').localeCompare(b.surname || '') || pupilName(a).localeCompare(pupilName(b)));
   const shown = topics.filter(t => cls[t.key]);
   el.innerHTML = `<div class="stack">
-    <div class="vhead"><h2>Topics</h2><span class="meta">From question marks · questions not attempted are left out</span></div>
+    <div class="vhead"><h2>Topics</h2><span class="meta">From question marks · questions not attempted are left out</span><span class="right"><button class="btn" id="editTopics">✎ Edit topics</button></span></div>
     <div class="cols2">
       <div class="panel"><h3>Class by topic <span class="hint" style="text-transform:none;letter-spacing:0">· click a topic</span></h3>
         <table class="list"><thead><tr><th>Topic</th><th class="n">Questions</th><th>Class</th><th class="n">%</th></tr></thead><tbody>
         ${shown.map(t => { const v = pc(cls[t.key]); return `<tr class="click${t.key === sel.key ? ' sel' : ''}" data-topic="${esc(t.key)}"><td>${esc(t.name)}</td><td class="n">${t.qs}</td><td><div class="meter"><i class="${rag(v)}" style="width:${Math.max(2, v)}%"></i></div></td><td class="n"><span class="chip ${rag(v)}">${r0(v)}</span></td></tr>`; }).join('')}
         </tbody></table></div>
-      <div class="panel"><h3>${esc(sel.name)} · class, prep by prep </h3>
+      <div class="panel"><h3>${esc(sel.name)} · class, prep by prep <button class="btn ghost sm" data-rengroup="${esc(sel.key)}" style="float:right;margin-top:-4px">✎ Rename</button></h3>
+        ${sel.types.size > 1 ? `<div class="tincl">Includes ${[...sel.types].map(([key, nm]) => { const v = pc(T.byType[key]); return `<span class="chip ${rag(v)}">${esc(nm)} ${v == null ? '' : Math.round(v) + '%'}</span>`; }).join(' ')}</div>` : ''}
         ${tPreps.length ? lineChart(tPreps.map(k => k.code), [{ vals: tPreps.map(k => pc(byPrep[sel.key][k.id])), color: COL.ink, dots: true }], 250) : '<div class="empty">No marks yet.</div>'}
         <h3 style="margin-top:14px">Weakest on this topic</h3>
         <div class="tchips">${pupils.filter(p => per[p.id][sel.key]).sort((a, b) => pc(per[a.id][sel.key]) - pc(per[b.id][sel.key])).slice(0, 8)
@@ -1976,9 +2014,9 @@ function questionDialog(k, i) {
       <label class="field">Question number<input name="n" value="${esc(q.n)}" autocomplete="off" ${isNew ? '' : 'autofocus'}><span class="hint">e.g. 3d, 5b(ii), 7b,c</span></label>
       <label class="field">Marks<input name="marks" value="${q.marks}" inputmode="decimal" autocomplete="off"></label>
     </div>
-    <label class="field">Topic<select name="topic">${isNew ? '<option value="">Choose a topic…</option>' : ''}${tops.map(t => `<option value="${esc(t.key)}"${t.key === q.topic ? ' selected' : ''}>${esc(t.name)}</option>`).join('')}<option value="__new">＋ New topic…</option></select>
-      <span class="hint">The topic it counts towards on the Topics page.</span></label>
-    <label class="field" id="qeNewWrap" hidden>New topic name<input name="newTopic" autocomplete="off" placeholder="e.g. Ratio problems"></label>
+    <label class="field">Topic<input name="topic" value="${isNew ? '' : esc(groupLabel(q.topic))}" list="qeTopics" autocomplete="off" placeholder="Start typing a topic…">
+      <datalist id="qeTopics">${reportTopics().map(g => `<option value="${esc(g.name)}">`).join('')}</datalist>
+      <span class="hint">Type an existing topic to add this to it, or a new name to start one.${!isNew && (typeNames().get(q.topic)?.qs || 0) > 1 ? ` Applies to every “${esc(typeName(q))}” question in this class.` : ''}</span></label>
     <label class="field">Label for this prep <span class="hint">(optional)</span><input name="label" value="${esc(q.label?.short || '')}" placeholder="${esc(q.short || q.name || 'Same as the topic')}" autocomplete="off" maxlength="24" ${isNew ? '' : ''}>
       <span class="hint">Shown above the column instead of the topic name, for this prep only.</span></label>
     <div class="warn" id="qeWarn" hidden></div>
@@ -1986,7 +2024,6 @@ function questionDialog(k, i) {
   <div class="dlg-f">${isNew ? '' : '<button class="btn danger" id="qeDel">Delete question</button>'}<span class="grow"></span><button class="btn ghost" data-close>Cancel</button><button class="btn pop" id="qeOk">${isNew ? 'Add question' : 'Save'}</button></div>`);
   const f = $('#qeForm');
   if (isNew) setTimeout(() => f.n.select(), 0), f.n.focus();
-  f.topic.addEventListener('change', () => { $('#qeNewWrap').hidden = f.topic.value !== '__new'; if (f.topic.value === '__new') f.newTopic.focus(); });
   const warn = m => { $('#qeWarn').hidden = false; $('#qeWarn').textContent = m; };
   const ok = () => {
     const n = f.n.value.trim(), marks = +f.marks.value.trim();
@@ -1994,14 +2031,12 @@ function questionDialog(k, i) {
     if (!(marks > 0)) return warn('Marks need to be a number above 0.');
     if (k.questions.some((x, j) => j !== i && String(x.n).toLowerCase() === n.toLowerCase())) return warn(`There’s already a question ${n} in ${k.code}.`);
     if (!isNew) { const over = D.pupils.filter(p => (qRow(k.id, p.id)?.[i] ?? -1) > marks); if (over.length) return warn(`${over.map(fullName).join(', ')} already ha${over.length === 1 ? 's' : 've'} more than ${marks} on this question.`); }
-    let topic = f.topic.value, name, short;
-    if (topic === '__new') {
-      name = f.newTopic.value.trim(); if (!name) return warn('Type a name for the new topic.');
-      topic = 'u_' + name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''); short = name.length > 18 ? name.slice(0, 17) + '…' : name;
-      const ex = tops.find(t => t.key === topic); if (ex) { name = ex.name; short = ex.short; }
-    } else {
-      if (!topic) return warn('Choose a topic.');
-      const t = tops.find(x => x.key === topic); name = t.name; short = t.short;
+    const tname = f.topic.value.trim(); if (!tname) return warn('Type a topic.');
+    let topic = q.topic, name = q.name, short = q.short;
+    if (isNew) {
+      const g = reportTopics().find(x => x.name.toLowerCase() === tname.toLowerCase());
+      topic = g ? g.members[0] : 'u_' + slug(tname);              // join an existing topic, or start a new kind
+      const t = typeNames().get(topic); name = t ? t.name : tname; short = t ? t.short : (tname.length > 18 ? tname.slice(0, 17) + '…' : tname);
     }
     const label = f.label.value.trim();
     const nq = { n, topic, name, short, marks, ...(q.sub && topic === q.topic ? { sub: q.sub } : {}), ...(label && label !== short ? { label: { short: label, name: label } } : {}) };
@@ -2010,6 +2045,7 @@ function questionDialog(k, i) {
       for (const pid in (D.qscores[k.id] || {})) D.qscores[k.id][pid].push(null);
     } else k.questions[i] = nq;
     k.outOf = qTotal(k.questions);
+    assignType(topic, tname);
     for (const p of D.pupils) if (rowMarked(qRow(k.id, p.id))) syncTotal(k, p.id);
     dlg.close(); changed(); renderAll();
   };
@@ -2038,7 +2074,40 @@ function setQuestionMarks(k, i, inp) {
   changed(); renderQuestions();
   const next = $(`#tab-questions [data-qmk="${i + 1}"]`); if (next) { next.focus(); next.select(); }
 }
+function renameGroupDialog(gid) {
+  const g = reportTopics().find(x => x.gid === gid); if (!g) return;
+  openDialog(`${dlgHead('Rename topic')}
+  <form class="dlg-b" id="rgForm"><label class="field">Topic name<input name="n" value="${esc(g.name)}" autofocus autocomplete="off"><span class="hint">Changes it everywhere in this class: Topics, pupil pages and exports.${g.members.length > 1 ? ` It covers ${g.members.length} kinds of question.` : ''}</span></label></form>
+  <div class="dlg-f"><span class="grow"></span><button class="btn ghost" data-close>Cancel</button><button class="btn pop" id="rgOk">Rename</button></div>`);
+  const ok = () => {
+    const n = $('#rgForm').n.value.trim(); if (!n) return;
+    const other = reportTopics().find(x => x.gid !== gid && x.name.toLowerCase() === n.toLowerCase());
+    if (other) { if (!confirm(`There’s already a topic called ${other.name}. Merge ${g.name} into it?`)) return; for (const key of g.members) assignType(key, other.name); }
+    else D.topicGroups.names[gid] = n;
+    dlg.close(); changed(); renderAll();
+  };
+  $('#rgOk').onclick = ok; $('#rgForm').addEventListener('submit', e => { e.preventDefault(); ok(); });
+}
+function editTopicsDialog() {
+  const types = [...typeNames().values()].sort((a, b) => groupLabel(a.key).localeCompare(groupLabel(b.key)) || a.name.localeCompare(b.name));
+  const names = () => [...new Set(reportTopics().map(g => g.name))];
+  openDialog(`${dlgHead('Edit topics')}
+  <div class="dlg-b"><p style="margin:0;font-weight:600;color:var(--muted)">Each kind of question counts towards a topic. Type an existing topic’s name to add it there, or a new name to start a topic. Changes apply to every prep in this class.</p>
+  <datalist id="tgList">${names().map(n => `<option value="${esc(n)}">`).join('')}</datalist>
+  <table class="edit"><thead><tr><th>Kind of question</th><th class="n">Questions</th><th>Topic</th></tr></thead><tbody>
+  ${types.map(t => `<tr><td style="font-weight:800">${esc(t.name)}</td><td class="n hint">${t.qs}</td><td><input data-tkey="${esc(t.key)}" value="${esc(groupLabel(t.key))}" list="tgList" autocomplete="off"></td></tr>`).join('')}
+  </tbody></table></div>
+  <div class="dlg-f"><span class="hint">Tip: give several kinds the same topic name to group them.</span><span class="grow"></span><button class="btn ghost" data-close>Cancel</button><button class="btn pop" id="etOk">Save topics</button></div>`, { wide: true });
+  $('#etOk').onclick = () => {
+    const rows = $$('#dlg [data-tkey]').map(i => [i.dataset.tkey, i.value.trim() || typeNames().get(i.dataset.tkey).name]);
+    // rows that keep their current topic name first, so renames by typing land on the right group
+    for (const [key, n] of rows) assignType(key, n);
+    pruneGroups(); dlg.close(); changed(); renderAll();
+  };
+}
 $('#tab-topics').addEventListener('click', e => {
+  if (e.target.closest('#editTopics')) { editTopicsDialog(); return; }
+  const rg = e.target.closest('[data-rengroup]'); if (rg) { renameGroupDialog(rg.dataset.rengroup); return; }
   const b = e.target.closest('[data-topic],[data-tpupil]'); if (!b) return;
   if (b.dataset.tpupil) { pupilTopicDialog(b.dataset.tpupil); return; }
   ui.topic = b.dataset.topic; renderTopics();
