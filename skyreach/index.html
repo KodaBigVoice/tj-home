@@ -31,7 +31,7 @@ header span{font-size:13px;font-weight:800;opacity:.92}
 @media (max-aspect-ratio:1/1),(max-width:700px){.console{grid-template-columns:minmax(0,1fr);border-radius:24px;padding:10px;gap:10px}.pin{position:static;min-height:260px}.shell{padding:10px}}
 </style>
 <div class="shell">
-<header><h1>Skyreach</h1><span>Prototype · Last build 14 Dec 2026, 21:40</span></header>
+<header><h1>Skyreach</h1><span>Prototype · Last build 14 Dec 2026, 22:30</span></header>
 <main class="console">
 <style>
 #dlg{position:absolute;left:2.5%;right:2.5%;bottom:3%;min-height:22%;background:rgba(255,255,255,.97);color:#0f1a3a;border:.7cqw solid #1b2440;border-radius:2.6cqw;padding:2.2cqw 3.2cqw;font:700 3.7cqw/1.35 Nunito,sans-serif;box-shadow:0 .8cqw 0 rgba(0,0,0,.2)}
@@ -71,6 +71,7 @@ header span{font-size:13px;font-weight:800;opacity:.92}
 .btn.back{background:transparent;box-shadow:none;border:2px solid var(--line);align-items:center;min-height:44px}
 .btn.pop{background:#00bdff;color:#fff}
 .btn.mid{align-items:center;text-align:center}
+.wide{grid-column:1/-1}
 .mon{display:flex;gap:10px;align-items:center;width:100%}
 .mi{flex:1;display:flex;flex-direction:column;gap:3px}
 .mt{display:flex;justify-content:space-between;gap:6px}
@@ -257,7 +258,8 @@ function tint(){const ph=phase();if(ph==='night')R(0,0,VW,VH,'rgba(14,22,70,.4)'
 const KEY='skyreach-save-v1';
 let S=null,map=null,mode='title',busy=false,B=null;
 const pl={x:0,y:0,tx:0,ty:0,t:0,moving:false,dir:'down',frame:0};
-const newState=()=>({map:'town',x:6,y:7,dir:'down',party:[],box:[],bag:{orb:0,tonic:0},F:{},seen:[],caught:[]});
+const DEV0=()=>({easy:0,sure:0,fast:0,enc:1});
+const newState=()=>({map:'town',x:6,y:7,dir:'down',party:[],box:[],bag:{orb:0,tonic:0},F:{},seen:[],caught:[],dev:DEV0()});
 function loadSave(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.party?s:null}catch(e){return null}}
 function save(){S.x=pl.x;S.y=pl.y;S.dir=pl.dir;S.map=map?map.id:S.map;try{localStorage.setItem(KEY,JSON.stringify(S,(k,v)=>k==='st'||k[0]==='_'?undefined:v))}catch(e){}}
 const seen=sp=>{if(!S.seen.includes(sp))S.seen.push(sp)};
@@ -265,7 +267,7 @@ function setMap(id,x,y,dir){map=MAPS[id];S.map=id;Object.assign(pl,{x,y,tx:x,ty:
 
 /* ---------- dialogue ---------- */
 let D=null;
-function say(text,auto=0){return new Promise(res=>{if(D){clearInterval(D.t)}DL.hidden=false;DL.className=auto?'':'more';DT.textContent='';const d=D={text,i:0,res,auto,done:false};d.t=setInterval(()=>{d.i+=1;DT.textContent=text.slice(0,d.i);if(d.i>=text.length)fin(d)},16)})}
+function say(text,auto=0){return new Promise(res=>{if(D){clearInterval(D.t)}DL.hidden=false;DL.className=auto?'':'more';DT.textContent='';const fast=S&&S.dev&&S.dev.fast;if(fast&&auto)auto=Math.round(auto*.45);const d=D={text,i:0,res,auto,done:false};if(fast){d.t=0;fin(d);return}d.t=setInterval(()=>{d.i+=1;DT.textContent=text.slice(0,d.i);if(d.i>=text.length)fin(d)},16)})}
 function fin(d){clearInterval(d.t);d.done=true;DT.textContent=d.text;if(d.auto)setTimeout(()=>{if(D===d)close(d)},d.auto)}
 function close(d){D=null;d.res()}
 function advance(){if(!D)return;if(!D.done)fin(D);else close(D)}
@@ -291,10 +293,10 @@ function monRow(m){const mx=maxhp(m),f=m.hp/mx;return`<span class="mon"><img cla
 function worldPanel(){const ph=phase();P.className='pin';P.onclick=e=>{const b=e.target.closest('[data-m]');if(b&&!busy&&mode==='world'&&!D)runMenu(b.dataset.m)};
  P.innerHTML=`<div class="loc"><div><small>Location</small><h3>${esc(map.name)}</h3></div><span class="tod">${ph[0].toUpperCase()+ph.slice(1)}</span></div>`+
  (S.party.length?`<div class="grid c1">${S.party.map(m=>`<div class="card">${monRow(m)}</div>`).join('')}</div>`:'<p class="note">No creatures yet. Professor Wren is waiting by the lab.</p>')+
- `<div class="grid c2" data-cols="2"><button class="btn" data-m="team">Team</button><button class="btn" data-m="bag">Bag</button><button class="btn" data-m="notes">Field notes</button><button class="btn" data-m="save">Save</button></div><p class="hint">Move: arrows or WASD · Talk: Z · Menu: M · Back: X</p>`}
+ `<div class="grid c2" data-cols="2"><button class="btn" data-m="team">Team</button><button class="btn" data-m="bag">Bag</button><button class="btn" data-m="notes">Field notes</button><button class="btn" data-m="save">Save</button><button class="btn mid wide" data-m="dev">Test tools</button></div><p class="hint">Move: arrows or WASD · Talk: Z · Menu: M · Back: X</p>`}
 function focusMenu(){P.classList.add('focus');btns()[0]?.focus({preventScroll:true})}
 async function runMenu(v){busy=true;P.classList.remove('focus');
- if(v==='team')await teamMenu();if(v==='bag')await bagMenu();if(v==='notes')await notesMenu();
+ if(v==='team')await teamMenu();if(v==='bag')await bagMenu();if(v==='notes')await notesMenu();if(v==='dev')await devMenu();
  if(v==='save'){save();await talk(['Your progress has been saved.'])}
  busy=false;worldPanel()}
 async function pickParty(title,ok,back=true){const v=await choose(S.party.map((m,i)=>({html:monRow(m),value:i,dis:!ok(m)})),{cols:1,head:`<h3>${title}</h3>`,back});return v===BACK?null:S.party[v]}
@@ -326,6 +328,18 @@ async function processArt(file){const url=URL.createObjectURL(file),im=new Image
  if(x1<0)throw 0;g.putImageData(d,0,0);const w=x1-x0+1,h=y1-y0+1,s=Math.min(76/w,76/h);
  const o=mk(80,80),og=o.getContext('2d');og.imageSmoothingQuality='high';og.drawImage(c,x0,y0,w,h,Math.round((80-w*s)/2),Math.round(78-h*s),Math.round(w*s),Math.round(h*s));crisp(o,false);return o.toDataURL('image/png')}
 
+async function devMenu(){const on=v=>v?'On':'Off',ENC=['Off','Normal','Often'];for(;;){const d=S.dev;
+ const a=await choose([{label:'Level team up +5',sub:'Also learns their new moves',value:'lv',dis:!S.party.length},{label:'Heal team',value:'heal',dis:!S.party.length},{label:'+10 Skyorbs, +10 Tonics',value:'items'},{label:'Add a creature',sub:'At your lead\'s level',value:'add'},{label:`Easy battles: ${on(d.easy)}`,sub:'You hit 1.5×, they hit 0.5×',value:'easy'},{label:`Sure catch: ${on(d.sure)}`,sub:'Every Skyorb works',value:'sure'},{label:`Fast text: ${on(d.fast)}`,value:'fast'},{label:`Wild encounters: ${ENC[d.enc]}`,value:'enc'},{label:'Mark all as seen',sub:'Unlocks every Field notes entry',value:'seen'}],{cols:1,head:'<h3>Test tools</h3><p class="note">For testing mechanics. Settings save with your game.</p>',back:true});
+ if(a===BACK){save();return}
+ if(a==='lv')for(const m of S.party){const o=maxhp(m);m.lv=Math.min(100,m.lv+5);m.xp=m.lv**3;m.hp=Math.max(1,m.hp+maxhp(m)-o);for(const [l,id] of SP[m.sp].ls)if(l<=m.lv&&!m.moves.some(x=>x.id===id)){m.moves.push({id,pp:MV[id][5]});if(m.moves.length>4)m.moves.shift()}}
+ if(a==='heal')healAll();
+ if(a==='items'){S.bag.orb+=10;S.bag.tonic+=10}
+ if(a==='add'){const sp=await choose(DEX.map(s=>({html:`<span class="mon" style="flex-direction:column;gap:2px"><img class="pt" src="${pt(s)}" alt=""><span>${esc(nm(s))}</span></span>`,value:s,cls:'mid'})),{cols:3,head:'<h3>Add which creature?</h3>',back:true});
+  if(sp!==BACK){const m=mkMon(sp,Math.max(5,S.party[0]?S.party[0].lv:5));seen(sp);if(!S.caught.includes(sp))S.caught.push(sp);if(S.party.length<6)S.party.push(m);else S.box.push(m);}}
+ if(a==='easy')d.easy^=1;if(a==='sure')d.sure^=1;if(a==='fast')d.fast^=1;if(a==='enc')d.enc=(d.enc+1)%3;
+ if(a==='seen')for(const s of DEX)seen(s);
+ save()}}
+
 /* ---------- world logic ---------- */
 const DV={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]},OPP={up:'down',down:'up',left:'right',right:'left'};
 const npcsOn=()=>map.npcs.filter(n=>!(n.hide&&n.hide()));
@@ -339,7 +353,7 @@ function update(dt){if(mode!=='world'||busy||D||menuOn())return;
 async function onStep(){const w=map.warps.find(w=>w.x===pl.x&&w.y===pl.y);
  if(w){busy=true;held.length=0;await fade(1,220);setMap(w.to,w.tx,w.ty,pl.dir);save();worldPanel();await fade(0,220);busy=false;return}
  for(const n of npcsOn())if(n.trainer&&!S.F[n.trainer]&&sees(n)){busy=true;held.length=0;n.bang=true;await sleep(650);n.bang=false;await trainerTalk(n.trainer);busy=false;return}
- if(map.g(pl.x,pl.y)==='"'&&S.party.some(m=>m.hp>0)&&Math.random()<.12){busy=true;held.length=0;await wild();busy=false}}
+ if(map.g(pl.x,pl.y)==='"'&&S.party.some(m=>m.hp>0)&&Math.random()<[0,.12,.3][S.dev.enc]){busy=true;held.length=0;await wild();busy=false}}
 function sees(n){const [dx,dy]=DV[n.dir];for(let i=1;i<=n.range;i++){const x=n.x+dx*i,y=n.y+dy*i;if(x===pl.x&&y===pl.y)return true;if(!walkable(x,y))return false}return false}
 async function interact(){if(busy||pl.moving)return;const x=pl.x+DV[pl.dir][0],y=pl.y+DV[pl.dir][1];
  const n=npcsOn().find(n=>n.x===x&&n.y===y);if(n){busy=true;held.length=0;n.dir=OPP[pl.dir];await n.talk();busy=false;worldPanel();return}
@@ -372,7 +386,7 @@ const stg=s=>s>=0?(2+s)/2:2/(2-s);
 function label(m){return m===B.foe?(B.tr?`${B.tr.short}'s ${nm(m.sp)}`:`Wild ${nm(m.sp)}`):nm(m.sp)}
 function dmg(a,d,q){const A=stats(a),Dd=stats(d),ph=q.cat==='P';const at=ph?A.atk*stg(a.st.atk):A.spa,df=ph?Dd.def*stg(d.st.def):Dd.spd;
  const base=Math.floor(Math.floor(Math.floor(2*a.lv/5+2)*q.pow*at/df)/50)+2;const e=eff(q.type,SP[d.sp].types),crit=Math.random()<1/16,stab=SP[a.sp].types.includes(q.type)?1.5:1;
- return{n:e?Math.max(1,Math.floor(base*stab*e*(crit?1.5:1)*rnd(85,100)/100)):0,e,crit}}
+ let n=e?Math.max(1,Math.floor(base*stab*e*(crit?1.5:1)*rnd(85,100)/100)):0;if(n&&S.dev.easy)n=Math.max(1,Math.round(n*(a===B.me?1.5:.5)));return{n,e,crit}}
 function hudBuild(){HUD.innerHTML='<div class="hb" id="hf"><div class="row"><b id="fn"></b><span id="fl"></span></div><div class="bar"><i id="fb"></i></div></div><div class="hb" id="hm"><div class="row"><b id="mn"></b><span id="ml"></span></div><div class="bar"><i id="mb"></i></div><div class="hpn" id="mh"></div><div class="bar xp"><i id="mx"></i></div></div>';HUD.hidden=false}
 function hud(){const f=B.foe,m=B.me,fm=maxhp(f),mm=maxhp(m),fs=f._s??f.hp,ms=m._s??m.hp,xs=m._x??m.xp,lo=m.lv**3,hi=(m.lv+1)**3;
  $('#fn').textContent=nm(f.sp);$('#fl').textContent='Lv '+f.lv;$('#fb').style.width=fs/fm*100+'%';$('#fb').style.background=hpCol(fs/fm);
@@ -426,7 +440,7 @@ async function round(myIdx){const me=B.me,fo=B.foe,ms=stats(me).spe,fs=stats(fo)
 async function throwOrb(){S.bag.orb--;const f=B.foe;await say('You threw a Skyorb!',500);
  B.orb={x:40,y:150,r:0};await tween(550,k=>{B.orb.x=40+150*k;B.orb.y=150-150*k+48*k*k;B.orb.r=k*10});
  B.fl=.8;await tween(250,k=>{B.fa=1-k;B.fl=.8*(1-k)});B.fl=0;await tween(250,k=>{B.orb.y=48+38*k*k});
- const M=maxhp(f),a=(3*M-2*f.hp)*SP[f.sp].cr/(3*M),p=Math.min(1,a/255),caught=Math.random()<p;
+ const M=maxhp(f),a=(3*M-2*f.hp)*SP[f.sp].cr/(3*M),p=Math.min(1,a/255),caught=!!S.dev.sure||Math.random()<p;
  const shakes=caught?3:Math.min(2,Math.floor(Math.random()*4*p));
  for(let i=0;i<shakes;i++){await sleep(350);await tween(300,k=>{B.orb.r=Math.sin(k*Math.PI*2)*.6})}
  await sleep(350);
@@ -465,7 +479,7 @@ async function title(){mode='title';TTL.hidden=false;HUD.hidden=true;hideDlg();
  const sv=loadSave();
  const v=await choose([...(sv?[{label:'Continue',sub:sv.party.length?`${sv.party.length} creature${sv.party.length>1?'s':''} · ${sv.caught.length} caught`:'Just starting out',value:'c',cls:'pop'}]:[]),{label:'New game',value:'n',cls:sv?'':'pop'}],{cols:1,head:'<h3>Welcome to Skyreach</h3><p class="note">A prototype: one town, one route, three starters and six wild creatures. Your progress saves in this browser.</p>'});
  if(v==='n'&&sv){const ok=await choose([{label:'Start over',value:1,c:'#dc143c'},{label:'Keep my save',value:0}],{cols:1,head:'<h3>Start a new game?</h3><p class="note">Your saved game will be replaced.</p>'});if(!ok)return title()}
- S=v==='c'?sv:newState();S.F=S.F||{};S.box=S.box||[];
+ S=v==='c'?sv:newState();S.F=S.F||{};S.box=S.box||[];S.dev={...DEV0(),...(S.dev||{})};
  await fade(1,300);TTL.hidden=true;setMap(S.map,S.x,S.y,S.dir);mode='world';worldPanel();await fade(0,300);
  if(v==='n'){busy=true;save();await talk(['Mum: Morning, sleepyhead! Professor Wren was looking for you.',"She's waiting outside the lab, just up the path to the north-east."]);busy=false}}
 
