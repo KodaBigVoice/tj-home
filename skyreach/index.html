@@ -31,7 +31,7 @@ header span{font-size:13px;font-weight:800;opacity:.92}
 @media (max-aspect-ratio:1/1),(max-width:700px){.console{grid-template-columns:minmax(0,1fr);border-radius:24px;padding:10px;gap:10px}.pin{position:static;min-height:260px}.shell{padding:10px}}
 </style>
 <div class="shell">
-<header><h1>Skyreach</h1><span>Prototype · Last build 14 Dec 2026, 23:30</span></header>
+<header><h1>Skyreach</h1><span>Prototype · Last build 15 Dec 2026, 00:30</span></header>
 <main class="console">
 <style>
 #dlg{position:absolute;left:2.5%;right:2.5%;bottom:3%;min-height:22%;background:rgba(255,255,255,.97);color:#0f1a3a;border:.7cqw solid #1b2440;border-radius:2.6cqw;padding:2.2cqw 3.2cqw;font:700 3.7cqw/1.35 Nunito,sans-serif;box-shadow:0 .8cqw 0 rgba(0,0,0,.2)}
@@ -44,6 +44,7 @@ header span{font-size:13px;font-weight:800;opacity:.92}
 .bar i{display:block;height:100%;width:100%;background:#3ccf6e}
 .bar.xp{height:1cqw}.bar.xp i{background:#00bdff}
 .hpn{font-size:2.7cqw;text-align:right;margin-top:.5cqw}
+.hb .tp{font-size:2.2cqw;padding:0 1.1cqw;margin-left:1.2cqw;vertical-align:.3cqw}
 #hf{left:3%;top:4%}#hm{right:3%;bottom:28%}
 #ttl{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;color:#fff;pointer-events:none;padding-bottom:30cqw}
 #ttl h2{font:600 13cqw/1 Fredoka,sans-serif;margin:0;text-shadow:0 1cqw 0 rgba(10,30,80,.35)}
@@ -127,30 +128,113 @@ const CH={Normal:'|Rock Steel|Ghost',Fire:'Grass Ice Bug Steel|Fire Water Rock D
 function eff(t,defs){const [s,n,i]=CH[t].split('|').map(x=>x.split(' '));let m=1;for(const d of defs){if(s.includes(d))m*=2;if(n.includes(d))m*=.5;if(i.includes(d))m*=0}return m}
 const tchip=t=>`<span class="tp" style="background:${TC[t]}">${t}</span>`;
 
-/* ---------- moves: name, type, cat (P physical, X special, S status), power, acc, pp, target, stat, change ---------- */
-const MV={pounce:['Pounce','Normal','P',40,100,35],snarl:['Snarl','Normal','S',0,100,30,'foe','atk',-1],hunker:['Hunker Down','Normal','S',0,100,30,'self','def',1],leaf:['Leaf Flick','Grass','X',40,100,25],mossbite:['Moss Bite','Grass','P',55,95,20],spook:['Spook','Ghost','X',30,100,20],cinder:['Cinder Spit','Fire','X',40,100,25],rivet:['Rivet Swipe','Steel','P',45,95,25],splash:['Splash Jet','Water','X',40,100,25],jolt:['Static Jolt','Electric','X',40,100,25],wing:['Wing Clip','Flying','P',35,100,30],gale:['Gale Flick','Flying','X',40,100,25],pebble:['Pebble Shot','Rock','P',45,90,20],dirt:['Dirt Kick','Ground','P',30,100,20],hoot:['Night Hoot','Ghost','X',35,100,20],emberroll:['Ember Roll','Fire','P',60,95,20],ironcurl:['Iron Curl','Steel','P',80,90,15],bramble:['Bramble Lash','Grass','P',70,95,15],wisp:['Wisp Drift','Ghost','X',75,100,15],undertow:['Undertow','Water','X',65,100,15],stormcoil:['Storm Coil','Electric','X',80,95,15],shimmer:['Shimmer','Fairy','X',40,100,25],halo:['Halo Beam','Fairy','X',90,100,10],skyward:['Skyward Gale','Flying','X',90,95,10],abyss:['Abyss Bite','Dark','P',80,100,10],anchorfall:['Anchorfall','Ground','P',100,90,10]};
-const mv=id=>{const a=MV[id];return{id,name:a[0],type:a[1],cat:a[2],pow:a[3],acc:a[4],pp:a[5],tgt:a[6],stat:a[7],n:a[8]}};
+/* ---------- moves: name, type, cat (P physical, X special, S status), power, accuracy (0 = never misses), PP, effects ---------- */
+const MV={
+tackle:['Tackle','Normal','P',40,100,35],scratch:['Scratch','Normal','P',40,100,35],pound:['Pound','Normal','P',40,100,35],
+quickattack:['Quick Attack','Normal','P',40,100,30,{pri:1}],furyattack:['Fury Attack','Normal','P',15,85,20,{hits:[2,5]}],
+headbutt:['Headbutt','Normal','P',70,100,15,{flinch:30}],slash:['Slash','Normal','P',70,100,20,{crit:1}],facade:['Facade','Normal','P',70,100,20,{x:'facade'}],
+bodyslam:['Body Slam','Normal','P',85,100,15,{st:['par',30]}],takedown:['Take Down','Normal','P',90,85,20,{recoil:.25}],doubleedge:['Double-Edge','Normal','P',120,100,15,{recoil:.33}],
+gigaimpact:['Giga Impact','Normal','P',150,90,5,{recharge:1}],explosion:['Explosion','Normal','P',250,100,5,{selfko:1}],
+swift:['Swift','Normal','X',60,0,20],hypervoice:['Hyper Voice','Normal','X',90,100,10],hyperbeam:['Hyper Beam','Normal','X',150,90,5,{recharge:1}],
+growl:['Growl','Normal','S',0,100,40,{foe:{atk:-1}}],leer:['Leer','Normal','S',0,100,30,{foe:{def:-1}}],tailwhip:['Tail Whip','Normal','S',0,100,30,{foe:{def:-1}}],
+screech:['Screech','Normal','S',0,85,40,{foe:{def:-2}}],scaryface:['Scary Face','Normal','S',0,100,10,{foe:{spe:-2}}],smokescreen:['Smokescreen','Normal','S',0,100,20,{foe:{acc:-1}}],
+supersonic:['Supersonic','Normal','S',0,55,20,{conf:100}],sing:['Sing','Normal','S',0,55,15,{st:['slp',100]}],
+swordsdance:['Swords Dance','Normal','S',0,0,20,{self:{atk:2}}],harden:['Harden','Normal','S',0,0,30,{self:{def:1}}],defensecurl:['Defense Curl','Normal','S',0,0,40,{self:{def:1}}],
+doubleteam:['Double Team','Normal','S',0,0,15,{self:{eva:1}}],growth:['Growth','Normal','S',0,0,20,{self:{atk:1,spa:1}}],workup:['Work Up','Normal','S',0,0,30,{self:{atk:1,spa:1}}],
+recover:['Recover','Normal','S',0,0,5,{heal:.5}],protect:['Protect','Normal','S',0,0,10,{protect:1,pri:4}],roar:['Roar','Normal','S',0,0,20,{x:'roar',pri:-6}],
+ember:['Ember','Fire','X',40,100,25,{st:['brn',10]}],flamewheel:['Flame Wheel','Fire','P',60,100,25,{st:['brn',10],thaw:1}],firefang:['Fire Fang','Fire','P',65,95,15,{st:['brn',10],flinch:10}],
+firepunch:['Fire Punch','Fire','P',75,100,15,{st:['brn',10]}],flareblitz:['Flare Blitz','Fire','P',120,100,15,{st:['brn',10],recoil:.33,thaw:1}],
+flamethrower:['Flamethrower','Fire','X',90,100,15,{st:['brn',10]}],lavaplume:['Lava Plume','Fire','X',80,100,15,{st:['brn',30]}],heatwave:['Heat Wave','Fire','X',95,90,10,{st:['brn',10]}],
+fireblast:['Fire Blast','Fire','X',110,85,5,{st:['brn',10]}],overheat:['Overheat','Fire','X',130,90,5,{self:{spa:-2}}],
+willowisp:['Will-O-Wisp','Fire','S',0,85,15,{st:['brn',100]}],sunnyday:['Sunny Day','Fire','S',0,0,5,{weather:'sun'}],
+watergun:['Water Gun','Water','X',40,100,25],aquajet:['Aqua Jet','Water','P',40,100,20,{pri:1}],bubblebeam:['Bubble Beam','Water','X',65,100,20,{foe:{spe:-1},fc:10}],
+waterpulse:['Water Pulse','Water','X',60,100,20,{conf:20}],brine:['Brine','Water','X',65,100,10,{x:'brine'}],scald:['Scald','Water','X',80,100,15,{st:['brn',30],thaw:1}],
+waterfall:['Waterfall','Water','P',80,100,15,{flinch:20}],liquidation:['Liquidation','Water','P',85,100,10,{foe:{def:-1},fc:20}],aquatail:['Aqua Tail','Water','P',90,90,10],
+surf:['Surf','Water','X',90,100,15],hydropump:['Hydro Pump','Water','X',110,80,5],withdraw:['Withdraw','Water','S',0,0,40,{self:{def:1}}],raindance:['Rain Dance','Water','S',0,0,5,{weather:'rain'}],
+thundershock:['Thunder Shock','Electric','X',40,100,30,{st:['par',10]}],nuzzle:['Nuzzle','Electric','P',20,100,20,{st:['par',100]}],spark:['Spark','Electric','P',65,100,20,{st:['par',30]}],
+thunderfang:['Thunder Fang','Electric','P',65,95,15,{st:['par',10],flinch:10}],thunderpunch:['Thunder Punch','Electric','P',75,100,15,{st:['par',10]}],wildcharge:['Wild Charge','Electric','P',90,100,15,{recoil:.25}],
+chargebeam:['Charge Beam','Electric','X',50,90,10,{self:{spa:1},sc:70}],discharge:['Discharge','Electric','X',80,100,15,{st:['par',30]}],thunderbolt:['Thunderbolt','Electric','X',90,100,15,{st:['par',10]}],
+thunder:['Thunder','Electric','X',110,70,10,{st:['par',30],rainhit:1}],thunderwave:['Thunder Wave','Electric','S',0,90,20,{st:['par',100]}],
+absorb:['Absorb','Grass','X',20,100,25,{drain:.5}],vinewhip:['Vine Whip','Grass','P',45,100,25],megadrain:['Mega Drain','Grass','X',40,100,15,{drain:.5}],bulletseed:['Bullet Seed','Grass','P',25,100,30,{hits:[2,5]}],
+razorleaf:['Razor Leaf','Grass','P',55,95,25,{crit:1}],magicalleaf:['Magical Leaf','Grass','X',60,0,20],gigadrain:['Giga Drain','Grass','X',75,100,10,{drain:.5}],seedbomb:['Seed Bomb','Grass','P',80,100,15],
+leafblade:['Leaf Blade','Grass','P',90,100,15,{crit:1}],energyball:['Energy Ball','Grass','X',90,100,10,{foe:{spd:-1},fc:10}],solarbeam:['Solar Beam','Grass','X',120,100,10,{charge:'solar'}],
+woodhammer:['Wood Hammer','Grass','P',120,100,15,{recoil:.33}],leafstorm:['Leaf Storm','Grass','X',130,90,5,{self:{spa:-2}}],petaldance:['Petal Dance','Grass','X',120,100,10,{selfconf:1}],
+sleeppowder:['Sleep Powder','Grass','S',0,75,15,{st:['slp',100]}],stunspore:['Stun Spore','Grass','S',0,75,30,{st:['par',100]}],leechseed:['Leech Seed','Grass','S',0,90,10,{seed:1}],synthesis:['Synthesis','Grass','S',0,0,5,{heal:.5}],
+powdersnow:['Powder Snow','Ice','X',40,100,25,{st:['frz',10]}],iceshard:['Ice Shard','Ice','P',40,100,30,{pri:1}],icywind:['Icy Wind','Ice','X',55,95,15,{foe:{spe:-1}}],
+aurorabeam:['Aurora Beam','Ice','X',65,100,20,{foe:{atk:-1},fc:10}],icefang:['Ice Fang','Ice','P',65,95,15,{st:['frz',10],flinch:10}],icepunch:['Ice Punch','Ice','P',75,100,15,{st:['frz',10]}],
+icebeam:['Ice Beam','Ice','X',90,100,10,{st:['frz',10]}],blizzard:['Blizzard','Ice','X',110,70,5,{st:['frz',10]}],
+rocksmash:['Rock Smash','Fighting','P',40,100,15,{foe:{def:-1},fc:50}],machpunch:['Mach Punch','Fighting','P',40,100,30,{pri:1}],vacuumwave:['Vacuum Wave','Fighting','X',40,100,30,{pri:1}],
+doublekick:['Double Kick','Fighting','P',30,100,30,{hits:2}],karatechop:['Karate Chop','Fighting','P',50,100,25,{crit:1}],lowsweep:['Low Sweep','Fighting','P',65,100,20,{foe:{spe:-1}}],
+drainpunch:['Drain Punch','Fighting','P',75,100,10,{drain:.5}],brickbreak:['Brick Break','Fighting','P',75,100,15,{x:'brick'}],aurasphere:['Aura Sphere','Fighting','X',80,0,20],
+crosschop:['Cross Chop','Fighting','P',100,80,5,{crit:1}],closecombat:['Close Combat','Fighting','P',120,100,5,{self:{def:-1,spd:-1}}],superpower:['Superpower','Fighting','P',120,100,5,{self:{atk:-1,def:-1}}],
+focusblast:['Focus Blast','Fighting','X',120,70,5,{foe:{spd:-1},fc:10}],seismictoss:['Seismic Toss','Fighting','P',0,100,20,{fixed:'lv'}],bulkup:['Bulk Up','Fighting','S',0,0,20,{self:{atk:1,def:1}}],
+poisonsting:['Poison Sting','Poison','P',15,100,35,{st:['psn',30]}],acid:['Acid','Poison','X',40,100,30,{foe:{spd:-1},fc:10}],smog:['Smog','Poison','X',30,70,20,{st:['psn',40]}],
+sludge:['Sludge','Poison','X',65,100,20,{st:['psn',30]}],venoshock:['Venoshock','Poison','X',65,100,10,{x:'venoshock'}],crosspoison:['Cross Poison','Poison','P',70,100,20,{crit:1,st:['psn',10]}],
+poisonjab:['Poison Jab','Poison','P',80,100,20,{st:['psn',30]}],sludgebomb:['Sludge Bomb','Poison','X',90,100,10,{st:['psn',30]}],gunkshot:['Gunk Shot','Poison','P',120,80,5,{st:['psn',30]}],
+toxic:['Toxic','Poison','S',0,90,10,{st:['tox',100]}],poisonpowder:['Poison Powder','Poison','S',0,75,35,{st:['psn',100]}],
+mudslap:['Mud-Slap','Ground','X',20,100,10,{foe:{acc:-1}}],sandattack:['Sand Attack','Ground','S',0,100,15,{foe:{acc:-1}}],mudshot:['Mud Shot','Ground','X',55,95,15,{foe:{spe:-1}}],
+bulldoze:['Bulldoze','Ground','P',60,100,20,{foe:{spe:-1}}],mudbomb:['Mud Bomb','Ground','X',65,85,10,{foe:{acc:-1},fc:30}],dig:['Dig','Ground','P',80,100,10,{charge:'dig'}],
+drillrun:['Drill Run','Ground','P',80,95,10,{crit:1}],earthpower:['Earth Power','Ground','X',90,100,10,{foe:{spd:-1},fc:10}],highhorsepower:['High Horsepower','Ground','P',95,95,10],earthquake:['Earthquake','Ground','P',100,100,10],
+gust:['Gust','Flying','X',40,100,35],peck:['Peck','Flying','P',35,100,35],wingattack:['Wing Attack','Flying','P',60,100,35],aerialace:['Aerial Ace','Flying','P',60,0,20],
+airslash:['Air Slash','Flying','X',75,95,15,{flinch:30}],drillpeck:['Drill Peck','Flying','P',80,100,20],fly:['Fly','Flying','P',90,95,15,{charge:'fly'}],bravebird:['Brave Bird','Flying','P',120,100,15,{recoil:.33}],
+hurricane:['Hurricane','Flying','X',110,70,10,{conf:30,rainhit:1}],featherdance:['Feather Dance','Flying','S',0,100,15,{foe:{atk:-2}}],roost:['Roost','Flying','S',0,0,5,{heal:.5}],
+confusion:['Confusion','Psychic','X',50,100,25,{conf:10}],psybeam:['Psybeam','Psychic','X',65,100,20,{conf:10}],psychocut:['Psycho Cut','Psychic','P',70,100,20,{crit:1}],
+extrasensory:['Extrasensory','Psychic','X',80,100,20,{flinch:10}],zenheadbutt:['Zen Headbutt','Psychic','P',80,90,15,{flinch:20}],psychic:['Psychic','Psychic','X',90,100,10,{foe:{spd:-1},fc:10}],
+hypnosis:['Hypnosis','Psychic','S',0,60,20,{st:['slp',100]}],calmmind:['Calm Mind','Psychic','S',0,0,20,{self:{spa:1,spd:1}}],agility:['Agility','Psychic','S',0,0,30,{self:{spe:2}}],
+amnesia:['Amnesia','Psychic','S',0,0,20,{self:{spd:2}}],rest:['Rest','Psychic','S',0,0,5,{rest:1}],reflect:['Reflect','Psychic','S',0,0,20,{screen:'reflect'}],
+lightscreen:['Light Screen','Psychic','S',0,0,30,{screen:'light'}],teleport:['Teleport','Psychic','S',0,0,20,{x:'flee',pri:-6}],
+stringshot:['String Shot','Bug','S',0,95,40,{foe:{spe:-2}}],pinmissile:['Pin Missile','Bug','P',25,95,20,{hits:[2,5]}],strugglebug:['Struggle Bug','Bug','X',50,100,20,{foe:{spa:-1}}],
+bugbite:['Bug Bite','Bug','P',60,100,20],silverwind:['Silver Wind','Bug','X',60,100,5,{self:{atk:1,def:1,spa:1,spd:1,spe:1},sc:10}],signalbeam:['Signal Beam','Bug','X',75,100,15,{conf:10}],
+leechlife:['Leech Life','Bug','P',80,100,10,{drain:.5}],xscissor:['X-Scissor','Bug','P',80,100,15],bugbuzz:['Bug Buzz','Bug','X',90,100,10,{foe:{spd:-1},fc:10}],
+megahorn:['Megahorn','Bug','P',120,85,10],quiverdance:['Quiver Dance','Bug','S',0,0,20,{self:{spa:1,spd:1,spe:1}}],
+rockthrow:['Rock Throw','Rock','P',50,90,15],rockblast:['Rock Blast','Rock','P',25,90,10,{hits:[2,5]}],rocktomb:['Rock Tomb','Rock','P',60,95,15,{foe:{spe:-1}}],
+ancientpower:['Ancient Power','Rock','X',60,100,5,{self:{atk:1,def:1,spa:1,spd:1,spe:1},sc:10}],rockslide:['Rock Slide','Rock','P',75,90,10,{flinch:30}],powergem:['Power Gem','Rock','X',80,100,20],
+stoneedge:['Stone Edge','Rock','P',100,80,5,{crit:1}],headsmash:['Head Smash','Rock','P',150,80,5,{recoil:.5}],rockpolish:['Rock Polish','Rock','S',0,0,20,{self:{spe:2}}],
+lick:['Lick','Ghost','P',30,100,30,{st:['par',30]}],astonish:['Astonish','Ghost','P',30,100,15,{flinch:30}],shadowsneak:['Shadow Sneak','Ghost','P',40,100,30,{pri:1}],
+nightshade:['Night Shade','Ghost','X',0,100,15,{fixed:'lv'}],shadowpunch:['Shadow Punch','Ghost','P',60,0,20],hex:['Hex','Ghost','X',65,100,10,{x:'hex'}],
+shadowclaw:['Shadow Claw','Ghost','P',70,100,15,{crit:1}],shadowball:['Shadow Ball','Ghost','X',80,100,15,{foe:{spd:-1},fc:20}],confuseray:['Confuse Ray','Ghost','S',0,100,10,{conf:100}],
+twister:['Twister','Dragon','X',40,100,20,{flinch:20}],dragonrage:['Dragon Rage','Dragon','X',0,100,10,{fixed:40}],dragonbreath:['Dragon Breath','Dragon','X',60,100,20,{st:['par',30]}],
+dragonclaw:['Dragon Claw','Dragon','P',80,100,15],dragonpulse:['Dragon Pulse','Dragon','X',85,100,10],outrage:['Outrage','Dragon','P',120,100,10,{selfconf:1}],
+dracometeor:['Draco Meteor','Dragon','X',130,90,5,{self:{spa:-2}}],dragondance:['Dragon Dance','Dragon','S',0,0,20,{self:{atk:1,spe:1}}],
+bite:['Bite','Dark','P',60,100,25,{flinch:30}],feintattack:['Feint Attack','Dark','P',60,0,20],knockoff:['Knock Off','Dark','P',65,100,20],snarl:['Snarl','Dark','X',55,95,15,{foe:{spa:-1}}],
+suckerpunch:['Sucker Punch','Dark','P',70,100,5,{pri:1}],nightslash:['Night Slash','Dark','P',70,100,15,{crit:1}],crunch:['Crunch','Dark','P',80,100,15,{foe:{def:-1},fc:20}],
+darkpulse:['Dark Pulse','Dark','X',80,100,15,{flinch:20}],foulplay:['Foul Play','Dark','P',95,100,15,{x:'foul'}],nastyplot:['Nasty Plot','Dark','S',0,0,20,{self:{spa:2}}],faketears:['Fake Tears','Dark','S',0,100,20,{foe:{spd:-2}}],
+metalclaw:['Metal Claw','Steel','P',50,95,35,{self:{atk:1},sc:10}],bulletpunch:['Bullet Punch','Steel','P',40,100,30,{pri:1}],steelwing:['Steel Wing','Steel','P',70,90,25,{self:{def:1},sc:10}],
+ironhead:['Iron Head','Steel','P',80,100,15,{flinch:30}],flashcannon:['Flash Cannon','Steel','X',80,100,10,{foe:{spd:-1},fc:10}],meteormash:['Meteor Mash','Steel','P',90,90,10,{self:{atk:1},sc:20}],
+irontail:['Iron Tail','Steel','P',100,75,15,{foe:{def:-1},fc:30}],irondefense:['Iron Defense','Steel','S',0,0,15,{self:{def:2}}],metalsound:['Metal Sound','Steel','S',0,85,40,{foe:{spd:-2}}],
+fairywind:['Fairy Wind','Fairy','X',40,100,30],disarmingvoice:['Disarming Voice','Fairy','X',40,0,15],drainingkiss:['Draining Kiss','Fairy','X',50,100,10,{drain:.75}],
+dazzlinggleam:['Dazzling Gleam','Fairy','X',80,100,10],playrough:['Play Rough','Fairy','P',90,90,10,{foe:{atk:-1},fc:10}],moonblast:['Moonblast','Fairy','X',95,100,15,{foe:{spa:-1},fc:30}],
+charm:['Charm','Fairy','S',0,100,20,{foe:{atk:-2}}],sweetkiss:['Sweet Kiss','Fairy','S',0,75,10,{conf:100}],moonlight:['Moonlight','Fairy','S',0,0,5,{heal:.5}],
+/* Skyreach's own: signature moves and region moves */
+anchorfall:['Anchorfall','Ground','P',100,90,10,{ground:1}],halobeam:['Halo Beam','Fairy','X',100,100,10,{foe:{spd:-1},fc:30}],ironcurl:['Iron Curl','Steel','P',40,90,20,{x:'curl'}],
+wispdrift:['Wisp Drift','Ghost','X',80,100,10,{drain:.5}],stormcoil:['Storm Coil','Electric','X',90,85,10,{st:['par',30],rainhit:1}],
+abyssbite:['Abyss Bite','Dark','P',90,100,10,{foe:{def:-1},fc:20}],updraft:['Updraft','Flying','X',60,100,20,{self:{spe:1}}]};
+const OWN=new Set(['anchorfall','halobeam','ironcurl','wispdrift','stormcoil','abyssbite','updraft']);
+const mv=id=>{const a=MV[id];return{id,name:a[0],type:a[1],cat:a[2],pow:a[3],acc:a[4],pp:a[5],e:a[6]||{}}};
+const OLDMV={pounce:'tackle',snarl:'growl',hunker:'harden',leaf:'vinewhip',mossbite:'razorleaf',spook:'astonish',cinder:'ember',rivet:'metalclaw',splash:'watergun',jolt:'thundershock',wing:'wingattack',gale:'gust',pebble:'rockthrow',dirt:'mudslap',hoot:'astonish',emberroll:'flamewheel',bramble:'seedbomb',wisp:'wispdrift',undertow:'waterpulse',shimmer:'fairywind',halo:'halobeam',skyward:'airslash',abyss:'abyssbite'};
 
 /* ---------- species ---------- */
-const LG=[[1,'pounce'],[1,'snarl'],[4,'leaf'],[8,'spook'],[11,'mossbite'],[20,'bramble'],[32,'wisp']],LF=[[1,'pounce'],[1,'hunker'],[4,'cinder'],[8,'snarl'],[13,'emberroll'],[18,'rivet'],[32,'ironcurl']],LW=[[1,'pounce'],[1,'hunker'],[4,'splash'],[8,'snarl'],[11,'jolt'],[18,'undertow'],[32,'stormcoil']];
+const LG=[[1,'tackle'],[1,'growl'],[4,'vinewhip'],[7,'astonish'],[10,'leechseed'],[13,'magicalleaf'],[16,'hex'],[20,'gigadrain'],[24,'sleeppowder'],[28,'shadowball'],[32,'wispdrift'],[36,'energyball'],[40,'synthesis'],[46,'leafstorm']],
+LF=[[1,'scratch'],[1,'defensecurl'],[4,'ember'],[8,'metalclaw'],[11,'flamewheel'],[14,'bite'],[18,'firefang'],[22,'irondefense'],[26,'ironhead'],[32,'ironcurl'],[36,'flareblitz'],[42,'meteormash'],[48,'swordsdance']],
+LW=[[1,'tackle'],[1,'withdraw'],[4,'watergun'],[7,'thundershock'],[10,'bubblebeam'],[13,'thunderwave'],[17,'waterpulse'],[21,'chargebeam'],[25,'brine'],[29,'raindance'],[32,'stormcoil'],[36,'surf'],[40,'thunderbolt'],[46,'hydropump'],[52,'thunder']];
 const SP={
-sproutel:{name:'Sproutel',types:['Grass'],b:[45,49,50,60,55,46],ls:LG,cr:45,xp:64,evo:{lv:16,to:'saplume'},d:'A twitchy fox kit with a back of soft moss. It naps in sunbeams and wakes at the smallest sound.'},
-saplume:{name:'Saplume',types:['Grass'],b:[60,62,63,80,70,60],ls:LG,cr:45,xp:142,evo:{lv:32,to:'wraithwood'},d:'The sapling on its tail grows a new leaf for every friend it makes.'},
-wraithwood:{name:'Wraithwood',types:['Grass','Ghost'],b:[75,82,80,105,95,75],ls:LG,cr:45,xp:236,d:'An ancient forest spirit. It remembers when the islands first rose from the earth.'},
-kindlin:{name:'Kindlin',types:['Fire'],b:[50,56,58,45,45,40],ls:LF,cr:45,xp:64,evo:{lv:16,to:'forgolin'},d:'A shy pangolin cub. When frightened it curls into a ball, and its scales glow like coals.'},
-forgolin:{name:'Forgolin',types:['Fire'],b:[65,75,75,58,55,52],ls:LF,cr:45,xp:142,evo:{lv:32,to:'ironpyre'},d:'It tunnels through island rock. The iron plates on its back grow from the metal it eats.'},
-ironpyre:{name:'Ironpyre',types:['Fire','Steel'],b:[85,108,108,70,70,58],ls:LF,cr:45,xp:236,d:'It rolls into a blazing iron ball and smashes through cliffs. Island smiths revere it.'},
-squallop:{name:'Squallop',types:['Water'],b:[48,45,55,55,52,44],ls:LW,cr:45,xp:64,evo:{lv:16,to:'currenteel'},d:'A tiny eel that lives in a scallop shell. It snaps the shell shut when startled.'},
-currenteel:{name:'Currenteel',types:['Water'],b:[62,58,68,72,68,60],ls:LW,cr:45,xp:142,evo:{lv:32,to:'tempeel'},d:'It wears the hinge of its old shell as a helmet and darts up waterfalls.'},
-tempeel:{name:'Tempeel',types:['Water','Electric'],b:[80,75,80,105,85,80],ls:LW,cr:45,xp:236,d:'It swims through rain clouds, and its crackling crest calls down lightning.'},
-gustling:{name:'Gustling',types:['Normal','Flying'],b:[40,45,38,35,35,56],ls:[[1,'pounce'],[3,'wing'],[6,'snarl'],[9,'gale']],cr:255,xp:50,d:'The crest on its head always points into the wind. Sailors watch the flocks to read the weather.'},
-burrowbun:{name:'Burrowbun',types:['Ground'],b:[50,52,45,30,40,50],ls:[[1,'pounce'],[3,'dirt'],[6,'hunker']],cr:255,xp:52,d:'It digs burrows into the undersides of islands and sleeps hanging upside down.'},
-mosstumble:{name:'Moss-tumble',types:['Grass','Rock'],b:[55,50,65,40,50,25],ls:[[1,'pounce'],[1,'hunker'],[4,'leaf'],[8,'pebble']],cr:190,xp:60,d:'A boulder that grew a coat of moss. It rolls downhill whenever it wants to travel.'},
-pebblim:{name:'Pebblim',types:['Rock'],b:[40,50,60,25,35,30],ls:[[1,'pounce'],[1,'hunker'],[5,'pebble']],cr:255,xp:50,d:'It hitches rides on falling debris, then climbs back up the cliffs one ledge at a time.'},
-statickite:{name:'Static Kite',types:['Electric','Flying'],b:[45,35,40,62,50,65],ls:[[1,'jolt'],[1,'wing'],[7,'gale']],cr:120,xp:70,d:'It drifts inside thunderclouds to charge its tail. Touching its strings gives a nasty shock.'},
-hushowl:{name:'Hushowl',types:['Ghost','Flying'],b:[48,45,45,55,55,55],ls:[[1,'hoot'],[1,'wing'],[5,'snarl']],cr:120,xp:70,d:'Its wings make no sound at all. It is only ever seen on clear nights.'},
-zenithar:{name:'Zenithar',types:['Fairy','Flying'],b:[95,85,90,120,115,95],ls:[[1,'shimmer'],[1,'gale'],[1,'halo'],[40,'skyward']],cr:3,xp:300,d:'The sky-being that lifts the islands. The aurora is said to be the trail it leaves behind.'},
-nadirex:{name:'Nadirex',types:['Ground','Dark'],b:[130,110,130,75,95,60],ls:[[1,'dirt'],[1,'snarl'],[1,'abyss'],[1,'anchorfall']],cr:3,xp:300,d:'It coils on the floor of the Rift, holding the islands down with its anchor tail.'}};
+sproutel:{name:'Sproutel',types:['Grass'],b:[45,50,50,63,55,47],ls:LG,cr:45,xp:64,evo:{lv:16,to:'saplume'},d:'A twitchy fox kit with a back of soft moss. It naps in sunbeams and wakes at the smallest sound.'},
+saplume:{name:'Saplume',types:['Grass'],b:[60,65,63,83,72,62],ls:LG,cr:45,xp:142,evo:{lv:32,to:'wraithwood'},d:'The sapling on its tail grows a new leaf for every friend it makes.'},
+wraithwood:{name:'Wraithwood',types:['Grass','Ghost'],b:[80,85,80,110,100,75],ls:LG,cr:45,xp:236,d:'An ancient forest spirit. It remembers when the islands first rose from the earth.'},
+kindlin:{name:'Kindlin',types:['Fire'],b:[50,65,62,42,48,43],ls:LF,cr:45,xp:64,evo:{lv:16,to:'forgolin'},d:'A shy pangolin cub. When frightened it curls into a ball, and its scales glow like coals.'},
+forgolin:{name:'Forgolin',types:['Fire'],b:[68,86,86,55,60,50],ls:LF,cr:45,xp:142,evo:{lv:32,to:'ironpyre'},d:'It tunnels through island rock. The iron plates on its back grow from the metal it eats.'},
+ironpyre:{name:'Ironpyre',types:['Fire','Steel'],b:[90,115,115,70,80,60],ls:LF,cr:45,xp:236,d:'It rolls into a blazing iron ball and smashes through cliffs. Island smiths revere it.'},
+squallop:{name:'Squallop',types:['Water'],b:[48,47,53,62,53,47],ls:LW,cr:45,xp:64,evo:{lv:16,to:'currenteel'},d:'A tiny eel that lives in a scallop shell. It snaps the shell shut when startled.'},
+currenteel:{name:'Currenteel',types:['Water'],b:[63,60,65,82,70,65],ls:LW,cr:45,xp:142,evo:{lv:32,to:'tempeel'},d:'It wears the hinge of its old shell as a helmet and darts up waterfalls.'},
+tempeel:{name:'Tempeel',types:['Water','Electric'],b:[85,80,85,110,90,80],ls:LW,cr:45,xp:236,d:'It swims through rain clouds, and its crackling crest calls down lightning.'},
+gustling:{name:'Gustling',types:['Normal','Flying'],b:[40,45,38,35,35,56],ls:[[1,'tackle'],[1,'growl'],[3,'gust'],[6,'quickattack'],[10,'wingattack'],[14,'featherdance'],[18,'aerialace'],[21,'updraft'],[25,'airslash'],[30,'roost']],cr:255,xp:50,d:'The crest on its head always points into the wind. Sailors watch the flocks to read the weather.'},
+burrowbun:{name:'Burrowbun',types:['Ground'],b:[50,52,45,30,40,50],ls:[[1,'tackle'],[1,'tailwhip'],[3,'mudslap'],[6,'quickattack'],[10,'dig'],[14,'bite'],[18,'bulldoze'],[24,'doubleedge']],cr:255,xp:52,d:'It digs burrows into the undersides of islands and sleeps hanging upside down.'},
+mosstumble:{name:'Moss-tumble',types:['Grass','Rock'],b:[55,50,65,40,50,25],ls:[[1,'tackle'],[1,'defensecurl'],[4,'absorb'],[7,'rockthrow'],[11,'megadrain'],[15,'rocktomb'],[20,'seedbomb'],[26,'rockslide']],cr:190,xp:60,d:'A boulder that grew a coat of moss. It rolls downhill whenever it wants to travel.'},
+pebblim:{name:'Pebblim',types:['Rock'],b:[40,50,60,25,35,30],ls:[[1,'tackle'],[1,'harden'],[4,'rockthrow'],[8,'mudslap'],[12,'rocktomb'],[18,'rockblast'],[24,'rockslide']],cr:255,xp:50,d:'It hitches rides on falling debris, then climbs back up the cliffs one ledge at a time.'},
+statickite:{name:'Static Kite',types:['Electric','Flying'],b:[40,30,35,60,45,55],ls:[[1,'thundershock'],[1,'gust'],[5,'thunderwave'],[12,'chargebeam'],[16,'airslash'],[22,'discharge']],cr:120,xp:66,d:'It drifts inside thunderclouds to charge its tail. Touching its strings gives a nasty shock.'},
+hushowl:{name:'Hushowl',types:['Ghost','Flying'],b:[45,40,40,50,45,45],ls:[[1,'astonish'],[1,'peck'],[4,'hypnosis'],[8,'confuseray'],[12,'wingattack'],[16,'hex'],[22,'shadowball'],[28,'airslash']],cr:120,xp:66,d:'Its wings make no sound at all. It is only ever seen on clear nights.'},
+zenithar:{name:'Zenithar',types:['Fairy','Flying'],b:[105,95,100,140,130,110],ls:[[1,'gust'],[1,'fairywind'],[1,'halobeam'],[1,'updraft'],[20,'airslash'],[30,'dazzlinggleam'],[40,'roost'],[50,'calmmind'],[60,'moonblast'],[70,'hurricane']],cr:3,xp:340,d:'The sky-being that lifts the islands. The aurora is said to be the trail it leaves behind.'},
+nadirex:{name:'Nadirex',types:['Ground','Dark'],b:[150,130,150,80,100,70],ls:[[1,'mudslap'],[1,'bite'],[1,'anchorfall'],[1,'harden'],[20,'crunch'],[30,'earthquake'],[40,'irondefense'],[50,'abyssbite'],[60,'stoneedge']],cr:3,xp:340,d:'It coils on the floor of the Rift, holding the islands down with its anchor tail.'}};
 const DEX=Object.keys(SP);
 const nm=sp=>SP[sp].name;
 const calc=(b,iv,lv,hp)=>hp?Math.floor((2*b+iv)*lv/100)+lv+10:Math.floor((2*b+iv)*lv/100)+5;
@@ -270,7 +354,7 @@ const KEY='skyreach-save-v1';
 let S=null,map=null,mode='title',busy=false,B=null;
 const pl={x:0,y:0,tx:0,ty:0,t:0,moving:false,dir:'down',frame:0};
 const DEV0=()=>({easy:0,sure:0,fast:0,enc:1});
-const newState=()=>({map:'town',x:6,y:7,dir:'down',party:[],box:[],bag:{orb:0,tonic:0},F:{},seen:[],caught:[],dev:DEV0()});
+const newState=()=>({map:'town',x:6,y:7,dir:'down',party:[],box:[],bag:{orb:0,tonic:0,remedy:0},F:{},seen:[],caught:[],dev:DEV0(),v:2});
 function loadSave(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.party?s:null}catch(e){return null}}
 function save(){S.x=pl.x;S.y=pl.y;S.dir=pl.dir;S.map=map?map.id:S.map;try{localStorage.setItem(KEY,JSON.stringify(S,(k,v)=>k==='st'||k[0]==='_'?undefined:v))}catch(e){}}
 const seen=sp=>{if(!S.seen.includes(sp))S.seen.push(sp)};
@@ -300,7 +384,7 @@ const menuOn=()=>P.classList.contains('modal')||P.classList.contains('focus');
 function backKey(){const b=P.querySelector('[data-back]');if(b&&P.classList.contains('modal'))b.click();else if(P.classList.contains('focus')){P.classList.remove('focus');document.activeElement?.blur?.()}}
 function clickFocus(){const a=document.activeElement;if(a&&P.contains(a)&&a.tagName==='BUTTON')a.click();else btns()[0]?.focus({preventScroll:true})}
 const hpCol=f=>f>.5?'#3ccf6e':f>.2?'#f2c233':'#e8463c';
-function monRow(m){const mx=maxhp(m),f=m.hp/mx;return`<span class="mon"><img class="pt" src="${pt(m.sp)}" alt=""><span class="mi"><span class="mt"><b>${esc(nm(m.sp))}</b><span>Lv ${m.lv}</span></span><span class="hpb"><i style="width:${f*100}%;background:${hpCol(f)}"></i></span><small>${m.hp}/${mx} HP</small></span></span>`}
+function monRow(m){const mx=maxhp(m),f=m.hp/mx;return`<span class="mon"><img class="pt" src="${pt(m.sp)}" alt=""><span class="mi"><span class="mt"><b>${esc(nm(m.sp))} ${schip(m.status)}</b><span>Lv ${m.lv}</span></span><span class="hpb"><i style="width:${f*100}%;background:${hpCol(f)}"></i></span><small>${m.hp}/${mx} HP</small></span></span>`}
 function worldPanel(){const ph=phase();P.className='pin';P.onclick=e=>{const b=e.target.closest('[data-m]');if(b&&!busy&&mode==='world'&&!D)runMenu(b.dataset.m)};
  P.innerHTML=`<div class="loc"><div><small>Location</small><h3>${esc(map.name)}</h3></div><span class="tod">${ph[0].toUpperCase()+ph.slice(1)}</span></div>`+
  (S.party.length?`<div class="grid c1">${S.party.map(m=>`<div class="card">${monRow(m)}</div>`).join('')}</div>`:'<p class="note">No creatures yet. Professor Wren is waiting by the lab.</p>')+
@@ -315,11 +399,11 @@ async function teamMenu(){for(;;){if(!S.party.length){await talk(["You don't hav
  const m=await pickParty('Team',()=>true);if(!m)return;const st=stats(m),i=S.party.indexOf(m),sp=SP[m.sp],nx=(m.lv+1)**3;
  const head=`<div class="card"><img class="pt big" src="${pt(m.sp)}" alt=""><div><h3>${esc(sp.name)}</h3><p>Lv ${m.lv} · ${sp.types.map(tchip).join('')}</p><p class="note">${m.hp}/${st.hp} HP · ${nx-m.xp} XP to next level</p></div></div>
  <div class="stats">${[['Attack',st.atk],['Defence',st.def],['Sp. Atk',st.spa],['Sp. Def',st.spd],['Speed',st.spe]].map(([a,b])=>`<span><b>${a}</b>${b}</span>`).join('')}</div>
- <div class="grid c2">${m.moves.map(x=>{const q=mv(x.id);return`<div class="card" style="padding:8px 10px;display:block"><b>${q.name}</b><br>${tchip(q.type)}<small>${x.pp}/${q.pp}</small></div>`}).join('')}</div>`;
+ <div class="grid c2">${m.moves.map(x=>{const q=mv(x.id);return`<div class="card" style="padding:8px 10px;display:block"><b>${q.name}</b><br>${tchip(q.type)}<small>${q.cat==='S'?'Status':q.e.fixed?'Fixed damage':'Power '+q.pow} · ${x.pp}/${q.pp}</small></div>`}).join('')}</div>`;
  const a=await choose([{label:'Make lead',value:'lead',dis:i===0,cls:'pop mid'}],{cols:1,head,back:true});
  if(a==='lead'){S.party.splice(i,1);S.party.unshift(m)}}}
-async function bagMenu(){for(;;){const a=await choose([{label:`Skyorb ×${S.bag.orb}`,sub:'Catches wild creatures. Use in battle.',value:'orb',dis:true},{label:`Tonic ×${S.bag.tonic}`,sub:'Restores 20 HP.',value:'tonic',dis:!S.bag.tonic}],{cols:1,head:'<h3>Bag</h3>',back:true});
- if(a===BACK)return;const m=await pickParty('Use a Tonic on…',m=>m.hp>0&&m.hp<maxhp(m));if(m){const h=Math.min(20,maxhp(m)-m.hp);m.hp+=h;S.bag.tonic--;await talk([`${nm(m.sp)} recovered ${h} HP.`])}}}
+async function bagMenu(){for(;;){const a=await choose([{label:`Skyorb ×${S.bag.orb}`,sub:'Catches wild creatures. Use in battle.',value:'orb',dis:true},{label:`Tonic ×${S.bag.tonic}`,sub:'Restores 20 HP.',value:'tonic',dis:!S.bag.tonic},{label:`Remedy ×${S.bag.remedy||0}`,sub:'Cures burns, poison, paralysis, sleep and freezing.',value:'remedy',dis:!S.bag.remedy}],{cols:1,head:'<h3>Bag</h3>',back:true});
+ if(a===BACK)return;if(a==='remedy'){const m=await pickParty('Use a Remedy on…',m=>!!m.status);if(m){m.status=null;S.bag.remedy--;await talk([`${nm(m.sp)} is back to full health!`])}continue}const m=await pickParty('Use a Tonic on…',m=>m.hp>0&&m.hp<maxhp(m));if(m){const h=Math.min(20,maxhp(m)-m.hp);m.hp+=h;S.bag.tonic--;await talk([`${nm(m.sp)} recovered ${h} HP.`])}}}
 async function notesMenu(){for(;;){const c=S.caught.length;const v=await choose(DEX.map(sp=>{const s=S.seen.includes(sp);return{html:`<span class="mon" style="flex-direction:column;gap:2px"><img class="pt" src="${s?pt(sp):sil(sp)}" alt=""><span>${s?esc(nm(sp)):'???'}${S.caught.includes(sp)?' ●':''}</span></span>`,value:sp,cls:'mid',dis:!s}}),{cols:3,head:`<h3>Field notes</h3><p class="note">Seen ${S.seen.length} · Caught ${c} · ● = caught</p>`,back:true});
  if(v===BACK)return;await artMenu(v)}}
 async function artMenu(sp){for(;;){const s=SP[sp],has=ART[sp+':f']||ART[sp+':b'];
@@ -340,11 +424,11 @@ async function processArt(file){const url=URL.createObjectURL(file),im=new Image
  const o=mk(80,80),og=o.getContext('2d');og.imageSmoothingQuality='high';og.drawImage(c,x0,y0,w,h,Math.round((80-w*s)/2),Math.round(78-h*s),Math.round(w*s),Math.round(h*s));crisp(o,false);return o.toDataURL('image/png')}
 
 async function devMenu(){const on=v=>v?'On':'Off',ENC=['Off','Normal','Often'];for(;;){const d=S.dev;
- const a=await choose([{label:'Level team up +5',sub:'Also learns their new moves',value:'lv',dis:!S.party.length},{label:'Heal team',value:'heal',dis:!S.party.length},{label:'+10 Skyorbs, +10 Tonics',value:'items'},{label:'Add a creature',sub:'At your lead\'s level',value:'add'},{label:`Easy battles: ${on(d.easy)}`,sub:'You hit 1.5×, they hit 0.5×',value:'easy'},{label:`Sure catch: ${on(d.sure)}`,sub:'Every Skyorb works',value:'sure'},{label:`Fast text: ${on(d.fast)}`,value:'fast'},{label:`Wild encounters: ${ENC[d.enc]}`,value:'enc'},{label:'Mark all as seen',sub:'Unlocks every Field notes entry',value:'seen'}],{cols:1,head:'<h3>Test tools</h3><p class="note">For testing mechanics. Settings save with your game.</p>',back:true});
+ const a=await choose([{label:'Level team up +5',sub:'Also learns their new moves',value:'lv',dis:!S.party.length},{label:'Heal team',value:'heal',dis:!S.party.length},{label:'+10 Skyorbs, Tonics and Remedies',value:'items'},{label:'Add a creature',sub:'At your lead\'s level',value:'add'},{label:`Easy battles: ${on(d.easy)}`,sub:'You hit 1.5×, they hit 0.5×',value:'easy'},{label:`Sure catch: ${on(d.sure)}`,sub:'Every Skyorb works',value:'sure'},{label:`Fast text: ${on(d.fast)}`,value:'fast'},{label:`Wild encounters: ${ENC[d.enc]}`,value:'enc'},{label:'Mark all as seen',sub:'Unlocks every Field notes entry',value:'seen'}],{cols:1,head:'<h3>Test tools</h3><p class="note">For testing mechanics. Settings save with your game.</p>',back:true});
  if(a===BACK){save();return}
  if(a==='lv')for(const m of S.party){const o=maxhp(m);m.lv=Math.min(100,m.lv+5);m.xp=m.lv**3;m.hp=Math.max(1,m.hp+maxhp(m)-o);for(const [l,id] of SP[m.sp].ls)if(l<=m.lv&&!m.moves.some(x=>x.id===id)){m.moves.push({id,pp:MV[id][5]});if(m.moves.length>4)m.moves.shift()}}
  if(a==='lv')await evoCheck();if(a==='heal')healAll();
- if(a==='items'){S.bag.orb+=10;S.bag.tonic+=10}
+ if(a==='items'){S.bag.orb+=10;S.bag.tonic+=10;S.bag.remedy=(S.bag.remedy||0)+10}
  if(a==='add'){const sp=await choose(DEX.map(s=>({html:`<span class="mon" style="flex-direction:column;gap:2px"><img class="pt" src="${pt(s)}" alt=""><span>${esc(nm(s))}</span></span>`,value:s,cls:'mid'})),{cols:3,head:'<h3>Add which creature?</h3>',back:true});
   if(sp!==BACK){const m=mkMon(sp,Math.max(5,S.party[0]?S.party[0].lv:5));seen(sp);if(!S.caught.includes(sp))S.caught.push(sp);if(S.party.length<6)S.party.push(m);else S.box.push(m);}}
  if(a==='easy')d.easy^=1;if(a==='sure')d.sure^=1;if(a==='fast')d.fast^=1;if(a==='enc')d.enc=(d.enc+1)%3;
@@ -376,15 +460,15 @@ async function doorAct(a){
  if(a==='lab')return talk(["A note on the lab door: 'Back soon. — Wren'"]);
  if(a==='mill')return talk(['The windmill creaks in the breeze. It pumps water up from the clouds below.']);
  if(a==='haven'){await say('Welcome to the Haven! Let your team rest a while.');await fade(1,300,'#fff');healAll();save();await sleep(250);await fade(0,300,'#fff');await talk(['Your team is fully rested. Come back any time!'])}}
-function healAll(){for(const m of S.party){m.hp=maxhp(m);for(const x of m.moves)x.pp=MV[x.id][5]}}
+function healAll(){for(const m of S.party){m.hp=maxhp(m);m.status=null;for(const x of m.moves)x.pp=MV[x.id][5]}}
 async function profTalk(){
  if(S.F.starter)return talk(['Wren: Weaken a wild creature before you throw a Skyorb. It is far more likely to stay caught.','And if your team gets tired, rest at the Haven with the pink roof.']);
  await talk(['Wren: Ah, there you are! Welcome to my little corner of Skyreach.','These islands float thanks to an old balance. Nobody fully understands it.','Lately the winds have felt... wrong. I need someone to explore the islands for me.','But you can\'t go alone. Choose a partner!']);
  for(;;){const sp=await choose(['sproutel','kindlin','squallop'].map(s=>({html:`<span class="mon"><img class="pt big" src="${pt(s)}" alt=""><span class="mi"><b>${nm(s)}</b><span>${SP[s].types.map(tchip).join('')}</span><small>${esc(SP[s].d)}</small></span></span>`,value:s})),{cols:1,head:'<h3>Choose your partner</h3>'});
   const ok=await choose([{label:`Yes, ${nm(sp)}!`,value:1,cls:'pop mid'},{label:'Let me look again',value:0,cls:'mid'}],{cols:1,head:`<div class="card"><img class="pt big" src="${pt(sp)}" alt=""><h3>${nm(sp)}?</h3></div>`});
-  if(ok){S.party.push(mkMon(sp,5));seen(sp);S.caught.push(sp);S.F.starter=1;S.bag.orb+=5;S.bag.tonic+=2;break}}
+  if(ok){S.party.push(mkMon(sp,5));seen(sp);S.caught.push(sp);S.F.starter=1;S.bag.orb+=5;S.bag.tonic+=2;S.bag.remedy=(S.bag.remedy||0)+2;break}}
  worldPanel();save();
- await talk([`Wren: ${nm(S.party[0].sp)}! A fine choice. Look after each other.`,'Take these too: five Skyorbs for catching creatures, and two Tonics for healing.','Head east across the bridge to Route 1. Wild creatures hide in the tall grass.'])}
+ await talk([`Wren: ${nm(S.party[0].sp)}! A fine choice. Look after each other.`,'Take these too: five Skyorbs for catching creatures, two Tonics for healing, and two Remedies for curing burns, poison and the like.','Head east across the bridge to Route 1. Wild creatures hide in the tall grass.'])}
 async function trainerTalk(id){const tr=TRAINERS[id];if(S.F[id])return talk(tr.after);
  await talk(tr.pre);const r=await battle(tr.team.map(([s,l])=>mkMon(s,l)),tr);
  if(r==='win'){S.F[id]=1;save();await talk(tr.after)}}
@@ -392,18 +476,39 @@ async function wild(){const night=phase()==='night';const T=night?[['hushowl',18
  let r=Math.random()*T.reduce((a,b)=>a+b[1],0);const e=T.find(x=>(r-=x[1])<0)||T[0];await battle([mkMon(e[0],rnd(e[2],e[3]))],null)}
 
 /* ---------- battle ---------- */
-const STN={atk:'Attack',def:'Defence'};
-const stg=s=>s>=0?(2+s)/2:2/(2-s);
+const STN={atk:'Attack',def:'Defence',spa:'Sp. Atk',spd:'Sp. Def',spe:'Speed',acc:'accuracy',eva:'evasiveness'};
+const STATUS={brn:['burned','BRN','#e3702a'],psn:['poisoned','PSN','#963895'],tox:['badly poisoned','PSN','#963895'],par:['paralysed','PAR','#b8890a'],slp:['asleep','SLP','#77779a'],frz:['frozen','FRZ','#36aaa5']};
+const schip=s=>s?`<span class="tp" style="background:${STATUS[s][2]}">${STATUS[s][1]}</span>`:'';
+const stg=s=>s>=0?(2+s)/2:2/(2-s),astg=s=>s>=0?(3+s)/3:3/(3-s);
+const fresh=()=>({atk:0,def:0,spa:0,spd:0,spe:0,acc:0,eva:0});
+const typesOf=m=>SP[m.sp].types,side=m=>m===B.me?'me':'foe',other=m=>m===B.me?B.foe:B.me;
 function label(m){return m===B.foe?(B.tr?`${B.tr.short}'s ${nm(m.sp)}`:`Wild ${nm(m.sp)}`):nm(m.sp)}
-function dmg(a,d,q){const A=stats(a),Dd=stats(d),ph=q.cat==='P';const at=ph?A.atk*stg(a.st.atk):A.spa,df=ph?Dd.def*stg(d.st.def):Dd.spd;
- const base=Math.floor(Math.floor(Math.floor(2*a.lv/5+2)*q.pow*at/df)/50)+2;const dt=q.type==='Ground'&&(q.id==='anchorfall'||d.st.grounded)?SP[d.sp].types.filter(x=>x!=='Flying'):SP[d.sp].types;const e=eff(q.type,dt.length?dt:['Normal']),crit=Math.random()<1/16,stab=SP[a.sp].types.includes(q.type)?1.5:1;
- let n=e?Math.max(1,Math.floor(base*stab*e*(crit?1.5:1)*rnd(85,100)/100)):0;if(n&&S.dev.easy)n=Math.max(1,Math.round(n*(a===B.me?1.5:.5)));return{n,e,crit}}
-function hudBuild(){HUD.innerHTML='<div class="hb" id="hf"><div class="row"><b id="fn"></b><span id="fl"></span></div><div class="bar"><i id="fb"></i></div></div><div class="hb" id="hm"><div class="row"><b id="mn"></b><span id="ml"></span></div><div class="bar"><i id="mb"></i></div><div class="hpn" id="mh"></div><div class="bar xp"><i id="mx"></i></div></div>';HUD.hidden=false}
-function hud(){const f=B.foe,m=B.me,fm=maxhp(f),mm=maxhp(m),fs=f._s??f.hp,ms=m._s??m.hp,xs=m._x??m.xp,lo=m.lv**3,hi=(m.lv+1)**3;
- $('#fn').textContent=nm(f.sp);$('#fl').textContent='Lv '+f.lv;$('#fb').style.width=fs/fm*100+'%';$('#fb').style.background=hpCol(fs/fm);
- $('#mn').textContent=nm(m.sp);$('#ml').textContent='Lv '+m.lv;$('#mb').style.width=ms/mm*100+'%';$('#mb').style.background=hpCol(ms/mm);$('#mh').textContent=`${Math.round(ms)}/${mm}`;$('#mx').style.width=clamp((xs-lo)/(hi-lo),0,1)*100+'%'}
+const spe=m=>stats(m).spe*stg(m.st.spe)*(m.status==='par'?.5:1);
+function canStatus(m,s){if(m.status)return false;const t=typesOf(m);if(s==='brn'&&t.includes('Fire'))return false;if(s==='par'&&t.includes('Electric'))return false;if((s==='psn'||s==='tox')&&(t.includes('Poison')||t.includes('Steel')))return false;if(s==='frz'&&t.includes('Ice'))return false;return true}
+async function inflict(m,s){m.status=s;if(s==='slp')m.sleep=rnd(1,3);if(s==='tox')m.st.tox=1;hud();await say(`${label(m)} ${s==='slp'?'fell asleep':s==='frz'?'was frozen solid':'was '+STATUS[s][0]}!`,900)}
+async function boost(m,ch){for(const k in ch){const b=m.st[k],n=ch[k];m.st[k]=clamp(b+n,-6,6);
+ if(m.st[k]===b)await say(`${label(m)}'s ${STN[k]} won't go any ${n>0?'higher':'lower'}!`,800);
+ else await say(`${label(m)}'s ${STN[k]} ${n>0?(n>1?'rose sharply':'rose'):(n<-1?'harshly fell':'fell')}!`,800)}}
+function effTypes(q,d){let t=typesOf(d);if(q.type==='Ground'&&(q.e.ground||d.st.grounded))t=t.filter(x=>x!=='Flying');return t.length?t:['Normal']}
+function power(a,d,q){let p=q.pow;const x=q.e.x;if(x==='facade'&&a.status)p*=2;if(x==='hex'&&d.status)p*=2;if(x==='brine'&&d.hp*2<=maxhp(d))p*=2;if(x==='venoshock'&&(d.status==='psn'||d.status==='tox'))p*=2;if(x==='curl')p=Math.min(160,40*2**((a.st.curl||1)-1));return p}
+function dmg(a,d,q){const e=eff(q.type,effTypes(q,d));
+ if(q.e.fixed)return{n:e?(q.e.fixed==='lv'?a.lv:q.e.fixed):0,e:e?1:0,crit:false,fixed:true};
+ const A=stats(a),Dd=stats(d),ph=q.cat==='P',crit=Math.random()<(q.e.crit?1/8:1/16),foul=q.e.x==='foul';
+ const as=ph?(foul?d.st.atk:a.st.atk):a.st.spa,ds=ph?d.st.def:d.st.spd;
+ const at=(ph?(foul?Dd.atk:A.atk):A.spa)*stg(crit?Math.max(0,as):as),df=(ph?Dd.def:Dd.spd)*stg(crit?Math.min(0,ds):ds);
+ let n=Math.floor(Math.floor(Math.floor(2*a.lv/5+2)*power(a,d,q)*at/df)/50)+2;
+ if(ph&&a.status==='brn'&&q.e.x!=='facade')n*=.5;
+ const sc=B.scr[side(d)];if(!crit&&((ph&&sc.reflect)||(!ph&&sc.light)))n*=.5;
+ const w=B.wx&&B.wx.t;if(w==='rain'){if(q.type==='Water')n*=1.5;if(q.type==='Fire')n*=.5}if(w==='sun'){if(q.type==='Fire')n*=1.5;if(q.type==='Water')n*=.5}
+ n*=(typesOf(a).includes(q.type)?1.5:1)*e*(crit?1.5:1)*rnd(85,100)/100;
+ n=e?Math.max(1,Math.floor(n)):0;if(n&&S.dev.easy)n=Math.max(1,Math.round(n*(a===B.me?1.5:.5)));return{n,e,crit}}
+function hudBuild(){HUD.innerHTML='<div class="hb" id="hf"><div class="row"><b><span id="fn"></span><span id="fs"></span></b><span id="fl"></span></div><div class="bar"><i id="fb"></i></div></div><div class="hb" id="hm"><div class="row"><b><span id="mn"></span><span id="ms"></span></b><span id="ml"></span></div><div class="bar"><i id="mb"></i></div><div class="hpn" id="mh"></div><div class="bar xp"><i id="mx"></i></div></div>';HUD.hidden=false}
+function hud(){if(!B)return;const f=B.foe,m=B.me,fm=maxhp(f),mm=maxhp(m),fs=f._s??f.hp,ms=m._s??m.hp,xs=m._x??m.xp,lo=m.lv**3,hi=(m.lv+1)**3;
+ $('#fn').textContent=nm(f.sp);$('#fs').innerHTML=schip(f.status);$('#fl').textContent='Lv '+f.lv;$('#fb').style.width=fs/fm*100+'%';$('#fb').style.background=hpCol(fs/fm);
+ $('#mn').textContent=nm(m.sp);$('#ms').innerHTML=schip(m.status);$('#ml').textContent='Lv '+m.lv;$('#mb').style.width=ms/mm*100+'%';$('#mb').style.background=hpCol(ms/mm);$('#mh').textContent=`${Math.round(ms)}/${mm}`;$('#mx').style.width=clamp((xs-lo)/(hi-lo),0,1)*100+'%'}
 function battlePanel(){P.className='pin';P.onclick=null;const dots=Array.from({length:6},(_,i)=>{const m=S.party[i];return`<i class="${!m?'e':m.hp>0?'':'f'}"></i>`}).join('');
- P.innerHTML=`<div class="loc"><div><small>${B.tr?'Trainer battle':'Wild battle'}</small><h3>${B.tr?esc(B.tr.name):esc(map.name)}</h3></div></div><div class="dots">${dots}</div><p class="hint">Choose with the arrow keys and Z, or tap.</p>`}
+ const wx=B.wx?`<p class="note">${B.wx.t==='rain'?'Rain is falling.':'The sunlight is harsh.'}</p>`:'';
+ P.innerHTML=`<div class="loc"><div><small>${B.tr?'Trainer battle':'Wild battle'}</small><h3>${B.tr?esc(B.tr.name):esc(map.name)}</h3></div></div><div class="dots">${dots}</div>${wx}<p class="hint">Choose with the arrow keys and Z, or tap.</p>`}
 function platform(x,y,rx,ry){ctx.fillStyle='#7a5c40';ctx.beginPath();ctx.moveTo(x-rx,y);for(const [a,b] of [[-.7,1.8],[-.35,3],[-.05,2.4],[.2,3.6],[.5,2.2],[.8,1.5]])ctx.lineTo(x+rx*a,y+ry*b);ctx.lineTo(x+rx,y);ctx.fill();ctx.fillStyle='#5e4632';ctx.beginPath();ctx.moveTo(x-rx*.5,y+ry*1.4);ctx.lineTo(x-rx*.35,y+ry*3);ctx.lineTo(x-rx*.1,y+ry*1.6);ctx.lineTo(x+rx*.2,y+ry*3.6);ctx.lineTo(x+rx*.45,y+ry*1.5);ctx.fill();
  ctx.fillStyle='#4f9a44';ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,7);ctx.fill();ctx.fillStyle='#7fd06a';ctx.beginPath();ctx.ellipse(x,y-1,rx-2,ry-2,0,0,7);ctx.fill()}
 function orb(x,y,r){ctx.save();ctx.translate(x,y);ctx.rotate(r||0);ctx.fillStyle='#1b2440';ctx.beginPath();ctx.arc(0,0,6,0,7);ctx.fill();ctx.fillStyle='#f4f8ff';ctx.beginPath();ctx.arc(0,0,5,0,7);ctx.fill();ctx.fillStyle='#00bdff';ctx.fillRect(-5,-1.5,10,3);ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.arc(0,0,1.8,0,7);ctx.fill();ctx.restore()}
@@ -414,22 +519,6 @@ function drawBattle(t){drawSky(t,0);platform(190,86,48,10);platform(66,164,64,12
  if(B.orb)orb(B.orb.x,B.orb.y,B.orb.r);if(B.fl)R(0,0,VW,VH,`rgba(255,255,255,${B.fl})`)}
 async function blink(who){for(let i=0;i<3;i++){B[who]=false;await sleep(70);B[who]=true;await sleep(70)}}
 async function hpTo(m,to){const fr=m.hp;m.hp=to;await tween(Math.min(900,Math.abs(fr-to)*40+200),k=>{m._s=fr+(to-fr)*k;hud()});m._s=undefined;hud()}
-async function use(a,d,i){const x=a.moves[i],q=mv(x.id),me=a===B.me;x.pp=Math.max(0,x.pp-1);
- await say(`${label(a)} used ${q.name}!`,650);
- const ox=me?'mx':'fx',sgn=me?1:-1;await tween(120,k=>{B[ox]=sgn*14*k});await tween(120,k=>{B[ox]=sgn*14*(1-k)});
- if(rnd(1,100)>q.acc)return say(`${label(a)}'s attack missed!`,800);
- if(q.cat==='S'){const tg=q.tgt==='self'?a:d,b=tg.st[q.stat];tg.st[q.stat]=clamp(b+q.n,-6,6);
-  if(tg.st[q.stat]===b)return say(`${label(tg)}'s ${STN[q.stat]} won't go any ${q.n>0?'higher':'lower'}!`,900);
-  return say(`${label(tg)}'s ${STN[q.stat]} ${q.n>0?'rose':'fell'}!`,900)}
- const r=dmg(a,d,q);if(!r.e)return say(`It doesn't affect ${label(d)}...`,900);
- await blink(me?'fv':'mv');await hpTo(d,Math.max(0,d.hp-r.n));
- if(q.id==='anchorfall'&&d.hp>0&&SP[d.sp].types.includes('Flying')&&!d.st.grounded){d.st.grounded=1;await say(`${label(d)} was dragged down to the ground!`,1000)}
- if(r.crit)await say('A critical hit!',800);if(r.e>1)await say("It's super effective!",900);else if(r.e<1)await say("It's not very effective...",900)}
-function foeMove(){const ok=B.foe.moves.map((x,i)=>i).filter(i=>B.foe.moves[i].pp>0);return ok.length?ok[rnd(0,ok.length-1)]:0}
-async function foeFaint(){await tween(350,k=>{B.fy=k*30;B.fa=1-k});await say(`${label(B.foe)} fainted!`);
- const g=Math.max(1,Math.floor(SP[B.foe.sp].xp*B.foe.lv/7*(B.tr?1.5:1)));await gainXp(B.me,g);
- const nx=B.team.find(m=>m.hp>0);if(!nx)return'win';
- B.foe=nx;B.foe.st={atk:0,def:0};seen(nx.sp);B.fy=0;B.fx=120;B.fa=1;hud();await tween(350,k=>{B.fx=120*(1-k)});await say(`${B.tr.short} sent out ${nm(nx.sp)}!`);return null}
 async function gainXp(m,g){const fr=m.xp;m.xp+=g;await say(`${nm(m.sp)} gained ${g} XP!`,900);
  let cur=fr;for(;;){const hi=(m.lv+1)**3,to=Math.min(m.xp,hi);await tween(500,k=>{m._x=cur+(to-cur)*k;hud()});cur=to;if(m.xp<hi||m.lv>=100)break;
   const o=maxhp(m);m.lv++;m.hp+=maxhp(m)-o;m._x=undefined;hud();await say(`${nm(m.sp)} grew to Lv ${m.lv}!`);
@@ -440,47 +529,132 @@ async function learn(m,id){if(m.moves.some(x=>x.id===id))return;const q=mv(id);
  await say(`${nm(m.sp)} wants to learn ${q.name}, but it already knows four moves.`);
  const v=await choose([...m.moves.map((x,i)=>{const o=mv(x.id);return{label:o.name,sub:o.type,value:i,c:TC[o.type]}}),{label:`Don't learn ${q.name}`,value:-1,cls:'mid'}],{cols:2,head:`<h3>Forget a move for ${esc(q.name)}?</h3><p>${tchip(q.type)}${q.pow?`Power ${q.pow}`:'Status move'}</p>`});
  if(B)battlePanel();else{P.className='pin';P.onclick=null;P.innerHTML=''}if(v<0)return say(`${nm(m.sp)} did not learn ${q.name}.`);const old=mv(m.moves[v].id).name;m.moves[v]={id,pp:q.pp};await say(`${nm(m.sp)} forgot ${old} and learned ${q.name}!`)}
+async function canAct(a){const s=a.st;
+ if(s.recharge){s.recharge=0;await say(`${label(a)} must recharge!`,800);return false}
+ if(s.flinch){s.flinch=0;await say(`${label(a)} flinched and couldn't move!`,800);return false}
+ if(a.status==='slp'){if(--a.sleep>0){await say(`${label(a)} is fast asleep.`,800);return false}a.status=null;hud();await say(`${label(a)} woke up!`,800)}
+ if(a.status==='frz'){if(Math.random()<.2){a.status=null;hud();await say(`${label(a)} thawed out!`,800)}else{await say(`${label(a)} is frozen solid!`,800);return false}}
+ if(a.status==='par'&&Math.random()<.25){await say(`${label(a)} is paralysed! It can't move!`,900);return false}
+ if(s.conf){if(--s.conf<=0){s.conf=0;await say(`${label(a)} snapped out of its confusion!`,800)}
+  else{await say(`${label(a)} is confused!`,700);if(Math.random()<1/3){const A=stats(a),n=Math.max(1,Math.floor((Math.floor(Math.floor(2*a.lv/5+2)*40*A.atk*stg(s.atk)/(A.def*stg(s.def))/50)+2)*rnd(85,100)/100));
+   await say('It hurt itself in its confusion!',800);await hpTo(a,Math.max(0,a.hp-n));return false}}}
+ return true}
+async function use(a,d,i){const x=a.moves[i],q=mv(x.id),me=a===B.me,s=a.st,vis=me?'mv':'fv',prev=s.last;
+ if(q.e.charge&&!s.charge&&!(q.e.charge==='solar'&&B.wx&&B.wx.t==='sun')){x.pp=Math.max(0,x.pp-1);s.charge={i,k:q.e.charge};s.last=q.id;
+  await say(`${label(a)} ${q.e.charge==='fly'?'flew up high!':q.e.charge==='dig'?'burrowed underground!':'is taking in sunlight!'}`,900);if(q.e.charge!=='solar')B[vis]=false;return}
+ if(s.charge){s.charge=null;B[vis]=true}else x.pp=Math.max(0,x.pp-1);
+ await say(`${label(a)} used ${q.name}!`,650);
+ s.curl=q.e.x==='curl'?(prev==='ironcurl'?Math.min(4,(s.curl||1)+1):1):0;s.last=q.id;
+ const hitsFoe=q.cat!=='S'||q.e.foe||q.e.st||q.e.conf||q.e.seed;
+ if(hitsFoe){const ox=me?'mx':'fx',sg=me?1:-1;await tween(120,k=>{B[ox]=sg*14*k});await tween(120,k=>{B[ox]=sg*14*(1-k)});
+  if(d.st.protect){await say(`${label(d)} protected itself!`,800);return}
+  if(d.st.charge&&d.st.charge.k!=='solar'){await say(`${label(a)}'s attack missed!`,800);return}
+  const sure=!q.acc||(q.e.rainhit&&B.wx&&B.wx.t==='rain');
+  if(!sure&&Math.random()*100>=q.acc*astg(s.acc)/astg(d.st.eva)){await say(`${label(a)}'s attack missed!`,800);return}}
+ if(q.cat==='S')return statusMove(a,d,q,prev);
+ const n=Array.isArray(q.e.hits)?[2,2,2,3,3,3,4,5][rnd(0,7)]:(q.e.hits||1);let total=0,last=null,done=0;
+ for(let h=0;h<n&&d.hp>0;h++){const r=dmg(a,d,q);last=r;if(!r.e){await say(`It doesn't affect ${label(d)}...`,900);return}
+  await blink(me?'fv':'mv');const dealt=Math.min(d.hp,r.n);total+=dealt;done++;await hpTo(d,d.hp-dealt);if(r.crit)await say('A critical hit!',700)}
+ if(n>1)await say(`It hit ${done} time${done>1?'s':''}!`,700);
+ if(!last.fixed){if(last.e>1)await say("It's super effective!",900);else if(last.e<1)await say("It's not very effective...",900)}
+ const alive=d.hp>0;
+ if(q.e.drain&&total&&a.hp<maxhp(a)){await hpTo(a,Math.min(maxhp(a),a.hp+Math.max(1,Math.floor(total*q.e.drain))));await say(`${label(d)} had its energy drained!`,800)}
+ if(q.e.recoil&&total){await hpTo(a,Math.max(0,a.hp-Math.max(1,Math.floor(total*q.e.recoil))));await say(`${label(a)} is hit with recoil!`,800)}
+ if(q.e.selfko)await hpTo(a,0);
+ if(q.e.recharge)s.recharge=1;
+ if(q.e.selfconf&&!s.conf&&a.hp>0){s.conf=rnd(2,5);await say(`${label(a)} became confused from fatigue!`,800)}
+ if(q.e.x==='brick'){const sc=B.scr[side(d)];if(sc.reflect||sc.light){sc.reflect=sc.light=0;await say('The wall shattered!',800)}}
+ if(alive){
+  if(q.type==='Fire'&&d.status==='frz'){d.status=null;hud();await say(`${label(d)} thawed out!`,800)}
+  if(q.e.st&&rnd(1,100)<=q.e.st[1]&&canStatus(d,q.e.st[0]))await inflict(d,q.e.st[0]);
+  if(q.e.conf&&rnd(1,100)<=q.e.conf&&!d.st.conf){d.st.conf=rnd(2,5);await say(`${label(d)} became confused!`,800)}
+  if(q.e.flinch&&rnd(1,100)<=q.e.flinch)d.st.flinch=1;
+  if(q.e.foe&&rnd(1,100)<=(q.e.fc||100))await boost(d,q.e.foe);
+  if(q.e.ground&&typesOf(d).includes('Flying')&&!d.st.grounded){d.st.grounded=1;await say(`${label(d)} was dragged down to the ground!`,1000)}}
+ if(q.e.self&&a.hp>0&&rnd(1,100)<=(q.e.sc||100))await boost(a,q.e.self)}
+async function statusMove(a,d,q,prev){const e=q.e,fail=()=>say('But it failed!',800);
+ if(e.st){if(!canStatus(d,e.st[0])||(q.type==='Electric'&&eff('Electric',typesOf(d))===0))return fail();return inflict(d,e.st[0])}
+ if(e.conf){if(d.st.conf)return say(`${label(d)} is already confused!`,800);d.st.conf=rnd(2,5);return say(`${label(d)} became confused!`,800)}
+ if(e.foe)return boost(d,e.foe);
+ if(e.self)return boost(a,e.self);
+ if(e.heal){if(a.hp>=maxhp(a))return fail();let f=e.heal;if((q.id==='synthesis'||q.id==='moonlight')&&B.wx)f=B.wx.t==='sun'?2/3:.25;await hpTo(a,Math.min(maxhp(a),a.hp+Math.floor(maxhp(a)*f)));return say(`${label(a)} regained health!`,800)}
+ if(e.rest){if(a.hp>=maxhp(a))return fail();a.status='slp';a.sleep=3;await hpTo(a,maxhp(a));hud();return say(`${label(a)} slept and became healthy!`,900)}
+ if(e.protect){if(prev==='protect'&&Math.random()<.5)return fail();a.st.protect=1;return say(`${label(a)} protected itself!`,800)}
+ if(e.screen){const sc=B.scr[side(a)];if(sc[e.screen])return fail();sc[e.screen]=5;return say(`${e.screen==='reflect'?'Reflect':'Light Screen'} raised ${a===B.me?'your':'the opposing'} team's ${e.screen==='reflect'?'Defence':'Sp. Def'}!`,900)}
+ if(e.weather){if(B.wx&&B.wx.t===e.weather)return fail();B.wx={t:e.weather,n:5};battlePanel();return say(e.weather==='rain'?'It started to rain!':'The sunlight turned harsh!',900)}
+ if(e.seed){if(typesOf(d).includes('Grass')||d.st.seed)return say(`It doesn't affect ${label(d)}...`,800);d.st.seed=1;return say(`${label(d)} was seeded!`,800)}
+ if(e.x==='roar'){if(B.tr)return fail();B.flee=1;return say(a===B.me?`${label(d)} was blown away!`:`${label(a)} roared, and you were blown away!`,900)}
+ if(e.x==='flee'){if(B.tr)return fail();B.flee=1;return say(a===B.me?`You teleported away safely!`:`${label(a)} teleported away!`,900)}}
+function foeMove(){const f=B.foe,m=B.me;if(f.st.charge)return f.st.charge.i;
+ const opts=f.moves.map((x,i)=>{if(!x.pp)return[i,0];const q=mv(x.id),e=q.e;let w;
+  if(q.cat==='S'){w=30;if(e.st&&!canStatus(m,e.st[0]))w=1;if(e.heal&&f.hp>maxhp(f)*.6)w=2;if(e.rest&&f.hp>maxhp(f)*.4)w=1;if(e.conf&&m.st.conf)w=1;if(e.seed&&(m.st.seed||typesOf(m).includes('Grass')))w=1;
+   if(e.weather&&B.wx)w=1;if(e.screen&&B.scr.foe[e.screen])w=1;if(e.self&&f.st[Object.keys(e.self)[0]]>=2)w=3;if(e.foe&&m.st[Object.keys(e.foe)[0]]<=-2)w=3;if(e.protect)w=8;if(e.x)w=B.tr?0:3}
+  else w=Math.max(8,(q.pow||50)*eff(q.type,effTypes(q,m))*(typesOf(f).includes(q.type)?1.5:1)/2);
+  return[i,w]});
+ const tot=opts.reduce((a,b)=>a+b[1],0);if(!tot)return 0;let r=Math.random()*tot;for(const [i,w] of opts)if((r-=w)<0)return i;return 0}
+async function faints(){let r=null;if(B.foe.hp<=0)r=(await foeFaint())||'next';if(r!=='win'&&B.me.hp<=0)r=(await meFaint())||'next';return r}
+async function endTurn(){
+ for(const m of [B.me,B.foe]){if(m.hp<=0)continue;
+  if(m.status==='brn'||m.status==='psn'||m.status==='tox'){const f=m.status==='brn'?1/16:m.status==='psn'?1/8:(m.st.tox||1)/16;await say(`${label(m)} is hurt by its ${m.status==='brn'?'burn':'poison'}!`,800);await hpTo(m,Math.max(0,m.hp-Math.max(1,Math.floor(maxhp(m)*f))));if(m.status==='tox')m.st.tox=(m.st.tox||1)+1}
+  if(m.st.seed&&m.hp>0){const o=other(m),n=Math.max(1,Math.floor(maxhp(m)/8));await say(`${label(m)}'s health is sapped by Leech Seed!`,800);await hpTo(m,Math.max(0,m.hp-n));if(o.hp>0&&o.hp<maxhp(o))await hpTo(o,Math.min(maxhp(o),o.hp+n))}
+  const r=await faints();if(r)return r==='next'?null:r}
+ for(const m of [B.me,B.foe]){m.st.flinch=0;m.st.protect=0}
+ for(const k of ['me','foe'])for(const s of ['reflect','light'])if(B.scr[k][s]&&!--B.scr[k][s])await say(`${k==='me'?'Your':'The opposing'} team's ${s==='reflect'?'Reflect':'Light Screen'} wore off!`,800);
+ if(B.wx&&!--B.wx.n){await say(B.wx.t==='rain'?'The rain stopped.':'The harsh sunlight faded.',800);B.wx=null;battlePanel()}
+ return null}
+async function round(myIdx){const me=B.me,fo=B.foe;for(const m of [me,fo]){m.st.flinch=0;m.st.protect=0}const fi=foeMove();
+ const pr=(m,i)=>m.st.recharge||m.st.charge?0:(mv(m.moves[i].id).e.pri||0);
+ const acts=[];if(myIdx!=null)acts.push([me,myIdx]);acts.push([fo,fi]);
+ if(acts.length===2){const p1=pr(me,myIdx),p2=pr(fo,fi),s1=spe(me),s2=spe(fo);if(p2>p1||(p2===p1&&(s2>s1||(s2===s1&&Math.random()<.5))))acts.reverse()}
+ for(const [a,i] of acts){if(a!==B.me&&a!==B.foe)continue;if(a.hp<=0||other(a).hp<=0)continue;
+  if(await canAct(a))await use(a,other(a),i);
+  if(B.flee)return'run';const r=await faints();if(r)return r==='next'?null:r}
+ return endTurn()}
+async function foeFaint(){await tween(350,k=>{B.fy=k*30;B.fa=1-k});await say(`${label(B.foe)} fainted!`);
+ if(B.me.hp>0){const g=Math.max(1,Math.floor(SP[B.foe.sp].xp*B.foe.lv/7*(B.tr?1.5:1)));await gainXp(B.me,g)}
+ const nx=B.team.find(m=>m.hp>0);if(!nx)return'win';
+ B.foe=nx;nx.st=fresh();seen(nx.sp);B.fy=0;B.fx=120;B.fa=1;B.fv=true;hud();await tween(350,k=>{B.fx=120*(1-k)});await say(`${B.tr.short} sent out ${nm(nx.sp)}!`);return null}
 async function meFaint(){await tween(350,k=>{B.my=k*30;B.ma=1-k});await say(`${nm(B.me.sp)} fainted!`);
  if(!S.party.some(m=>m.hp>0))return'lose';
  const m=await pickParty('Send out who?',m=>m.hp>0,false);battlePanel();await sendOut(m);return null}
-async function sendOut(m){B.me=m;m.st={atk:0,def:0};B.my=0;B.ma=1;B.mx=-120;hud();await say(`Go, ${nm(m.sp)}!`,700);await tween(300,k=>{B.mx=-120*(1-k)})}
-async function round(myIdx){const me=B.me,fo=B.foe,ms=stats(me).spe,fs=stats(fo).spe;const meFirst=myIdx==null?false:ms>fs||(ms===fs&&Math.random()<.5);
- const order=myIdx==null?[[fo,me,foeMove()]]:meFirst?[[me,fo,myIdx],[fo,me,null]]:[[fo,me,null],[me,fo,myIdx]];
- for(const [a,d,i] of order){if(a.hp<=0||d.hp<=0)continue;if(a!==B.me&&a!==B.foe)continue;await use(a,d,i??foeMove());
-  if(B.foe.hp<=0)return foeFaint();if(B.me.hp<=0)return meFaint()}
- return null}
+async function sendOut(m){B.me=m;m.st=fresh();B.my=0;B.ma=1;B.mv=true;B.mx=-120;hud();await say(`Go, ${nm(m.sp)}!`,700);await tween(300,k=>{B.mx=-120*(1-k)})}
 async function throwOrb(){S.bag.orb--;const f=B.foe;await say('You threw a Skyorb!',500);
  B.orb={x:40,y:150,r:0};await tween(550,k=>{B.orb.x=40+150*k;B.orb.y=150-150*k+48*k*k;B.orb.r=k*10});
  B.fl=.8;await tween(250,k=>{B.fa=1-k;B.fl=.8*(1-k)});B.fl=0;await tween(250,k=>{B.orb.y=48+38*k*k});
- const M=maxhp(f),a=(3*M-2*f.hp)*SP[f.sp].cr/(3*M),p=Math.min(1,a/255),caught=!!S.dev.sure||Math.random()<p;
+ const M=maxhp(f),bonus=f.status==='slp'||f.status==='frz'?2.5:f.status?1.5:1,a=(3*M-2*f.hp)*SP[f.sp].cr*bonus/(3*M),p=Math.min(1,a/255),caught=!!S.dev.sure||Math.random()<p;
  const shakes=caught?3:Math.min(2,Math.floor(Math.random()*4*p));
  for(let i=0;i<shakes;i++){await sleep(350);await tween(300,k=>{B.orb.r=Math.sin(k*Math.PI*2)*.6})}
  await sleep(350);
- if(caught){await say(`Gotcha! ${nm(f.sp)} was caught!`);if(!S.caught.includes(f.sp))S.caught.push(f.sp);f.st=undefined;
+ if(caught){await say(`Gotcha! ${nm(f.sp)} was caught!`);if(!S.caught.includes(f.sp))S.caught.push(f.sp);delete f.st;if(f.status==='tox')f.status='psn';
   if(S.party.length<6)S.party.push(f);else{S.box.push(f);await say(`Your team is full, so ${nm(f.sp)} was sent to storage.`)}
   await gainXp(B.me,Math.max(1,Math.floor(SP[f.sp].xp*f.lv/7)));return'caught'}
  B.orb=null;await tween(200,k=>{B.fa=k});await say(['Oh no! It broke free!','Argh! Almost had it!','So close! It escaped!'][shakes]);return round(null)}
+async function useItemIn(){const it=await choose([{label:`Skyorb ×${S.bag.orb}`,sub:B.tr?"Can't use on a trainer's creature":'Catch the wild creature',value:'orb',dis:!S.bag.orb||!!B.tr},{label:`Tonic ×${S.bag.tonic}`,sub:'Restores 20 HP',value:'tonic',dis:!S.bag.tonic},{label:`Remedy ×${S.bag.remedy||0}`,sub:'Cures burns, poison, paralysis, sleep and freezing',value:'remedy',dis:!S.bag.remedy}],{cols:1,head:'<h3>Bag</h3>',back:true});
+ if(it===BACK){battlePanel();return undefined}
+ if(it==='orb'){battlePanel();return throwOrb()}
+ if(it==='tonic'){const m=await pickParty('Use a Tonic on…',m=>m.hp>0&&m.hp<maxhp(m));battlePanel();if(!m)return undefined;S.bag.tonic--;const h=Math.min(20,maxhp(m)-m.hp);if(m===B.me)await hpTo(m,m.hp+h);else m.hp+=h;await say(`${nm(m.sp)} recovered ${h} HP.`,900);return round(null)}
+ const m=await pickParty('Use a Remedy on…',m=>m.hp>0&&!!m.status);battlePanel();if(!m)return undefined;S.bag.remedy--;m.status=null;hud();await say(`${nm(m.sp)} is back to full health!`,900);return round(null)}
 async function battle(team,tr){mode='battle';held.length=0;
  await fade(1,90,'#fff');await fade(0,90,'#fff');await fade(1,90,'#fff');await fade(0,90,'#fff');await fade(1,250);
- B={team,foe:team[0],me:S.party.find(m=>m.hp>0),tr,fx:120,fy:0,fa:1,fv:true,mx:-120,my:0,ma:1,mv:true,orb:null,fl:0};
- B.foe.st={atk:0,def:0};B.me.st={atk:0,def:0};seen(B.foe.sp);hudBuild();hud();battlePanel();
+ B={team,foe:team[0],me:S.party.find(m=>m.hp>0),tr,fx:120,fy:0,fa:1,fv:true,mx:-120,my:0,ma:1,mv:true,orb:null,fl:0,scr:{me:{reflect:0,light:0},foe:{reflect:0,light:0}},wx:null,flee:0};
+ B.foe.st=fresh();B.me.st=fresh();seen(B.foe.sp);hudBuild();hud();battlePanel();
  await fade(0,250);await tween(450,k=>{B.fx=120*(1-k)});
  await say(tr?`${tr.name} wants to battle!`:`A wild ${nm(B.foe.sp)} appeared!`);if(tr)await say(`${tr.short} sent out ${nm(B.foe.sp)}!`,800);
  await tween(350,k=>{B.mx=-120*(1-k)});await say(`Go, ${nm(B.me.sp)}!`,700);
  let res=null;
- while(!res){prompt(`What will ${nm(B.me.sp)} do?`);
-  const a=await choose([{label:'Fight',value:'fight',c:'#dc143c'},{label:'Bag',value:'bag',c:'#e3a21a'},{label:'Team',value:'team',c:'#3ca55c'},{label:'Run',value:'run',c:'#4a7be6'}],{cols:2,head:`<h3>${esc(nm(B.me.sp))} · Lv ${B.me.lv}</h3>`});
-  if(a==='fight'){const i=await choose(B.me.moves.map((x,i)=>{const q=mv(x.id);return{label:q.name,sub:`${q.type} · ${x.pp}/${q.pp}`,value:i,c:TC[q.type],dis:!x.pp}}),{cols:2,head:'<h3>Moves</h3>',back:true});battlePanel();if(i===BACK)continue;res=await round(i)}
-  else if(a==='bag'){const it=await choose([{label:`Skyorb ×${S.bag.orb}`,sub:B.tr?"Can't use on a trainer's creature":'Catch the wild creature',value:'orb',dis:!S.bag.orb||!!B.tr},{label:`Tonic ×${S.bag.tonic}`,sub:'Restores 20 HP',value:'tonic',dis:!S.bag.tonic}],{cols:1,head:'<h3>Bag</h3>',back:true});
-   if(it===BACK){battlePanel();continue}
-   if(it==='orb'){battlePanel();res=await throwOrb()}
-   else{const m=await pickParty('Use a Tonic on…',m=>m.hp>0&&m.hp<maxhp(m));battlePanel();if(!m)continue;S.bag.tonic--;const h=Math.min(20,maxhp(m)-m.hp);if(m===B.me)await hpTo(m,m.hp+h);else m.hp+=h;await say(`${nm(m.sp)} recovered ${h} HP.`,900);res=await round(null)}}
+ while(!res){
+  if(B.me.st.charge){res=await round(B.me.st.charge.i);continue}
+  if(B.me.st.recharge){res=await round(0);continue}
+  prompt(`What will ${nm(B.me.sp)} do?`);
+  const a=await choose([{label:'Fight',value:'fight',c:'#dc143c'},{label:'Bag',value:'bag',c:'#e3a21a'},{label:'Team',value:'team',c:'#3ca55c'},{label:'Run',value:'run',c:'#4a7be6'}],{cols:2,head:`<h3>${esc(nm(B.me.sp))} · Lv ${B.me.lv} ${schip(B.me.status)}</h3>`});
+  if(a==='fight'){const i=await choose(B.me.moves.map((x,i)=>{const q=mv(x.id);return{label:q.name,sub:`${q.type} · ${q.cat==='S'?'Status':q.e.fixed?'Fixed':'Power '+q.pow} · ${x.pp}/${q.pp}`,value:i,c:TC[q.type],dis:!x.pp}}),{cols:2,head:'<h3>Moves</h3>',back:true});battlePanel();if(i===BACK)continue;res=await round(i)}
+  else if(a==='bag'){const r=await useItemIn();if(r===undefined)continue;res=r}
   else if(a==='team'){const m=await pickParty('Switch to…',m=>m.hp>0&&m!==B.me);battlePanel();if(!m)continue;await say(`Come back, ${nm(B.me.sp)}!`,600);await tween(250,k=>{B.mx=-120*k});await sendOut(m);res=await round(null)}
   else{battlePanel();if(B.tr){await say("You can't run from a trainer battle!");continue}
-   if(stats(B.me).spe>=stats(B.foe).spe||Math.random()<.5){await say('You got away safely!');res='run'}else{await say("Couldn't get away!",800);res=await round(null)}}}
+   if(spe(B.me)>=spe(B.foe)||Math.random()<.5){await say('You got away safely!');res='run'}else{await say("Couldn't get away!",800);res=await round(null)}}}
  if(res==='win'&&tr)await say(`You defeated ${tr.name}!`);
  if(res==='lose'){await say('You have no creatures left who can battle!');await say('You hurry back to the Haven in Windmere...')}
- await fade(1,350);hideDlg();HUD.hidden=true;for(const m of S.party)delete m.st;
+ await fade(1,350);hideDlg();HUD.hidden=true;for(const m of S.party){delete m.st;if(m.status==='tox')m.status='psn'}
  if(res==='lose'){healAll();setMap('town',9,11,'up')}
  B=null;mode='world';save();worldPanel();await fade(0,350);
  if(res==='lose')await talk(['Haven keeper: Your team is all rested now. Be careful out there!']);else await evoCheck();
@@ -504,7 +678,7 @@ async function title(){mode='title';TTL.hidden=false;HUD.hidden=true;hideDlg();
  const sv=loadSave();
  const v=await choose([...(sv?[{label:'Continue',sub:sv.party.length?`${sv.party.length} creature${sv.party.length>1?'s':''} · ${sv.caught.length} caught`:'Just starting out',value:'c',cls:'pop'}]:[]),{label:'New game',value:'n',cls:sv?'':'pop'}],{cols:1,head:'<h3>Welcome to Skyreach</h3><p class="note">A prototype: one town, one route, three starter lines, six wild creatures and two legendaries to try in Test tools. Your progress saves in this browser.</p>'});
  if(v==='n'&&sv){const ok=await choose([{label:'Start over',value:1,c:'#dc143c'},{label:'Keep my save',value:0}],{cols:1,head:'<h3>Start a new game?</h3><p class="note">Your saved game will be replaced.</p>'});if(!ok)return title()}
- S=v==='c'?sv:newState();S=JSON.parse(JSON.stringify(S).replace(/flarecub/g,'kindlin'));S.F=S.F||{};S.box=S.box||[];S.dev={...DEV0(),...(S.dev||{})};
+ S=v==='c'?sv:newState();S=JSON.parse(JSON.stringify(S).replace(/flarecub/g,'kindlin'));if(!S.v){for(const m of [...S.party,...S.box])for(const x of m.moves){x.id=OLDMV[x.id]||x.id;if(!MV[x.id])x.id='tackle';x.pp=MV[x.id][5]}S.v=2}S.F=S.F||{};S.box=S.box||[];S.dev={...DEV0(),...(S.dev||{})};
  await fade(1,300);TTL.hidden=true;setMap(S.map,S.x,S.y,S.dir);mode='world';worldPanel();await fade(0,300);
  if(v==='n'){busy=true;save();await talk(['Mum: Morning, sleepyhead! Professor Wren was looking for you.',"She's waiting outside the lab, just up the path to the north-east."]);busy=false}}
 
