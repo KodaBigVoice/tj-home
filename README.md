@@ -14,6 +14,7 @@ Small pages without their own site live here in their own folders:
 | `vic-lap/` | VIC Lap Viewer |
 | `engine-note-lab/` | Engine Note Lab |
 | `family-tree/` | Family Tree |
+| `skyreach/` | Skyreach (prototype creature-collecting RPG; progress saved in this browser) |
 | `lunch-queue/` | Matchday Queues |
 | `timetable-maker/` | Timetable Maker |
 | `mysams/` | mySAMS (prototype; `reportbook/` redirects here) |
