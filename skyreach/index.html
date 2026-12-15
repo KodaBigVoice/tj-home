@@ -31,7 +31,7 @@ header span{font-size:13px;font-weight:800;opacity:.92}
 @media (max-aspect-ratio:1/1),(max-width:700px){.console{grid-template-columns:minmax(0,1fr);border-radius:24px;padding:10px;gap:10px}.pin{position:static;min-height:260px}.shell{padding:10px}}
 </style>
 <div class="shell">
-<header><h1>Skyreach</h1><span>Prototype · Last build 15 Dec 2026, 22:45</span></header>
+<header><h1>Skyreach</h1><span>Prototype · Last build 15 Dec 2026, 22:10</span></header>
 <main class="console">
 <style>
 #dlg{position:absolute;left:2.5%;right:2.5%;bottom:3%;min-height:22%;background:rgba(255,255,255,.97);color:#0f1a3a;border:.7cqw solid #1b2440;border-radius:2.6cqw;padding:2.2cqw 3.2cqw;font:700 3.7cqw/1.35 Nunito,sans-serif;box-shadow:0 .8cqw 0 rgba(0,0,0,.2)}
@@ -362,9 +362,9 @@ kiteway:mkMap('kiteway','Route 1 · Kite Way',28,22,M=>{island(M,14,12,12.5,9.5)
  M.kites=[[14,9,'#ffd23f'],[21,17,'#dc143c']];
  M.warps=[{x:27,y:12,to:'town',tx:1,ty:11},{x:9,y:0,to:'kitebury',tx:13,ty:16}];
  M.npcs=[{id:'tom',x:17,y:10,dir:'down',pal:'bug',trainer:'tom',range:2,talk:()=>trainerTalk('tom')}]},{wild:W1}),
-kitebury:mkMap('kitebury','Kitebury',26,18,M=>{island(M,13,8.5,11.5,7.8);road(M,13,6,13,17);road(M,4,10,22,10);road(M,5,9,5,10);road(M,18,9,18,10);road(M,21,0,21,10);road(M,7,10,7,12);road(M,18,10,18,12);
+kitebury:mkMap('kitebury','Kitebury',26,18,M=>{island(M,13,8.5,11.5,7.8);road(M,13,6,13,17);road(M,4,10,22,10);road(M,5,9,5,10);road(M,18,9,18,10);road(M,21,0,21,10);road(M,7,14,18,14);
  for(const [x,y] of [[9,12],[10,13],[16,13],[3,9],[23,8],[15,4]])if(M.g(x,y)==='.')M.s(x,y,',');
- M.bld.push({k:'haven',x:4,y:6,w:4,h:3,door:[5,8],roof:'#f27aa0',act:'haven'},{k:'mart',x:17,y:6,w:4,h:3,door:[18,8],roof:'#2d7dd2',act:'shop'},{k:'gym',x:10,y:2,w:6,h:4,door:[13,5],roof:'#2bb3a0',enter:{map:'gym1',x:6,y:13}},{k:'house',x:6,y:13,w:3,h:3,door:[7,15],roof:'#e3a21a',act:'kh1'},{k:'house',x:17,y:13,w:3,h:3,door:[18,15],roof:'#9a5fc4',act:'kh2'});
+ M.bld.push({k:'haven',x:4,y:6,w:4,h:3,door:[5,8],roof:'#f27aa0',act:'haven'},{k:'mart',x:17,y:6,w:4,h:3,door:[18,8],roof:'#2d7dd2',act:'shop'},{k:'gym',x:10,y:2,w:6,h:4,door:[13,5],roof:'#2bb3a0',enter:{map:'gym1',x:6,y:13}},{k:'house',x:6,y:11,w:3,h:3,door:[7,13],roof:'#e3a21a',act:'kh1'},{k:'house',x:17,y:11,w:3,h:3,door:[18,13],roof:'#9a5fc4',act:'kh2'});
  M.trees=[[3,7],[4,12],[9,7],[16,7],[22,6],[23,11],[11,15],[15,15],[20,4],[6,3],[2,10]];
  M.signs=[{x:14,y:11,text:['KITEBURY','Where every wind has a kite.']},{x:16,y:5,text:['KITEBURY GYM','Leader: Merlin, the soaring falcon.']}];
  M.kites=[[3,11,'#dc143c'],[21,3,'#00bdff'],[22,12,'#ffd23f'],[9,15,'#7a6ade'],[16,9,'#ff8fa3']];
@@ -498,8 +498,9 @@ async function processArt(file){const url=URL.createObjectURL(file),im=new Image
  const o=mk(80,80),og=o.getContext('2d');og.imageSmoothingQuality='high';og.drawImage(c,x0,y0,w,h,Math.round((80-w*s)/2),Math.round(78-h*s),Math.round(w*s),Math.round(h*s));crisp(o,false);return o.toDataURL('image/png')}
 
 async function devMenu(){const on=v=>v?'On':'Off',ENC=['Off','Normal','Often'];for(;;){const d=S.dev;
- const a=await choose([{label:'Level team up +5',sub:'Also learns their new moves',value:'lv',dis:!S.party.length},{label:'Heal team',value:'heal',dis:!S.party.length},{label:'+10 Skyorbs, Tonics and Remedies',value:'items'},{label:'Add a creature',sub:'At your lead\'s level',value:'add'},{label:`Easy battles: ${on(d.easy)}`,sub:'You hit 1.5×, they hit 0.5×',value:'easy'},{label:`Sure catch: ${on(d.sure)}`,sub:'Every Skyorb works',value:'sure'},{label:`Fast text: ${on(d.fast)}`,value:'fast'},{label:`Wild encounters: ${ENC[d.enc]}`,value:'enc'},{label:'Mark all as seen',sub:'Unlocks every Field notes entry',value:'seen'}],{cols:1,head:'<h3>Test tools</h3><p class="note">For testing mechanics. Settings save with your game.</p>',back:true});
+ const a=await choose([{label:'Battle arena',sub:'Full battles at a high level, without touching your game',value:'arena',cls:'pop'},{label:'Level team up +5',sub:'Also learns their new moves',value:'lv',dis:!S.party.length},{label:'Heal team',value:'heal',dis:!S.party.length},{label:'+10 Skyorbs, Tonics and Remedies',value:'items'},{label:'Add a creature',sub:'At your lead\'s level',value:'add'},{label:`Easy battles: ${on(d.easy)}`,sub:'You hit 1.5×, they hit 0.5×',value:'easy'},{label:`Sure catch: ${on(d.sure)}`,sub:'Every Skyorb works',value:'sure'},{label:`Fast text: ${on(d.fast)}`,value:'fast'},{label:`Wild encounters: ${ENC[d.enc]}`,value:'enc'},{label:'Mark all as seen',sub:'Unlocks every Field notes entry',value:'seen'}],{cols:1,head:'<h3>Test tools</h3><p class="note">For testing mechanics. Settings save with your game.</p>',back:true});
  if(a===BACK){save();return}
+ if(a==='arena'){await arena();continue}
  if(a==='lv')for(const m of S.party){const o=maxhp(m);m.lv=Math.min(100,m.lv+5);m.xp=m.lv**3;m.hp=Math.max(1,m.hp+maxhp(m)-o);for(const [l,id] of SP[m.sp].ls)if(l<=m.lv&&!m.moves.some(x=>x.id===id)){m.moves.push({id,pp:MV[id][5]});if(m.moves.length>4)m.moves.shift()}}
  if(a==='lv')await evoCheck();if(a==='heal')healAll();
  if(a==='items'){S.bag.orb+=10;S.bag.tonic+=10;S.bag.remedy=(S.bag.remedy||0)+10}
@@ -508,6 +509,37 @@ async function devMenu(){const on=v=>v?'On':'Off',ENC=['Off','Normal','Often'];f
  if(a==='easy')d.easy^=1;if(a==='sure')d.sure^=1;if(a==='fast')d.fast^=1;if(a==='enc')d.enc=(d.enc+1)%3;
  if(a==='seen')for(const s of DEX)seen(s);
  save()}}
+
+/* ---------- battle arena (Test tools) ---------- */
+const ARENA_POOL=()=>DEX.filter(s=>!SP[s].evo);
+function arenaMon(sp,lv){const m=mkMon(sp,lv);m.iv=[31,31,31,31,31,31];
+ const T=SP[sp].types,seen=new Set(),pool=[];for(const [l,id] of SP[sp].ls)if(l<=lv&&!seen.has(id)){seen.add(id);pool.push(id)}
+ const dmg=pool.filter(id=>MV[id][2]!=='S'&&!MV[id][6]?.charge&&!MV[id][6]?.recharge&&!MV[id][6]?.selfko).map(id=>({id,sc:(MV[id][3]||60)*(T.includes(MV[id][1])?1.5:1)*((MV[id][4]||100)/100)})).sort((a,b)=>b.sc-a.sc);
+ const pick=[],ty=new Set();for(const d of dmg)if(pick.length<3&&!ty.has(MV[d.id][1])){pick.push(d.id);ty.add(MV[d.id][1])}
+ const sts=pool.filter(id=>MV[id][2]==='S'&&!pick.includes(id));if(sts.length)pick.push(sts[rnd(0,sts.length-1)]);
+ for(const d of dmg)if(pick.length<4&&!pick.includes(d.id))pick.push(d.id);
+ if(pick.length)m.moves=pick.slice(0,4).map(id=>({id,pp:MV[id][5]}));m.hp=stats(m).hp;return m}
+function arenaRand(n,legend){let pool=ARENA_POOL().filter(s=>legend||!['zenithar','nadirex'].includes(s));const out=[];while(out.length<n&&pool.length){const i=rnd(0,pool.length-1);out.push(pool.splice(i,1)[0])}return out}
+async function arenaPick(lv){const team=[];for(;;){
+ const v=await choose([{label:team.length?'Done':'Random team instead',value:'done',cls:'pop'},...DEX.map(s=>({html:`<span class="mon" style="flex-direction:column;gap:2px"><img class="pt" src="${pt(s)}" alt=""><span>${esc(nm(s))}</span></span>`,value:s,cls:'mid',dis:team.includes(s)}))],{cols:3,head:`<h3>Pick up to 6 (${team.length}/6)</h3><p class="note">${team.length?team.map(nm).join(', '):'Tap creatures to add them to your team.'}</p>`,back:true});
+ if(v===BACK)return null;if(v==='done')return team.length?team:arenaRand(6);team.push(v);seen(v);if(team.length===6)return team}}
+async function arena(){
+ const lv=await choose([50,75,100].map(l=>({label:`Level ${l}`,value:l,cls:'mid'})),{cols:3,head:'<h3>Battle arena</h3><p class="note">Both sides use fully trained creatures with strong moves. Nothing here changes your game: no XP, money or evolution, and your own team comes back afterwards.</p>',back:true});if(lv===BACK)return;
+ const who=await choose([{label:'Random team of 6',value:'r'},{label:'Pick my team',value:'p'},...(S.party.length?[{label:'My own team',sub:`Raised to level ${lv} for this battle`,value:'m'}]:[])],{cols:1,head:'<h3>Your team</h3>',back:true});if(who===BACK)return;
+ let mine=who==='r'?arenaRand(6):who==='p'?await arenaPick(lv):null;if(who==='p'&&!mine)return;
+ const vs=await choose([{label:'Random trainer, 6 creatures',value:6},{label:'Random trainer, 3 creatures',value:3},{label:'Rift Admin',sub:'Includes a legendary',value:'L'}],{cols:1,head:'<h3>Opponent</h3>',back:true});if(vs===BACK)return;
+ const NAMES=[['Ace Trainer Rowan','Rowan'],['Sky Ranger Imogen','Imogen'],['Veteran Aldous','Aldous'],['Cloud Captain Juno','Juno'],['Ace Trainer Priya','Priya']];
+ let foe=vs==='L'?[...arenaRand(5),['zenithar','nadirex'][rnd(0,1)]]:arenaRand(vs);
+ const bak={party:S.party,bag:S.bag};S.arenaBak=bak;
+ try{for(;;){
+  const nmx=vs==='L'?['Rift Admin Vesper','Vesper']:NAMES[rnd(0,NAMES.length-1)];
+  S.party=mine?mine.map(s=>arenaMon(s,lv)):bak.party.slice(0,6).map(o=>{const m=arenaMon(o.sp,lv);m.nick=o.nick;return m});
+  S.bag={orb:0,tonic:3,remedy:3};
+  const tr={name:nmx[0],short:nmx[1],soft:true,arena:true,prize:0};
+  const r=await battle(foe.map(s=>arenaMon(s,lv)),tr);
+  const nx=await choose([{label:'Rematch, same teams',value:'same'},{label:'New random opponent',value:'foe'},{label:'All new teams',value:'all',dis:who==='m'},{label:'Back to my game',value:'out',cls:'pop'}],{cols:1,head:`<h3>${r==='win'?'You won!':'You lost.'}</h3><p class="note">Your team: ${(mine||bak.party.slice(0,6).map(m=>m.sp)).map(nm).join(', ')}<br>${esc(nmx[1])}'s team: ${foe.map(nm).join(', ')}</p>`});
+  if(nx==='out'||nx===BACK)break;if(nx==='foe'||nx==='all')foe=vs==='L'?[...arenaRand(5),['zenithar','nadirex'][rnd(0,1)]]:arenaRand(vs);if(nx==='all')mine=arenaRand(6)}}
+ finally{S.party=bak.party;S.bag=bak.bag;delete S.arenaBak;save();worldPanel()}}
 
 /* ---------- world logic ---------- */
 const DV={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]},OPP={up:'down',down:'up',left:'right',right:'left'};
@@ -614,7 +646,7 @@ function drawBattle(t){drawSky(t,0);platform(190,86,48,10);platform(66,164,64,12
  if(B.orb)orb(B.orb.x,B.orb.y,B.orb.r);if(B.fl)R(0,0,VW,VH,`rgba(255,255,255,${B.fl})`)}
 async function blink(who){for(let i=0;i<3;i++){B[who]=false;await sleep(70);B[who]=true;await sleep(70)}}
 async function hpTo(m,to){const fr=m.hp;m.hp=to;await tween(Math.min(900,Math.abs(fr-to)*40+200),k=>{m._s=fr+(to-fr)*k;hud()});m._s=undefined;hud()}
-async function gainXp(m,g){const fr=m.xp;m.xp+=g;await say(`${nm(m.sp)} gained ${g} XP!`,900);
+async function gainXp(m,g){if(B&&B.tr&&B.tr.arena)return;const fr=m.xp;m.xp+=g;await say(`${nm(m.sp)} gained ${g} XP!`,900);
  let cur=fr;for(;;){const hi=(m.lv+1)**3,to=Math.min(m.xp,hi);await tween(500,k=>{m._x=cur+(to-cur)*k;hud()});cur=to;if(m.xp<hi||m.lv>=100)break;
   const o=maxhp(m);m.lv++;m.hp+=maxhp(m)-o;m._x=undefined;hud();await say(`${nm(m.sp)} grew to Lv ${m.lv}!`);
   for(const [l,id] of SP[m.sp].ls)if(l===m.lv)await learn(m,id)}
@@ -757,7 +789,7 @@ async function battle(team,tr){mode='battle';held.length=0;
  await fade(1,350);hideDlg();HUD.hidden=true;for(const m of S.party){delete m.st;if(m.status==='tox')m.status='psn'}
  if(res==='lose'){healAll();if(!soft){const h=S.haven||{map:'town',x:9,y:11};setMap(h.map,h.x,h.y,'up')}}
  B=null;mode='world';save();worldPanel();await fade(0,350);
- if(res==='lose'&&!soft)await talk(['Haven keeper: Your team is all rested now. Be careful out there!']);else await evoCheck();
+ if(res==='lose'&&!soft)await talk(['Haven keeper: Your team is all rested now. Be careful out there!']);else if(!(tr&&tr.arena))await evoCheck();
  return res}
 let EV=null;
 function drawEvo(t){drawSky(t,0);platform(128,126,72,12);if(EV){const s=spr(EV.show,false),bob=Math.round(Math.sin(t*.004));ctx.drawImage(s,80,34+bob);if(EV.fl)R(0,0,VW,VH,`rgba(255,255,255,${EV.fl})`)}}
@@ -776,9 +808,9 @@ async function evoCheck(){const due=m=>SP[m.sp].evo&&m.lv>=SP[m.sp].evo.lv;if(!S
 /* ---------- title ---------- */
 async function title(){mode='title';TTL.hidden=false;HUD.hidden=true;hideDlg();
  const sv=loadSave();
- const v=await choose([...(sv?[{label:'Continue',sub:sv.party.length?`${sv.party.length} creature${sv.party.length>1?'s':''} · ${sv.caught.length} caught`:'Just starting out',value:'c',cls:'pop'}]:[]),{label:'New game',value:'n',cls:sv?'':'pop'}],{cols:1,head:'<h3>Welcome to Skyreach</h3><p class="note">A prototype: one town, one route, three starter lines, six wild creatures and two legendaries to try in Test tools. Your progress saves in this browser.</p>'});
+ const v=await choose([...(sv?[{label:'Continue',sub:sv.party.length?`${sv.party.length} creature${sv.party.length>1?'s':''} · ${sv.caught.length} caught`:'Just starting out',value:'c',cls:'pop'}]:[]),{label:'New game',value:'n',cls:sv?'':'pop'}],{cols:1,head:'<h3>Welcome to Skyreach</h3><p class="note">A prototype: Windmere, two routes, Kitebury and its gym. Test tools has a battle arena for trying high-level battles. Your progress saves in this browser.</p>'});
  if(v==='n'&&sv){const ok=await choose([{label:'Start over',value:1,c:'#dc143c'},{label:'Keep my save',value:0}],{cols:1,head:'<h3>Start a new game?</h3><p class="note">Your saved game will be replaced.</p>'});if(!ok)return title()}
- S=v==='c'?sv:newState();S=JSON.parse(JSON.stringify(S).replace(/flarecub/g,'kindlin'));if(!S.v){for(const m of [...S.party,...S.box])for(const x of m.moves){x.id=OLDMV[x.id]||x.id;if(!MV[x.id])x.id='tackle';x.pp=MV[x.id][5]}S.v=2}S.F=S.F||{};S.box=S.box||[];if(S.money==null)S.money=1000;S.badges=S.badges||[];S.dev={...DEV0(),...(S.dev||{})};
+ S=v==='c'?sv:newState();S=JSON.parse(JSON.stringify(S).replace(/flarecub/g,'kindlin'));if(!S.v){for(const m of [...S.party,...S.box])for(const x of m.moves){x.id=OLDMV[x.id]||x.id;if(!MV[x.id])x.id='tackle';x.pp=MV[x.id][5]}S.v=2}if(S.arenaBak){S.party=S.arenaBak.party;S.bag=S.arenaBak.bag;delete S.arenaBak}S.F=S.F||{};S.box=S.box||[];if(S.money==null)S.money=1000;S.badges=S.badges||[];S.dev={...DEV0(),...(S.dev||{})};
  await fade(1,300);TTL.hidden=true;setMap(S.map,S.x,S.y,S.dir);mode='world';worldPanel();await fade(0,300);
  if(v==='n'){busy=true;save();await talk(['Mum: Morning, sleepyhead! Professor Wren was looking for you.',"She's waiting outside the lab, just up the path to the north-east."]);busy=false}}
 
