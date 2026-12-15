@@ -31,7 +31,7 @@ header span{font-size:13px;font-weight:800;opacity:.92}
 @media (max-aspect-ratio:1/1),(max-width:700px){.console{grid-template-columns:minmax(0,1fr);border-radius:24px;padding:10px;gap:10px}.pin{position:static;min-height:260px}.shell{padding:10px}}
 </style>
 <div class="shell">
-<header><h1>Skyreach</h1><span>Prototype · Last build 15 Dec 2026, 00:30</span></header>
+<header><h1>Skyreach</h1><span>Prototype · Last build 15 Dec 2026, 20:00</span></header>
 <main class="console">
 <style>
 #dlg{position:absolute;left:2.5%;right:2.5%;bottom:3%;min-height:22%;background:rgba(255,255,255,.97);color:#0f1a3a;border:.7cqw solid #1b2440;border-radius:2.6cqw;padding:2.2cqw 3.2cqw;font:700 3.7cqw/1.35 Nunito,sans-serif;box-shadow:0 .8cqw 0 rgba(0,0,0,.2)}
@@ -233,8 +233,8 @@ mosstumble:{name:'Moss-tumble',types:['Grass','Rock'],b:[55,50,65,40,50,25],ls:[
 pebblim:{name:'Pebblim',types:['Rock'],b:[40,50,60,25,35,30],ls:[[1,'tackle'],[1,'harden'],[4,'rockthrow'],[8,'mudslap'],[12,'rocktomb'],[18,'rockblast'],[24,'rockslide']],cr:255,xp:50,d:'It hitches rides on falling debris, then climbs back up the cliffs one ledge at a time.'},
 statickite:{name:'Static Kite',types:['Electric','Flying'],b:[40,30,35,60,45,55],ls:[[1,'thundershock'],[1,'gust'],[5,'thunderwave'],[12,'chargebeam'],[16,'airslash'],[22,'discharge']],cr:120,xp:66,d:'It drifts inside thunderclouds to charge its tail. Touching its strings gives a nasty shock.'},
 hushowl:{name:'Hushowl',types:['Ghost','Flying'],b:[45,40,40,50,45,45],ls:[[1,'astonish'],[1,'peck'],[4,'hypnosis'],[8,'confuseray'],[12,'wingattack'],[16,'hex'],[22,'shadowball'],[28,'airslash']],cr:120,xp:66,d:'Its wings make no sound at all. It is only ever seen on clear nights.'},
-zenithar:{name:'Zenithar',types:['Fairy','Flying'],b:[105,95,100,140,130,110],ls:[[1,'gust'],[1,'fairywind'],[1,'halobeam'],[1,'updraft'],[20,'airslash'],[30,'dazzlinggleam'],[40,'roost'],[50,'calmmind'],[60,'moonblast'],[70,'hurricane']],cr:3,xp:340,d:'The sky-being that lifts the islands. The aurora is said to be the trail it leaves behind.'},
-nadirex:{name:'Nadirex',types:['Ground','Dark'],b:[150,130,150,80,100,70],ls:[[1,'mudslap'],[1,'bite'],[1,'anchorfall'],[1,'harden'],[20,'crunch'],[30,'earthquake'],[40,'irondefense'],[50,'abyssbite'],[60,'stoneedge']],cr:3,xp:340,d:'It coils on the floor of the Rift, holding the islands down with its anchor tail.'}};
+zenithar:{name:'Zenithar',types:['Fairy','Flying'],ab:'skyhold',b:[105,95,100,140,130,110],ls:[[1,'gust'],[1,'fairywind'],[1,'halobeam'],[1,'updraft'],[20,'airslash'],[30,'dazzlinggleam'],[40,'roost'],[50,'calmmind'],[60,'moonblast'],[70,'hurricane']],cr:3,xp:340,d:'The sky-being that lifts the islands. The aurora is said to be the trail it leaves behind.'},
+nadirex:{name:'Nadirex',types:['Ground','Dark'],ab:'deepanchor',b:[150,130,150,80,100,70],ls:[[1,'mudslap'],[1,'bite'],[1,'anchorfall'],[1,'harden'],[20,'crunch'],[30,'earthquake'],[40,'irondefense'],[50,'abyssbite'],[60,'stoneedge']],cr:3,xp:340,d:'It coils on the floor of the Rift, holding the islands down with its anchor tail.'}};
 const DEX=Object.keys(SP);
 const nm=sp=>SP[sp].name;
 const calc=(b,iv,lv,hp)=>hp?Math.floor((2*b+iv)*lv/100)+lv+10:Math.floor((2*b+iv)*lv/100)+5;
@@ -397,7 +397,7 @@ async function runMenu(v){busy=true;P.classList.remove('focus');
 async function pickParty(title,ok,back=true){const v=await choose(S.party.map((m,i)=>({html:monRow(m),value:i,dis:!ok(m)})),{cols:1,head:`<h3>${title}</h3>`,back});return v===BACK?null:S.party[v]}
 async function teamMenu(){for(;;){if(!S.party.length){await talk(["You don't have any creatures yet."]);return}
  const m=await pickParty('Team',()=>true);if(!m)return;const st=stats(m),i=S.party.indexOf(m),sp=SP[m.sp],nx=(m.lv+1)**3;
- const head=`<div class="card"><img class="pt big" src="${pt(m.sp)}" alt=""><div><h3>${esc(sp.name)}</h3><p>Lv ${m.lv} · ${sp.types.map(tchip).join('')}</p><p class="note">${m.hp}/${st.hp} HP · ${nx-m.xp} XP to next level</p></div></div>
+ const head=`<div class="card"><img class="pt big" src="${pt(m.sp)}" alt=""><div><h3>${esc(sp.name)}</h3><p>Lv ${m.lv} · ${sp.types.map(tchip).join('')}</p><p class="note">${m.hp}/${st.hp} HP · ${nx-m.xp} XP to next level</p></div></div>${abLine(m.sp)}
  <div class="stats">${[['Attack',st.atk],['Defence',st.def],['Sp. Atk',st.spa],['Sp. Def',st.spd],['Speed',st.spe]].map(([a,b])=>`<span><b>${a}</b>${b}</span>`).join('')}</div>
  <div class="grid c2">${m.moves.map(x=>{const q=mv(x.id);return`<div class="card" style="padding:8px 10px;display:block"><b>${q.name}</b><br>${tchip(q.type)}<small>${q.cat==='S'?'Status':q.e.fixed?'Fixed damage':'Power '+q.pow} · ${x.pp}/${q.pp}</small></div>`}).join('')}</div>`;
  const a=await choose([{label:'Make lead',value:'lead',dis:i===0,cls:'pop mid'}],{cols:1,head,back:true});
@@ -407,7 +407,7 @@ async function bagMenu(){for(;;){const a=await choose([{label:`Skyorb ×${S.bag.
 async function notesMenu(){for(;;){const c=S.caught.length;const v=await choose(DEX.map(sp=>{const s=S.seen.includes(sp);return{html:`<span class="mon" style="flex-direction:column;gap:2px"><img class="pt" src="${s?pt(sp):sil(sp)}" alt=""><span>${s?esc(nm(sp)):'???'}${S.caught.includes(sp)?' ●':''}</span></span>`,value:sp,cls:'mid',dis:!s}}),{cols:3,head:`<h3>Field notes</h3><p class="note">Seen ${S.seen.length} · Caught ${c} · ● = caught</p>`,back:true});
  if(v===BACK)return;await artMenu(v)}}
 async function artMenu(sp){for(;;){const s=SP[sp],has=ART[sp+':f']||ART[sp+':b'];
- const head=`<div class="card"><img class="pt big" src="${pt(sp)}" alt=""><img class="pt big" src="${spr(sp,true).toDataURL()}" alt=""></div><h3>${esc(s.name)}</h3><p>${s.types.map(tchip).join('')}</p><p>${esc(s.d)}</p><p class="note">Art: load a PNG to replace the placeholder. A plain background (e.g. magenta) is removed automatically. With no back view, the front is mirrored.</p>`;
+ const head=`<div class="card"><img class="pt big" src="${pt(sp)}" alt=""><img class="pt big" src="${spr(sp,true).toDataURL()}" alt=""></div><h3>${esc(s.name)}</h3><p>${s.types.map(tchip).join('')}</p><p>${esc(s.d)}</p>${abLine(sp)}<p class="note">Art: load a PNG to replace the placeholder. A plain background (e.g. magenta) is removed automatically. With no back view, the front is mirrored.</p>`;
  const a=await choose([{label:'Load front art',value:'f',cls:'pop'},{label:'Load back art',value:'b'},{label:'Reset art',value:'r',dis:!has}],{cols:2,head,back:true});
  if(a===BACK)return;
  if(a==='r'){delete ART[sp+':f'];delete ART[sp+':b']}
@@ -478,6 +478,10 @@ async function wild(){const night=phase()==='night';const T=night?[['hushowl',18
 /* ---------- battle ---------- */
 const STN={atk:'Attack',def:'Defence',spa:'Sp. Atk',spd:'Sp. Def',spe:'Speed',acc:'accuracy',eva:'evasiveness'};
 const STATUS={brn:['burned','BRN','#e3702a'],psn:['poisoned','PSN','#963895'],tox:['badly poisoned','PSN','#963895'],par:['paralysed','PAR','#b8890a'],slp:['asleep','SLP','#77779a'],frz:['frozen','FRZ','#36aaa5']};
+const ABIL={skyhold:['Skyhold','At the start of each turn, its mildest stat drop is cleared.'],deepanchor:['Deep Anchor',"It can't be forced out of battle, and Flying creatures that attack it lose their immunity to Ground moves."],ironclad:['Ironclad','Super-effective hits deal 25% less damage to it.'],thundersnow:['Thundersnow','When it enters battle it summons thunder-snow for 5 turns. During thunder-snow, Blizzard and Thunder never miss.'],magmachamber:['Magma Chamber',"Ground moves don't affect it. Instead, each one raises its Sp. Atk."]};
+const ab=m=>SP[m.sp].ab;
+const abLine=sp=>SP[sp].ab?`<p><b>Ability: ${ABIL[SP[sp].ab][0]}.</b> ${ABIL[SP[sp].ab][1]}</p>`:'';
+async function entry(m){if(ab(m)==='thundersnow'&&!(B.wx&&B.wx.t==='snow')){B.wx={t:'snow',n:5};battlePanel();await say(`${label(m)}'s Thundersnow whipped up a storm of thunder and snow!`,1000)}}
 const schip=s=>s?`<span class="tp" style="background:${STATUS[s][2]}">${STATUS[s][1]}</span>`:'';
 const stg=s=>s>=0?(2+s)/2:2/(2-s),astg=s=>s>=0?(3+s)/3:3/(3-s);
 const fresh=()=>({atk:0,def:0,spa:0,spd:0,spe:0,acc:0,eva:0});
@@ -500,14 +504,14 @@ function dmg(a,d,q){const e=eff(q.type,effTypes(q,d));
  if(ph&&a.status==='brn'&&q.e.x!=='facade')n*=.5;
  const sc=B.scr[side(d)];if(!crit&&((ph&&sc.reflect)||(!ph&&sc.light)))n*=.5;
  const w=B.wx&&B.wx.t;if(w==='rain'){if(q.type==='Water')n*=1.5;if(q.type==='Fire')n*=.5}if(w==='sun'){if(q.type==='Fire')n*=1.5;if(q.type==='Water')n*=.5}
- n*=(typesOf(a).includes(q.type)?1.5:1)*e*(crit?1.5:1)*rnd(85,100)/100;
+ n*=(typesOf(a).includes(q.type)?1.5:1)*e*(crit?1.5:1)*rnd(85,100)/100;if(e>1&&ab(d)==='ironclad')n*=.75;
  n=e?Math.max(1,Math.floor(n)):0;if(n&&S.dev.easy)n=Math.max(1,Math.round(n*(a===B.me?1.5:.5)));return{n,e,crit}}
 function hudBuild(){HUD.innerHTML='<div class="hb" id="hf"><div class="row"><b><span id="fn"></span><span id="fs"></span></b><span id="fl"></span></div><div class="bar"><i id="fb"></i></div></div><div class="hb" id="hm"><div class="row"><b><span id="mn"></span><span id="ms"></span></b><span id="ml"></span></div><div class="bar"><i id="mb"></i></div><div class="hpn" id="mh"></div><div class="bar xp"><i id="mx"></i></div></div>';HUD.hidden=false}
 function hud(){if(!B)return;const f=B.foe,m=B.me,fm=maxhp(f),mm=maxhp(m),fs=f._s??f.hp,ms=m._s??m.hp,xs=m._x??m.xp,lo=m.lv**3,hi=(m.lv+1)**3;
  $('#fn').textContent=nm(f.sp);$('#fs').innerHTML=schip(f.status);$('#fl').textContent='Lv '+f.lv;$('#fb').style.width=fs/fm*100+'%';$('#fb').style.background=hpCol(fs/fm);
  $('#mn').textContent=nm(m.sp);$('#ms').innerHTML=schip(m.status);$('#ml').textContent='Lv '+m.lv;$('#mb').style.width=ms/mm*100+'%';$('#mb').style.background=hpCol(ms/mm);$('#mh').textContent=`${Math.round(ms)}/${mm}`;$('#mx').style.width=clamp((xs-lo)/(hi-lo),0,1)*100+'%'}
 function battlePanel(){P.className='pin';P.onclick=null;const dots=Array.from({length:6},(_,i)=>{const m=S.party[i];return`<i class="${!m?'e':m.hp>0?'':'f'}"></i>`}).join('');
- const wx=B.wx?`<p class="note">${B.wx.t==='rain'?'Rain is falling.':'The sunlight is harsh.'}</p>`:'';
+ const wx=B.wx?`<p class="note">${{rain:'Rain is falling.',sun:'The sunlight is harsh.',snow:'Thunder-snow is falling. Blizzard and Thunder never miss.'}[B.wx.t]}</p>`:'';
  P.innerHTML=`<div class="loc"><div><small>${B.tr?'Trainer battle':'Wild battle'}</small><h3>${B.tr?esc(B.tr.name):esc(map.name)}</h3></div></div><div class="dots">${dots}</div>${wx}<p class="hint">Choose with the arrow keys and Z, or tap.</p>`}
 function platform(x,y,rx,ry){ctx.fillStyle='#7a5c40';ctx.beginPath();ctx.moveTo(x-rx,y);for(const [a,b] of [[-.7,1.8],[-.35,3],[-.05,2.4],[.2,3.6],[.5,2.2],[.8,1.5]])ctx.lineTo(x+rx*a,y+ry*b);ctx.lineTo(x+rx,y);ctx.fill();ctx.fillStyle='#5e4632';ctx.beginPath();ctx.moveTo(x-rx*.5,y+ry*1.4);ctx.lineTo(x-rx*.35,y+ry*3);ctx.lineTo(x-rx*.1,y+ry*1.6);ctx.lineTo(x+rx*.2,y+ry*3.6);ctx.lineTo(x+rx*.45,y+ry*1.5);ctx.fill();
  ctx.fillStyle='#4f9a44';ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,7);ctx.fill();ctx.fillStyle='#7fd06a';ctx.beginPath();ctx.ellipse(x,y-1,rx-2,ry-2,0,0,7);ctx.fill()}
@@ -549,9 +553,11 @@ async function use(a,d,i){const x=a.moves[i],q=mv(x.id),me=a===B.me,s=a.st,vis=m
  if(hitsFoe){const ox=me?'mx':'fx',sg=me?1:-1;await tween(120,k=>{B[ox]=sg*14*k});await tween(120,k=>{B[ox]=sg*14*(1-k)});
   if(d.st.protect){await say(`${label(d)} protected itself!`,800);return}
   if(d.st.charge&&d.st.charge.k!=='solar'){await say(`${label(a)}'s attack missed!`,800);return}
-  const sure=!q.acc||(q.e.rainhit&&B.wx&&B.wx.t==='rain');
+  const sure=!q.acc||(q.e.rainhit&&B.wx&&B.wx.t==='rain')||((q.id==='blizzard'||q.id==='thunder')&&B.wx&&B.wx.t==='snow');
   if(!sure&&Math.random()*100>=q.acc*astg(s.acc)/astg(d.st.eva)){await say(`${label(a)}'s attack missed!`,800);return}}
  if(q.cat==='S')return statusMove(a,d,q,prev);
+ if(q.type==='Ground'&&ab(d)==='magmachamber'){await say(`${label(d)}'s Magma Chamber absorbed the attack!`,900);return boost(d,{spa:1})}
+ if(ab(d)==='deepanchor'&&typesOf(a).includes('Flying')&&!a.st.grounded){a.st.grounded=1;await say(`${label(d)}'s Deep Anchor dragged ${label(a)} down to the ground!`,1000)}
  const n=Array.isArray(q.e.hits)?[2,2,2,3,3,3,4,5][rnd(0,7)]:(q.e.hits||1);let total=0,last=null,done=0;
  for(let h=0;h<n&&d.hp>0;h++){const r=dmg(a,d,q);last=r;if(!r.e){await say(`It doesn't affect ${label(d)}...`,900);return}
   await blink(me?'fv':'mv');const dealt=Math.min(d.hp,r.n);total+=dealt;done++;await hpTo(d,d.hp-dealt);if(r.crit)await say('A critical hit!',700)}
@@ -583,7 +589,7 @@ async function statusMove(a,d,q,prev){const e=q.e,fail=()=>say('But it failed!',
  if(e.screen){const sc=B.scr[side(a)];if(sc[e.screen])return fail();sc[e.screen]=5;return say(`${e.screen==='reflect'?'Reflect':'Light Screen'} raised ${a===B.me?'your':'the opposing'} team's ${e.screen==='reflect'?'Defence':'Sp. Def'}!`,900)}
  if(e.weather){if(B.wx&&B.wx.t===e.weather)return fail();B.wx={t:e.weather,n:5};battlePanel();return say(e.weather==='rain'?'It started to rain!':'The sunlight turned harsh!',900)}
  if(e.seed){if(typesOf(d).includes('Grass')||d.st.seed)return say(`It doesn't affect ${label(d)}...`,800);d.st.seed=1;return say(`${label(d)} was seeded!`,800)}
- if(e.x==='roar'){if(B.tr)return fail();B.flee=1;return say(a===B.me?`${label(d)} was blown away!`:`${label(a)} roared, and you were blown away!`,900)}
+ if(e.x==='roar'){if(B.tr)return fail();if(ab(d)==='deepanchor')return say(`${label(d)} is anchored in place and won't budge!`,900);B.flee=1;return say(a===B.me?`${label(d)} was blown away!`:`${label(a)} roared, and you were blown away!`,900)}
  if(e.x==='flee'){if(B.tr)return fail();B.flee=1;return say(a===B.me?`You teleported away safely!`:`${label(a)} teleported away!`,900)}}
 function foeMove(){const f=B.foe,m=B.me;if(f.st.charge)return f.st.charge.i;
  const opts=f.moves.map((x,i)=>{if(!x.pp)return[i,0];const q=mv(x.id),e=q.e;let w;
@@ -600,9 +606,11 @@ async function endTurn(){
   const r=await faints();if(r)return r==='next'?null:r}
  for(const m of [B.me,B.foe]){m.st.flinch=0;m.st.protect=0}
  for(const k of ['me','foe'])for(const s of ['reflect','light'])if(B.scr[k][s]&&!--B.scr[k][s])await say(`${k==='me'?'Your':'The opposing'} team's ${s==='reflect'?'Reflect':'Light Screen'} wore off!`,800);
- if(B.wx&&!--B.wx.n){await say(B.wx.t==='rain'?'The rain stopped.':'The harsh sunlight faded.',800);B.wx=null;battlePanel()}
+ if(B.wx&&!--B.wx.n){await say({rain:'The rain stopped.',sun:'The harsh sunlight faded.',snow:'The thunder-snow eased off.'}[B.wx.t],800);B.wx=null;battlePanel()}
  return null}
-async function round(myIdx){const me=B.me,fo=B.foe;for(const m of [me,fo]){m.st.flinch=0;m.st.protect=0}const fi=foeMove();
+async function round(myIdx){const me=B.me,fo=B.foe;for(const m of [me,fo]){m.st.flinch=0;m.st.protect=0}
+ for(const m of [me,fo])if(ab(m)==='skyhold'&&m.hp>0){let k=null;for(const x of ['atk','def','spa','spd','spe','acc','eva'])if(m.st[x]<0&&(k===null||m.st[x]>m.st[k]))k=x;if(k){m.st[k]=0;await say(`${label(m)}'s Skyhold lifted its ${STN[k]} back to normal!`,900)}}
+ const fi=foeMove();
  const pr=(m,i)=>m.st.recharge||m.st.charge?0:(mv(m.moves[i].id).e.pri||0);
  const acts=[];if(myIdx!=null)acts.push([me,myIdx]);acts.push([fo,fi]);
  if(acts.length===2){const p1=pr(me,myIdx),p2=pr(fo,fi),s1=spe(me),s2=spe(fo);if(p2>p1||(p2===p1&&(s2>s1||(s2===s1&&Math.random()<.5))))acts.reverse()}
@@ -613,11 +621,11 @@ async function round(myIdx){const me=B.me,fo=B.foe;for(const m of [me,fo]){m.st.
 async function foeFaint(){await tween(350,k=>{B.fy=k*30;B.fa=1-k});await say(`${label(B.foe)} fainted!`);
  if(B.me.hp>0){const g=Math.max(1,Math.floor(SP[B.foe.sp].xp*B.foe.lv/7*(B.tr?1.5:1)));await gainXp(B.me,g)}
  const nx=B.team.find(m=>m.hp>0);if(!nx)return'win';
- B.foe=nx;nx.st=fresh();seen(nx.sp);B.fy=0;B.fx=120;B.fa=1;B.fv=true;hud();await tween(350,k=>{B.fx=120*(1-k)});await say(`${B.tr.short} sent out ${nm(nx.sp)}!`);return null}
+ B.foe=nx;nx.st=fresh();seen(nx.sp);B.fy=0;B.fx=120;B.fa=1;B.fv=true;hud();await tween(350,k=>{B.fx=120*(1-k)});await say(`${B.tr.short} sent out ${nm(nx.sp)}!`);await entry(nx);return null}
 async function meFaint(){await tween(350,k=>{B.my=k*30;B.ma=1-k});await say(`${nm(B.me.sp)} fainted!`);
  if(!S.party.some(m=>m.hp>0))return'lose';
  const m=await pickParty('Send out who?',m=>m.hp>0,false);battlePanel();await sendOut(m);return null}
-async function sendOut(m){B.me=m;m.st=fresh();B.my=0;B.ma=1;B.mv=true;B.mx=-120;hud();await say(`Go, ${nm(m.sp)}!`,700);await tween(300,k=>{B.mx=-120*(1-k)})}
+async function sendOut(m){B.me=m;m.st=fresh();B.my=0;B.ma=1;B.mv=true;B.mx=-120;hud();await say(`Go, ${nm(m.sp)}!`,700);await tween(300,k=>{B.mx=-120*(1-k)});await entry(m)}
 async function throwOrb(){S.bag.orb--;const f=B.foe;await say('You threw a Skyorb!',500);
  B.orb={x:40,y:150,r:0};await tween(550,k=>{B.orb.x=40+150*k;B.orb.y=150-150*k+48*k*k;B.orb.r=k*10});
  B.fl=.8;await tween(250,k=>{B.fa=1-k;B.fl=.8*(1-k)});B.fl=0;await tween(250,k=>{B.orb.y=48+38*k*k});
@@ -640,7 +648,7 @@ async function battle(team,tr){mode='battle';held.length=0;
  B.foe.st=fresh();B.me.st=fresh();seen(B.foe.sp);hudBuild();hud();battlePanel();
  await fade(0,250);await tween(450,k=>{B.fx=120*(1-k)});
  await say(tr?`${tr.name} wants to battle!`:`A wild ${nm(B.foe.sp)} appeared!`);if(tr)await say(`${tr.short} sent out ${nm(B.foe.sp)}!`,800);
- await tween(350,k=>{B.mx=-120*(1-k)});await say(`Go, ${nm(B.me.sp)}!`,700);
+ await tween(350,k=>{B.mx=-120*(1-k)});await say(`Go, ${nm(B.me.sp)}!`,700);await entry(B.foe);await entry(B.me);
  let res=null;
  while(!res){
   if(B.me.st.charge){res=await round(B.me.st.charge.i);continue}
