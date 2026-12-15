@@ -31,7 +31,7 @@ header span{font-size:13px;font-weight:800;opacity:.92}
 @media (max-aspect-ratio:1/1),(max-width:700px){.console{grid-template-columns:minmax(0,1fr);border-radius:24px;padding:10px;gap:10px}.pin{position:static;min-height:260px}.shell{padding:10px}}
 </style>
 <div class="shell">
-<header><h1>Skyreach</h1><span>Prototype · Last build 15 Dec 2026, 20:00</span></header>
+<header><h1>Skyreach</h1><span>Prototype · Last build 15 Dec 2026, 22:45</span></header>
 <main class="console">
 <style>
 #dlg{position:absolute;left:2.5%;right:2.5%;bottom:3%;min-height:22%;background:rgba(255,255,255,.97);color:#0f1a3a;border:.7cqw solid #1b2440;border-radius:2.6cqw;padding:2.2cqw 3.2cqw;font:700 3.7cqw/1.35 Nunito,sans-serif;box-shadow:0 .8cqw 0 rgba(0,0,0,.2)}
@@ -217,6 +217,10 @@ const OLDMV={pounce:'tackle',snarl:'growl',hunker:'harden',leaf:'vinewhip',mossb
 const LG=[[1,'tackle'],[1,'growl'],[4,'vinewhip'],[7,'astonish'],[10,'leechseed'],[13,'magicalleaf'],[16,'hex'],[20,'gigadrain'],[24,'sleeppowder'],[28,'shadowball'],[32,'wispdrift'],[36,'energyball'],[40,'synthesis'],[46,'leafstorm']],
 LF=[[1,'scratch'],[1,'defensecurl'],[4,'ember'],[8,'metalclaw'],[11,'flamewheel'],[14,'bite'],[18,'firefang'],[22,'irondefense'],[26,'ironhead'],[32,'ironcurl'],[36,'flareblitz'],[42,'meteormash'],[48,'swordsdance']],
 LW=[[1,'tackle'],[1,'withdraw'],[4,'watergun'],[7,'thundershock'],[10,'bubblebeam'],[13,'thunderwave'],[17,'waterpulse'],[21,'chargebeam'],[25,'brine'],[29,'raindance'],[32,'stormcoil'],[36,'surf'],[40,'thunderbolt'],[46,'hydropump'],[52,'thunder']];
+const LGU=[[1,'tackle'],[1,'growl'],[3,'gust'],[6,'quickattack'],[10,'wingattack'],[14,'featherdance'],[18,'aerialace'],[21,'updraft'],[25,'airslash'],[30,'roost'],[34,'bravebird'],[40,'agility'],[46,'hurricane']],
+LBU=[[1,'tackle'],[1,'tailwhip'],[3,'mudslap'],[6,'quickattack'],[10,'dig'],[14,'bite'],[18,'bulldoze'],[20,'doublekick'],[24,'doubleedge'],[28,'drillrun'],[34,'highhorsepower'],[40,'earthquake']],
+LPE=[[1,'tackle'],[1,'harden'],[4,'rockthrow'],[8,'mudslap'],[12,'rocktomb'],[16,'bulldoze'],[18,'rockblast'],[24,'rockslide'],[30,'irondefense'],[36,'earthquake'],[42,'stoneedge'],[48,'headsmash']],
+LTH=[[1,'tackle'],[1,'stringshot'],[5,'bugbite'],[7,'harden'],[10,'gust'],[12,'confusion'],[14,'stunspore'],[16,'psybeam'],[20,'silverwind'],[24,'airslash'],[28,'bugbuzz'],[34,'quiverdance']];
 const SP={
 sproutel:{name:'Sproutel',types:['Grass'],b:[45,50,50,63,55,47],ls:LG,cr:45,xp:64,evo:{lv:16,to:'saplume'},d:'A twitchy fox kit with a back of soft moss. It naps in sunbeams and wakes at the smallest sound.'},
 saplume:{name:'Saplume',types:['Grass'],b:[60,65,63,83,72,62],ls:LG,cr:45,xp:142,evo:{lv:32,to:'wraithwood'},d:'The sapling on its tail grows a new leaf for every friend it makes.'},
@@ -227,15 +231,23 @@ ironpyre:{name:'Ironpyre',types:['Fire','Steel'],b:[90,115,115,70,80,60],ls:LF,c
 squallop:{name:'Squallop',types:['Water'],b:[48,47,53,62,53,47],ls:LW,cr:45,xp:64,evo:{lv:16,to:'currenteel'},d:'A tiny eel that lives in a scallop shell. It snaps the shell shut when startled.'},
 currenteel:{name:'Currenteel',types:['Water'],b:[63,60,65,82,70,65],ls:LW,cr:45,xp:142,evo:{lv:32,to:'tempeel'},d:'It wears the hinge of its old shell as a helmet and darts up waterfalls.'},
 tempeel:{name:'Tempeel',types:['Water','Electric'],b:[85,80,85,110,90,80],ls:LW,cr:45,xp:236,d:'It swims through rain clouds, and its crackling crest calls down lightning.'},
-gustling:{name:'Gustling',types:['Normal','Flying'],b:[40,45,38,35,35,56],ls:[[1,'tackle'],[1,'growl'],[3,'gust'],[6,'quickattack'],[10,'wingattack'],[14,'featherdance'],[18,'aerialace'],[21,'updraft'],[25,'airslash'],[30,'roost']],cr:255,xp:50,d:'The crest on its head always points into the wind. Sailors watch the flocks to read the weather.'},
-burrowbun:{name:'Burrowbun',types:['Ground'],b:[50,52,45,30,40,50],ls:[[1,'tackle'],[1,'tailwhip'],[3,'mudslap'],[6,'quickattack'],[10,'dig'],[14,'bite'],[18,'bulldoze'],[24,'doubleedge']],cr:255,xp:52,d:'It digs burrows into the undersides of islands and sleeps hanging upside down.'},
+gustling:{name:'Gustling',types:['Normal','Flying'],b:[40,45,38,35,35,56],ls:LGU,cr:255,xp:50,evo:{lv:14,to:'vanewing'},d:'The crest on its head always points into the wind. Sailors watch the flocks to read the weather.'},
+burrowbun:{name:'Burrowbun',types:['Ground'],b:[50,52,45,30,40,50],ls:LBU,cr:255,xp:52,evo:{lv:20,to:'tunnelhare'},d:'It digs burrows into the undersides of islands and sleeps hanging upside down.'},
 mosstumble:{name:'Moss-tumble',types:['Grass','Rock'],b:[55,50,65,40,50,25],ls:[[1,'tackle'],[1,'defensecurl'],[4,'absorb'],[7,'rockthrow'],[11,'megadrain'],[15,'rocktomb'],[20,'seedbomb'],[26,'rockslide']],cr:190,xp:60,d:'A boulder that grew a coat of moss. It rolls downhill whenever it wants to travel.'},
-pebblim:{name:'Pebblim',types:['Rock'],b:[40,50,60,25,35,30],ls:[[1,'tackle'],[1,'harden'],[4,'rockthrow'],[8,'mudslap'],[12,'rocktomb'],[18,'rockblast'],[24,'rockslide']],cr:255,xp:50,d:'It hitches rides on falling debris, then climbs back up the cliffs one ledge at a time.'},
+pebblim:{name:'Pebblim',types:['Rock'],b:[40,50,60,25,35,30],ls:LPE,cr:255,xp:50,evo:{lv:16,to:'cobbleback'},d:'It hitches rides on falling debris, then climbs back up the cliffs one ledge at a time.'},
+vanewing:{name:'Vanewing',types:['Normal','Flying'],b:[55,62,52,48,48,75],ls:LGU,cr:120,xp:122,evo:{lv:34,to:'galeharrier'},ph:'gustling',hue:-15,pz:1.15,d:'Its forked tail works like the fins of a weather vane. It can turn in mid-air faster than the eye can follow.'},
+galeharrier:{name:'Galeharrier',types:['Normal','Flying'],b:[78,100,70,55,62,120],ls:LGU,cr:45,xp:218,ph:'gustling',hue:-35,pz:1.3,d:'The compass crest on its head never points wrong. Sky sailors once followed its flight home through storms.'},
+tunnelhare:{name:'Tunnelhare',types:['Ground'],b:[72,85,65,45,58,95],ls:LBU,cr:90,xp:150,ph:'burrowbun',hue:-20,pz:1.2,d:'Its trowel-like claws can dig straight through an island in a single night.'},
+cobbleback:{name:'Cobbleback',types:['Rock'],b:[60,80,90,35,45,50],ls:LPE,cr:120,xp:137,evo:{lv:36,to:'cliffmaw'},ph:'pebblim',hue:20,pz:1.2,d:'The cobbles on its back are stones it has picked up and fitted together over many years.'},
+cliffmaw:{name:'Cliffmaw',types:['Rock','Ground'],b:[85,115,120,50,65,60],ls:LPE,cr:45,xp:223,ph:'pebblim',hue:-30,pz:1.4,d:'It is so heavy that small islands dip when it lands on them. Its jaw can bite through solid rock.'},
+threadlet:{name:'Threadlet',types:['Bug'],b:[40,30,35,25,30,35],ls:LTH,cr:255,xp:39,evo:{lv:7,to:'cocoonkite'},d:'It spins silk threads that catch the wind, letting it drift between islands like a tiny kite.'},
+cocoonkite:{name:'Cocoonkite',types:['Bug'],b:[45,25,60,25,35,25],ls:LTH,cr:120,xp:72,evo:{lv:10,to:'silkglider'},d:'It hangs from a kite of woven silk while it changes. The wind rocks it gently to sleep.'},
+silkglider:{name:'Silkglider',types:['Bug','Flying'],b:[60,45,50,90,80,70],ls:LTH,cr:45,xp:178,d:'It glides for days on silk sails without flapping once. Its scales leave a shimmering trail.'},
 statickite:{name:'Static Kite',types:['Electric','Flying'],b:[40,30,35,60,45,55],ls:[[1,'thundershock'],[1,'gust'],[5,'thunderwave'],[12,'chargebeam'],[16,'airslash'],[22,'discharge']],cr:120,xp:66,d:'It drifts inside thunderclouds to charge its tail. Touching its strings gives a nasty shock.'},
 hushowl:{name:'Hushowl',types:['Ghost','Flying'],b:[45,40,40,50,45,45],ls:[[1,'astonish'],[1,'peck'],[4,'hypnosis'],[8,'confuseray'],[12,'wingattack'],[16,'hex'],[22,'shadowball'],[28,'airslash']],cr:120,xp:66,d:'Its wings make no sound at all. It is only ever seen on clear nights.'},
 zenithar:{name:'Zenithar',types:['Fairy','Flying'],ab:'skyhold',b:[105,95,100,140,130,110],ls:[[1,'gust'],[1,'fairywind'],[1,'halobeam'],[1,'updraft'],[20,'airslash'],[30,'dazzlinggleam'],[40,'roost'],[50,'calmmind'],[60,'moonblast'],[70,'hurricane']],cr:3,xp:340,d:'The sky-being that lifts the islands. The aurora is said to be the trail it leaves behind.'},
 nadirex:{name:'Nadirex',types:['Ground','Dark'],ab:'deepanchor',b:[150,130,150,80,100,70],ls:[[1,'mudslap'],[1,'bite'],[1,'anchorfall'],[1,'harden'],[20,'crunch'],[30,'earthquake'],[40,'irondefense'],[50,'abyssbite'],[60,'stoneedge']],cr:3,xp:340,d:'It coils on the floor of the Rift, holding the islands down with its anchor tail.'}};
-const DEX=Object.keys(SP);
+const DEX=['sproutel','saplume','wraithwood','kindlin','forgolin','ironpyre','squallop','currenteel','tempeel','gustling','vanewing','galeharrier','burrowbun','tunnelhare','pebblim','cobbleback','cliffmaw','threadlet','cocoonkite','silkglider','mosstumble','statickite','hushowl','zenithar','nadirex'];
 const nm=sp=>SP[sp].name;
 const calc=(b,iv,lv,hp)=>hp?Math.floor((2*b+iv)*lv/100)+lv+10:Math.floor((2*b+iv)*lv/100)+5;
 function stats(m){const b=SP[m.sp].b,i=m.iv,l=m.lv;return{hp:calc(b[0],i[0],l,1),atk:calc(b[1],i[1],l),def:calc(b[2],i[2],l),spa:calc(b[3],i[3],l),spd:calc(b[4],i[4],l),spe:calc(b[5],i[5],l)}}
@@ -252,9 +264,12 @@ burrowbun(E,Q,PL,EYE){E(14,10,2.6,8,'#a0703f',-.15);E(14,10,1.2,6,'#f0b6a0',-.15
 mosstumble(E,Q,PL,EYE){E(20,26,14,10,'#9a9aa6');E(24,29,8,5,'#86868f');Q(26,24,1,5,'#6e6e78');Q(27,28,3,1,'#6e6e78');E(20,18,12,5,'#5fb34a');E(14,22,2,3,'#5fb34a');E(25,22,2,2.5,'#5fb34a');E(17,16,3,1.5,'#8fe07a');EYE(11,25);EYE(18,25)},
 pebblim(E,Q,PL,EYE){E(8,16,2.5,2.5,'#b9a87a');E(32,12,2,2,'#c9b98a');E(31,20,1.6,1.6,'#b9a87a');PL([[11,34],[9,26],[15,20],[26,20],[31,27],[29,34]],'#b9a87a');PL([[15,20],[20,25],[26,20]],'#d3c497');PL([[9,26],[20,25],[11,34]],'#a6956a');EYE(14,26);EYE(21,26)},
 statickite(E,Q,PL,EYE,g){g.strokeStyle='#f4d03f';g.lineWidth=2;g.beginPath();g.moveTo(20,30);g.lineTo(16,33);g.lineTo(22,35);g.lineTo(18,38);g.stroke();PL([[20,4],[31,16],[20,30],[9,16]],'#f4d03f');PL([[20,4],[31,16],[20,30]],'#5ab0ff');Q(20,4,1,26,'#3a5fb0');Q(9,17,22,1,'#3a5fb0');EYE(14,11);EYE(22,11);Q(33,7,2,2,'#fff7a0');Q(4,22,2,2,'#fff7a0')},
+threadlet(E,Q,PL,EYE,g){g.strokeStyle='#ffffff';g.lineWidth=1;g.beginPath();g.moveTo(4,24);g.lineTo(1,30);g.stroke();E(32,30,5,5,'#a6d86a');E(26,29,5.5,5.5,'#b5e07a');E(19,28,6,6,'#a6d86a');E(11,24,7,7,'#c4e88f');Q(30,34,2,3,'#6f9a3a');Q(24,34,2,3,'#6f9a3a');Q(18,33,2,3,'#6f9a3a');E(11,16,3,2,'#ffffff');EYE(7,21)},
+cocoonkite(E,Q,PL,EYE){PL([[20,2],[30,10],[20,18],[10,10]],'#f3e6c8');Q(20,2,1,16,'#c9b38a');Q(10,10,20,1,'#c9b38a');Q(20,18,1,5,'#8a7a5a');E(20,30,7,9,'#e9dcc0');Q(14,27,12,1,'#d6c4a0');Q(14,32,12,1,'#d6c4a0');Q(16,29,3,1,'#1b1b2a');Q(21,29,3,1,'#1b1b2a')},
+silkglider(E,Q,PL,EYE,g){PL([[20,20],[3,7],[6,28]],'#e8f4ff');PL([[20,20],[37,6],[34,28]],'#d6ecff');Q(8,14,10,1,'#b9d8f0');Q(24,13,10,1,'#b9d8f0');E(20,24,5,9,'#f4efe2');E(20,15,5,4,'#f4efe2');g.strokeStyle='#8a7a5a';g.lineWidth=1;g.beginPath();g.moveTo(18,11);g.lineTo(14,4);g.moveTo(22,11);g.lineTo(26,4);g.stroke();EYE(16,13);EYE(21,13)},
 hushowl(E,Q,PL,EYE){E(11,26,4,8,'#5c4485');E(30,26,4,8,'#5c4485');E(20,25,10,11,'#7a5ea8');E(20,30,6,5,'#9a82c4');PL([[11,12],[13,5],[16,13]],'#7a5ea8');PL([[24,13],[27,5],[29,12]],'#7a5ea8');E(20,19,8,6,'#c9b8e8');E(16,19,3,3,'#ffe46b');E(24,19,3,3,'#ffe46b');Q(15,18,2,3,'#1b1b2a');Q(23,18,2,3,'#1b1b2a');PL([[19,22],[21,22],[20,25]],'#f2b134');Q(17,35,2,3,'#f2b134');Q(22,35,2,3,'#f2b134')}};
 function crisp(c,outline){const g=c.getContext('2d'),W=c.width,H=c.height,d=g.getImageData(0,0,W,H),a=d.data;for(let i=3;i<a.length;i+=4)a[i]=a[i]>110?255:0;if(outline){const o=new Uint8ClampedArray(a);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4;if(a[i+3])continue;const on=(xx,yy)=>xx>=0&&yy>=0&&xx<W&&yy<H&&a[(yy*W+xx)*4+3];if(on(x-1,y)||on(x+1,y)||on(x,y-1)||on(x,y+1)){o[i]=34;o[i+1]=30;o[i+2]=52;o[i+3]=255}}d.data.set(o)}g.putImageData(d,0,0);return c}
-function pix(id){const c=mk(40,40),g=c.getContext('2d');
+function pix(id){if(!DRAW[id]&&SP[id].ph){const c=mk(40,40),g=c.getContext('2d');try{g.filter=`hue-rotate(${SP[id].hue||0}deg) saturate(1.25)`}catch(e){}g.drawImage(pix(SP[id].ph),0,0);return c}const c=mk(40,40),g=c.getContext('2d');
  const E=(x,y,rx,ry,col,r=0)=>{g.fillStyle=col;g.beginPath();g.ellipse(x,y,rx,ry,r,0,7);g.fill()};
  const Q=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
  const PL=(pts,col)=>{g.fillStyle=col;g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill()};
@@ -268,27 +283,30 @@ function spr(id,back){const k=id+(back?':b':':f');if(SC[k])return SC[k];
  const own=IMG[k],front=IMG[id+':f'],im=own||(back?front:null);
  if(back&&!own){g.translate(96,0);g.scale(-1,1)}
  if(im&&im.naturalWidth){const w=im.naturalWidth,h=im.naturalHeight,f=Math.min(1,94/w,94/h),W=Math.round(w*f),H=Math.round(h*f);g.drawImage(im,Math.round((96-W)/2),95-H,W,H)}
- else g.drawImage(pix(id),8,14,80,80);
+ else{const z=Math.min(94,Math.round(80*(SP[id].pz||1)));g.drawImage(pix(id),Math.round((96-z)/2),95-z,z,z)}
  return SC[k]=c}
 const pt=sp=>PT[sp]||(PT[sp]=spr(sp,false).toDataURL());
 function sil(sp){const c=mk(96,96),g=c.getContext('2d');g.drawImage(spr(sp,false),0,0);g.globalCompositeOperation='source-in';g.fillStyle='#8a9bc0';g.fillRect(0,0,96,96);return c.toDataURL()}
 async function loadArt(){for(const k in IMG)delete IMG[k];const all={...BUILTIN,...ART};for(const k in all){const im=new Image();im.src=all[k];try{await im.decode();IMG[k]=im}catch(e){}}for(const k in SC)delete SC[k];for(const k in PT)delete PT[k]}
 
 /* ---------- maps ---------- */
-function mkMap(id,name,W,H,build){const t=Array(W*H).fill('~');const M={id,name,W,H,t,bld:[],trees:[],npcs:[],warps:[],signs:[]};
- M.g=(x,y)=>x<0||y<0||x>=W||y>=H?'~':t[y*W+x];M.s=(x,y,c)=>{if(x>=0&&y>=0&&x<W&&y<H)t[y*W+x]=c};
+function mkMap(id,name,W,H,build,o={}){const t=Array(W*H).fill(o.indoor?'W':'~');const M={id,name,W,H,t,bld:[],trees:[],npcs:[],warps:[],signs:[],kites:[],indoor:!!o.indoor,wild:o.wild||null,exit:o.exit||null};
+ M.g=(x,y)=>x<0||y<0||x>=W||y>=H?(M.indoor?'W':'~'):t[y*W+x];M.s=(x,y,c)=>{if(x>=0&&y>=0&&x<W&&y<H)t[y*W+x]=c};
  build(M);M.trees=M.trees.filter(([x,y])=>'.,'.includes(M.g(x,y))&&!M.bld.some(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h));
- M.cache=cache(M);return M}
+ M.cache=M.indoor?cacheIn(M):cache(M);return M}
 function island(M,cx,cy,rx,ry){for(let y=0;y<M.H;y++)for(let x=0;x<M.W;x++){const d=((x-cx)/rx)**2+((y-cy)/ry)**2+((hh(x,y)%100)/100-.5)*.12;if(d<=1)M.s(x,y,'.')}}
 function road(M,x1,y1,x2,y2){for(let y=Math.min(y1,y2);y<=Math.max(y1,y2);y++)for(let x=Math.min(x1,x2);x<=Math.max(x1,x2);x++)M.s(x,y,'~B'.includes(M.g(x,y))?'B':'=')}
 function patch(M,x0,y0,w,h,c){for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++)if(M.g(x,y)==='.')M.s(x,y,c)}
+function fill(M,x0,y0,x1,y1,c){for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)M.s(x,y,c)}
 function cache(M){const c=mk(M.W*16,M.H*16),g=c.getContext('2d');const Q=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};const land=c=>c!=='~'&&c!=='B';
  for(let y=0;y<M.H;y++)for(let x=0;x<M.W;x++){const ch=M.g(x,y),X=x*16,Y=y*16,h=hh(x,y);
   if(ch==='~'){const up=M.g(x,y-1),up2=M.g(x,y-2);
    if(land(up)){for(let i=0;i<8;i++){const v=hh(x*8+i,y)%4;Q(X+i*2,Y,2,16,'#8b6b4a');Q(X+i*2,Y+10+v,2,6-v,'#6e5238');if(i%3===0)Q(X+i*2,Y+1,1,8,'#a5815c')}Q(X,Y,16,2,'#5e4632')}
    else if(up==='~'&&land(up2)){for(let i=0;i<8;i++){const L=Math.max(0,hh(x*8+i,y)%12-2);if(L){Q(X+i*2,Y,2,L,'#6e5238');Q(X+i*2,Y+L-2,2,2,'#5a432f')}}}
    continue}
-  if(ch==='B'){Q(X,Y+3,16,10,'#b98250');for(let i=0;i<16;i+=4)Q(X+i,Y+3,1,10,'#8f5f34');Q(X,Y+2,16,1,'#6b4a2a');Q(X,Y+13,16,1,'#6b4a2a');Q(X,Y+12,16,1,'#a06f42');if(x%2===0){Q(X,Y,2,4,'#5a3d22');Q(X,Y+12,2,4,'#5a3d22')}continue}
+  if(ch==='B'){const vert=M.g(x,y-1)==='B'||M.g(x,y+1)==='B'||(!land(M.g(x-1,y))&&M.g(x-1,y)!=='B'&&!land(M.g(x+1,y))&&M.g(x+1,y)!=='B');
+   if(vert){Q(X+3,Y,10,16,'#b98250');for(let i=0;i<16;i+=4)Q(X+3,Y+i,10,1,'#8f5f34');Q(X+2,Y,1,16,'#6b4a2a');Q(X+13,Y,1,16,'#6b4a2a');Q(X+12,Y,1,16,'#a06f42');if(y%2===0){Q(X,Y,4,2,'#5a3d22');Q(X+12,Y,4,2,'#5a3d22')}}
+   else{Q(X,Y+3,16,10,'#b98250');for(let i=0;i<16;i+=4)Q(X+i,Y+3,1,10,'#8f5f34');Q(X,Y+2,16,1,'#6b4a2a');Q(X,Y+13,16,1,'#6b4a2a');Q(X,Y+12,16,1,'#a06f42');if(x%2===0){Q(X,Y,2,4,'#5a3d22');Q(X,Y+12,2,4,'#5a3d22')}}continue}
   Q(X,Y,16,16,ch==='"'?'#5fb84e':'#86d46b');
   if(ch==='.'||ch===','){if(h%4===0)Q(X+h%11,Y+(h>>4)%12,2,1,'#74c25c');Q(X+(h>>8)%14,Y+(h>>12)%14,1,2,'#9be07c')}
   if(ch===','){const fc=['#ff8fa3','#fff07a','#ffffff','#c59bff'][h%4];for(const [a,b] of [[3,4],[10,9],[6,12]]){Q(X+a,Y+b,2,2,fc);Q(X+a,Y+b+2,1,1,'#4f9a35')}}
@@ -296,26 +314,80 @@ function cache(M){const c=mk(M.W*16,M.H*16),g=c.getContext('2d');const Q=(x,y,w,
   if(ch==='='){Q(X,Y,16,16,'#e8d6a0');if(h%3===0)Q(X+h%12+1,Y+(h>>5)%12+1,2,2,'#d2bd85');if(h%5===0)Q(X+(h>>9)%13,Y+(h>>13)%13,1,1,'#c4ad74')}
   if(M.g(x,y+1)==='~')Q(X,Y+15,16,1,'#4c9a44');if(M.g(x-1,y)==='~')Q(X,Y,1,16,'#4c9a44');if(M.g(x+1,y)==='~')Q(X+15,Y,1,16,'#4c9a44');if(M.g(x,y-1)==='~')Q(X,Y,16,1,'#a6e690')}
  return c}
+const GUST={'<':'left','>':'right','^':'up','v':'down'};
+function cacheIn(M){const c=mk(M.W*16,M.H*16),g=c.getContext('2d');const Q=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
+ for(let y=0;y<M.H;y++)for(let x=0;x<M.W;x++){const ch=M.g(x,y),X=x*16,Y=y*16;
+  if(ch==='W'){if(M.g(x,y+1)!=='W'){Q(X,Y,16,16,'#3d4f86');Q(X,Y,16,3,'#2a3765');Q(X,Y+12,16,4,'#33447a');Q(X+(x%2?2:9),Y+5,5,4,'#a9e0ff');Q(X+(x%2?2:9),Y+5,5,1,'#d6f2ff')}else Q(X,Y,16,16,'#1d2547');continue}
+  Q(X,Y,16,16,'#dcc8a2');for(let i=0;i<16;i+=4)Q(X,Y+i,16,1,'#c9b38a');Q(X+((x+y)%2?4:11),Y,1,4,'#c9b38a');Q(X+((x+y)%2?10:3),Y+8,1,4,'#c9b38a');
+  if(ch==='c'){Q(X,Y,16,16,'#2f8fd8');Q(X,Y,16,1,'#7cc4f5');Q(X,Y+15,16,1,'#1f6fae')}
+  if(ch==='m'){Q(X+1,Y+3,14,11,'#c0392b');Q(X+2,Y+4,12,9,'#e0574a');for(let i=2;i<14;i+=3){Q(X+i,Y+2,1,1,'#c0392b');Q(X+i,Y+14,1,1,'#c0392b')}}
+  if(GUST[ch]){Q(X+1,Y+1,14,14,'#cfe9ff');Q(X+1,Y+1,14,1,'#e9f6ff');const d=GUST[ch];g.fillStyle='#5aa8e6';
+   for(const o of [3,9]){g.beginPath();if(d==='left'){g.moveTo(X+o+4,Y+3);g.lineTo(X+o,Y+8);g.lineTo(X+o+4,Y+13);g.lineTo(X+o+6,Y+13);g.lineTo(X+o+2,Y+8);g.lineTo(X+o+6,Y+3)}
+    else if(d==='right'){g.moveTo(X+o,Y+3);g.lineTo(X+o+4,Y+8);g.lineTo(X+o,Y+13);g.lineTo(X+o+2,Y+13);g.lineTo(X+o+6,Y+8);g.lineTo(X+o+2,Y+3)}
+    else if(d==='up'){g.moveTo(X+3,Y+o+4);g.lineTo(X+8,Y+o);g.lineTo(X+13,Y+o+4);g.lineTo(X+13,Y+o+6);g.lineTo(X+8,Y+o+2);g.lineTo(X+3,Y+o+6)}
+    else{g.moveTo(X+3,Y+o);g.lineTo(X+8,Y+o+4);g.lineTo(X+13,Y+o);g.lineTo(X+13,Y+o+2);g.lineTo(X+8,Y+o+6);g.lineTo(X+3,Y+o+2)}g.fill()}}
+  if(ch==='P'){Q(X+3,Y,10,16,'#8fa3c8');Q(X+3,Y,3,16,'#a9bad9');Q(X+11,Y,2,16,'#6e81a8');Q(X+2,Y,12,3,'#c3d0e8');Q(X+2,Y+13,12,3,'#6e81a8')}}
+ return c}
 
-const TRAINERS={pip:{name:'Kite flyer Pip',short:'Pip',team:[['gustling',4],['statickite',5]],pre:['Pip: Hey, you! My kites and I have been waiting for a challenger!'],win:['Pip: Blown away... Your team is really something!'],after:['Pip: Static Kites love thunderclouds. You might spot one in the grass round here!']}};
+const TRAINERS={
+pip:{name:'Kite flyer Pip',short:'Pip',team:[['gustling',4],['statickite',5]],prize:200,pre:['Pip: Hey, you! My kites and I have been waiting for a challenger!'],win:['Pip: Blown away... Your team is really something!'],after:['Pip: Static Kites love thunderclouds. You might spot one in the grass round here!']},
+kit:{name:'Kit',short:'Kit',soft:1,prize:300,dyn:()=>[[{sproutel:'kindlin',kindlin:'squallop',squallop:'sproutel'}[starterOf()],5]],
+ pre:['Kit: Wait up! Wren gave me a partner this morning too.','And I picked the one that\'s strong against yours. Let\'s see which of us is ready for Kitebury!'],
+ after:['Kit: Ugh, not bad! But I\'ll beat you to the first badge. See you in Kitebury!'],lost:['Kit: Ha! Don\'t worry, I\'ll go easy on you next time.','Kit: I patched your team up. See you in Kitebury!']},
+tom:{name:'Bug catcher Tom',short:'Tom',team:[['threadlet',3],['threadlet',4]],prize:160,pre:['Tom: My Threadlets turn into Silkgliders really fast. Want to see?'],after:['Tom: Threadlets evolve at level 7 and again at 10. Not many creatures grow that quickly!']},
+ada:{name:'Glider pilot Ada',short:'Ada',team:[['gustling',7],['statickite',7]],prize:280,pre:['Ada: Riding the vents already? You won\'t get past me that easily!'],after:['Ada: Rock and Electric moves are what Merlin fears most.']},
+hugo:{name:'Aviator Hugo',short:'Hugo',team:[['gustling',8],['silkglider',9]],prize:360,pre:['Hugo: One more gust to go. But first, you\'ll have to get past me!'],after:['Hugo: Merlin\'s Vanewing is very fast. Don\'t let it get too many hits in.']},
+merlin:{name:'Leader Merlin',short:'Merlin',team:[['gustling',10],['statickite',11],['vanewing',13]],prize:1300,badge:'gale',
+ pre:['Merlin: Welcome to Kitebury Gym. I\'m Merlin, and up here we fly on the wind itself.','You rode my vents well. Now let\'s see if your team can weather a real gale!'],
+ after:['Merlin: That\'s the Gale Badge: proof you can read the wind.','The road north to Cragmoor is blocked by a rockfall. While it\'s cleared, try Route 2, east of Windmere.']}};
+const BADGES={gale:['Gale Badge','Merlin, Kitebury Gym']};
+const W1={day:[['gustling',30,2,4],['threadlet',30,2,4],['burrowbun',20,2,4],['pebblim',10,3,4],['statickite',5,3,4],['mosstumble',5,3,4]],night:[['hushowl',18,2,4],['threadlet',25,2,4],['burrowbun',25,2,4],['gustling',17,2,4],['pebblim',10,3,4],['mosstumble',5,3,4]]};
+const W2={day:[['gustling',30,3,5],['burrowbun',22,3,5],['pebblim',15,3,5],['mosstumble',15,3,6],['threadlet',10,3,5],['statickite',8,4,5]],night:[['hushowl',18,3,5],['gustling',18,3,5],['burrowbun',24,3,5],['pebblim',15,3,5],['mosstumble',12,3,6],['statickite',6,4,5]]};
 let MAPS={};
 function buildMaps(){MAPS={
-town:mkMap('town','Windmere',24,18,M=>{island(M,12,8.5,10.5,7.5);road(M,4,11,23,11);road(M,12,6,12,11);road(M,12,6,16,6);road(M,6,7,6,11);
+town:mkMap('town','Windmere',24,18,M=>{island(M,12,8.5,10.5,7.5);road(M,0,11,23,11);road(M,12,6,12,11);road(M,12,6,16,6);road(M,6,7,6,11);
  for(const [x,y] of [[3,8],[4,8],[14,9],[15,9],[18,8],[9,14],[10,14],[15,15],[16,16],[19,10]])if(M.g(x,y)==='.')M.s(x,y,',');
  M.bld.push({k:'house',x:5,y:4,w:4,h:3,door:[6,6],roof:'#e0574a',act:'home'},{k:'lab',x:14,y:3,w:5,h:3,door:[16,5],roof:'#3a7bd5',act:'lab'},{k:'haven',x:8,y:8,w:4,h:3,door:[9,10],roof:'#f27aa0',act:'haven'},{k:'mill',x:16,y:12,w:3,h:3,act:'mill'});
  M.trees=[[3,10],[3,12],[4,14],[19,5],[20,8],[6,14],[13,14],[20,13],[10,3],[9,2],[13,2],[2,9],[11,15],[19,15],[21,9]];
- M.signs=[{x:13,y:10,text:['WINDMERE','Where the breeze begins.']}];
- M.warps=[{x:23,y:11,to:'route',tx:1,ty:10}];
- M.npcs=[{id:'prof',x:16,y:7,dir:'down',pal:'prof',talk:profTalk},{id:'guard',x:21,y:11,dir:'left',pal:'guard',hide:()=>S.F.starter,talk:()=>talk(['Bridge keeper: Whoa there! The bridges get gusty out here.',"You shouldn't cross without a creature partner. Professor Wren is by the lab, up north."])}]}),
-route:mkMap('route','Route 1 · Gale Steps',32,20,M=>{island(M,15,10,12,8.2);road(M,0,10,30,10);patch(M,6,4,5,4,'"');patch(M,17,13,7,4,'"');patch(M,19,3,6,3,'"');patch(M,7,12,5,4,'"');
+ M.signs=[{x:13,y:10,text:['WINDMERE','Where the breeze begins. West: Route 1 to Kitebury. East: Route 2.']}];
+ M.warps=[{x:23,y:11,to:'route',tx:1,ty:10},{x:0,y:11,to:'kiteway',tx:26,ty:12}];
+ M.npcs=[{id:'prof',x:16,y:7,dir:'down',pal:'prof',talk:profTalk},
+  {id:'guard',x:21,y:11,dir:'left',pal:'guard',hide:()=>S.F.starter,talk:()=>talk(['Bridge keeper: Whoa there! The bridges get gusty out here.',"You shouldn't cross without a creature partner. Professor Wren is by the lab, up north."])},
+  {id:'guard2',x:3,y:11,dir:'right',pal:'vil1',hide:()=>S.F.starter,talk:()=>talk(["Kite flyer: Route 1's tall grass is full of wild creatures.","Don't go out there without a partner! Professor Wren is by the lab."])},
+  {id:'kit',x:5,y:11,dir:'right',pal:'kit',trainer:'kit',range:7,hide:()=>!S.F.starter||S.F.kit,talk:()=>trainerTalk('kit')}]}),
+kiteway:mkMap('kiteway','Route 1 · Kite Way',28,22,M=>{island(M,14,12,12.5,9.5);road(M,9,12,27,12);road(M,9,0,9,12);patch(M,15,5,6,4,'"');patch(M,11,14,5,4,'"');patch(M,18,14,6,3,'"');patch(M,3,8,5,4,'"');
+ for(const [x,y] of [[12,8],[22,9],[6,15]])if(M.g(x,y)==='.')M.s(x,y,',');
+ M.trees=[[6,6],[7,17],[20,19],[22,6],[24,15],[4,13],[13,19],[16,10],[11,5],[25,9],[5,16],[18,4]];
+ M.signs=[{x:24,y:11,text:['ROUTE 1 · KITE WAY','North-west to Kitebury. Tall grass hides wild creatures.']}];
+ M.kites=[[14,9,'#ffd23f'],[21,17,'#dc143c']];
+ M.warps=[{x:27,y:12,to:'town',tx:1,ty:11},{x:9,y:0,to:'kitebury',tx:13,ty:16}];
+ M.npcs=[{id:'tom',x:17,y:10,dir:'down',pal:'bug',trainer:'tom',range:2,talk:()=>trainerTalk('tom')}]},{wild:W1}),
+kitebury:mkMap('kitebury','Kitebury',26,18,M=>{island(M,13,8.5,11.5,7.8);road(M,13,6,13,17);road(M,4,10,22,10);road(M,5,9,5,10);road(M,18,9,18,10);road(M,21,0,21,10);road(M,7,10,7,12);road(M,18,10,18,12);
+ for(const [x,y] of [[9,12],[10,13],[16,13],[3,9],[23,8],[15,4]])if(M.g(x,y)==='.')M.s(x,y,',');
+ M.bld.push({k:'haven',x:4,y:6,w:4,h:3,door:[5,8],roof:'#f27aa0',act:'haven'},{k:'mart',x:17,y:6,w:4,h:3,door:[18,8],roof:'#2d7dd2',act:'shop'},{k:'gym',x:10,y:2,w:6,h:4,door:[13,5],roof:'#2bb3a0',enter:{map:'gym1',x:6,y:13}},{k:'house',x:6,y:13,w:3,h:3,door:[7,15],roof:'#e3a21a',act:'kh1'},{k:'house',x:17,y:13,w:3,h:3,door:[18,15],roof:'#9a5fc4',act:'kh2'});
+ M.trees=[[3,7],[4,12],[9,7],[16,7],[22,6],[23,11],[11,15],[15,15],[20,4],[6,3],[2,10]];
+ M.signs=[{x:14,y:11,text:['KITEBURY','Where every wind has a kite.']},{x:16,y:5,text:['KITEBURY GYM','Leader: Merlin, the soaring falcon.']}];
+ M.kites=[[3,11,'#dc143c'],[21,3,'#00bdff'],[22,12,'#ffd23f'],[9,15,'#7a6ade'],[16,9,'#ff8fa3']];
+ M.warps=[{x:13,y:17,to:'kiteway',tx:9,ty:1}];
+ M.npcs=[{id:'kv1',x:9,y:10,dir:'down',pal:'vil1',talk:()=>talk(['Kids here fly their kites with Gustlings. They always know which way the wind is blowing!'])},
+  {id:'kv2',x:11,y:7,dir:'right',pal:'vil2',talk:()=>talk(["Merlin's gym is full of gust vents. Step on one and you'll be blown right across the room!",'Ride the vents and you\'ll find your way to the top.'])},
+  {id:'kkit',x:15,y:7,dir:'left',pal:'kit',hide:()=>!S.F.kit||S.F.merlin,talk:()=>talk(["Kit: I lost to Merlin... his Vanewing is so fast.","Bring something that resists Flying moves. Rock and Electric types would help!"])},
+  {id:'quarry',x:21,y:3,dir:'down',pal:'worker',talk:()=>talk(["Quarry worker: A rockfall's blocked the road north to Cragmoor.","We'll have it cleared soon. Come back in a later build!"])}]}),
+gym1:mkMap('gym1','Kitebury Gym',13,16,M=>{fill(M,1,1,11,14,'f');fill(M,1,11,11,11,'<');fill(M,1,8,11,8,'>');fill(M,1,5,11,5,'<');fill(M,4,1,8,3,'c');M.s(6,14,'m');for(const [x,y] of [[2,13],[10,13],[2,2],[10,2]])M.s(x,y,'P');
+ M.npcs=[{id:'guide',x:8,y:13,dir:'left',pal:'guide',talk:()=>talk(["Gym guide: Merlin's Flying types hate Rock and Electric moves!","The vents will blow you across the room. Ride them to reach the top."])},
+  {id:'ada',x:4,y:9,dir:'left',pal:'ada',trainer:'ada',range:3,talk:()=>trainerTalk('ada')},
+  {id:'hugo',x:8,y:6,dir:'right',pal:'hugo',trainer:'hugo',range:3,talk:()=>trainerTalk('hugo')},
+  {id:'merlin',x:6,y:2,dir:'down',pal:'merlin',talk:()=>trainerTalk('merlin')}]},{indoor:1,exit:{map:'kitebury',x:13,y:6}}),
+route:mkMap('route','Route 2 · Gale Steps',32,20,M=>{island(M,15,10,12,8.2);road(M,0,10,30,10);patch(M,6,4,5,4,'"');patch(M,17,13,7,4,'"');patch(M,19,3,6,3,'"');patch(M,7,12,5,4,'"');
  for(const [x,y] of [[13,13],[24,8],[10,7]])if(M.g(x,y)==='.')M.s(x,y,',');
- M.trees=[[4,6],[5,14],[12,3],[13,3],[25,7],[26,12],[15,15],[16,16],[10,9],[22,8],[4,12],[27,10-2],[16,4],[12,16],[24,16]];
- M.signs=[{x:5,y:9,text:['ROUTE 1 · GALE STEPS','Tall grass ahead! Wild creatures hide in it.']}];
+ M.trees=[[4,6],[5,14],[12,3],[13,3],[25,7],[26,12],[15,15],[16,16],[10,9],[22,8],[4,12],[27,8],[16,4],[12,16],[24,16]];
+ M.signs=[{x:5,y:9,text:['ROUTE 2 · GALE STEPS','East to Ferrygate. Tall grass ahead!']}];
+ M.kites=[[14,4,'#ffd23f']];
  M.warps=[{x:0,y:10,to:'town',tx:22,ty:11}];
- M.npcs=[{id:'pip',x:14,y:6,dir:'down',pal:'pip',trainer:'pip',range:5,talk:()=>trainerTalk('pip')},{id:'worker',x:29,y:10,dir:'left',pal:'worker',talk:()=>talk(["Bridge crew: Sorry, this bridge isn't safe yet.",'Come back in a later build!'])}]})}}
+ M.npcs=[{id:'pip',x:14,y:6,dir:'down',pal:'pip',trainer:'pip',range:5,talk:()=>trainerTalk('pip')},{id:'worker',x:29,y:10,dir:'left',pal:'worker',talk:()=>talk(["Bridge crew: Sorry, this bridge to Ferrygate isn't safe yet.",'We need stone from the Cragmoor quarry to fix it. Come back in a later build!'])}]},{wild:W2})}}
 
 /* ---------- world drawing ---------- */
-const PAL={player:{hair:'#3a2a1e',skin:'#f1c7a1',shirt:'#00bdff',legs:'#2c3354',cap:'#e8463c'},prof:{hair:'#dcdce4',skin:'#e7b98f',shirt:'#ffffff',legs:'#5a5a70'},guard:{hair:'#2a2a2a',skin:'#d9a27a',shirt:'#4f8a3c',legs:'#3b3b3b',cap:'#355e2a'},pip:{hair:'#e0a030',skin:'#f6d0b0',shirt:'#ffd23f',legs:'#3a5fa8'},worker:{hair:'#5a3a20',skin:'#e9b48a',shirt:'#ff8a2a',legs:'#4a4a4a',cap:'#ffd23f'}};
+const PAL={player:{hair:'#3a2a1e',skin:'#f1c7a1',shirt:'#00bdff',legs:'#2c3354',cap:'#e8463c'},prof:{hair:'#dcdce4',skin:'#e7b98f',shirt:'#ffffff',legs:'#5a5a70'},guard:{hair:'#2a2a2a',skin:'#d9a27a',shirt:'#4f8a3c',legs:'#3b3b3b',cap:'#355e2a'},pip:{hair:'#e0a030',skin:'#f6d0b0',shirt:'#ffd23f',legs:'#3a5fa8'},worker:{hair:'#5a3a20',skin:'#e9b48a',shirt:'#ff8a2a',legs:'#4a4a4a',cap:'#ffd23f'},kit:{hair:'#d65a2a',skin:'#f1c7a1',shirt:'#2bb3a0',legs:'#2c3354'},merlin:{hair:'#5a5a70',skin:'#e7b98f',shirt:'#7a6ade',legs:'#2c2c3a',cap:'#8a5a2b'},ada:{hair:'#2a1d14',skin:'#d9a27a',shirt:'#ff8fa3',legs:'#3a5fa8'},hugo:{hair:'#e0c090',skin:'#f1c7a1',shirt:'#4a7be6',legs:'#2c3354',cap:'#4a4a58'},bug:{hair:'#3a2a1e',skin:'#f1c7a1',shirt:'#86c24a',legs:'#5a4a30',cap:'#ffd23f'},vil1:{hair:'#7a4f2c',skin:'#e9b48a',shirt:'#e3a21a',legs:'#3b3b3b'},vil2:{hair:'#c9b8e8',skin:'#f6d0b0',shirt:'#dc143c',legs:'#2c3354'},guide:{hair:'#2a2a2a',skin:'#d9a27a',shirt:'#00bdff',legs:'#2c3354',cap:'#ffffff'}};
 function char(X,Y,dir,step,pal){const p=PAL[pal];R(X+3,Y+14,10,2,'rgba(0,0,0,.18)');const b=step?-1:0;
  const l1=step===1?-1:0,l2=step===2?-1:0;R(X+5,Y+12+l1,2,3,p.legs);R(X+9,Y+12+l2,2,3,p.legs);
  R(X+4,Y+7+b,8,6,p.shirt);R(X+3,Y+8+b,1,4,p.skin);R(X+12,Y+8+b,1,4,p.skin);if(pal==='prof'){R(X+4,Y+12+b,8,1,'#d8dde6');R(X+7,Y+7+b,2,3,'#7fc8f8')}
@@ -336,6 +408,8 @@ function building(b,X,Y,t){const W=b.w*16,H=b.h*16;R(X+3,Y+H-2,W,4,'rgba(0,0,0,.
  const wy=Y+Math.floor(H*.45);R(X+1,wy,W-2,Y+H-wy,'#f4ecdc');R(X+1,Y+H-3,W-2,3,'#d9ccb2');
  R(X,Y+2,W,wy-Y-2,b.roof);for(let i=Y+6;i<wy;i+=4)R(X,i,W,1,dk(b.roof,.85));R(X,Y+2,W,2,'rgba(255,255,255,.28)');R(X,wy-1,W,2,'rgba(0,0,0,.25)');
  if(b.k==='lab'){R(X+W-12,Y-7,2,9,'#59606e');R(X+W-17,Y-9,11,3,'#c9d1dd');R(X+4,Y+6,W-8,3,'#ffffff')}
+ if(b.k==='gym'){const kx=X+W/2,ky=Y+12;ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(kx,ky-7);ctx.lineTo(kx+6,ky);ctx.lineTo(kx,ky+7);ctx.lineTo(kx-6,ky);ctx.fill();R(kx-1,ky-7,1,14,'#2bb3a0');R(kx-6,ky,12,1,'#2bb3a0')}
+ if(b.k==='mart'){R(X+4,Y+7,W-8,5,'#ffffff');R(X+6,Y+9,W-12,1,'#2d7dd2')}
  if(b.k==='haven'){ctx.fillStyle='#fff';for(const [a,c,r] of [[-6,1,4],[0,-1,5],[6,1,4]]){ctx.beginPath();ctx.arc(X+W/2+a,Y+10+c,r,0,7);ctx.fill()}R(X+W/2-10,Y+11,20,4,'#fff')}
  windows(b,X,Y,false);const DX=X+(b.door[0]-b.x)*16;R(DX+3,Y+H-14,10,14,'#5e3a1f');R(DX+4,Y+H-13,8,13,'#94603a');R(DX+10,Y+H-7,1,1,'#ffd23f')}
 const CL=Array.from({length:7},(_,i)=>({x:hh(i,1)%340,y:8+hh(i,2)%96,s:.6+(hh(i,3)%60)/100,v:.004+(hh(i,4)%10)/2000}));
@@ -354,7 +428,7 @@ const KEY='skyreach-save-v1';
 let S=null,map=null,mode='title',busy=false,B=null;
 const pl={x:0,y:0,tx:0,ty:0,t:0,moving:false,dir:'down',frame:0};
 const DEV0=()=>({easy:0,sure:0,fast:0,enc:1});
-const newState=()=>({map:'town',x:6,y:7,dir:'down',party:[],box:[],bag:{orb:0,tonic:0,remedy:0},F:{},seen:[],caught:[],dev:DEV0(),v:2});
+const newState=()=>({map:'town',x:6,y:7,dir:'down',party:[],box:[],bag:{orb:0,tonic:0,remedy:0},F:{},seen:[],caught:[],dev:DEV0(),v:2,money:1000,badges:[],haven:null});
 function loadSave(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.party?s:null}catch(e){return null}}
 function save(){S.x=pl.x;S.y=pl.y;S.dir=pl.dir;S.map=map?map.id:S.map;try{localStorage.setItem(KEY,JSON.stringify(S,(k,v)=>k==='st'||k[0]==='_'?undefined:v))}catch(e){}}
 const seen=sp=>{if(!S.seen.includes(sp))S.seen.push(sp)};
@@ -388,7 +462,7 @@ function monRow(m){const mx=maxhp(m),f=m.hp/mx;return`<span class="mon"><img cla
 function worldPanel(){const ph=phase();P.className='pin';P.onclick=e=>{const b=e.target.closest('[data-m]');if(b&&!busy&&mode==='world'&&!D)runMenu(b.dataset.m)};
  P.innerHTML=`<div class="loc"><div><small>Location</small><h3>${esc(map.name)}</h3></div><span class="tod">${ph[0].toUpperCase()+ph.slice(1)}</span></div>`+
  (S.party.length?`<div class="grid c1">${S.party.map(m=>`<div class="card">${monRow(m)}</div>`).join('')}</div>`:'<p class="note">No creatures yet. Professor Wren is waiting by the lab.</p>')+
- `<div class="grid c2" data-cols="2"><button class="btn" data-m="team">Team</button><button class="btn" data-m="bag">Bag</button><button class="btn" data-m="notes">Field notes</button><button class="btn" data-m="save">Save</button><button class="btn mid wide" data-m="dev">Test tools</button></div><p class="hint">Move: arrows or WASD · Talk: Z · Menu: M · Back: X</p>`}
+ `<p class="note">${S.money} coins · ${S.badges.length?S.badges.map(b=>BADGES[b][0]).join(', '):'No badges yet'}</p><div class="grid c2" data-cols="2"><button class="btn" data-m="team">Team</button><button class="btn" data-m="bag">Bag</button><button class="btn" data-m="notes">Field notes</button><button class="btn" data-m="save">Save</button><button class="btn mid wide" data-m="dev">Test tools</button></div><p class="hint">Move: arrows or WASD · Talk: Z · Menu: M · Back: X</p>`}
 function focusMenu(){P.classList.add('focus');btns()[0]?.focus({preventScroll:true})}
 async function runMenu(v){busy=true;P.classList.remove('focus');
  if(v==='team')await teamMenu();if(v==='bag')await bagMenu();if(v==='notes')await notesMenu();if(v==='dev')await devMenu();
@@ -438,41 +512,58 @@ async function devMenu(){const on=v=>v?'On':'Off',ENC=['Off','Normal','Often'];f
 /* ---------- world logic ---------- */
 const DV={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]},OPP={up:'down',down:'up',left:'right',right:'left'};
 const npcsOn=()=>map.npcs.filter(n=>!(n.hide&&n.hide()));
-function walkable(x,y){if(x<0||y<0||x>=map.W||y>=map.H)return false;if(map.g(x,y)==='~')return false;
- if(map.trees.some(t=>t[0]===x&&t[1]===y))return false;if(map.bld.some(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h))return false;
+const starterOf=()=>S.starter||['sproutel','kindlin','squallop'].find(s=>S.caught.includes(s))||'sproutel';
+function walkable(x,y){if(x<0||y<0||x>=map.W||y>=map.H)return false;const c=map.g(x,y);if(c==='~'||c==='W'||c==='P')return false;
+ if(map.trees.some(t=>t[0]===x&&t[1]===y))return false;if(map.bld.some(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h&&!(b.enter&&b.door[0]===x&&b.door[1]===y)))return false;
  if(map.signs.some(s=>s.x===x&&s.y===y))return false;return!npcsOn().some(n=>n.x===x&&n.y===y)}
 const held=[];
 function update(dt){if(mode!=='world'||busy||D||menuOn())return;
- if(pl.moving){pl.t+=dt/150;if(pl.t>=1){pl.moving=false;pl.t=0;pl.x=pl.tx;pl.y=pl.ty;onStep()}}
- if(!pl.moving&&!busy){const d=held[held.length-1];if(d){pl.dir=d;const nx=pl.x+DV[d][0],ny=pl.y+DV[d][1];if(walkable(nx,ny)){pl.moving=true;pl.t=0;pl.tx=nx;pl.ty=ny;pl.frame^=1}}}}
-async function onStep(){const w=map.warps.find(w=>w.x===pl.x&&w.y===pl.y);
- if(w){busy=true;held.length=0;await fade(1,220);setMap(w.to,w.tx,w.ty,pl.dir);save();worldPanel();await fade(0,220);busy=false;return}
+ if(pl.moving){pl.t+=dt/(pl.slide?75:150);if(pl.t>=1){pl.moving=false;pl.t=0;pl.x=pl.tx;pl.y=pl.ty;onStep()}}
+ if(!pl.moving&&!busy){const d=held[held.length-1];if(d){pl.dir=d;const nx=pl.x+DV[d][0],ny=pl.y+DV[d][1];if(walkable(nx,ny)){pl.moving=true;pl.slide=false;pl.t=0;pl.tx=nx;pl.ty=ny;pl.frame^=1}}}}
+async function go(to,x,y,dir){busy=true;held.length=0;await fade(1,220);setMap(to,x,y,dir);save();worldPanel();await fade(0,220);busy=false}
+async function onStep(){const g=GUST[map.g(pl.x,pl.y)];
+ if(g){const nx=pl.x+DV[g][0],ny=pl.y+DV[g][1];if(walkable(nx,ny)){pl.moving=true;pl.slide=true;pl.t=0;pl.tx=nx;pl.ty=ny;return}}
+ pl.slide=false;
+ const w=map.warps.find(w=>w.x===pl.x&&w.y===pl.y);if(w)return go(w.to,w.tx,w.ty,pl.dir);
+ const be=map.bld.find(b=>b.enter&&b.door[0]===pl.x&&b.door[1]===pl.y);if(be)return go(be.enter.map,be.enter.x,be.enter.y,'up');
+ if(map.g(pl.x,pl.y)==='m'&&map.exit)return go(map.exit.map,map.exit.x,map.exit.y,'down');
  for(const n of npcsOn())if(n.trainer&&!S.F[n.trainer]&&sees(n)){busy=true;held.length=0;n.bang=true;await sleep(650);n.bang=false;await trainerTalk(n.trainer);busy=false;return}
- if(map.g(pl.x,pl.y)==='"'&&S.party.some(m=>m.hp>0)&&Math.random()<[0,.12,.3][S.dev.enc]){busy=true;held.length=0;await wild();busy=false}}
-function sees(n){const [dx,dy]=DV[n.dir];for(let i=1;i<=n.range;i++){const x=n.x+dx*i,y=n.y+dy*i;if(x===pl.x&&y===pl.y)return true;if(!walkable(x,y))return false}return false}
+ if(map.g(pl.x,pl.y)==='"'&&map.wild&&S.party.some(m=>m.hp>0)&&Math.random()<[0,.12,.3][S.dev.enc]){busy=true;held.length=0;await wild();busy=false}}
+function sees(n){if(!n.range)return false;const [dx,dy]=DV[n.dir];for(let i=1;i<=n.range;i++){const x=n.x+dx*i,y=n.y+dy*i;if(x===pl.x&&y===pl.y)return true;if(!walkable(x,y))return false}return false}
 async function interact(){if(busy||pl.moving)return;const x=pl.x+DV[pl.dir][0],y=pl.y+DV[pl.dir][1];
  const n=npcsOn().find(n=>n.x===x&&n.y===y);if(n){busy=true;held.length=0;n.dir=OPP[pl.dir];await n.talk();busy=false;worldPanel();return}
  const s=map.signs.find(s=>s.x===x&&s.y===y);if(s){busy=true;await talk(s.text);busy=false;return}
  const b=map.bld.find(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h);
- if(b&&(b.k==='mill'||(b.door[0]===x&&b.door[1]===y))){busy=true;held.length=0;await doorAct(b.act);busy=false;worldPanel()}}
+ if(b&&b.act&&(b.k==='mill'||(b.door[0]===x&&b.door[1]===y))){busy=true;held.length=0;await doorAct(b.act);busy=false;worldPanel()}}
 async function doorAct(a){
  if(a==='home')return talk(["Mum: Off exploring? Don't stand too near the edge, it's a long way down!"]);
  if(a==='lab')return talk(["A note on the lab door: 'Back soon. — Wren'"]);
  if(a==='mill')return talk(['The windmill creaks in the breeze. It pumps water up from the clouds below.']);
- if(a==='haven'){await say('Welcome to the Haven! Let your team rest a while.');await fade(1,300,'#fff');healAll();save();await sleep(250);await fade(0,300,'#fff');await talk(['Your team is fully rested. Come back any time!'])}}
+ if(a==='kh1')return talk(["Nobody answers. A kite is pinned to the door with a note: 'Gone flying.'"]);
+ if(a==='kh2')return talk(["Grandad: When I was young, we could see the Rift from every island. The clouds never used to sit so still in the middle..."]);
+ if(a==='shop')return shop();
+ if(a==='haven'){await say('Welcome to the Haven! Let your team rest a while.');await fade(1,300,'#fff');healAll();S.haven={map:map.id,x:pl.x,y:pl.y};save();await sleep(250);await fade(0,300,'#fff');await talk(['Your team is fully rested. Come back any time!'])}}
+const ITEMS={orb:['Skyorb',200,'Catches wild creatures.'],tonic:['Tonic',250,'Restores 20 HP.'],remedy:['Remedy',200,'Cures burns, poison, paralysis, sleep and freezing.']};
+async function shop(){await say('Welcome to the Supply Shop! What can I get you?');
+ for(;;){const it=await choose(Object.entries(ITEMS).map(([k,[n,p,d]])=>({html:`<span class="mt" style="width:100%"><b>${n}</b><span>${p} coins</span></span><small>${d} You have ${S.bag[k]||0}.</small>`,value:k,dis:S.money<p})),{cols:1,head:`<h3>Supply Shop</h3><p class="note">You have ${S.money} coins.</p>`,back:true});
+  if(it===BACK)break;const [n,p]=ITEMS[it];
+  const q=await choose([1,5,10].map(q=>({label:`${q} × ${n}`,sub:`${q*p} coins`,value:q,dis:S.money<q*p,cls:'mid'})),{cols:3,head:`<h3>How many?</h3><p class="note">You have ${S.money} coins.</p>`,back:true});
+  if(q===BACK)continue;S.money-=q*p;S.bag[it]=(S.bag[it]||0)+q;save();await say(`You bought ${q} × ${n}. Thank you!`)}
+ hideDlg();worldPanel()}
 function healAll(){for(const m of S.party){m.hp=maxhp(m);m.status=null;for(const x of m.moves)x.pp=MV[x.id][5]}}
 async function profTalk(){
- if(S.F.starter)return talk(['Wren: Weaken a wild creature before you throw a Skyorb. It is far more likely to stay caught.','And if your team gets tired, rest at the Haven with the pink roof.']);
+ if(S.F.starter)return talk(['Wren: Weaken a wild creature before you throw a Skyorb. It is far more likely to stay caught.','And if your team gets tired, rest at a Haven. Look for the pink roofs.']);
  await talk(['Wren: Ah, there you are! Welcome to my little corner of Skyreach.','These islands float thanks to an old balance. Nobody fully understands it.','Lately the winds have felt... wrong. I need someone to explore the islands for me.','But you can\'t go alone. Choose a partner!']);
  for(;;){const sp=await choose(['sproutel','kindlin','squallop'].map(s=>({html:`<span class="mon"><img class="pt big" src="${pt(s)}" alt=""><span class="mi"><b>${nm(s)}</b><span>${SP[s].types.map(tchip).join('')}</span><small>${esc(SP[s].d)}</small></span></span>`,value:s})),{cols:1,head:'<h3>Choose your partner</h3>'});
   const ok=await choose([{label:`Yes, ${nm(sp)}!`,value:1,cls:'pop mid'},{label:'Let me look again',value:0,cls:'mid'}],{cols:1,head:`<div class="card"><img class="pt big" src="${pt(sp)}" alt=""><h3>${nm(sp)}?</h3></div>`});
-  if(ok){S.party.push(mkMon(sp,5));seen(sp);S.caught.push(sp);S.F.starter=1;S.bag.orb+=5;S.bag.tonic+=2;S.bag.remedy=(S.bag.remedy||0)+2;break}}
+  if(ok){S.party.push(mkMon(sp,5));S.starter=sp;seen(sp);S.caught.push(sp);S.F.starter=1;S.bag.orb+=5;S.bag.tonic+=2;S.bag.remedy=(S.bag.remedy||0)+2;break}}
  worldPanel();save();
- await talk([`Wren: ${nm(S.party[0].sp)}! A fine choice. Look after each other.`,'Take these too: five Skyorbs for catching creatures, two Tonics for healing, and two Remedies for curing burns, poison and the like.','Head east across the bridge to Route 1. Wild creatures hide in the tall grass.'])}
+ await talk([`Wren: ${nm(S.party[0].sp)}! A fine choice. Look after each other.`,'Take these too: five Skyorbs for catching creatures, two Tonics for healing, and two Remedies for curing burns, poison and the like.','Your friend Kit set off this morning. Head west along Route 1 to Kitebury: Merlin\'s gym there is the first real test.'])}
 async function trainerTalk(id){const tr=TRAINERS[id];if(S.F[id])return talk(tr.after);
- await talk(tr.pre);const r=await battle(tr.team.map(([s,l])=>mkMon(s,l)),tr);
- if(r==='win'){S.F[id]=1;save();await talk(tr.after)}}
-async function wild(){const night=phase()==='night';const T=night?[['hushowl',18,2,4],['gustling',20,2,4],['burrowbun',25,2,4],['pebblim',15,3,4],['mosstumble',12,3,5],['statickite',6,3,4]]:[['gustling',35,2,4],['burrowbun',25,2,4],['pebblim',15,3,4],['mosstumble',15,3,5],['statickite',8,3,4]];
+ await talk(tr.pre);const r=await battle((tr.dyn?tr.dyn():tr.team).map(([s,l])=>mkMon(s,l)),tr);
+ if(r==='win'){S.F[id]=1;if(tr.badge&&!S.badges.includes(tr.badge)){S.badges.push(tr.badge);save();worldPanel();await say(`You received the ${BADGES[tr.badge][0]} from ${tr.short}!`)}save();await talk(tr.after)}
+ else if(r==='lose'&&tr.soft){S.F[id]=1;save();worldPanel();await talk(tr.lost)}}
+async function wild(){const T=map.wild[phase()==='night'?'night':'day'];
  let r=Math.random()*T.reduce((a,b)=>a+b[1],0);const e=T.find(x=>(r-=x[1])<0)||T[0];await battle([mkMon(e[0],rnd(e[2],e[3]))],null)}
 
 /* ---------- battle ---------- */
@@ -660,12 +751,13 @@ async function battle(team,tr){mode='battle';held.length=0;
   else if(a==='team'){const m=await pickParty('Switch to…',m=>m.hp>0&&m!==B.me);battlePanel();if(!m)continue;await say(`Come back, ${nm(B.me.sp)}!`,600);await tween(250,k=>{B.mx=-120*k});await sendOut(m);res=await round(null)}
   else{battlePanel();if(B.tr){await say("You can't run from a trainer battle!");continue}
    if(spe(B.me)>=spe(B.foe)||Math.random()<.5){await say('You got away safely!');res='run'}else{await say("Couldn't get away!",800);res=await round(null)}}}
- if(res==='win'&&tr)await say(`You defeated ${tr.name}!`);
- if(res==='lose'){await say('You have no creatures left who can battle!');await say('You hurry back to the Haven in Windmere...')}
+ if(res==='win'&&tr){await say(`You defeated ${tr.name}!`);if(tr.prize){S.money+=tr.prize;await say(`You got ${tr.prize} coins for winning!`)}}
+ const soft=res==='lose'&&tr&&tr.soft;
+ if(res==='lose'&&!soft){const lost=Math.min(S.money,Math.floor(S.money/2));S.money-=lost;await say('You have no creatures left who can battle!');await say(`You dropped ${lost} coins and hurried back to the nearest Haven...`)}
  await fade(1,350);hideDlg();HUD.hidden=true;for(const m of S.party){delete m.st;if(m.status==='tox')m.status='psn'}
- if(res==='lose'){healAll();setMap('town',9,11,'up')}
+ if(res==='lose'){healAll();if(!soft){const h=S.haven||{map:'town',x:9,y:11};setMap(h.map,h.x,h.y,'up')}}
  B=null;mode='world';save();worldPanel();await fade(0,350);
- if(res==='lose')await talk(['Haven keeper: Your team is all rested now. Be careful out there!']);else await evoCheck();
+ if(res==='lose'&&!soft)await talk(['Haven keeper: Your team is all rested now. Be careful out there!']);else await evoCheck();
  return res}
 let EV=null;
 function drawEvo(t){drawSky(t,0);platform(128,126,72,12);if(EV){const s=spr(EV.show,false),bob=Math.round(Math.sin(t*.004));ctx.drawImage(s,80,34+bob);if(EV.fl)R(0,0,VW,VH,`rgba(255,255,255,${EV.fl})`)}}
@@ -686,14 +778,14 @@ async function title(){mode='title';TTL.hidden=false;HUD.hidden=true;hideDlg();
  const sv=loadSave();
  const v=await choose([...(sv?[{label:'Continue',sub:sv.party.length?`${sv.party.length} creature${sv.party.length>1?'s':''} · ${sv.caught.length} caught`:'Just starting out',value:'c',cls:'pop'}]:[]),{label:'New game',value:'n',cls:sv?'':'pop'}],{cols:1,head:'<h3>Welcome to Skyreach</h3><p class="note">A prototype: one town, one route, three starter lines, six wild creatures and two legendaries to try in Test tools. Your progress saves in this browser.</p>'});
  if(v==='n'&&sv){const ok=await choose([{label:'Start over',value:1,c:'#dc143c'},{label:'Keep my save',value:0}],{cols:1,head:'<h3>Start a new game?</h3><p class="note">Your saved game will be replaced.</p>'});if(!ok)return title()}
- S=v==='c'?sv:newState();S=JSON.parse(JSON.stringify(S).replace(/flarecub/g,'kindlin'));if(!S.v){for(const m of [...S.party,...S.box])for(const x of m.moves){x.id=OLDMV[x.id]||x.id;if(!MV[x.id])x.id='tackle';x.pp=MV[x.id][5]}S.v=2}S.F=S.F||{};S.box=S.box||[];S.dev={...DEV0(),...(S.dev||{})};
+ S=v==='c'?sv:newState();S=JSON.parse(JSON.stringify(S).replace(/flarecub/g,'kindlin'));if(!S.v){for(const m of [...S.party,...S.box])for(const x of m.moves){x.id=OLDMV[x.id]||x.id;if(!MV[x.id])x.id='tackle';x.pp=MV[x.id][5]}S.v=2}S.F=S.F||{};S.box=S.box||[];if(S.money==null)S.money=1000;S.badges=S.badges||[];S.dev={...DEV0(),...(S.dev||{})};
  await fade(1,300);TTL.hidden=true;setMap(S.map,S.x,S.y,S.dir);mode='world';worldPanel();await fade(0,300);
  if(v==='n'){busy=true;save();await talk(['Mum: Morning, sleepyhead! Professor Wren was looking for you.',"She's waiting outside the lab, just up the path to the north-east."]);busy=false}}
 
 /* ---------- draw loop ---------- */
 function drawWorld(t){const px=(pl.x+(pl.tx-pl.x)*pl.t)*16,py=(pl.y+(pl.ty-pl.y)*pl.t)*16;
- const cx=Math.round(clamp(px+8-VW/2,0,map.W*16-VW)),cy=Math.round(clamp(py+8-VH/2,0,map.H*16-VH));
- drawSky(t,cx);ctx.drawImage(map.cache,-cx,-cy);const L=[];
+ const cx=map.W*16<=VW?Math.round((map.W*16-VW)/2):Math.round(clamp(px+8-VW/2,0,map.W*16-VW)),cy=map.H*16<=VH?Math.round((map.H*16-VH)/2):Math.round(clamp(py+8-VH/2,0,map.H*16-VH));
+ if(map.indoor)R(0,0,VW,VH,'#141a33');else drawSky(t,cx);ctx.drawImage(map.cache,-cx,-cy);const L=[];
  for(const [x,y] of map.trees)L.push([y*16+15,()=>tree(x*16-cx,y*16-cy)]);
  for(const b of map.bld)L.push([(b.y+b.h)*16,()=>building(b,b.x*16-cx,b.y*16-cy,t)]);
  for(const s of map.signs)L.push([s.y*16+14,()=>sign(s.x*16-cx,s.y*16-cy)]);
@@ -701,7 +793,9 @@ function drawWorld(t){const px=(pl.x+(pl.tx-pl.x)*pl.t)*16,py=(pl.y+(pl.ty-pl.y)
  const step=pl.moving&&pl.t>.2&&pl.t<.8?pl.frame+1:0;
  L.push([py+15.5,()=>{const X=Math.round(px-cx),Y=Math.round(py-cy);char(X,Y,pl.dir,step,'player');const gx=pl.moving&&pl.t>.5?pl.tx:pl.x,gy=pl.moving&&pl.t>.5?pl.ty:pl.y;if(map.g(gx,gy)==='"')ctx.drawImage(map.cache,gx*16,gy*16+9,16,7,gx*16-cx,gy*16-cy+9,16,7)}]);
  L.sort((a,b)=>a[0]-b[0]);for(const f of L)f[1]();
- tint();if(phase()==='night')for(const b of map.bld)if(b.door)windows(b,b.x*16-cx,b.y*16-cy,true)}
+ for(const [kx,ky,kc] of map.kites)kite(kx*16+8-cx,ky*16+12-cy,kc,t+kx*400);
+ if(!map.indoor){tint();if(phase()==='night')for(const b of map.bld)if(b.door)windows(b,b.x*16-cx,b.y*16-cy,true)}}
+function kite(ax,ay,c,t){const kx=ax+8+Math.round(Math.sin(t*.0013)*5),ky=ay-34+Math.round(Math.cos(t*.0017)*3);ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(ax+.5,ay+.5);ctx.quadraticCurveTo(ax+2,ky+18,kx+.5,ky+9.5);ctx.stroke();R(ax-1,ay-1,3,3,'#6b4a2a');ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(kx,ky);ctx.lineTo(kx+6,ky+5);ctx.lineTo(kx,ky+10);ctx.lineTo(kx-6,ky+5);ctx.fill();R(kx,ky,1,10,'rgba(0,0,0,.25)');R(kx-6,ky+5,12,1,'rgba(0,0,0,.25)');for(let i=1;i<4;i++)R(kx-1+Math.round(Math.sin(t*.004+i)*2),ky+10+i*4,3,2,i%2?'#fff':c)}
 function drawTitle(t){drawSky(t,t*.02);platform(128,132,92,16);
  const tm=MAPS.town;ctx.drawImage(TREE,58,96);ctx.drawImage(TREE,176,100);
  for(const [s,x] of [['sproutel',64],['kindlin',108],['squallop',152]]){const y=Math.round(Math.sin(t*.003+x)*1.5);ctx.drawImage(spr(s,false),x-6,80+y,52,52)}tint()}
