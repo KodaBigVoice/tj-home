@@ -17,6 +17,7 @@ Small pages without their own site live here in their own folders:
 | `skyreach/` | Skyreach (prototype creature-collecting RPG; progress saved in this browser) |
 | `lunch-queue/` | Matchday Queues |
 | `timetable-maker/` | Timetable Maker |
+| `reports-viewer/` | Reports Viewer (reads a form’s iSAMS “All Reports” export in the browser: reports by pupil/subject, grades grids; remembered in this browser only; staff names from Timetable Maker) |
 | `mysams/` | mySAMS (prototype; `reportbook/` redirects here) |
 | `house-points/` | House Points (prototype: positives and negatives with group/pupil search, category buttons and reasons for negatives, half-term totals; sample data only, saved in this browser) |
 | `register/` | Register (prototype: morning register with pre-filled home-time plans, Home Time board, one-off changes, weekly patterns; sample data only, saved in this browser) |

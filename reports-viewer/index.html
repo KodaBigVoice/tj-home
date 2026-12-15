@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reports Viewer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FBFAF6; --surface:#FFFFFF; --ink:#000237; --muted:#5B6185; --faint:#8C91AE;
+  --line:#E4E6EF; --line2:#D2D6E5; --tint:#F3F4F9; --tint2:#EAF8FE;
+  --pop:#00BDFF; --pop-d:#0099D1; --crim:#DC143C;
+  --font:"Nunito", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pop);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:16px;padding:7px 20px;background:var(--ink);color:#fff;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.logo{width:36px;height:36px;flex:none}
+.brand h1{margin:0;font-size:19px;font-weight:900;line-height:1.1;white-space:nowrap}
+.brand .sub{font-size:12.5px;font-weight:700;color:#9FDFFF;white-space:nowrap}
+.tabs{display:flex;gap:3px;background:rgba(255,255,255,.08);border-radius:999px;padding:4px}
+.tabs button{border:0;background:none;color:#C9CCE4;font-weight:800;padding:6px 16px;border-radius:999px;font-size:14px}
+.tabs button:hover{color:#fff}
+.tabs button.on{background:var(--pop);color:#fff}
+.buildtop{font-size:12px;font-weight:700;color:#9FA4C8;margin-left:auto;white-space:nowrap}
+.status{font-size:12.5px;font-weight:700;color:#C9CCE4;display:flex;align-items:center;gap:6px;white-space:nowrap;max-width:420px;overflow:hidden;text-overflow:ellipsis}
+.status .dot{width:8px;height:8px;border-radius:50%;background:#6FE0A8;flex:none}
+.status.warn .dot{background:#FFC24A}
+.tbtn{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#fff;font-weight:800;border-radius:10px;padding:6px 13px;font-size:13.5px;white-space:nowrap}
+.tbtn:hover{background:rgba(255,255,255,.14)}
+.tbtn.primary{background:var(--pop);border-color:var(--pop)}
+.tbtn.primary:hover{background:var(--pop-d)}
+.menu{position:relative}
+.menu-list{position:absolute;right:0;top:calc(100% + 6px);background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,2,55,.18);padding:6px;min-width:230px;display:flex;flex-direction:column;z-index:40}
+.menu-list button{border:0;background:none;text-align:left;padding:9px 12px;border-radius:8px;font-weight:700;font-size:14px}
+.menu-list button:hover{background:var(--tint)}
+.menu-list .danger{color:var(--crim)}
+
+/* layout */
+.wrap{display:flex;min-height:calc(100vh - 52px)}
+aside{flex:none;width:280px;border-right:1px solid var(--line);background:#fff;padding:14px 12px;display:flex;flex-direction:column;gap:3px;position:sticky;top:52px;height:calc(100vh - 52px);overflow:auto}
+main{flex:1;min-width:0;padding:20px 28px 48px;display:flex;flex-direction:column;gap:18px}
+.lbl{font-size:11.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+.search{width:100%;font-size:14.5px;font-weight:700;border:1.5px solid var(--line2);border-radius:10px;padding:9px 12px;margin:4px 0 10px;background:#fff}
+.search:focus{outline:none;border-color:var(--pop)}
+.pl{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:8px 12px;border-radius:10px;font-size:14.5px;font-weight:700;border:0;background:none;text-align:left}
+.pl:hover{background:var(--tint)}
+.pl.on{background:var(--tint2);box-shadow:inset 3px 0 0 var(--pop)}
+.pl small{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}
+.pl span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{border:1px solid var(--line2);background:#fff;border-radius:999px;padding:6px 13px;font-size:13.5px;font-weight:800}
+.chip:hover{border-color:var(--ink)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.seg{display:inline-flex;gap:3px;background:var(--tint);border-radius:999px;padding:4px;flex-wrap:wrap}
+.seg button{border:0;background:none;font-weight:800;font-size:14px;color:var(--muted);padding:6px 14px;border-radius:999px}
+.seg button.on{background:var(--ink);color:#fff}
+.toolbar{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.toolbar select{font-weight:700;border:1.5px solid var(--line2);border-radius:10px;padding:6px 10px;background:#fff}
+.hint{font-size:13px;font-weight:700;color:var(--muted);margin:0}
+
+/* grades */
+.g{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 11px 4px 5px;font-size:13px;font-weight:800;background:var(--tint)}
+.g b{display:inline-grid;place-items:center;min-width:24px;height:22px;border-radius:999px;font-size:13px;padding:0 6px}
+.c{display:inline-grid;place-items:center;min-width:32px;height:28px;padding:0 6px;border-radius:8px;font-weight:900;font-size:14px}
+.v1{background:#00BDFF;color:#fff}
+.v2{background:#CDEFFC;color:#000237}
+.v3{background:#ECEEF4;color:#000237}
+.v4{background:#FFE3A8;color:#5A3B00}
+.v5{background:#F9C9D3;color:#7A0B22}
+.vx{background:var(--tint);color:var(--ink)}
+.aGD{background:#000237;color:#fff}
+
+/* report cards */
+.phead{display:flex;flex-wrap:wrap;align-items:flex-end;gap:18px;padding:18px 22px;background:var(--ink);color:#fff;border-radius:16px}
+.phead .who{flex:1 1 300px;min-width:0}
+.phead .ctx{font-size:13px;font-weight:800;color:#9FDFFF}
+.phead h2{margin:2px 0 0;font-size:32px;font-weight:900;line-height:1.1}
+.phead h2 em{font-style:normal;font-size:20px;font-weight:800;color:#9FDFFF}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{background:rgba(255,255,255,.08);border-radius:12px;padding:9px 15px;min-width:104px}
+.stat span{display:block;font-size:12px;font-weight:800;color:#C9CCE4}
+.stat b{display:block;font-size:24px;font-weight:900;line-height:1.2}
+.stat b.sm{font-size:16px;padding-top:5px}
+.pnav{display:flex;gap:6px}
+.pnav button{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#fff;font-weight:800;border-radius:10px;padding:6px 11px;font-size:13.5px}
+.pnav button:hover{background:rgba(255,255,255,.14)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.cards.one{grid-template-columns:minmax(0,1fr)}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 20px;display:flex;flex-direction:column;gap:11px;break-inside:avoid}
+.card .ch{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.card h3{margin:0;font-size:19px;font-weight:900}
+.card h3 button{border:0;background:none;padding:0;font:inherit;text-align:left}
+.card h3 button:hover{text-decoration:underline}
+.card .by{font-size:13px;font-weight:700;color:var(--muted);text-align:right}
+.card .gr{display:flex;flex-wrap:wrap;gap:7px}
+.card p{margin:0;font-size:14.5px;line-height:1.55;white-space:pre-line}
+.card .none{font-size:13.5px;color:var(--muted);font-weight:700}
+.card + .part{border-top:1px dashed var(--line2);padding-top:10px}
+.card.head{background:var(--tint2);border-color:#BDEBFB}
+.sect{display:flex;flex-direction:column;gap:14px}
+.sect + .sect{margin-top:18px;padding-top:26px;border-top:2px solid var(--line)}
+.shead{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:14px 20px;background:#fff;border:1px solid var(--line);border-radius:14px}
+.shead h2{margin:0;font-size:24px;font-weight:900}
+.shead .by{font-size:13.5px;font-weight:700;color:var(--muted)}
+.shead .stats .stat{background:var(--tint)}
+.shead .stats .stat span{color:var(--muted)}
+.empty{background:#fff;border:1px dashed var(--line2);border-radius:14px;padding:22px;font-weight:700;color:var(--muted)}
+
+/* tables */
+.tw{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:14px}
+table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:14px}
+.t th,.t td{padding:7px 5px;border-bottom:1px solid #EDEEF4;text-align:center;white-space:nowrap}
+.t thead th{font-size:12px;font-weight:900;color:var(--muted);background:var(--tint);padding:10px 6px;position:sticky;top:0}
+.t tbody th,.t tfoot th{text-align:left;font-weight:800;padding-left:16px}
+.t tbody th button{border:0;background:none;padding:0;font-weight:800;text-align:left}
+.t tbody th button:hover{color:var(--pop-d);text-decoration:underline}
+.t thead th:first-child{text-align:left;padding-left:16px}
+.t tfoot th,.t tfoot td{background:var(--tint);font-weight:900;border-bottom:0}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+.t td.av{font-weight:900}
+.t td.cnt{font-size:12.5px;font-weight:800;color:var(--muted)}
+
+/* welcome */
+.welcome{max-width:640px;margin:60px auto;padding:0 20px;display:flex;flex-direction:column;gap:18px}
+.welcome h2{margin:0;font-size:30px;font-weight:900}
+.drop{border:2.5px dashed var(--line2);border-radius:18px;background:#fff;padding:46px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
+.drop.over,body.dragging .drop{border-color:var(--pop);background:var(--tint2)}
+.drop b{font-size:19px;font-weight:900}
+.btn{border:1.5px solid var(--line2);background:#fff;font-weight:800;border-radius:10px;padding:8px 16px;font-size:14.5px}
+.btn:hover{border-color:var(--ink)}
+.btn.pop{background:var(--pop);border-color:var(--pop);color:#fff}
+.btn.pop:hover{background:var(--pop-d);border-color:var(--pop-d)}
+.notes{margin:0;padding-left:20px;color:var(--muted);font-weight:700;display:grid;gap:6px}
+.err{background:#FDECEF;border:1px solid #F5B5C2;color:#7A0B22;border-radius:12px;padding:12px 16px;font-weight:700}
+.build{font-size:11.5px;font-weight:700;color:var(--faint);text-align:right}
+
+/* dialog */
+dialog{border:0;border-radius:18px;padding:0;width:min(560px,94vw);box-shadow:0 24px 60px rgba(0,2,55,.3);color:var(--ink)}
+dialog::backdrop{background:rgba(0,2,55,.35)}
+.dlg-h{display:flex;align-items:center;gap:10px;padding:18px 22px 6px}
+.dlg-h h3{margin:0;font-size:21px;font-weight:900}
+.dlg-b{padding:8px 22px 4px;display:grid;gap:12px;max-height:65vh;overflow:auto}
+.dlg-f{display:flex;gap:8px;padding:14px 22px 20px;align-items:center;justify-content:flex-end}
+.dlg-b input{width:100%;border:1.5px solid var(--line2);border-radius:8px;padding:7px 10px;font-weight:700}
+.dlg-b input:focus{outline:none;border-color:var(--pop)}
+.names{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center}
+.names code{font-weight:800;font-size:13px;color:var(--muted)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:800;padding:10px 18px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60}
+#toast.show{opacity:1}
+
+@media (max-width:1100px){.cards{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:820px){.wrap{flex-direction:column}aside{position:static;width:auto;height:auto;max-height:280px;border-right:0;border-bottom:1px solid var(--line)}}
+
+@page{size:A4 portrait;margin:12mm}
+@page land{size:A4 landscape;margin:10mm}
+@media print{
+  body{background:#fff;font-size:12px}
+  .top,aside,.noprint,#toast{display:none!important}
+  .wrap{display:block}
+  main{padding:0;gap:10px}
+  .phead{background:#fff;color:var(--ink);border:2px solid var(--ink);padding:10px 14px}
+  .phead .ctx,.phead h2 em{color:var(--muted)}
+  .stat{background:var(--tint)}.stat span{color:var(--muted)}
+  .cards{display:block;columns:2;column-gap:8px}
+  .cards.one{columns:1}
+  .card{padding:10px 12px;gap:6px;margin-bottom:8px}
+  .card p{font-size:11.5px;line-height:1.45}
+  .card h3{font-size:15px}
+  .sect + .sect{break-before:page;margin-top:0;padding-top:0;border-top:0}
+  .tw{border:0;overflow:visible;page:land}
+  .t th,.t td{padding:4px 3px}
+  .t thead th{position:static}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#00BDFF"/><path d="M11 9h10l5 5v13H11z" fill="#fff"/><path d="M14 18h9M14 22h6" stroke="#000237" stroke-width="2" stroke-linecap="round"/></svg>
+    <div><h1>Reports Viewer</h1><div class="sub" id="sub">Your form’s iSAMS reports</div></div>
+  </div>
+  <nav class="tabs" id="tabs" hidden>
+    <button data-tab="reports">Reports</button>
+    <button data-tab="grades">Grades</button>
+  </nav>
+  <span class="buildtop" id="build2"></span>
+  <span class="status" id="staffStatus" hidden></span>
+  <button class="tbtn" id="openBtn">Open spreadsheet</button>
+  <button class="tbtn primary" id="printBtn" hidden>Print / PDF</button>
+  <div class="menu" id="menu" hidden>
+    <button class="tbtn" id="menuBtn" aria-haspopup="true" aria-expanded="false" aria-label="More">⋯</button>
+    <div class="menu-list" id="menuList" hidden>
+      <button data-act="names">Subject names…</button>
+      <button data-act="staff">Staff names from Timetable Maker…</button>
+      <button data-act="forget" class="danger">Forget this spreadsheet</button>
+    </div>
+  </div>
+  <input type="file" id="file" accept=".xlsx,.xls,.xlsm,.csv" hidden>
+</header>
+
+<div id="app"></div>
+
+<dialog id="dlg"><div id="dlgIn"></div></dialog>
+<div id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+/* =====================================================================
+   Reports Viewer — reads the iSAMS "All Reports" export for a form.
+   Layout it expects (found by looking, not by counting columns):
+     a row of field names (Attitude to Learning, Organisation, Achievement…,
+     What Went Well, Even Better If, …), the teacher initials row above it,
+     the subject row above that, pupils below, names in the first column
+     ("Surname, Forename (Preferred)"). Merged headings are filled across.
+   Everything stays in this browser. Staff names come from Timetable Maker.
+   ===================================================================== */
+const BUILD = '15 Dec 2026, 21:10';
+const KEY = 'reports-viewer-v1', UIKEY = 'reports-viewer-ui', NAMESKEY = 'reports-viewer-names',
+      STAFFKEY = 'reports-viewer-staff', PWKEY = 'reports-viewer-ttpw';
+const TT = {url:'https://jbvemxhfndjkofcbubmn.supabase.co', key:'sb_publishable_oPEAFTgMAq94UaWYsLgD-Q_LR5u-cNP'};
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls = {
+  get(k, d = null){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} }
+};
+function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2400); }
+
+/* ---------- subject names ---------- */
+const BANK = {
+  'ART':'Art','DT':'Design Technology','DR':'Drama','DRAMA':'Drama','ENG':'English','FRE':'French','FR':'French',
+  'GEOG':'Geography','GEO':'Geography','HIST':'History','HIS':'History','IT':'IT','ICT':'ICT','COMP':'Computing','CS':'Computing',
+  'LAT':'Latin','MAT':'Maths','MATHS':'Maths','MA':'Maths','MUS':'Music','PE':'PE','GAMES':'Games','SWIM':'Swimming',
+  'RS':'Religious Studies','RE':'Religious Education','SCI':'Science','BIO':'Biology','CHEM':'Chemistry','PHY':'Physics',
+  'WBG':'Wellbeing','PSHE':'PSHE','SPA':'Spanish','GER':'German','MAN':'Mandarin','GRE':'Greek','CLA':'Classics','CLAS':'Classics',
+  'TPR':'Thinking & Reasoning','REA':'Reading','LIB':'Library','DANCE':'Dance','FOOD':'Food',
+  'INDIVIDUAL LAMDA/SPEECH & DRAMA':'LAMDA','LAMDA':'LAMDA'
+};
+const INSTR = {
+  'CELLO':'Cello','DRU':'Drums','DRUMS':'Drums','AG':'Acoustic Guitar','EG':'Electric Guitar','BG':'Bass Guitar','GUI':'Guitar',
+  'PIA':'Piano','SING':'Singing','VIO':'Violin','VLA':'Viola','FLU':'Flute','CLA':'Clarinet','SAX':'Saxophone','OBO':'Oboe',
+  'TPT':'Trumpet','TRU':'Trumpet','TRB':'Trombone','HRN':'Horn','BRA':'Brass','HAR':'Harp','PERC':'Percussion','REC':'Recorder','BAS':'Bass'
+};
+let OVR = ls.get(NAMESKEY, {});
+function subjName(code){
+  if (OVR[code]) return OVR[code];
+  const u = String(code).trim().toUpperCase();
+  if (BANK[u]) return BANK[u];
+  const m = u.match(/^IMUS\s*\/\s*(.+)$/);
+  if (m && INSTR[m[1]]) return INSTR[m[1]];
+  return code;
+}
+
+/* ---------- staff names (from Timetable Maker) ---------- */
+let STAFF = {}, STAFFSRC = '';
+function setStaff(byName, src){
+  const m = {};
+  for (const [name, ini] of Object.entries(byName || {})) if (ini) m[String(ini).trim().toUpperCase()] = name;
+  if (Object.keys(m).length){ STAFF = m; STAFFSRC = src; ls.set(STAFFKEY, {staff: byName, at: Date.now()}); }
+  showStaff();
+}
+function teacher(code){
+  if (!code) return '';
+  const n = STAFF[String(code).trim().toUpperCase()];
+  return n ? `${n} · ${code}` : code;
+}
+function showStaff(){
+  const el = $('#staffStatus'); if (!DATA){ el.hidden = true; return; }
+  const n = Object.keys(STAFF).length;
+  el.hidden = false; el.classList.toggle('warn', !n);
+  el.innerHTML = `<span class="dot"></span>${n ? `Staff names from Timetable Maker (${n})` : 'Teacher initials only'}`;
+  el.title = n ? 'Staff names come from Timetable Maker' : 'Open ⋯ › Staff names to connect Timetable Maker';
+}
+async function ttGet(pw){
+  const r = await fetch(`${TT.url}/rest/v1/rpc/tt_get`, {method:'POST', headers:{apikey:TT.key,'Content-Type':'application/json'}, body:JSON.stringify({pw})});
+  const j = await r.json().catch(() => null);
+  if (!r.ok) throw new Error(j && j.message || r.statusText);
+  return j;
+}
+async function loadStaff(){
+  const cached = ls.get(STAFFKEY); if (cached && cached.staff) setStaff(cached.staff, 'cache');
+  const tm = ls.get('tt-maker-v1'); if (tm && tm.staff && Object.keys(tm.staff).length) setStaff(tm.staff, 'Timetable Maker');
+  let pw = null; try{ pw = localStorage.getItem('tt-maker-pw'); }catch(e){}
+  pw = pw || ls.get(PWKEY);
+  if (pw){ try{ const j = await ttGet(pw); if (j && j.data && j.data.staff){ setStaff(j.data.staff, 'Timetable Maker'); if (DATA) render(); } }catch(e){} }
+}
+
+/* ---------- reading the spreadsheet ---------- */
+const BLANK = new Set(['', '-', '–', '—', 'n/a', 'na', 'none', 'null']);
+const blank = v => BLANK.has(String(v ?? '').trim().toLowerCase());
+const FIELDS = [
+  ['atl', /attitude/i], ['org', /organi[sz]/i],
+  ['achSet', /achievement.*(set|stream|class)/i], ['achYear', /achievement.*year/i],
+  ['www', /what\s*went\s*well|^www$/i], ['ebi', /even\s*better|^ebi$/i],
+  ['head', /head\s*(master|mistress|teacher)?.*comment|principal|head'?s comment/i]
+];
+const kindOf = label => { for (const [k, re] of FIELDS) if (re.test(label)) return k; return /comment|report/i.test(label) ? 'note' : (label ? 'other' : ''); };
+const GLABEL = {atl:'AtL', org:'Organisation', achSet:'Set', achYear:'Year'};
+const GLONG = {atl:'Attitude to Learning', org:'Organisation', achSet:'Achievement (set)', achYear:'Achievement (year)'};
+const ACH = [['GD',/greater\s*depth/i,1],['EX',/exceed/i,2],['ME',/meet/i,3],['WT',/working\s*tow/i,4],['EM',/emerg/i,5]];
+function achOf(v){ for (const [ab, re, n] of ACH) if (re.test(v)) return {ab, n}; return null; }
+
+function parseName(raw){
+  const s = String(raw).replace(/\s+/g, ' ').trim();
+  const m = s.match(/^([^,]+),\s*(.*?)\s*(?:\(([^)]*)\))?\s*$/);
+  if (!m) return {raw:s, surname:s, forename:'', pref:'', full:s};
+  const surname = m[1].trim(), forename = (m[2] || '').trim(), pref = (m[3] || '').trim();
+  return {raw:s, surname, forename, pref, full:[forename, surname].filter(Boolean).join(' ')};
+}
+
+function parseWorkbook(wb){
+  let best = null;
+  for (const sn of wb.SheetNames){
+    const ws = wb.Sheets[sn]; if (!ws || !ws['!ref']) continue;
+    const rng = XLSX.utils.decode_range(ws['!ref']);
+    const aoa = XLSX.utils.sheet_to_json(ws, {header:1, raw:false, defval:'', blankrows:true});
+    // fill merged cells with their top-left value
+    for (const m of (ws['!merges'] || [])){
+      const r0 = m.s.r - rng.s.r, c0 = m.s.c - rng.s.c;
+      const v = (aoa[r0] || [])[c0];
+      for (let r = r0; r <= m.e.r - rng.s.r; r++){ aoa[r] = aoa[r] || []; for (let c = c0; c <= m.e.c - rng.s.c; c++) if (r !== r0 || c !== c0) aoa[r][c] = v; }
+    }
+    for (let r = 0; r < Math.min(aoa.length, 30); r++){
+      const hits = (aoa[r] || []).filter(v => /attitude|organi[sz]|what went well|even better|achievement/i.test(String(v))).length;
+      if (hits >= 3 && (!best || hits > best.hits)) { best = {aoa, fr:r, hits, sheet:sn}; break; }
+    }
+  }
+  if (!best) throw new Error('This doesn’t look like an iSAMS reports export: there’s no row of headings like “Attitude to Learning” and “What Went Well”.');
+  const {aoa, fr} = best;
+  const width = Math.max(...aoa.map(r => (r || []).length));
+  const row = i => (i >= 0 && aoa[i]) ? aoa[i] : [];
+  const fRow = row(fr), tRow = fr >= 2 ? row(fr - 1) : [], sRow = fr >= 2 ? row(fr - 2) : row(fr - 1), bRow = fr >= 3 ? row(fr - 3) : [];
+  // name column: the first column with no field heading whose cells below are mostly text
+  let nameCol = 0;
+  for (let c = 0; c < width; c++){
+    if (String(fRow[c] || '').trim()) continue;
+    const vals = aoa.slice(fr + 1).map(r => String((r || [])[c] || '').trim()).filter(Boolean);
+    if (vals.length && vals.filter(v => /[a-z]/i.test(v)).length >= vals.length * .8){ nameCol = c; break; }
+  }
+  const cols = [];
+  for (let c = 0; c < width; c++){
+    if (c === nameCol) continue;
+    const label = String(fRow[c] || '').trim(); if (!label) continue;
+    let kind = kindOf(label);
+    const banner = String(bRow[c] || '').trim();
+    let subj = String(sRow[c] || '').trim(), tch = String(tRow[c] || '').trim();
+    if (kind !== 'head' && /head/i.test(banner) && /comment/i.test(label)) kind = 'head';
+    if (!subj && kind !== 'head') subj = 'Other';
+    cols.push({c, label, kind, subj, tch});
+  }
+  // pupils
+  const pupils = [];
+  for (let r = fr + 1; r < aoa.length; r++){
+    const nm = String((aoa[r] || [])[nameCol] || '').trim(); if (!nm) continue;
+    pupils.push({r, ...parseName(nm)});
+  }
+  if (!pupils.length) throw new Error('Found the headings, but no pupils underneath them.');
+  pupils.sort((a, b) => (a.surname + '\u0000' + a.forename).localeCompare(b.surname + '\u0000' + b.forename, 'en-GB', {sensitivity:'base'}) || a.r - b.r);
+  pupils.forEach((p, i) => p.id = i);
+  // subjects in file order
+  const subjects = [], sIdx = {};
+  for (const col of cols){
+    if (col.kind === 'head') continue;
+    if (!(col.subj in sIdx)){ sIdx[col.subj] = subjects.length; subjects.push({code:col.subj, fields:{}, teachers:[]}); }
+  }
+  const rep = {};   // rep[pid][subj] = [{tch, atl, org, achSet, achYear, www, ebi, notes:[]}]
+  const heads = {}; // heads[pid] = [{label, by, text}]
+  for (const p of pupils){
+    const r = aoa[p.r] || [], byS = {};
+    for (const col of cols){
+      const v = String(r[col.c] ?? '').trim(); if (blank(v)) continue;
+      if (col.kind === 'head'){ (heads[p.id] = heads[p.id] || []).push({label:col.label, by:col.tch || col.subj, text:v}); continue; }
+      const key = col.subj + '\u0000' + col.tch;
+      const e = byS[key] = byS[key] || {subj:col.subj, tch:col.tch, notes:[]};
+      if (['atl','org','achSet','achYear','www','ebi'].includes(col.kind) && e[col.kind] == null) e[col.kind] = v;
+      else e.notes.push({label:col.label, text:v});
+      const s = subjects[sIdx[col.subj]]; s.fields[col.kind] = 1; if (col.tch && !s.teachers.includes(col.tch)) s.teachers.push(col.tch);
+    }
+    rep[p.id] = {};
+    for (const e of Object.values(byS)) (rep[p.id][e.subj] = rep[p.id][e.subj] || []).push(e);
+  }
+  // keep only subjects someone has
+  const used = subjects.filter(s => pupils.some(p => rep[p.id][s.code]));
+  for (const s of used) s.teachers = s.teachers.filter(t => pupils.some(p => (rep[p.id][s.code] || []).some(e => e.tch === t)));
+  const head = cols.find(c => c.kind === 'head');
+  return {pupils, subjects:used, rep, heads, headLabel: head ? head.label : '', sheet:best.sheet};
+}
+
+/* ---------- state ---------- */
+let DATA = null, FILE = '', LOADED = 0;
+let ui = Object.assign({tab:'reports', pupil:null, subj:null, pview:'full', gfield:'atl', gsort:'name', q:''}, ls.get(UIKEY, {}));
+const saveUI = () => ls.set(UIKEY, ui);
+
+function loadData(data, file, at){
+  DATA = data; FILE = file; LOADED = at || Date.now();
+  if (ui.pupil != null && !DATA.pupils[ui.pupil]) ui.pupil = null;
+  if (ui.subj && !DATA.subjects.some(s => s.code === ui.subj)) ui.subj = null;
+  $('#tabs').hidden = $('#printBtn').hidden = $('#menu').hidden = false;
+  $('#openBtn').textContent = 'Change spreadsheet';
+  showStaff(); render();
+}
+async function readFile(f){
+  try{
+    const buf = await f.arrayBuffer();
+    const wb = XLSX.read(buf, {type:'array'});
+    const data = parseWorkbook(wb);
+    ui.pupil = null; ui.subj = null; saveUI();
+    loadData(data, f.name, Date.now());
+    const ok = ls.set(KEY, {file:f.name, at:LOADED, data});
+    toast(ok ? `${data.pupils.length} pupils, ${data.subjects.length} subjects` : 'Loaded, but too big to remember on this computer');
+  }catch(e){ renderWelcome(e.message || String(e)); }
+}
+
+/* ---------- helpers for grades ---------- */
+const num = v => { const n = parseFloat(v); return /^\s*\d+(\.\d+)?\s*$/.test(String(v)) ? n : null; };
+function gradeCell(kind, v, big){
+  if (v == null || v === '') return '';
+  if (kind === 'atl' || kind === 'org'){
+    const n = num(v); const cls = n != null && n >= 1 && n <= 5 ? 'v' + Math.round(n) : 'vx';
+    return `<span class="c ${cls}" title="${esc(GLONG[kind])}: ${esc(v)}">${esc(v)}</span>`;
+  }
+  const a = achOf(v); const cls = !a ? 'vx' : a.n === 1 ? 'aGD' : 'v' + a.n;
+  return `<span class="c ${cls}" title="${esc(GLONG[kind])}: ${esc(v)}">${esc(a ? a.ab : v)}</span>`;
+}
+function gradePill(kind, v){
+  if (v == null) return '';
+  if (kind === 'atl' || kind === 'org'){
+    const n = num(v); const cls = n != null && n >= 1 && n <= 5 ? 'v' + Math.round(n) : 'vx';
+    return `<span class="g"><b class="${cls}">${esc(v)}</b>${GLABEL[kind]}</span>`;
+  }
+  const a = achOf(v); const cls = !a ? 'vx' : a.n === 1 ? 'aGD' : 'v' + a.n;
+  return `<span class="g"><b class="${cls}">${esc(a ? a.ab : v)}</b>${GLABEL[kind]}</span>`;
+}
+const entries = (pid, code) => (DATA.rep[pid] || {})[code] || [];
+const firstVal = (pid, code, k) => { for (const e of entries(pid, code)) if (e[k] != null) return e[k]; return null; };
+function avg(list){ const n = list.map(num).filter(x => x != null); return n.length ? n.reduce((a, b) => a + b, 0) / n.length : null; }
+const fmt = x => x == null ? '–' : x.toFixed(1);
+function pupilAvg(pid, k){ return avg(DATA.subjects.map(s => firstVal(pid, s.code, k)).filter(v => v != null)); }
+function achCounts(vals){
+  const c = {}; for (const v of vals){ const a = achOf(v); if (a) c[a.ab] = (c[a.ab] || 0) + 1; }
+  return ACH.filter(([ab]) => c[ab]).map(([ab]) => `${c[ab]} ${ab}`).join(' · ');
+}
+const pupilLabel = p => p.raw;
+const prefName = p => p.pref || p.forename || p.surname;
+
+/* ---------- render ---------- */
+function render(){
+  if (!DATA) return renderWelcome();
+  $('#sub').textContent = `${FILE} · ${DATA.pupils.length} pupils · ${DATA.subjects.length} subjects`;
+  $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === ui.tab));
+  const app = $('#app');
+  const scroll = window.scrollY;
+  app.innerHTML = `<div class="wrap">${sidebar()}<main id="main">${ui.tab === 'grades' ? gradesView() : reportsView()}<div class="build noprint">Last build: ${BUILD}</div></main></div>`;
+  const q = $('#q'); if (q && render.focusQ){ q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
+  render.focusQ = false;
+  const gs = $('#gsort'); if (gs) gs.value = ui.gsort;
+  if (!render.keep) window.scrollTo(0, 0); else window.scrollTo(0, scroll);
+  render.keep = false;
+}
+function sidebar(){
+  const q = ui.q.trim().toLowerCase();
+  const list = DATA.pupils.filter(p => !q || p.raw.toLowerCase().includes(q));
+  return `<aside>
+    <span class="lbl">Pupil</span>
+    <input class="search" id="q" placeholder="Search pupils…" value="${esc(ui.q)}" autocomplete="off">
+    <button class="pl ${ui.pupil == null ? 'on' : ''}" data-pupil=""><span>All pupils</span><small>A–Z</small></button>
+    ${list.map(p => { const a = pupilAvg(p.id, 'atl');
+      return `<button class="pl ${ui.pupil === p.id ? 'on' : ''}" data-pupil="${p.id}"><span>${esc(pupilLabel(p))}</span><small>${a == null ? '' : 'AtL ' + fmt(a)}</small></button>`; }).join('')}
+    ${list.length ? '' : '<p class="hint" style="padding:8px 12px">No pupils match.</p>'}
+  </aside>`;
+}
+function subjectChips(onlyGraded){
+  const subs = DATA.subjects.filter(s => !onlyGraded || ['atl','org','achSet','achYear'].some(k => s.fields[k]));
+  return `<div class="chips noprint"><span class="lbl" style="margin:0 6px 0 0">Subject</span>
+    <button class="chip ${!ui.subj ? 'on' : ''}" data-subj="">All subjects</button>
+    ${subs.map(s => `<button class="chip ${ui.subj === s.code ? 'on' : ''}" data-subj="${esc(s.code)}" title="${esc(s.code)}">${esc(subjName(s.code))}</button>`).join('')}
+  </div>`;
+}
+
+/* reports */
+function reportsView(){
+  let out = subjectChips(false);
+  if (ui.pupil != null){
+    const p = DATA.pupils[ui.pupil];
+    out += pupilHead(p, true);
+    if (ui.pview === 'grades' && !ui.subj) out += pupilGradeGrid(p);
+    else out += pupilCards(p, ui.subj);
+  } else if (ui.subj){
+    out += subjectHead(ui.subj);
+    const ps = DATA.pupils.filter(p => entries(p.id, ui.subj).length);
+    out += ps.length ? `<div class="cards">${ps.map(p => subjCard(p, ui.subj, true)).join('')}</div>` : '<div class="empty">Nobody has a report for this subject.</div>';
+  } else {
+    out += DATA.pupils.map(p => `<section class="sect">${pupilHead(p, false)}${pupilCards(p, null)}</section>`).join('');
+  }
+  return out;
+}
+function pupilHead(p, nav, seg = true){
+  const atl = pupilAvg(p.id, 'atl'), org = pupilAvg(p.id, 'org');
+  const set = achCounts(DATA.subjects.map(s => firstVal(p.id, s.code, 'achSet')).filter(Boolean));
+  const i = p.id;
+  return `<section class="phead">
+    <div class="who"><div class="ctx">${esc(p.raw)}</div>
+      <h2>${esc(p.forename || p.surname)} ${esc(p.forename ? p.surname : '')}${p.pref ? ` <em>“${esc(p.pref)}”</em>` : ''}</h2></div>
+    <div class="stats">
+      ${atl != null ? `<div class="stat"><span>AtL average</span><b>${fmt(atl)}</b></div>` : ''}
+      ${org != null ? `<div class="stat"><span>Organisation</span><b>${fmt(org)}</b></div>` : ''}
+      ${set ? `<div class="stat"><span>Achievement (set)</span><b class="sm">${esc(set)}</b></div>` : ''}
+    </div>
+    ${nav ? `<div class="noprint" style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+      <div class="pnav"><button data-step="-1" ${i === 0 ? 'disabled' : ''}>‹ Prev</button><button data-step="1" ${i === DATA.pupils.length - 1 ? 'disabled' : ''}>Next ›</button></div>
+      ${ui.subj || !seg ? '' : `<div class="seg" style="background:rgba(255,255,255,.08)"><button data-pview="full" class="${ui.pview !== 'grades' ? 'on' : ''}" style="${ui.pview !== 'grades' ? 'background:#00BDFF' : 'color:#C9CCE4'}">Full report</button><button data-pview="grades" class="${ui.pview === 'grades' ? 'on' : ''}" style="${ui.pview === 'grades' ? 'background:#00BDFF' : 'color:#C9CCE4'}">Grades only</button></div>`}
+    </div>` : ''}
+  </section>`;
+}
+function pupilCards(p, only){
+  const subs = only ? DATA.subjects.filter(s => s.code === only) : DATA.subjects;
+  const cards = subs.filter(s => entries(p.id, s.code).length).map(s => subjCard(p, s.code, false));
+  let out = cards.length ? `<div class="cards ${only ? 'one' : ''}">${cards.join('')}</div>`
+    : `<div class="empty">${esc(prefName(p))} has no ${only ? esc(subjName(only)) + ' ' : ''}report.</div>`;
+  if (!only) out += headCards(p);
+  return out;
+}
+function headCards(p){
+  return (DATA.heads[p.id] || []).map(h => `<article class="card head"><div class="ch"><h3>${esc(h.label.replace(/^headmaster comment$/i, 'Headmaster’s comment'))}</h3><span class="by">${esc(teacher(h.by))}</span></div><p>${esc(h.text)}</p></article>`).join('');
+}
+function subjCard(p, code, titleIsPupil){
+  const es = entries(p.id, code);
+  const title = titleIsPupil ? `<button data-open="${p.id}">${esc(pupilLabel(p))}</button>` : esc(subjName(code));
+  const parts = es.map((e, i) => {
+    const grades = ['atl','org','achSet','achYear'].map(k => gradePill(k, e[k])).join('');
+    const text = [e.www != null ? `<div><p class="lbl">What went well</p><p>${esc(e.www)}</p></div>` : '',
+                  e.ebi != null ? `<div><p class="lbl">Even better if</p><p>${esc(e.ebi)}</p></div>` : '',
+                  ...e.notes.map(n => `<div><p class="lbl">${esc(n.label)}</p><p>${esc(n.text)}</p></div>`)].join('');
+    const by = teacher(e.tch);
+    return `${i ? `<div class="part"></div>` : ''}${es.length > 1 && by ? `<div class="by" style="text-align:left;font-size:13px;font-weight:800;color:var(--muted)">${esc(by)}</div>` : ''}
+      ${grades ? `<div class="gr">${grades}</div>` : ''}${text || (grades ? '<p class="none">Grades only: no written comment.</p>' : '')}`;
+  }).join('');
+  const by = es.length === 1 ? teacher(es[0].tch) : (titleIsPupil ? '' : es.map(e => e.tch).filter(Boolean).join(' / '));
+  return `<article class="card"><div class="ch"><h3>${title}</h3><span class="by">${esc(by)}</span></div>${parts}</article>`;
+}
+function subjectHead(code){
+  const s = DATA.subjects.find(x => x.code === code);
+  const ps = DATA.pupils.filter(p => entries(p.id, code).length);
+  const atl = avg(ps.map(p => firstVal(p.id, code, 'atl')).filter(Boolean));
+  const org = avg(ps.map(p => firstVal(p.id, code, 'org')).filter(Boolean));
+  const set = achCounts(ps.map(p => firstVal(p.id, code, 'achSet')).filter(Boolean));
+  return `<section class="shead"><div style="flex:1 1 280px"><h2>${esc(subjName(code))}</h2>
+    <div class="by">${s.teachers.map(t => esc(teacher(t).replace(' · ', ' (') + (STAFF[t.toUpperCase()] ? ')' : ''))).join(', ')}${s.teachers.length ? ' · ' : ''}${ps.length} of ${DATA.pupils.length} pupils</div></div>
+    <div class="stats">${atl != null ? `<div class="stat"><span>AtL average</span><b>${fmt(atl)}</b></div>` : ''}${org != null ? `<div class="stat"><span>Organisation</span><b>${fmt(org)}</b></div>` : ''}${set ? `<div class="stat"><span>Achievement (set)</span><b class="sm">${esc(set)}</b></div>` : ''}</div></section>`;
+}
+
+/* grades */
+const GK = ['atl','org','achSet','achYear'];
+function pupilGradeGrid(p){
+  const subs = DATA.subjects.filter(s => GK.some(k => firstVal(p.id, s.code, k) != null));
+  if (!subs.length) return `<div class="empty">${esc(prefName(p))} has no grades in this spreadsheet.</div>`;
+  const rows = GK.filter(k => subs.some(s => firstVal(p.id, s.code, k) != null));
+  return `<div class="tw"><table class="t">
+    <thead><tr><th scope="col"></th>${subs.map(s => `<th scope="col" title="${esc(s.code)}">${esc(subjName(s.code))}</th>`).join('')}<th scope="col">Avg</th></tr></thead>
+    <tbody>${rows.map(k => { const vals = subs.map(s => firstVal(p.id, s.code, k));
+      const sum = (k === 'atl' || k === 'org') ? fmt(avg(vals.filter(v => v != null))) : esc(achCounts(vals.filter(Boolean)));
+      return `<tr><th scope="row">${GLONG[k]}</th>${vals.map(v => `<td>${gradeCell(k, v)}</td>`).join('')}<td class="${k === 'atl' || k === 'org' ? 'av' : 'cnt'}">${sum}</td></tr>`; }).join('')}</tbody>
+  </table></div>`;
+}
+function gradesView(){
+  if (ui.pupil != null){
+    const p = DATA.pupils[ui.pupil];
+    return pupilHead(p, true, false) + pupilGradeGrid(p);
+  }
+  const k = ui.gfield;
+  const subs = DATA.subjects.filter(s => s.fields[k]);
+  const numeric = k === 'atl' || k === 'org';
+  let ps = DATA.pupils.map(p => ({p, vals: subs.map(s => firstVal(p.id, s.code, k))}));
+  ps.forEach(r => r.score = numeric ? avg(r.vals.filter(v => v != null)) : avg(r.vals.filter(Boolean).map(v => { const a = achOf(v); return a ? String(a.n) : null; }).filter(Boolean)));
+  if (ui.gsort !== 'name'){ const dir = ui.gsort === 'worst' ? -1 : 1;
+    ps.sort((a, b) => (a.score == null) - (b.score == null) || dir * ((a.score ?? 0) - (b.score ?? 0))); }
+  const foot = subs.map((s, i) => { const col = ps.map(r => r.vals[i]).filter(v => v != null);
+    return `<td class="${numeric ? 'av' : 'cnt'}">${numeric ? fmt(avg(col)) : esc(achCounts(col)).replace(/ · /g, '<br>')}</td>`; }).join('');
+  return `<div class="toolbar noprint">
+      <div class="seg">${GK.map(f => `<button data-gfield="${f}" class="${k === f ? 'on' : ''}">${GLONG[f]}</button>`).join('')}</div>
+      <label style="display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:14px">Sort by
+        <select id="gsort"><option value="name">Surname</option><option value="best">Best first</option><option value="worst">Weakest first</option></select></label>
+      <span class="hint">Pick a pupil on the left to see all four grades for them.</span>
+    </div>
+    <h2 style="margin:0;font-size:22px;font-weight:900">${GLONG[k]}</h2>
+    ${subs.length ? `<div class="tw"><table class="t">
+      <thead><tr><th scope="col">Pupil</th>${subs.map(s => `<th scope="col" title="${esc(s.code)}">${esc(subjName(s.code))}</th>`).join('')}<th scope="col">${numeric ? 'Avg' : 'Count'}</th></tr></thead>
+      <tbody>${ps.map(r => `<tr><th scope="row"><button data-open="${r.p.id}">${esc(pupilLabel(r.p))}</button></th>${r.vals.map(v => `<td>${gradeCell(k, v)}</td>`).join('')}
+        <td class="${numeric ? 'av' : 'cnt'}">${numeric ? fmt(r.score) : esc(achCounts(r.vals.filter(Boolean)))}</td></tr>`).join('')}</tbody>
+      <tfoot><tr><th scope="row">${numeric ? 'Subject average' : 'Subject totals'}</th>${foot}<td></td></tr></tfoot>
+    </table></div>` : `<div class="empty">No subject in this spreadsheet has ${GLONG[k]} grades.</div>`}`;
+}
+
+/* welcome */
+function renderWelcome(err){
+  $('#app').innerHTML = `<div class="welcome">
+    <h2>Reports Viewer</h2>
+    ${err ? `<div class="err">${esc(err)}</div>` : ''}
+    <div class="drop" id="drop"><b>Drop your form’s iSAMS reports spreadsheet here</b>
+      <span class="hint">The “All Reports” export (.xlsx), with pupils going down and subjects going across.</span>
+      <button class="btn pop" id="pick">Choose file…</button></div>
+    <ul class="notes">
+      <li>It’s read in this browser. Nothing is uploaded anywhere.</li>
+      <li>It’s remembered on this computer until you choose ⋯ › Forget this spreadsheet.</li>
+      <li>Teacher initials become names if Timetable Maker has been unlocked on this computer.</li>
+    </ul>
+    <div class="build">Last build: ${BUILD}</div>
+  </div>`;
+  $('#pick').onclick = () => $('#file').click();
+}
+
+/* ---------- dialogs ---------- */
+function openDlg(html){ $('#dlgIn').innerHTML = html; $('#dlg').showModal(); }
+function namesDlg(){
+  openDlg(`<div class="dlg-h"><h3>Subject names</h3></div>
+    <div class="dlg-b"><p class="hint">Codes from the spreadsheet on the left. Change any name; clear it to go back to the built-in one. Saved on this computer.</p>
+    <div class="names">${DATA.subjects.map(s => `<code>${esc(s.code)}</code><input data-code="${esc(s.code)}" value="${esc(subjName(s.code))}">`).join('')}</div></div>
+    <div class="dlg-f"><button class="btn" data-close>Cancel</button><button class="btn pop" id="saveNames">Save</button></div>`);
+  $('#saveNames').onclick = () => {
+    const o = {};
+    $$('#dlgIn input[data-code]').forEach(i => { const v = i.value.trim(), c = i.dataset.code; delete OVR[c]; if (v && v !== subjName(c)) o[c] = v; });
+    OVR = {...OVR, ...o}; ls.set(NAMESKEY, OVR); $('#dlg').close(); render(); toast('Subject names saved');
+  };
+}
+function staffDlg(){
+  const n = Object.keys(STAFF).length;
+  openDlg(`<div class="dlg-h"><h3>Staff names</h3></div>
+    <div class="dlg-b"><p style="margin:0;font-weight:700">${n ? `${n} staff names loaded from Timetable Maker.` : 'No staff names yet, so teachers show as initials.'}</p>
+    <p class="hint">If Timetable Maker is unlocked on this computer, names come across by themselves. Otherwise, enter the staff password you use for Timetable Maker.</p>
+    <label class="lbl" for="ttpw" style="margin:0">Timetable Maker staff password</label><input type="password" id="ttpw" autocomplete="current-password"></div>
+    <div class="dlg-f"><button class="btn" data-close>Close</button><button class="btn pop" id="ttgo">Connect</button></div>`);
+  $('#ttgo').onclick = async () => {
+    const pw = $('#ttpw').value; if (!pw) return;
+    $('#ttgo').disabled = true;
+    try{ const j = await ttGet(pw); if (!j || !j.data || !j.data.staff) throw new Error('No staff list found');
+      ls.set(PWKEY, pw); setStaff(j.data.staff, 'Timetable Maker'); $('#dlg').close(); render(); toast('Staff names loaded'); }
+    catch(e){ $('#ttgo').disabled = false; toast(/password/i.test(e.message) ? 'That password didn’t work' : 'Couldn’t connect: ' + e.message); }
+  };
+}
+
+/* ---------- events ---------- */
+$('#build2').textContent = 'Last build: ' + BUILD;
+$('#openBtn').onclick = () => $('#file').click();
+$('#file').onchange = e => { const f = e.target.files[0]; if (f) readFile(f); e.target.value = ''; };
+$('#printBtn').onclick = () => window.print();
+$('#tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (!b) return; ui.tab = b.dataset.tab; saveUI(); render(); };
+$('#menuBtn').onclick = e => { e.stopPropagation(); const l = $('#menuList'); l.hidden = !l.hidden; $('#menuBtn').setAttribute('aria-expanded', String(!l.hidden)); };
+document.addEventListener('click', e => {
+  if (!e.target.closest('#menu')) $('#menuList').hidden = true;
+  const act = e.target.closest('[data-act]');
+  if (act){ $('#menuList').hidden = true;
+    if (act.dataset.act === 'names') namesDlg();
+    if (act.dataset.act === 'staff') staffDlg();
+    if (act.dataset.act === 'forget' && confirm('Forget this spreadsheet on this computer?')){ ls.del(KEY); DATA = null; ['#tabs','#printBtn','#menu','#staffStatus'].forEach(s => $(s).hidden = true); $('#openBtn').textContent = 'Open spreadsheet'; $('#sub').textContent = 'Your form’s iSAMS reports'; renderWelcome(); }
+    return; }
+  if (e.target.closest('[data-close]')){ $('#dlg').close(); return; }
+  if (!DATA) return;
+  const t = e.target.closest('[data-pupil],[data-subj],[data-pview],[data-gfield],[data-step],[data-open]');
+  if (!t) return;
+  if ('pupil' in t.dataset){ ui.pupil = t.dataset.pupil === '' ? null : +t.dataset.pupil; }
+  else if ('subj' in t.dataset){ ui.subj = t.dataset.subj || null; render.keep = true; }
+  else if ('pview' in t.dataset){ ui.pview = t.dataset.pview; render.keep = true; }
+  else if ('gfield' in t.dataset){ ui.gfield = t.dataset.gfield; render.keep = true; }
+  else if ('step' in t.dataset){ ui.pupil = Math.max(0, Math.min(DATA.pupils.length - 1, ui.pupil + +t.dataset.step)); }
+  else if ('open' in t.dataset){ ui.pupil = +t.dataset.open; }
+  saveUI(); render();
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'q'){ ui.q = e.target.value; saveUI(); render.focusQ = true; render.keep = true; render(); }
+});
+document.addEventListener('keydown', e => {
+  if (e.target.id === 'q' && e.key === 'Enter'){ const b = $('aside [data-pupil]:not([data-pupil=""])'); if (b){ ui.pupil = +b.dataset.pupil; saveUI(); render(); } }
+});
+document.addEventListener('change', e => { if (e.target.id === 'gsort'){ ui.gsort = e.target.value; saveUI(); render.keep = true; render(); } });
+// drag and drop anywhere
+let dragN = 0;
+addEventListener('dragenter', e => { e.preventDefault(); dragN++; document.body.classList.add('dragging'); });
+addEventListener('dragleave', () => { if (--dragN <= 0){ dragN = 0; document.body.classList.remove('dragging'); } });
+addEventListener('dragover', e => e.preventDefault());
+addEventListener('drop', e => { e.preventDefault(); dragN = 0; document.body.classList.remove('dragging'); const f = e.dataTransfer.files[0]; if (f) readFile(f); });
+
+/* ---------- start ---------- */
+(function start(){
+  if (typeof XLSX === 'undefined'){ renderWelcome('The spreadsheet reader didn’t load. Check the internet connection and refresh.'); return; }
+  loadStaff();
+  const saved = ls.get(KEY);
+  if (saved && saved.data && saved.data.pupils) loadData(saved.data, saved.file, saved.at);
+  else renderWelcome();
+})();
+</script>
+</body>
+</html>
