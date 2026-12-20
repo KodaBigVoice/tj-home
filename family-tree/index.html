@@ -41,6 +41,10 @@ summary.btn::-webkit-details-marker{display:none}
 .mpop hr{border:0;border-top:1px solid var(--rule);margin:4px 0;width:100%}
 #banner{background:#e3ede6;border-bottom:1px solid #b9cfc0;padding:7px 14px;font-size:13px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
 #banner[hidden]{display:none}
+#reopen{background:#e3ede6;border-bottom:1px solid #b9cfc0;padding:7px 14px;font-size:13px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+#reopen[hidden]{display:none}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#17241f;color:#fff;padding:9px 16px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:50}
+#toast.show{opacity:1;transform:translateX(-50%)}
 main{flex:1;display:flex;min-height:0;position:relative}
 #stage{flex:1;position:relative;min-width:0;background:radial-gradient(ellipse at 50% 35%,#f7f9f5 0%,var(--bg2) 100%);overflow:hidden}
 #stage.drop::after{content:"Drop a family .json file to open it";position:absolute;inset:12px;z-index:9;display:flex;align-items:center;justify-content:center;border:2px dashed var(--accent);border-radius:14px;background:rgba(250,251,248,.88);font:600 26px var(--disp);color:var(--accent)}
@@ -132,7 +136,7 @@ dialog::backdrop{background:rgba(15,25,20,.4)}
   <div class="search"><input id="q" placeholder="Find a person…" autocomplete="off" aria-label="Find a person"><div id="qres" hidden></div></div>
   <span id="fstat" aria-live="polite"></span>
   <button class="btn" id="bOpen" title="Open a family .json file (Ctrl+O)">Open<span class="kbd">Ctrl O</span></button>
-  <button class="btn" id="bSave" title="Save to a .json file (Ctrl+S)">Save<span class="kbd">Ctrl S</span></button>
+  <button class="btn" id="bSave" title="Link to a .json file and autosave to it (Ctrl+S)">Save<span class="kbd">Ctrl S</span></button>
   <button class="btn" id="bUndo" disabled>↶ Undo</button>
   <button class="btn primary" id="bAdd">+ Person</button>
   <button class="btn" id="bFocus" aria-pressed="false" title="Show only the selected person's ancestors, descendants and siblings">Focus view</button>
@@ -142,6 +146,7 @@ dialog::backdrop{background:rgba(15,25,20,.4)}
   <details class="menu" id="menu"><summary class="btn">File ▾</summary>
     <div class="mpop">
       <button data-m="saveas">Save as a new file…</button>
+      <button data-m="download">Download a copy</button>
       <button data-m="backup">Back up (copy text)</button>
       <button data-m="restore">Restore from pasted text…</button>
       <hr>
@@ -155,6 +160,7 @@ dialog::backdrop{background:rgba(15,25,20,.4)}
     </div>
   </details>
 </header>
+<div id="reopen" class="note" hidden><span id="reopenTxt"></span><button class="btn primary" id="reopenGo">Reopen</button><button class="btn" id="reopenNo">Not now</button></div>
 <div id="banner" hidden><span id="bannerTxt"></span><button class="btn" id="bBackup">Back up now</button><button class="btn" id="bLater">Later</button></div>
 <main>
   <div id="stage">
@@ -1292,7 +1298,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.search'))qres.hidde
 $('#title').addEventListener('input',e=>{S.title=e.target.value;persist();});
 $('#bUndo').onclick=doUndo;
 document.addEventListener('keydown',e=>{
-  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();doSave(e.shiftKey);return;}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();doSave(true,e.shiftKey);return;}
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='o'){e.preventDefault();doOpen();return;}
   if(e.key==='Escape'&&pickMode){pickMode=false;renderPanel();return;}
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();doUndo();}
@@ -1328,7 +1334,7 @@ async function restoreFrom(text,h=null,name=''){
     if(!d)throw new Error();
     if(dirty&&S.people.length&&!await ask(`You have unsaved changes. Replace the current tree with this file (${d.people.length} people)? You can undo this.`,'Replace'))return;
     snap();S=d;sel=null;cmp=null;persist();L=null;render();renderPanel();fitView(false);
-    fh=h;fname=name||(h&&h.name)||'';dirty=false;updStat();
+    clearTimeout(saveTimer);fh=h;fname=name||(h&&h.name)||'';dirty=false;updStat();if(h)rememberHandle();
     if(xdlg.open)xdlg.close();
   }catch(err){ask('That doesn\'t look like a family tree backup.','OK');}
 }
@@ -1392,7 +1398,8 @@ $('#menu').addEventListener('click',async e=>{
   const b=e.target.closest('[data-m]');if(!b)return;
   $('#menu').open=false;
   const m=b.dataset.m;
-  if(m==='saveas')doSave(true);
+  if(m==='saveas')doSave(true,true);
+  else if(m==='download')downloadCopy();
   else if(m==='backup')openBackup();
   else if(m==='restore')openRestore();
   else if(m==='png')exportPng();
@@ -1404,43 +1411,123 @@ $('#menu').addEventListener('click',async e=>{
 });
 
 
-/* ---------- save & open (JSON files) ---------- */
-let fh=null,fname='',dirty=false;
+/* ---------- linked file: open once, then it autosaves (same idea as Prep Tracker) ---------- */
+const HAS_FS='showOpenFilePicker' in window&&'showSaveFilePicker' in window;
+let fh=null,fname='',dirty=false,saving=false,saveTimer=null,knownMod=0,rev=0;
 const fstat=$('#fstat');
-const JTYPES=[{description:'Family tree',accept:{'application/json':['.json']}}];
+const JTYPES=[{description:'Family tree file',accept:{'application/json':['.json']}}];
 const slug=()=>(S.title||'family-tree').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-').toLowerCase()||'family-tree';
 const fileText=()=>JSON.stringify({app:'family-tree',version:1,...S},null,2);
-function updStat(){
-  fstat.className=dirty?'dirty':'';
-  fstat.textContent=dirty?(fname?fname+' · unsaved changes':'Unsaved changes'):(fname?'Saved · '+fname:'Kept in this browser');
-  fstat.title=fstat.textContent;
+function toast(msg){
+  let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.appendChild(t);}
+  t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),3500);
 }
-function markDirty(){if(!dirty){dirty=true;}updStat();}
-async function doSave(forceAs){
-  const text=fileText();let name=fname||slug()+'.json';
-  let done=false;
-  if(window.showSaveFilePicker){
-    try{
-      if(!fh||forceAs)fh=await showSaveFilePicker({suggestedName:name,types:JTYPES});
-      const w=await fh.createWritable();await w.write(text);await w.close();
-      fname=fh.name;done=true;
-    }catch(e){if(e&&e.name==='AbortError')return;fh=null;}
+function updStat(){
+  let txt,cls='';
+  if(saving)txt='Saving…';
+  else if(!fh){txt=HAS_FS?'Not saved to a file yet':(dirty?'Changes not downloaded':'Up to date');if(dirty&&HAS_FS)cls='dirty';}
+  else if(dirty){txt='Unsaved changes';cls='dirty';}
+  else txt='Saved to '+fname;
+  fstat.className=cls;fstat.textContent=txt;fstat.title=txt;
+}
+function markDirty(){
+  dirty=true;rev++;updStat();
+  clearTimeout(saveTimer);
+  if(fh)saveTimer=setTimeout(()=>doSave(false),900);
+}
+async function ensurePerm(h,interactive){
+  try{
+    if(await h.queryPermission({mode:'readwrite'})==='granted')return true;
+    if(!interactive)return false;
+    return (await h.requestPermission({mode:'readwrite'}))==='granted';
+  }catch(e){return false;}
+}
+function downloadCopy(){
+  const name=(fname||slug()+'.json');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([fileText()],{type:'application/json'}));a.download=name.endsWith('.json')?name:name+'.json';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+async function doSave(interactive=true,forceAs=false){
+  if(saving){clearTimeout(saveTimer);saveTimer=setTimeout(()=>doSave(interactive,forceAs),400);return;}
+  if(forceAs||!fh){
+    if(!interactive)return;
+    if(!HAS_FS){downloadCopy();dirty=false;markBackedUp();updStat();return;}
+    try{const h=await showSaveFilePicker({suggestedName:slug()+'.json',types:JTYPES});fh=h;fname=h.name;}
+    catch(e){if(e&&e.name==='AbortError')return;downloadCopy();dirty=false;markBackedUp();updStat();return;}
   }
-  if(!done){
-    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name.endsWith('.json')?name:name+'.json';
-    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);fname=a.download;
-  }
-  dirty=false;markBackedUp();updStat();
+  if(!await ensurePerm(fh,interactive)){updStat();return;}
+  const r0=rev,text=fileText();
+  saving=true;updStat();
+  try{
+    const w=await fh.createWritable();await w.write(text);await w.close();
+    try{knownMod=(await fh.getFile()).lastModified;}catch(e){}
+    if(rev===r0)dirty=false;
+    markBackedUp();rememberHandle();
+  }catch(e){toast('Couldn’t save to the file: '+(e.message||e)+'. Use File ▸ Download a copy.');}
+  finally{saving=false;updStat();if(dirty&&fh){clearTimeout(saveTimer);saveTimer=setTimeout(()=>doSave(false),900);}}
+}
+/* remember the last files (IndexedDB) so they can be reopened with one click */
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('familytree-v1',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+async function kv(k,val){
+  try{
+    const db=await idb();
+    return await new Promise((res,rej)=>{
+      const t=db.transaction('kv',val===undefined?'readonly':'readwrite'),st=t.objectStore('kv');
+      const rq=val===undefined?st.get(k):(val===null?st.delete(k):st.put(val,k));
+      rq.onsuccess=()=>res(rq.result);rq.onerror=()=>rej(rq.error);
+    });
+  }catch(e){return undefined;}
+}
+async function recentList(){return ((await kv('recent'))||[]).filter(x=>x&&x.h).slice(0,3);}
+async function rememberHandle(){
+  if(!fh)return;
+  const keep=[];
+  for(const x of await recentList()){try{if(!(await x.h.isSameEntry(fh)))keep.push(x);}catch(e){keep.push(x);}}
+  await kv('recent',[{h:fh,meta:{name:fname,title:S.title,people:S.people.length,at:Date.now()}},...keep].slice(0,3));
+}
+async function openHandle(h){
+  if(!await ensurePerm(h,true))return;
+  const f=await h.getFile();
+  await restoreFrom(await f.text(),h,h.name);
+  knownMod=f.lastModified;
 }
 async function doOpen(){
-  if(window.showOpenFilePicker){
-    try{const [h]=await showOpenFilePicker({types:JTYPES});const f=await h.getFile();restoreFrom(await f.text(),h,f.name);return;}
-    catch(e){if(e&&e.name==='AbortError')return;}
+  if(HAS_FS){
+    try{const [h]=await showOpenFilePicker({types:JTYPES});await openHandle(h);return;}
+    catch(e){if(e&&e.name==='AbortError')return;toast(e.message||'Couldn’t open that file.');return;}
   }
   $('#file').click();
 }
-$('#bSave').onclick=()=>doSave(false);
+$('#bSave').onclick=()=>doSave(true);
 $('#bOpen').onclick=doOpen;
+/* pick up changes made to the file elsewhere (e.g. on another device) when coming back to the tab */
+async function checkExternal(){
+  if(!fh||saving)return;
+  try{
+    if(await fh.queryPermission({mode:'readwrite'})!=='granted')return;
+    const f=await fh.getFile();
+    if(!knownMod||f.lastModified<=knownMod){if(!knownMod)knownMod=f.lastModified;return;}
+    knownMod=f.lastModified;
+    if(dirty)return;
+    const d=sanitize(JSON.parse(await f.text()));if(!d)return;
+    S=d;if(sel&&!byId(sel))sel=null;
+    try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
+    L=null;render();renderPanel();toast('Updated from the file');
+  }catch(e){}
+}
+window.addEventListener('focus',checkExternal);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkExternal();});
+window.addEventListener('beforeunload',e=>{if(dirty&&fh){e.preventDefault();e.returnValue='';}});
+/* "reopen last file" bar */
+(async()=>{
+  if(!HAS_FS)return;
+  const r=await recentList();if(!r.length)return;
+  const x=r[0],bar=$('#reopen');
+  $('#reopenTxt').innerHTML='Reopen <b>'+esc(x.meta&&x.meta.name||x.h.name)+'</b> to keep autosaving to it.';
+  bar.hidden=false;
+  $('#reopenGo').onclick=async()=>{try{await openHandle(x.h);bar.hidden=true;}catch(e){toast('Couldn’t reopen that file. It may have moved. Try Open.');}};
+  $('#reopenNo').onclick=()=>{bar.hidden=true;};
+})();
 ['dragenter','dragover'].forEach(t=>window.addEventListener(t,e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){e.preventDefault();stage.classList.add('drop');}}));
 window.addEventListener('dragleave',e=>{if(!e.relatedTarget)stage.classList.remove('drop');});
 window.addEventListener('drop',async e=>{
@@ -1449,7 +1536,8 @@ window.addEventListener('drop',async e=>{
   const it=e.dataTransfer.items&&e.dataTransfer.items[0],hp=it&&it.getAsFileSystemHandle?it.getAsFileSystemHandle():null;
   const f=e.dataTransfer.files[0];let h=null;
   try{h=hp?await hp:null;if(h&&h.kind!=='file')h=null;}catch(_){h=null;}
-  restoreFrom(await f.text(),h,f.name);
+  await restoreFrom(await f.text(),h,f.name);
+  if(h){try{knownMod=(await h.getFile()).lastModified;}catch(_){}}
 });
 
 /* ---------- minimap ---------- */
