@@ -23,6 +23,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .btn.primary:hover{background:var(--accent2)}
 .btn.danger{color:var(--danger);border-color:#dcb3ad}
 summary.btn::-webkit-details-marker{display:none}
+.btn.on{background:var(--accent);color:#fff;border-color:var(--accent2)}
+#svg.reorder{cursor:grabbing}
 .kbd{font-size:11px;color:var(--soft);margin-left:6px;font-weight:400}
 #fstat{font-size:12.5px;color:var(--soft);max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #fstat.dirty{color:var(--route);font-weight:500}
@@ -133,6 +135,7 @@ dialog::backdrop{background:rgba(15,25,20,.4)}
   <button class="btn" id="bSave" title="Save to a .json file (Ctrl+S)">Save<span class="kbd">Ctrl S</span></button>
   <button class="btn" id="bUndo" disabled>↶ Undo</button>
   <button class="btn primary" id="bAdd">+ Person</button>
+  <button class="btn" id="bFocus" aria-pressed="false" title="Show only the selected person's ancestors, descendants and siblings">Focus view</button>
   <button class="btn" id="bFit">Fit all</button>
   <button class="btn" id="bZo" aria-label="Zoom out">−</button>
   <button class="btn" id="bZi" aria-label="Zoom in">+</button>
@@ -145,6 +148,7 @@ dialog::backdrop{background:rgba(15,25,20,.4)}
       <button data-m="png">Export as image (PNG)</button>
       <button data-m="print">Print / save as poster PDF</button>
       <hr>
+      <button data-m="expand">Expand all branches</button>
       <button data-m="reset">Reset manual positions</button>
       <button data-m="sample">Load sample family</button>
       <button data-m="clear">Clear everything</button>
@@ -161,6 +165,7 @@ dialog::backdrop{background:rgba(15,25,20,.4)}
       <div><svg width="34" height="8"><path d="M1 4H33" stroke="#6f7f78" stroke-width="2" stroke-dasharray="7 6" stroke-linecap="round"/></svg>Ex-partner</div>
       <div><svg width="34" height="8"><path d="M1 4H33" stroke="#6f7f78" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round"/></svg>Adopted child</div>
       <div><svg width="34" height="8"><path d="M1 4H33" stroke="#6f7f78" stroke-width="2" stroke-dasharray="9 4 2 4" stroke-linecap="round"/></svg>Step child</div>
+      <div style="margin-top:2px">Drag a card sideways to reorder siblings</div>
     </div>
     <div id="mini"><svg id="miniSvg" aria-label="Minimap: click or drag to move around"></svg><small>Scroll to zoom · drag to pan</small></div>
   </div>
@@ -689,6 +694,64 @@ function relate(aId,bId){
   return null;
 }
 
+
+/* ---------- collapse & focus ---------- */
+let focusMode=false;
+const collapsed=new Set((()=>{try{return JSON.parse(localStorage.getItem('familyTree.collapsed')||'[]');}catch(e){return [];}})());
+const saveCollapsed=()=>{try{localStorage.setItem('familyTree.collapsed',JSON.stringify([...collapsed]));}catch(e){}};
+function descendantsOf(id){
+  const out=new Set(),st=[id];
+  while(st.length){const x=st.pop();for(const f of famsOf(x))for(const c of S.people)if(c.fam===f.id&&!out.has(c.id)){out.add(c.id);st.push(c.id);}}
+  return out;
+}
+function hiddenByCollapse(){
+  const hid=new Map();
+  for(const cid of collapsed){
+    if(!byId(cid))continue;
+    const d=descendantsOf(cid);
+    d.forEach(x=>hid.set(x,cid));
+    for(const x of d)for(const f of famsOf(x)){
+      const o=otherIn(f,x);
+      if(o.id===cid||d.has(o.id))continue;
+      const of=famById(o.fam);
+      if(!of||d.has(of.a)||d.has(of.b)||of.a===cid||of.b===cid)hid.set(o.id,cid);
+    }
+  }
+  return hid;
+}
+function focusSet(id){
+  const out=new Set([id]);
+  const anc=ancestorsOf(id);anc.forEach(a=>out.add(a));
+  [id,...anc].forEach(x=>famsOf(x).forEach(f=>{out.add(f.a);out.add(f.b);}));
+  const pf=famById(byId(id).fam);
+  if(pf)S.people.filter(c=>c.fam===pf.id).forEach(c=>out.add(c.id));
+  for(const par of pf?[pf.a,pf.b]:[])for(const g of famsOf(par))S.people.filter(c=>c.fam===g.id).forEach(c=>out.add(c.id));
+  descendantsOf(id).forEach(d=>{out.add(d);famsOf(d).forEach(f=>{out.add(f.a);out.add(f.b);});});
+  return out;
+}
+let VM={people:[],fams:[],counts:new Map()};
+function viewModel(){
+  const hid=hiddenByCollapse();
+  const focus=focusMode&&sel&&byId(sel)?focusSet(sel):null;
+  const p0=S.people.filter(p=>!hid.has(p.id)&&(!focus||focus.has(p.id)));
+  const ids=new Set(p0.map(p=>p.id));
+  const fams=S.fams.filter(f=>ids.has(f.a)&&ids.has(f.b));
+  const fids=new Set(fams.map(f=>f.id));
+  const people=p0.map(p=>p.fam&&!fids.has(p.fam)?{...p,fam:null}:p);
+  const counts=new Map();
+  for(const [,root] of hid)counts.set(root,(counts.get(root)||0)+1);
+  for(const k of [...counts.keys()])if(!ids.has(k))counts.delete(k);
+  return {people,fams,counts};
+}
+function reveal(id){
+  if(!id||!hiddenByCollapse().has(id))return;
+  const anc=new Set(ancestorsOf(id));
+  famsOf(id).forEach(f=>ancestorsOf(otherIn(f,id).id).forEach(a=>anc.add(a)));
+  for(const c of [...collapsed])if(anc.has(c))collapsed.delete(c);
+  if(hiddenByCollapse().has(id))collapsed.clear();
+  saveCollapsed();
+}
+
 /* ---------- rendering ---------- */
 const svg=$('#svg'),vp=$('#vp'),treeG=$('#tree'),stage=$('#stage'),panel=$('#panel');
 const mctx=document.createElement('canvas').getContext('2d');
@@ -756,6 +819,8 @@ function markup(L,hl){
       out+=`<text x="${q.x}" y="${ty}" text-anchor="middle" font-size="14" font-weight="600"${p.unknown?' font-style="italic"':''} fill="${p.unknown?'#7d8a83':'#17241f'}" ${FA}>${esc(l)}</text>`;ty+=17;
     }
     if(life)out+=`<text x="${q.x}" y="${ty+1}" text-anchor="middle" font-size="11.5" fill="#56645e" ${FA}>${life}</text>`;
+    const cn=VM.counts.get(p.id);
+    if(cn)out+=`<g data-expand="${p.id}" style="cursor:pointer"><rect x="${x+CW-46}" y="${y+CH-10}" width="42" height="20" rx="10" fill="#1f4d3f" stroke="#fff" stroke-width="1.5"/><text x="${x+CW-25}" y="${y+CH+4}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#fff" ${FA}>+${cn}</text></g>`;
     out+='</g>';
   }
   return out;
@@ -763,8 +828,9 @@ function markup(L,hl){
 function applyView(){vp.setAttribute('transform',`translate(${v.x} ${v.y}) scale(${v.k})`);updMiniView();}
 function render(){
   const prev=L;
-  const sig=JSON.stringify([S.people.map(p=>[p.id,p.fam,p.rel,yearOf(p.birth),p.ord]),S.fams.map(f=>[f.id,f.a,f.b,f.status,yearOf(f.married),yearOf(f.divorced),f.leftId])]);
-  if(!L||sig!==lastSig){L=computeLayout(S.people,S.fams);lastSig=sig;}
+  VM=viewModel();
+  const sig=JSON.stringify([VM.people.map(p=>[p.id,p.fam,p.rel,yearOf(p.birth),p.ord]),VM.fams.map(f=>[f.id,f.a,f.b,f.status,yearOf(f.married),yearOf(f.divorced),f.leftId])]);
+  if(!L||sig!==lastSig){L=computeLayout(VM.people,VM.fams);lastSig=sig;}
   if(prev&&prev.pos.size){
     const aid=(sel&&prev.pos.has(sel)&&L.pos.has(sel))?sel:[...prev.pos.keys()].find(id=>L.pos.has(id));
     if(aid){const a=prev.pos.get(aid),b=L.pos.get(aid);v.x+=(a.x-b.x)*v.k;v.y+=(a.y-b.y)*v.k;}
@@ -817,7 +883,7 @@ const rel=e=>{const r=stage.getBoundingClientRect();return {x:e.clientX-r.left,y
 svg.addEventListener('pointerdown',e=>{
   svg.setPointerCapture(e.pointerId);cancelAnim();
   ptrs.set(e.pointerId,rel(e));
-  if(ptrs.size===1){drag={sx:e.clientX,sy:e.clientY,vx:v.x,vy:v.y,moved:false,target:e.target.closest('[data-id]')?.dataset.id||null};}
+  if(ptrs.size===1){drag={sx:e.clientX,sy:e.clientY,vx:v.x,vy:v.y,moved:false,target:e.target.closest('[data-id]')?.dataset.id||null,exp:e.target.closest('[data-expand]')?.dataset.expand||null};}
   else if(ptrs.size===2){
     const [a,b]=[...ptrs.values()];
     pinch={d0:Math.hypot(a.x-b.x,a.y-b.y)||1,k0:v.k,vx:v.x,vy:v.y,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2};
@@ -833,8 +899,8 @@ svg.addEventListener('pointermove',e=>{
     v.k=k;v.x=cx-wx*k;v.y=cy-wy*k;applyView();
   }else if(drag&&ptrs.size===1){
     const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;
-    if(!drag.moved&&Math.hypot(dx,dy)>4){drag.moved=true;svg.classList.add('dragging');}
-    if(drag.moved){v.x=drag.vx+dx;v.y=drag.vy+dy;applyView();}
+    if(!drag.moved&&Math.hypot(dx,dy)>4){drag.moved=true;if(drag.target&&!drag.exp&&startReorder(drag))drag.reorder=true;else svg.classList.add('dragging');}
+    if(drag.moved){if(drag.reorder)moveReorder(drag,dx);else{v.x=drag.vx+dx;v.y=drag.vy+dy;applyView();}}
   }
 });
 function endPtr(e,cancel){
@@ -842,8 +908,10 @@ function endPtr(e,cancel){
   ptrs.delete(e.pointerId);
   if(ptrs.size<2)pinch=null;
   if(ptrs.size===0){
-    svg.classList.remove('dragging');
-    if(drag&&!drag.moved&&!cancel){if(pickMode&&drag.target&&drag.target!==sel){cmp=drag.target;pickMode=false;render();renderPanel();fitRoute();}else drag.target?select(drag.target,true):select(null);}
+    svg.classList.remove('dragging');svg.classList.remove('reorder');
+    if(drag&&drag.reorder){finishReorder(drag,cancel);}
+    else if(drag&&!drag.moved&&!cancel&&drag.exp){toggleCollapse(drag.exp);}
+    else if(drag&&!drag.moved&&!cancel){if(pickMode&&drag.target&&drag.target!==sel){cmp=drag.target;pickMode=false;render();renderPanel();fitRoute();}else drag.target?select(drag.target,true):select(null);}
     drag=null;
   }
 }
@@ -859,12 +927,55 @@ $('#bZi').onclick=()=>{const vis=visible();animateTo(zoomTarget(vis.w/2,vis.h/2,
 $('#bZo').onclick=()=>{const vis=visible();animateTo(zoomTarget(vis.w/2,vis.h/2,1/1.35));};
 function zoomTarget(cx,cy,f){const k=Math.min(3,Math.max(0.05,v.k*f)),r=k/v.k;return {k,x:cx-(cx-v.x)*r,y:cy-(cy-v.y)*r};}
 
+
+function toggleCollapse(id){
+  if(collapsed.has(id))collapsed.delete(id);else collapsed.add(id);
+  saveCollapsed();render();renderPanel();
+}
+let insLine=null;
+function startReorder(d){
+  const gi=L.groupOf.get(d.target);if(gi===undefined)return false;
+  const g=L.groups[gi];if(g.units.length<2)return false;
+  const idx=g.units.findIndex(u=>u.members.includes(d.target));if(idx<0)return false;
+  const unit=g.units[idx];
+  const cen=g.units.map(u=>u.members.reduce((a,m)=>a+L.pos.get(m).x,0)/u.members.length);
+  const ys=g.units.map(u=>L.pos.get(u.anchor).y);
+  d.cd={g,idx,unit,cen,y:ys[0],nodes:unit.members.map(m=>svg.querySelector(`.card[data-id="${m}"]`)).filter(Boolean),drop:idx};
+  insLine=document.createElementNS('http://www.w3.org/2000/svg','line');
+  insLine.setAttribute('stroke','#c4621a');insLine.setAttribute('stroke-width','4');insLine.setAttribute('stroke-linecap','round');
+  vp.appendChild(insLine);svg.classList.add('reorder');
+  return true;
+}
+function moveReorder(d,dx){
+  const c=d.cd,wx=dx/v.k;
+  c.nodes.forEach(n=>n.setAttribute('transform',`translate(${wx} 0)`));
+  const cur=c.cen[c.idx]+wx,others=c.cen.filter((_,i)=>i!==c.idx);
+  c.drop=others.filter(x=>x<cur).length;
+  let lx=c.drop===0?others[0]-CW/2-GGAP:c.drop>=others.length?others[others.length-1]+CW/2+GGAP:(others[c.drop-1]+others[c.drop])/2;
+  insLine.setAttribute('x1',lx);insLine.setAttribute('x2',lx);insLine.setAttribute('y1',c.y-CH/2-8);insLine.setAttribute('y2',c.y+CH/2+8);
+}
+const GGAP=18;
+function finishReorder(d,cancel){
+  const c=d.cd;if(insLine){insLine.remove();insLine=null;}
+  if(!cancel&&c.drop!==c.idx){
+    act(()=>{const order=c.g.units.filter(u=>u!==c.unit);order.splice(c.drop,0,c.unit);order.forEach((u,i)=>{byId(u.anchor).ord=i;});});
+  }else{c.nodes.forEach(n=>n.removeAttribute('transform'));}
+}
+$('#bFocus').onclick=()=>{
+  if(!focusMode&&!sel){ask('Select a person first, then Focus view shows just their ancestors, descendants and siblings.','OK');return;}
+  focusMode=!focusMode;
+  $('#bFocus').classList.toggle('on',focusMode);$('#bFocus').setAttribute('aria-pressed',focusMode);
+  render();renderPanel();fitView(true);
+};
+
 function select(id,ensure){
   sel=id&&byId(id)?id:null;
+  reveal(sel);
   if(sel&&sel===cmp)cmp=null;
   if(!sel){cmp=null;pickMode=false;}
   render();renderPanel();
-  if(sel&&ensure){if(v.k<0.45)animateTo(centerTarget(sel,0.8));else ensureVisible(sel);}
+  if(sel&&ensure){if(focusMode)fitView(true);else if(v.k<0.45)animateTo(centerTarget(sel,0.8));else ensureVisible(sel);}
+  else if(focusMode&&!sel)fitView(true);
 }
 
 /* ---------- side panel ---------- */
@@ -916,6 +1027,7 @@ function renderPanel(){
   let h=`<div class="pin"><div class="ph"><div><h2 id="phName">${esc(dispName(p))}</h2><div class="sub">${esc([lifeText(p),{M:'Male',F:'Female',O:'Other'}[p.gender]].filter(Boolean).join(' · '))}</div></div><button class="x" data-act="close" aria-label="Close">×</button></div>
   <div class="quick"><button class="btn" data-act="add" data-kind="parent">+ Parent</button><button class="btn" data-act="add" data-kind="partner">+ Partner</button><button class="btn" data-act="add" data-kind="child">+ Child</button><button class="btn" data-act="add" data-kind="sibling">+ Sibling</button></div>
   ${famBlock(p)}
+  ${descendantsOf(p.id).size?`<div style="margin-top:10px"><button class="btn" data-act="collapse">${collapsed.has(p.id)?'Show their descendants (+'+descendantsOf(p.id).size+')':'Collapse their descendants'}</button></div>`:''}
   ${cmpBox(p)}
   ${moveRow(p)?`<h3>Order among siblings</h3>${moveRow(p)}`:''}
   <details class="dt"${(detOpen||p.unknown)?' open':''}><summary>Details</summary>
@@ -983,6 +1095,7 @@ panel.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act,p=sel&&byId(sel);
   if(a==='close')select(null);
+  else if(a==='collapse'){toggleCollapse(sel);}
   else if(a==='pickcmp'){pickMode=!pickMode;renderPanel();}
   else if(a==='clearcmp'){cmp=null;pickMode=false;render();renderPanel();}
   else if(a==='goto'){select(b.dataset.id,true);}
@@ -1285,6 +1398,7 @@ $('#menu').addEventListener('click',async e=>{
   else if(m==='png')exportPng();
   else if(m==='print')printTree();
   else if(m==='sample'){if(S.people.length&&!await ask('Replace the current tree with the sample family? You can undo this.','Replace'))return;snap();S=sampleData();sel=null;persist();L=null;render();renderPanel();fitView(false);}
+  else if(m==='expand'){collapsed.clear();saveCollapsed();render();renderPanel();}
   else if(m==='reset'){act(()=>{S.people.forEach(x=>{x.ord=null;});S.fams.forEach(f=>{f.leftId=null;});});}
   else if(m==='clear'){if(!await ask('Clear the whole tree? You can undo this, but a backup first is wise.','Clear everything',true))return;snap();S={title:S.title,people:[],fams:[]};sel=null;persist();render();renderPanel();fitView(false);}
 });

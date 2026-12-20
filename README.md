@@ -13,7 +13,7 @@ Small pages without their own site live here in their own folders:
 | `hyde-park-lap/` | Hyde Park Lap Viewer |
 | `vic-lap/` | VIC Lap Viewer |
 | `engine-note-lab/` | Engine Note Lab |
-| `family-tree/` | Family Tree (redesign: stone/teal palette, Fraunces + Inter; Save/Open .json with Ctrl+S / Ctrl+O and drag-and-drop; relationship finder; minimap; kept in this browser as well) |
+| `family-tree/` | Family Tree (redesign: stone/teal palette, Fraunces + Inter; Save/Open .json with Ctrl+S / Ctrl+O and drag-and-drop; relationship finder; minimap; focus view; collapse/expand branches; drag cards to reorder siblings; kept in this browser as well) |
 | `skyreach/` | Skyreach (prototype creature-collecting RPG; progress saved in this browser) |
 | `lunch-queue/` | Matchday Queues |
 | `timetable-maker/` | Timetable Maker |
