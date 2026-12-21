@@ -42,7 +42,7 @@ header svg{width:100%;height:auto;display:block}
    <h1>Skyreach Dex</h1>
    <p>Every creature designed for Skyreach so far, in dex order. Tap one to see its stats, evolution line and where it lives.</p>
    <div id="figs"></div>
-   <div class="build">Last build 21 Dec 2026, 17:20</div>
+   <div class="build">Last build 21 Dec 2026, 17:45</div>
   </div>
   <svg viewBox="0 0 420 220" aria-hidden="true">
    <defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ed36a"/><stop offset="1" stop-color="#4fa64a"/></linearGradient>
@@ -89,7 +89,7 @@ header svg{width:100%;height:auto;display:block}
  <input id="q" type="search" placeholder="Search names, designs, places" aria-label="Search">
  <select id="area" aria-label="Area"><option value="">All areas</option></select>
  <select id="stage" aria-label="Stage"><option value="">All stages</option><option value="base">First stage</option><option value="middle">Middle stage</option><option value="final">Final stage</option><option value="single">Doesn't evolve</option></select>
- <select id="artf" aria-label="Art"><option value="">All art</option><option value="gemini">Gemini art</option><option value="placeholder">Placeholder art</option><option value="none">No art yet</option><option value="ingame">In the game now</option></select>
+ <select id="artf" aria-label="Art"><option value="">All art</option><option value="gemini">Gemini art</option><option value="placeholder">Game placeholder</option><option value="sketch">Claude sketch</option><option value="ingame">In the game now</option></select>
  <select id="sort" aria-label="Sort"><option value="n">Dex order</option><option value="bst">Highest total</option><option value="0">Highest HP</option><option value="1">Highest Attack</option><option value="2">Highest Defence</option><option value="3">Highest Sp. Atk</option><option value="4">Highest Sp. Def</option><option value="5">Fastest</option><option value="name">A to Z</option></select>
  <button id="reset" type="button">Clear</button>
  <span id="count"></span>
@@ -146,14 +146,14 @@ dialog::backdrop{background:#06102499}
 <style>
 footer{color:var(--mute);font-size:14px}
 </style>
-<footer class="band"><div class="wrap">Art in progress: creatures without Gemini art show the game's placeholder or a type-coloured marker. Designs come from the Skyreach design bible.</div></footer>
+<footer class="band"><div class="wrap">Art in progress: creatures without Gemini art show the game's placeholder sprite or a rough sketch by Claude, to give a sense of each design until the real art arrives. Designs come from the Skyreach design bible.</div></footer>
 
 <script>
 {
 const TC={Normal:'#959566',Fire:'#e3702a',Water:'#4a7be6',Electric:'#c9980c',Grass:'#4aa338',Ice:'#36aaa5',Fighting:'#bf2c26',Poison:'#963895',Ground:'#b8883a',Flying:'#7a6ade',Psychic:'#ea4579',Bug:'#80931a',Rock:'#a08c2e',Ghost:'#674d8d',Dragon:'#6833ec',Dark:'#5c493b',Steel:'#77779a',Fairy:'#c8659b'};
 const SN=['HP','Attack','Defence','Sp. Atk','Sp. Def','Speed'];
 const SC=['#e05a4f','#ee9a3a','#e8c53a','#5c8ee6','#58b06a','#d05fa8'];
-const ART={gemini:'Gemini art',placeholder:'Placeholder art',none:'No art yet'};
+const ART={gemini:'Gemini art',placeholder:'Game placeholder',sketch:'Claude sketch',none:'No art yet'};
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>'#'+String(n).padStart(3,'0');
@@ -163,7 +163,7 @@ const st={};
 try{Object.assign(st,JSON.parse(localStorage.getItem('skyreach-dex')||'{}'))}catch(e){}
 
 function artHTML(e){
- if(e.img)return `<img src="${e.img}" alt="${esc(e.name)}" loading="lazy">`;
+ if(e.img)return `<img src="${e.img}" alt="${esc(e.name)}" loading="lazy">${e.art==='sketch'?'<span class="tag">Sketch</span>':''}`;
  const col=TC[e.types[0]],col2=TC[e.types[1]]||col;
  return `<div class="ph" style="background:linear-gradient(135deg,${col},${col2})">${esc(e.name[0])}</div><span class="tag">Art to come</span>`;
 }
