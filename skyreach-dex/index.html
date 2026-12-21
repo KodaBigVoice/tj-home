@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skyreach Dex</title>
+<meta name="claude:search" content="A browsable creature dex for Skyreach, an original DS-style creature-collecting game set on floating sky islands. Search, filter by type, area or stage, and sort by stats; open any creature for its art, stat bars, evolution line, abilities and where to find it. Looks like a bright sky-blue field guide with pixel-art sprites, similar to a Pokédex.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sky:light-dark(#2f6fd6,#0e1c3d);--sky2:light-dark(#7fb5f5,#1d3570);--bg:light-dark(#eef4fc,#0a1328);--card:light-dark(#ffffff,#13213f);--ink:light-dark(#10213f,#e8eefb);--mute:light-dark(#566683,#9fb0d0);--line:light-dark(#d6e2f3,#243660);--acc:#ff7a59;--mint:light-dark(#0f9f7a,#4fe3b8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.05;margin:0}
+.band{padding-block:clamp(22px,3vw,44px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;color:#fff;font-size:13px;font-weight:800;line-height:1.6}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:linear-gradient(180deg,var(--sky),var(--sky2));color:#fff;position:relative;overflow:hidden}
+header .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+header h1{font-size:clamp(36px,6vw,52px)}
+header p{margin:10px 0 0;max-width:34em;color:#eaf2ff}
+#figs{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:18px}
+#figs div{font-family:Fredoka,sans-serif;font-size:30px;line-height:1}
+#figs span{display:block;font:700 13px Nunito,sans-serif;color:#dbe8ff;margin-top:4px}
+header svg{width:100%;height:auto;display:block}
+.build{font-size:13px;color:#dbe8ff;margin-top:14px}
+@media(max-width:700px){header .wrap{grid-template-columns:1fr}header svg{max-height:150px}}
+</style>
+<header class="band">
+ <div class="wrap">
+  <div>
+   <h1>Skyreach Dex</h1>
+   <p>Every creature designed for Skyreach so far, in dex order. Tap one to see its stats, evolution line and where it lives.</p>
+   <div id="figs"></div>
+   <div class="build">Last build 21 Dec 2026, 17:20</div>
+  </div>
+  <svg viewBox="0 0 420 220" aria-hidden="true">
+   <defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ed36a"/><stop offset="1" stop-color="#4fa64a"/></linearGradient>
+   <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b98a5a"/><stop offset="1" stop-color="#6e4d34"/></linearGradient></defs>
+   <g fill="#fff" opacity=".55"><ellipse cx="80" cy="40" rx="46" ry="12"/><ellipse cx="330" cy="28" rx="56" ry="13"/><ellipse cx="250" cy="200" rx="70" ry="12"/></g>
+   <g opacity=".7" transform="translate(300 130) scale(.6)"><path d="M-70 0h140l-30 40-30 30-20-10-30 12z" fill="url(#g2)"/><path d="M-72 0q72-22 144 0z" fill="url(#g1)"/></g>
+   <g transform="translate(170 110)"><path d="M-110 0h220l-46 52-40 46-30-18-34 30-30-36-40-74z" fill="url(#g2)"/><path d="M-60 40l20 40M20 30l10 50" stroke="#5a3d29" stroke-width="5"/><path d="M-114 2q114-34 228 0z" fill="url(#g1)"/>
+   <rect x="-64" y="-46" width="30" height="40" fill="#f4ead8"/><path d="M-70-46l21-20 21 20z" fill="#e3702a"/><g transform="translate(-49 -66)" stroke="#f4ead8" stroke-width="4"><path d="M0 0l-22-22M0 0l22-22M0 0l-22 22M0 0l22 22"/></g>
+   <path d="M40-4c0-20 6-36 14-36s14 16 14 36z" fill="#2f8a3c"/><path d="M70-4c0-14 4-26 10-26s10 12 10 26z" fill="#3a9c47"/></g>
+   <g transform="translate(70 150) scale(.42)"><path d="M-70 0h140l-30 40-30 30-20-10-30 12z" fill="url(#g2)"/><path d="M-72 0q72-22 144 0z" fill="url(#g1)"/></g>
+   <path d="M360 70l18 10-18 10 4-10z" fill="#ff7a59"/><path d="M364 80q-30 20-60 6" stroke="#fff" stroke-width="1.5" fill="none" opacity=".8"/>
+  </svg>
+ </div>
+</header>
+
+<style>
+#types{background:var(--card);border-bottom:1px solid var(--line)}
+#types h2{font-size:22px;margin-bottom:4px}
+#types p{margin:0 0 12px;color:var(--mute);font-size:15px}
+#tbars{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px 22px}
+.tb{display:grid;grid-template-columns:78px minmax(0,1fr) 28px;align-items:center;gap:8px;border:0;background:none;padding:3px 4px;border-radius:8px;cursor:pointer;text-align:left;min-height:32px}
+.tb:hover{background:var(--bg)}
+.tb[aria-pressed=true]{background:var(--bg);box-shadow:inset 0 0 0 2px var(--acc)}
+.tb i{display:block;height:12px;border-radius:6px}
+.tb b{font-size:14px;text-align:right}
+@media(max-width:600px){#tbars{grid-template-columns:1fr 1fr;gap:2px 12px}.tb{grid-template-columns:70px minmax(0,1fr) 22px;gap:6px}}
+</style>
+<section id="types" class="band"><div class="wrap">
+ <h2 id="th">Types across the dex</h2>
+ <p>How many creatures carry each type. Tap a type to show only those creatures.</p>
+ <div id="tbars"></div>
+</div></section>
+
+<style>
+#ctl{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-block:12px}
+#ctl .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#ctl input,#ctl select{height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 12px;font-size:16px}
+#q{flex:1 1 200px}
+#count{margin-left:auto;color:var(--mute);font-weight:700;font-size:15px}
+#reset{height:44px;border:0;border-radius:10px;background:var(--acc);color:#fff;font-weight:800;padding:0 16px;cursor:pointer}
+@media(max-width:900px){#ctl{position:static}}
+</style>
+<div id="ctl"><div class="wrap">
+ <input id="q" type="search" placeholder="Search names, designs, places" aria-label="Search">
+ <select id="area" aria-label="Area"><option value="">All areas</option></select>
+ <select id="stage" aria-label="Stage"><option value="">All stages</option><option value="base">First stage</option><option value="middle">Middle stage</option><option value="final">Final stage</option><option value="single">Doesn't evolve</option></select>
+ <select id="artf" aria-label="Art"><option value="">All art</option><option value="gemini">Gemini art</option><option value="placeholder">Placeholder art</option><option value="none">No art yet</option><option value="ingame">In the game now</option></select>
+ <select id="sort" aria-label="Sort"><option value="n">Dex order</option><option value="bst">Highest total</option><option value="0">Highest HP</option><option value="1">Highest Attack</option><option value="2">Highest Defence</option><option value="3">Highest Sp. Atk</option><option value="4">Highest Sp. Def</option><option value="5">Fastest</option><option value="name">A to Z</option></select>
+ <button id="reset" type="button">Clear</button>
+ <span id="count"></span>
+</div></div>
+
+<style>
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 10px 12px;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:4px;transition:transform .12s}
+.c:hover{transform:translateY(-2px)}
+.art{aspect-ratio:1;border-radius:10px;background:radial-gradient(circle at 50% 70%,light-dark(#ffffff,#243a6b),light-dark(#dcebff,#16264b));display:grid;place-items:center;overflow:hidden;position:relative}
+.art img{width:86%;height:86%;object-fit:contain;image-rendering:pixelated}
+.ph{width:58%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;color:#fff;font:600 34px Fredoka,sans-serif;opacity:.85}
+.tag{position:absolute;left:6px;bottom:6px;font-size:12px;font-weight:800;padding:0 7px;border-radius:99px;background:light-dark(#ffffffcc,#0a1328cc);color:var(--mute)}
+.c .no{font-size:13px;color:var(--mute);font-weight:800}
+.c h3{font-size:18px}
+.c .tp{display:flex;flex-wrap:wrap;gap:4px}
+.c .bst{font-size:13px;color:var(--mute);font-weight:700}
+#empty{display:none;color:var(--mute);padding:30px 0;text-align:center}
+</style>
+<main class="band"><div class="wrap">
+ <div id="grid"></div>
+ <p id="empty">No creatures match. Try clearing a filter.</p>
+</div></main>
+
+<style>
+dialog{border:0;border-radius:18px;padding:0;width:min(760px,calc(100% - 24px));max-height:calc(100% - 24px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#06102499}
+#dv{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:22px;padding:22px}
+#dv .art{border-radius:14px}
+#dv h2{font-size:34px}
+#dv .no{color:var(--mute);font-weight:800}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.st{display:grid;grid-template-columns:62px 34px minmax(0,1fr);gap:8px;align-items:center;font-size:14px}
+.st i{height:10px;border-radius:5px;display:block}
+.st b{text-align:right}
+.tot{font-weight:800;margin-top:6px}
+.box{background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:15px}
+.box h4{margin:0 0 2px;font-size:14px;color:var(--mute)}
+.evo{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.evo button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 10px;cursor:pointer;font-weight:800;min-height:44px}
+.evo button[aria-current=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.evo small{color:var(--mute);font-size:13px}
+.dnav{display:flex;justify-content:space-between;gap:8px;padding:0 22px 20px}
+.dnav button{min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:0 14px;font-weight:800;cursor:pointer}
+#close{position:absolute;right:12px;top:10px;width:44px;height:44px;border:0;border-radius:50%;background:var(--bg);font-size:22px;cursor:pointer}
+@media(max-width:640px){#dv{grid-template-columns:1fr}#dv .art{max-width:220px;width:100%;margin:0 auto}}
+</style>
+<dialog id="dlg" aria-labelledby="dname">
+ <button id="close" type="button" aria-label="Close">×</button>
+ <div id="dv"></div>
+ <div class="dnav"><button id="prev" type="button">‹ Previous</button><button id="next" type="button">Next ›</button></div>
+</dialog>
+
+<style>
+footer{color:var(--mute);font-size:14px}
+</style>
+<footer class="band"><div class="wrap">Art in progress: creatures without Gemini art show the game's placeholder or a type-coloured marker. Designs come from the Skyreach design bible.</div></footer>
+
+<script>
+{
+const TC={Normal:'#959566',Fire:'#e3702a',Water:'#4a7be6',Electric:'#c9980c',Grass:'#4aa338',Ice:'#36aaa5',Fighting:'#bf2c26',Poison:'#963895',Ground:'#b8883a',Flying:'#7a6ade',Psychic:'#ea4579',Bug:'#80931a',Rock:'#a08c2e',Ghost:'#674d8d',Dragon:'#6833ec',Dark:'#5c493b',Steel:'#77779a',Fairy:'#c8659b'};
+const SN=['HP','Attack','Defence','Sp. Atk','Sp. Def','Speed'];
+const SC=['#e05a4f','#ee9a3a','#e8c53a','#5c8ee6','#58b06a','#d05fa8'];
+const ART={gemini:'Gemini art',placeholder:'Placeholder art',none:'No art yet'};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>'#'+String(n).padStart(3,'0');
+const pill=t=>`<span class="pill" style="background:${TC[t]||'#888'}">${esc(t)}</span>`;
+let D=[],by={},view=[],typeF='',cur=-1;
+const st={};
+try{Object.assign(st,JSON.parse(localStorage.getItem('skyreach-dex')||'{}'))}catch(e){}
+
+function artHTML(e){
+ if(e.img)return `<img src="${e.img}" alt="${esc(e.name)}" loading="lazy">`;
+ const col=TC[e.types[0]],col2=TC[e.types[1]]||col;
+ return `<div class="ph" style="background:linear-gradient(135deg,${col},${col2})">${esc(e.name[0])}</div><span class="tag">Art to come</span>`;
+}
+
+function figs(){
+ const fams=new Set(D.map(e=>e.fam)).size,art=D.filter(e=>e.art==='gemini').length,ing=D.filter(e=>e.ingame).length;
+ $('figs').innerHTML=[[D.length,'creatures'],[fams,'families'],[ing,'in the game now'],[art,'with Gemini art']].map(([a,b])=>`<div>${a}<span>${b}</span></div>`).join('');
+}
+
+function types(){
+ const cnt={};for(const t in TC)cnt[t]=0;
+ D.forEach(e=>e.types.forEach(t=>cnt[t]++));
+ const mx=Math.max(...Object.values(cnt));
+ const rows=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);
+ $('th').textContent=`Types across the dex: ${rows[0][0]} leads with ${rows[0][1]}, ${rows.at(-1)[0]} has the fewest with ${rows.at(-1)[1]}`;
+ $('tbars').innerHTML=rows.map(([t,c])=>`<button class="tb" type="button" data-t="${t}" aria-pressed="${typeF===t}"><span>${pill(t)}</span><i style="width:${c/mx*100}%;background:${TC[t]}"></i><b>${c}</b></button>`).join('');
+}
+
+function areas(){
+ const seen=[];D.forEach(e=>{if(!seen.includes(e.area))seen.push(e.area)});
+ $('area').innerHTML='<option value="">All areas</option>'+seen.map(a=>`<option>${esc(a)}</option>`).join('');
+}
+
+function apply(){
+ const q=$('q').value.trim().toLowerCase(),a=$('area').value,s=$('stage').value,f=$('artf').value,so=$('sort').value;
+ view=D.filter(e=>(!typeF||e.types.includes(typeF))&&(!a||e.area===a)&&(!s||e.stage===s)&&
+  (!f||(f==='ingame'?e.ingame:e.art===f))&&
+  (!q||[e.name,e.desc,e.found,e.area,e.types.join(' ')].join(' ').toLowerCase().includes(q)));
+ if(so==='bst')view.sort((x,y)=>y.bst-x.bst);
+ else if(so==='name')view.sort((x,y)=>x.name.localeCompare(y.name));
+ else if(so!=='n')view.sort((x,y)=>y.st[+so]-x.st[+so]);
+ const lab=so==='n'||so==='name'||so==='bst'?null:+so;
+ $('grid').innerHTML=view.map(e=>`<button class="c" type="button" data-id="${e.id}"><div class="art">${artHTML(e)}</div><span class="no">${pad(e.n)}</span><h3>${esc(e.name)}</h3><div class="tp">${e.types.map(pill).join('')}</div><span class="bst">${lab===null?'Total '+e.bst:SN[lab]+' '+e.st[lab]}</span></button>`).join('');
+ $('empty').style.display=view.length?'none':'block';
+ $('count').textContent=view.length===D.length?`${D.length} creatures`:`${view.length} of ${D.length}`;
+ document.querySelectorAll('.tb').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===typeF));
+ try{localStorage.setItem('skyreach-dex',JSON.stringify({q:$('q').value,area:a,stage:s,artf:f,sort:so,type:typeF}))}catch(e){}
+}
+
+function lineHTML(e){
+ const mem=e.line.map(n=>by[n]);
+ const chips=mem.map(m=>`<button type="button" data-id="${m.id}" aria-current="${m.id===e.id}">${esc(m.name)}${m.cond?`<br><small>${esc(m.from!==mem[0].name||mem.length<4?m.cond:m.cond)}</small>`:''}</button>`);
+ return chips.join('');
+}
+
+function show(id,push=true){
+ const e=D.find(x=>x.id===id);if(!e)return;
+ cur=view.findIndex(x=>x.id===id);
+ const mx=255;
+ const evoTxt=e.from?`Evolves from ${e.from}: ${e.cond}.`:(e.line.length>1?'First stage of its line.':'Does not evolve.');
+ $('dv').innerHTML=`<div><div class="art">${artHTML(e)}</div><div class="meta" style="justify-content:center;margin-top:10px"><span class="pill" style="background:var(--mute)">${ART[e.art]}</span>${e.ingame?'<span class="pill" style="background:var(--mint)">In the game</span>':''}</div></div>
+ <div><span class="no">${pad(e.n)} · ${esc(e.area)}</span><h2 id="dname">${esc(e.name)}</h2><div class="meta">${e.types.map(pill).join('')}</div>
+ <p style="margin:6px 0 10px">${esc(e.desc)}</p>
+ ${e.st.map((v,i)=>`<div class="st"><span>${SN[i]}</span><b>${v}</b><i style="width:${Math.min(100,v/150*100)}%;background:${SC[i]}"></i></div>`).join('')}
+ <div class="tot">Total ${e.bst}</div>
+ <div class="box"><h4>Where to find it</h4>${esc(e.found||'Not decided yet')}${e.ace?`<br>Signature ace of Leader ${esc(e.ace)}.`:''}</div>
+ ${e.ab?`<div class="box"><h4>Ability: ${esc(e.ab[0])}</h4>${esc(e.ab[1])}</div>`:''}
+ ${e.sig?`<div class="box"><h4>Signature move: ${esc(e.sig[0])}</h4>${esc(e.sig[1])}</div>`:''}
+ <div class="box"><h4>Evolution</h4><p style="margin:0 0 6px">${esc(evoTxt)}</p>${e.line.length>1?`<div class="evo">${lineHTML(e)}</div>`:''}</div>
+ </div>`;
+ $('prev').disabled=cur<=0;$('next').disabled=cur<0||cur>=view.length-1;
+ if(!$('dlg').open)$('dlg').showModal();
+ if(push&&location.hash!=='#'+id)history.replaceState(null,'','#'+id);
+}
+
+function closeD(){$('dlg').close()}
+$('dlg').addEventListener('close',()=>{if(location.hash)history.replaceState(null,'',location.pathname+location.search)});
+$('close').onclick=closeD;
+$('dlg').addEventListener('click',ev=>{if(ev.target===$('dlg'))closeD();const b=ev.target.closest('.evo button');if(b)show(b.dataset.id)});
+$('prev').onclick=()=>cur>0&&show(view[cur-1].id);
+$('next').onclick=()=>cur<view.length-1&&show(view[cur+1].id);
+document.addEventListener('keydown',ev=>{if(!$('dlg').open)return;if(ev.key==='ArrowLeft')$('prev').click();if(ev.key==='ArrowRight')$('next').click()});
+$('grid').addEventListener('click',ev=>{const c=ev.target.closest('.c');if(c)show(c.dataset.id)});
+$('tbars').addEventListener('click',ev=>{const b=ev.target.closest('.tb');if(!b)return;typeF=typeF===b.dataset.t?'':b.dataset.t;apply()});
+['q','area','stage','artf','sort'].forEach(i=>$(i).addEventListener('input',apply));
+$('reset').onclick=()=>{$('q').value='';$('area').value='';$('stage').value='';$('artf').value='';$('sort').value='n';typeF='';apply()};
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&by_id[h])show(h,false)});
+addEventListener('claude:export',ev=>ev.detail.setRows('#grid',D.map(e=>({No:pad(e.n),Name:e.name,Types:e.types.join('/'),HP:e.st[0],Attack:e.st[1],Defence:e.st[2],'Sp. Atk':e.st[3],'Sp. Def':e.st[4],Speed:e.st[5],Total:e.bst,Area:e.area,Found:e.found||'',Evolves:e.from?`From ${e.from}: ${e.cond}`:'',Design:e.desc,Art:ART[e.art]}))));
+let by_id={};
+
+fetch('dex-data.json').then(r=>r.json()).then(d=>{
+ D=d;D.forEach(e=>{by[e.name]=e;by_id[e.id]=e});
+ figs();areas();
+ if(st.q)$('q').value=st.q;if(st.area)$('area').value=st.area;if(st.stage)$('stage').value=st.stage;if(st.artf)$('artf').value=st.artf;if(st.sort)$('sort').value=st.sort;typeF=st.type||'';
+ types();apply();
+ const h=location.hash.slice(1);if(h&&by_id[h])show(h,false);
+}).catch(()=>{$('grid').innerHTML='';$('empty').textContent='The creature data could not be loaded.';$('empty').style.display='block'});
+}
+</script>
+</body>
+</html>
