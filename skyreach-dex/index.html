@@ -42,7 +42,7 @@ header svg{width:100%;height:auto;display:block}
    <h1>Skyreach Dex</h1>
    <p>Every creature designed for Skyreach so far, in dex order. Tap one to see its stats, evolution line and where it lives.</p>
    <div id="figs"></div>
-   <div class="build">Last build 21 Dec 2026, 19:15</div>
+   <div class="build">Last build 21 Dec 2026, 19:20</div>
   </div>
   <svg viewBox="0 0 420 220" aria-hidden="true">
    <defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ed36a"/><stop offset="1" stop-color="#4fa64a"/></linearGradient>
@@ -215,7 +215,7 @@ function apply(){
  else if(so==='name')view.sort((x,y)=>x.name.localeCompare(y.name));
  else if(so!=='n')view.sort((x,y)=>y.st[+so]-x.st[+so]);
  const lab=so==='n'||so==='name'||so==='bst'?null:+so;
- $('grid').innerHTML=view.map(e=>`<button class="c" type="button" data-id="${e.id}" style="--tc:${tierOf(e)[1]}"><div class="art">${artHTML(e)}</div><span class="no">${pad(e.n)}</span><h3>${esc(e.name)}</h3><div class="tp">${e.types.map(pill).join('')}${e.tips?e.tips.map(t=>`<span class="tip" style="color:${TC[t]}">${t}</span>`).join(''):''}</div><span class="bst"><span class="bp">${e.bst}</span>${lab===null?tierOf(e)[0]:SN[lab]+' '+e.st[lab]}</span></button>`).join('');
+ $('grid').innerHTML=view.map(e=>`<button class="c" type="button" data-id="${e.id}" style="--tc:${tierOf(e)[1]}"><div class="art">${artHTML(e)}</div><span class="no">${pad(e.n)}</span><h3>${esc(e.name)}</h3><div class="tp">${e.types.map(pill).join('')}${e.tips?e.tips.map(t=>`<span class="tip" style="color:${TC[t]}">${t}</span>`).join(''):''}</div><span class="bst"><span class="bp">${e.bst}</span>${lab===null?'':SN[lab]+' '+e.st[lab]}</span></button>`).join('');
  $('empty').style.display=view.length?'none':'block';
  $('count').textContent=view.length===D.length?`${D.length} creatures`:`${view.length} of ${D.length}`;
  tiers();document.querySelectorAll('.tb').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===typeF));
@@ -237,7 +237,7 @@ function show(id,push=true){
  <div><span class="no">${pad(e.n)} · ${esc(e.area)}</span><h2 id="dname">${esc(e.name)}</h2><div class="meta">${e.types.map(pill).join('')}${e.tips?'<span style="color:var(--mute);font-weight:800;font-size:14px;align-self:center">tips to</span>'+e.tips.map(t=>`<span class="tip" style="color:${TC[t]}">${t}</span>`).join(''):''}</div>
  <p style="margin:6px 0 10px">${esc(e.desc)}</p>
  ${e.st.map((v,i)=>`<div class="st"><span>${SN[i]}</span><b>${v}</b><i style="width:${Math.min(100,v/150*100)}%;background:${SC[i]}"></i></div>`).join('')}
- <div class="tot" style="--tc:${tierOf(e)[1]}">Total <span class="bp">${e.bst}</span> ${tierOf(e)[0]}</div>
+ <div class="tot" style="--tc:${tierOf(e)[1]}">Total <span class="bp">${e.bst}</span></div>
  <div class="box"><h4>Where to find it</h4>${esc(e.found||'Not decided yet')}${e.ace?`<br>Signature ace of Leader ${esc(e.ace)}.`:''}</div>
  ${e.ab?`<div class="box"><h4>Ability: ${esc(e.ab[0])}</h4>${esc(e.ab[1])}</div>`:''}
  ${e.sig?`<div class="box"><h4>Signature move${e.sig[0].includes(' and ')?'s':''}: ${esc(e.sig[0])}</h4>${esc(e.sig[1])}</div>`:''}
