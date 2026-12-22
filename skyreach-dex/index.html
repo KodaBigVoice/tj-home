@@ -141,6 +141,9 @@ dialog::backdrop{background:#06102499}
 .st b{text-align:right}
 .tot{font-weight:800;margin-top:6px}
 .box{background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:15px}
+.mv{width:100%;border-collapse:collapse;font-size:14px;margin-top:4px}.mv td{padding:3px 4px;border-top:1px solid color-mix(in srgb,var(--mute) 20%,transparent)}.mv td:first-child{color:var(--mute);font-weight:800;width:44px;white-space:nowrap}.mv td.r{text-align:right;color:var(--mute);white-space:nowrap}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.tms{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.tms span{font-size:13px;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--mute) 14%,transparent)}
 .box h4{margin:0 0 2px;font-size:14px;color:var(--mute)}
 .evo{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .evo button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 10px;cursor:pointer;font-weight:800;min-height:44px}
@@ -244,12 +247,16 @@ function show(id,push=true){
  ${e.ab?`<div class="box"><h4>Ability: ${esc(e.ab[0])}</h4>${esc(e.ab[1])}</div>`:''}
  ${e.sig?`<div class="box"><h4>Signature move${e.sig[0].includes(' and ')?'s':''}: ${esc(e.sig[0])}</h4>${esc(e.sig[1])}</div>`:''}
  <div class="box"><h4>Evolution</h4><p style="margin:0 0 6px">${esc(evoTxt)}</p>${e.line.length>1?`<div class="evo">${lineHTML(e)}</div>`:''}</div>
+ ${e.mv?`<div class="box"><h4>Moves by level</h4><table class="mv">${e.em?`<tr><td>Evolve</td><td>${mvName(e.em)}</td><td class="r">${mvInfo(e.em)}</td></tr>`:''}${e.mv.map(m=>`<tr><td>${m[0]===1?'Start':'Lv '+m[0]}</td><td>${mvName(m.slice(1))}</td><td class="r">${mvInfo(m.slice(1))}</td></tr>`).join('')}</table></div>`:''}
+ ${e.tm&&e.tm.length?`<div class="box"><h4>TMs (${e.tm.length})</h4><div class="tms">${e.tm.map(t=>`<span title="TM${t[0]}"><i class="dot" style="background:${TC[t[2]]}"></i>${esc(t[1])}</span>`).join('')}</div></div>`:''}
  </div>`;
  $('prev').disabled=cur<=0;$('next').disabled=cur<0||cur>=view.length-1;
  if(!$('dlg').open)$('dlg').showModal();
  if(push&&location.hash!=='#'+id)history.replaceState(null,'','#'+id);
 }
 
+function mvName(m){return `<i class="dot" style="background:${TC[m[1]]}"></i>${esc(m[0])}`}
+function mvInfo(m){return (m[2]==='status'?'Status':(m[2]==='physical'?'Phys':'Spec')+(m[3]?' · '+m[3]:''))}
 function closeD(){$('dlg').close()}
 $('dlg').addEventListener('close',()=>{if(location.hash)history.replaceState(null,'',location.pathname+location.search)});
 $('close').onclick=closeD;
@@ -267,6 +274,7 @@ addEventListener('claude:export',ev=>ev.detail.setRows('#grid',D.map(e=>({No:pad
 let by_id={};
 
 fetch('dex-data.json').then(r=>r.json()).then(d=>{
+ if(!Array.isArray(d)){if(d.built)document.querySelector('.build').textContent='Last build '+d.built;d=d.rows}
  D=d;D.forEach(e=>{by[e.name]=e;by_id[e.id]=e});
  figs();areas();$('tier').innerHTML='<option value="">All tiers</option>'+TIERS.map(t=>`<option value="${t[0]}">${t[0]} (${t[2].toLowerCase()})</option>`).join('');
  if(st.q)$('q').value=st.q;if(st.area)$('area').value=st.area;if(st.stage)$('stage').value=st.stage;if(st.artf)$('artf').value=st.artf;if(st.sort)$('sort').value=st.sort;if(st.tier)$('tier').value=st.tier;typeF=st.type||'';
