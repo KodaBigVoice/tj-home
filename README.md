@@ -14,8 +14,8 @@ Small pages without their own site live here in their own folders:
 | `vic-lap/` | VIC Lap Viewer |
 | `engine-note-lab/` | Engine Note Lab |
 | `family-tree/` | Family Tree (redesign: stone/teal palette, Fraunces + Inter; Linked .json file that autosaves like Prep Tracker (Ctrl+S to link, Open / drag-and-drop, "Reopen last file" bar; browser copy kept too); relationship finder; minimap; focus view; collapse/expand branches; drag cards to reorder siblings; kept in this browser as well) |
-| `skyreach/` | Skyreach (prototype creature-collecting RPG; progress saved in this browser) |
-| `skyreach-dex/` | Skyreach Dex (browse every designed creature: types, stats, evolutions, locations) |
+| `skyreach/` | Redirect to Skyreach at https://skyreach-game.netlify.app/ (game repo: KodaBigVoice/skyreach) |
+| `skyreach-dex/` | Redirect to the Skyreach Dex at https://skyreach-game.netlify.app/dex/ (built from the game's data) |
 | `lunch-queue/` | Matchday Queues |
 | `timetable-maker/` | Timetable Maker |
 | `reports-viewer/` | Reports Viewer (reads a form’s iSAMS “All Reports” export in the browser: reports by pupil/subject, grades grids; remembered in this browser only; staff names from Timetable Maker) |
