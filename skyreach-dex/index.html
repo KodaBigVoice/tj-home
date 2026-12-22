@@ -142,6 +142,7 @@ dialog::backdrop{background:#06102499}
 .tot{font-weight:800;margin-top:6px}
 .box{background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:15px}
 .mv{width:100%;border-collapse:collapse;font-size:14px;margin-top:4px}.mv td{padding:3px 4px;border-top:1px solid color-mix(in srgb,var(--mute) 20%,transparent)}.mv td:first-child{color:var(--mute);font-weight:800;width:44px;white-space:nowrap}.mv td.r{text-align:right;color:var(--mute);white-space:nowrap}
+.md{font-size:12px;color:var(--mute);line-height:1.3;margin:1px 0 2px 15px}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
 .tms{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.tms span{font-size:13px;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--mute) 14%,transparent)}
 .box h4{margin:0 0 2px;font-size:14px;color:var(--mute)}
@@ -247,7 +248,7 @@ function show(id,push=true){
  ${e.ab?`<div class="box"><h4>Ability: ${esc(e.ab[0])}</h4>${esc(e.ab[1])}</div>`:''}
  ${e.sig?`<div class="box"><h4>Signature move${e.sig[0].includes(' and ')?'s':''}: ${esc(e.sig[0])}</h4>${esc(e.sig[1])}</div>`:''}
  <div class="box"><h4>Evolution</h4><p style="margin:0 0 6px">${esc(evoTxt)}</p>${e.line.length>1?`<div class="evo">${lineHTML(e)}</div>`:''}</div>
- ${e.mv?`<div class="box"><h4>Moves by level</h4><table class="mv">${e.em?`<tr><td>Evolve</td><td>${mvName(e.em)}</td><td class="r">${mvInfo(e.em)}</td></tr>`:''}${e.mv.map(m=>`<tr><td>${m[0]===1?'Start':'Lv '+m[0]}</td><td>${mvName(m.slice(1))}</td><td class="r">${mvInfo(m.slice(1))}</td></tr>`).join('')}</table></div>`:''}
+ ${e.mv?`<div class="box"><h4>Moves by level</h4><table class="mv"><tr><td></td><td></td><td class="r" style="font-size:12px">Kind · Power · Accuracy</td></tr>${e.em?`<tr><td>Evolve</td><td>${mvName(e.em)}${e.em[5]?`<div class="md">${esc(e.em[5])}</div>`:''}</td><td class="r">${mvInfo(e.em)}</td></tr>`:''}${e.mv.map(m=>`<tr title="${esc(m[6]||'')}"><td>${m[0]===1?'Start':'Lv '+m[0]}</td><td>${mvName(m.slice(1))}${m[6]?`<div class="md">${esc(m[6])}</div>`:''}</td><td class="r">${mvInfo(m.slice(1))}</td></tr>`).join('')}</table></div>`:''}
  ${e.tm&&e.tm.length?`<div class="box"><h4>TMs (${e.tm.length})</h4><div class="tms">${e.tm.map(t=>`<span title="TM${t[0]}"><i class="dot" style="background:${TC[t[2]]}"></i>${esc(t[1])}</span>`).join('')}</div></div>`:''}
  </div>`;
  $('prev').disabled=cur<=0;$('next').disabled=cur<0||cur>=view.length-1;
@@ -256,7 +257,7 @@ function show(id,push=true){
 }
 
 function mvName(m){return `<i class="dot" style="background:${TC[m[1]]}"></i>${esc(m[0])}`}
-function mvInfo(m){return (m[2]==='status'?'Status':(m[2]==='physical'?'Phys':'Spec')+(m[3]?' · '+m[3]:''))}
+function mvInfo(m){const acc=m[4]?m[4]+'%':'—';return m[2]==='status'?`Status · ${acc}`:`${m[2]==='physical'?'Phys':'Spec'} · ${m[3]??'—'} · ${acc}`}
 function closeD(){$('dlg').close()}
 $('dlg').addEventListener('close',()=>{if(location.hash)history.replaceState(null,'',location.pathname+location.search)});
 $('close').onclick=closeD;
